@@ -38,29 +38,15 @@ uploaded later, so a feature that only works online is a broken feature.
 
 Each of these has cost real debugging time.
 
-- **Realm schema change** — bump `schemaVersion` in `src/realmModels/index.ts` *and* add a
-  migration in the same file. Skipping either crashes on launch for every user who already
-  has data, which no test catches.
 - **Never pass a live Realm object between components.** It mutates under React without a
   re-render, and any access after its row is deleted throws. Convert to a plain object first.
-- **Realm `mapTo` names are the on-disk names** — read `observation.default_photo`, never
-  `defaultPhoto`. Queries accept either spelling, so the wrong form looks correct right up
-  until you read a value back and get `undefined`.
 - **Every API call goes through a wrapper in `src/api/`.** Calling `inatjs` directly skips the
   error logging and the response-to-Realm transformation the rest of the app assumes.
 - **Never silence a type error you cannot honestly fix.** `as unknown as X`, non-null `!`, and
   widening to `object`/`Function` quiet `tsc` while shipping the mismatch. Leave a legitimate
   mismatch reported; it is an honest TODO and reviewers diff the baseline.
-- **Never edit `src/i18n/l10n/`.** Those files come from Crowdin and your edits are
-  overwritten. `src/i18n/strings.ftl` (US English) is the only string file to change.
-- **Change the string key when the content changes.** ESLint catches untranslated literals; it
-  cannot catch a key reused for a new meaning, which silently mistranslates 40 locales.
 - **State that must survive a tab switch or a trip to the camera belongs in a Zustand slice**,
   not React context. Switching bottom tabs unmounts and resets the tab's whole tree.
-- **The upload queue lives in Zustand** (`createUploadObservationsSlice`), not in Realm. The
-  Realm `QueueItem` model is an unrelated settings-sync queue; conflating them breaks both.
-- **NativeWind v4 fails silently.** A `className` on an unregistered third-party component is
-  dropped, and a class name built from a template literal never compiles. Neither warns.
 - ESLint (Airbnb plus custom rules, `.eslintrc.js`) is the style authority — double quotes,
   spaces inside parens `if ( condition ) { }`, 100-column lines, module aliases instead of
   relative paths, no `console`. Run `npm run lint:fix` rather than hand-formatting.
@@ -97,7 +83,7 @@ usually do not need to open them by hand:
 | `realm.md` | `src/realmModels/`, `src/stores/` |
 | `api.md` | `src/api/`, `src/sharedHooks/`, `src/uploaders/` |
 | `i18n.md` | `src/i18n/strings.ftl`, components with user-facing text |
-| `nativewind.md` | `src/components/` |
+| `nativewind.md` | `src/components/`, `src/navigation/`, `src/appConstants/` |
 | `tests.md` | `tests/`, `e2e/` |
 
 Reference docs in `agent-docs/` — read the relevant one *before* changing a subsystem:

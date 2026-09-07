@@ -36,3 +36,6 @@ paths:
   `Set` or `Map` cannot be persisted.
 - State that must survive a tab switch or a trip to the camera belongs in a slice, not
   context: `<Mortal>` unmounts the tab tree on blur, and `handleTabPress` resets it.
+- The upload queue is Zustand state (`createUploadObservationsSlice`), not a Realm collection.
+  The Realm `QueueItem` model is an unrelated settings-sync queue used by `useWorkQueue`;
+  conflating the two breaks both. Also stated in `.claude/rules/api.md` for uploader work.

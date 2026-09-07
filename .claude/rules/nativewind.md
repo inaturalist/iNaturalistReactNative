@@ -1,6 +1,8 @@
 ---
 paths:
   - "**/src/components/**"
+  - "**/src/navigation/**"
+  - "**/src/appConstants/**"
 ---
 
 # NativeWind and component style
