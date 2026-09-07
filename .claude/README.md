@@ -31,7 +31,14 @@ tool will ignore these files entirely. Keep anything every agent needs in
   attention with the rest of the loaded context.
 - **Don't restate a rule in `AGENTS.md`.** `AGENTS.md` loads every session; a
   rule loads only when it is relevant. Duplicating it costs context and lets the
-  two drift.
+  two drift. The one exception is a rule whose mistake is made outside its own
+  `paths:` — 64 of the 79 `useStore` callers are in `src/components/`, not
+  `src/stores/` — so a few Realm and API rules also appear under Hard rules in
+  `AGENTS.md`. Widening the rule's `paths:` is the wrong fix: it would load the
+  whole rule on every component edit.
+- **Commands live in `AGENTS.md` only.** It always loads, and you need a command
+  from wherever you happen to be. A rule states the standard and points at the
+  doc; it does not carry the invocation.
 - **Hooks are policy, not advice.** `block-push-and-pr-comments.sh` denies
   pushes, `gh pr comment`/`review`, and write-method `gh api` calls to comment
   and review endpoints. `deny-readonly-mcp.sh` holds the Figma and Linear MCP

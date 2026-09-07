@@ -9,13 +9,6 @@ paths:
 Realm and Zustand setup, mock taxa and a worked example: `agent-docs/testing/test-core.md`.
 Detox and Maestro: `agent-docs/testing/e2e.md`.
 
-## Running
-
-- One test by name, from the repo root:
-  `node 'node_modules/.bin/jest' 'PATH_TO_FILE' -c './jest.config.ts' -t 'TEST NAME'`.
-  Bare `npx jest` misses `jest.config.ts` and its setup.
-- `npx jest --findRelatedTests <files>` for the tests covering a change.
-
 ## What to test
 
 - Assert on user-visible behavior, not implementation. Prefer a few meaningful cases over

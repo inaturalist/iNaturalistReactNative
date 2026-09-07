@@ -36,7 +36,9 @@ uploaded later, so a feature that only works online is a broken feature.
 
 ## Hard rules
 
-Each of these has cost real debugging time.
+Each of these has cost real debugging time. They stay here, rather than only in the rule that
+owns them, because the mistake is made where that rule does not load — a live Realm object is
+consumed in a component, not in `src/realmModels/`.
 
 - **Never pass a live Realm object between components.** It mutates under React without a
   re-render, and any access after its row is deleted throws. Convert to a plain object first.
@@ -50,18 +52,6 @@ Each of these has cost real debugging time.
 - ESLint (Airbnb plus custom rules, `.eslintrc.js`) is the style authority — double quotes,
   spaces inside parens `if ( condition ) { }`, 100-column lines, module aliases instead of
   relative paths, no `console`. Run `npm run lint:fix` rather than hand-formatting.
-
-## Testing standard
-
-- Test user-visible behavior, not implementation. Mock API services and third-party libraries;
-  do not mock child components, your own helpers, or React itself.
-- Pair a query with a semantic RNTL matcher — `toBeVisible()`, `toBeDisabled()` — never
-  `toBeTruthy()` on an element, since `getBy*` already throws when nothing matches.
-  `toBeTruthy()` is still right for plain values in helper and hook tests.
-- Pass factory overrides as the **second argument**: `factory( "RemoteTaxon", { id: 745 } )`.
-  Spreading the result instead skips the factory's `afterBuild` and derived fields.
-- `beforeAll( async () => { await initI18next(); } );` in any test that renders translated UI.
-- `userEvent.setup()` for presses and taps; `fireEvent` for `changeText` and fake-timer cases.
 
 ## Repo etiquette
 
