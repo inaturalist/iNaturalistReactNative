@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/block-push-and-pr-comments.sh\""
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__plugin_figma_figma__|mcp__plugin_linear_linear__",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/deny-readonly-mcp.sh\""
+          }
+        ]
+      }
+    ]
+  }
+}
