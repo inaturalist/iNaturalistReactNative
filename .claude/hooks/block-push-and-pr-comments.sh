@@ -4,7 +4,8 @@
 # permissionDecision:"deny" when the command matches a blocked pattern.
 #
 # Blocked:
-#   - git push (any form, including `git -C <dir> push`, extra flags, etc.)
+#   - git push (including `git -C <dir> push` and other global options before
+#     the subcommand); `git stash push` and other subcommands are allowed
 #   - gh pr comment / gh pr review
 #   - gh api requests to PR/issue comment or review endpoints whose effective
 #     HTTP method is a write (POST, PATCH, PUT, DELETE)
@@ -74,8 +75,13 @@ strip_quoted() {
 bare=$(printf '%s' "$cmd" | strip_heredocs)
 words=$(printf '%s' "$bare" | strip_quoted)
 
-# git push (within a single command segment so separators dont let it slip through)
-if printf '%s' "$words" | grep -qiE '\bgit\b[^;&|]*\bpush\b'; then
+# git push: deny only when `push` is git's subcommand, i.e. the first word after
+# git's global options (`-C <dir>`, `-c <k=v>`, `--git-dir <dir>`, `--no-pager`,
+# ...). `git stash push`, `git log --grep=push`, or a path containing "push" are
+# other subcommands and pass.
+git_global_opt_with_arg='-C|-c|--git-dir|--work-tree|--namespace|--exec-path|--config-env|--super-prefix'
+git_push_re="\\bgit(-push\\b|([[:space:]]+(${git_global_opt_with_arg})[[:space:]]+[^[:space:];&|]+|[[:space:]]+-[^[:space:];&|]*)*[[:space:]]+push([[:space:];&|)]|\$))"
+if printf '%s' "$words" | grep -qE "$git_push_re"; then
   deny
 fi
 

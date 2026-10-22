@@ -74,6 +74,8 @@ usually do not need to open them by hand:
 | `api.md` | `src/api/`, `src/sharedHooks/`, `src/uploaders/` |
 | `i18n.md` | `src/i18n/strings.ftl`, components with user-facing text |
 | `nativewind.md` | `src/components/`, `src/navigation/`, `src/appConstants/` |
+| `accessibility.md` | `src/components/` |
+| `performance.md` | `src/components/`, `src/api/`, `src/realmModels/` |
 | `tests.md` | `tests/`, `e2e/` |
 
 Reference docs in `agent-docs/` — read the relevant one *before* changing a subsystem:
@@ -91,7 +93,13 @@ Reference docs in `agent-docs/` — read the relevant one *before* changing a su
 | `conventions/component-conventions.md` | Component structure and accessibility conventions |
 | `testing/test-core.md` | Realm/Zustand test setup, mock taxa, worked example |
 | `testing/e2e.md` | Detox and Maestro, `testID` naming, verifying on a simulator |
+| `review/{platform,security,quality}.md` | Review lenses: the device matrix, iNat PII and geoprivacy, and the reuse/comments/readability pass |
 
-Skills in `.claude/skills/`: `verifier-ios` is the evidence protocol for confirming a change
-on a running device. Use it for anything visual or device-dependent — a passing test is not
-evidence that the camera, the map, or a layout actually works.
+Reviewing a diff: `REVIEW.md` at the repo root is the severity floor and do-not-flag list.
+Read it before `/code-review` or `/inat-review`.
+
+Skills in `.claude/skills/`: `inat-review` wraps `/code-review` with this repo's rules, lenses
+and PR intent — use it instead of a bare `/code-review`. `verifier-ios` is the evidence
+protocol for confirming a change on a running device; use it for anything visual or
+device-dependent, since a passing test is not evidence that the camera, the map, or a layout
+actually works.

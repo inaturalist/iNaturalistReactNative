@@ -43,7 +43,9 @@ tool will ignore these files entirely. Keep anything every agent needs in
   pushes, `gh pr comment`/`review`, and write-method `gh api` calls to comment
   and review endpoints. `deny-readonly-mcp.sh` holds the Figma and Linear MCP
   servers to their read tools. A denial is the project's decision, not a
-  permission prompt to route around.
+  permission prompt to route around. `eslint-on-edit.sh` is the one hook that
+  advises rather than denies: it runs `eslint --fix` on each edited file under
+  `src/` or `tests/` and hands back whatever it could not fix.
 
 ## Adding to this
 

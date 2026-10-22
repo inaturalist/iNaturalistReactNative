@@ -14,5 +14,6 @@ described in [.claude/README.md](./README.md):
   their content in `AGENTS.md`.
 - `.claude/hooks/` — `git push`, `gh pr comment`/`review` and comment-endpoint writes are
   denied by a `PreToolUse` hook; the Figma and Linear MCP servers are held read-only. A denial
-  is project policy, not a permission prompt to work around.
+  is project policy, not a permission prompt to work around. A `PostToolUse` hook runs
+  `eslint --fix` on each edited file under `src/` or `tests/`.
 - `.claude/skills/` — follow the open Agent Skills spec, so they are portable.
