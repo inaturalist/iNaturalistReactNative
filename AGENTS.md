@@ -99,7 +99,8 @@ Reviewing a diff: `REVIEW.md` at the repo root is the severity floor and do-not-
 Read it before `/code-review` or `/inat-review`.
 
 Skills in `.claude/skills/`: `inat-review` wraps `/code-review` with this repo's rules, lenses
-and PR intent — use it instead of a bare `/code-review`. `verifier-ios` is the evidence
-protocol for confirming a change on a running device; use it for anything visual or
-device-dependent, since a passing test is not evidence that the camera, the map, or a layout
-actually works.
+and PR intent — use it instead of a bare `/code-review`. `test-audit` judges new or changed
+Jest tests for realism, honest titles, and whether they would catch a regression. `verifier-ios`
+is the evidence protocol for confirming a change on a running device; use it for anything
+visual or device-dependent, since a passing test is not evidence that the camera, the map, or
+a layout actually works.
