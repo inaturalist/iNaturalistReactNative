@@ -54,7 +54,3 @@ silently keeps displaying the previous wording. Nothing in the build catches it.
 Double-dash disambiguation (`Unknown--rank`, `Unknown--taxon`) exists because
 translators see the key and the English string, not the screen — one English
 word often needs different words per context.
-
----
-
-*Verified against 6d8408e9a.*

@@ -103,7 +103,3 @@ session lingers until the *next* launch.
 - **`Observation.deleteLocalObservation` deletes only the Realm object.** It
   does not unlink media. Those files are collected on the next deferred startup,
   because the observation no longer exists to put its filenames on the keep list.
-
----
-
-*Verified against 6d8408e9a.*

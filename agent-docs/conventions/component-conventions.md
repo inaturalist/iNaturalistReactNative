@@ -29,7 +29,3 @@ label, so presence is not the interesting part. What it cannot check:
   styled as a link is still `button` if it acts on this screen.
 - **VoiceOver and TalkBack disagree** often enough that testing one is not
   testing both. Ordering and grouping in particular differ.
-
----
-
-*Verified against 6d8408e9a.*

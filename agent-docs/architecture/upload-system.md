@@ -70,7 +70,3 @@ where `projectAttachment` is 1 when the observation is added to a project
 on upload and 0.5 on attach, so only already-synced-but-changed evidence
 contributes a half. Toolbar progress is
 `sum( currentIncrements ) / sum( totalIncrements )`.
-
----
-
-*Verified against 6d8408e9a.*

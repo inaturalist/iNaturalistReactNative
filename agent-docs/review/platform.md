@@ -38,7 +38,3 @@ repo; numbers move, so read the named file rather than trusting the value quoted
 - **Tablet layouts exist but are not a target.** `DeviceInfo.isTablet` branches live in
   `ObsDetails`, `CameraWithDevice`, `useGridLayout` and `Camera/TabletButtons.tsx`. Do not add
   new tablet-only layouts, and do not delete the existing branches as dead code.
-
----
-
-*Verified against 909ec2089.*

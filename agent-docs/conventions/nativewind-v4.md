@@ -164,7 +164,3 @@ Babel plugin rewrites `React.createElement` to reference a hoisted import, and
 mock factories may not reference out-of-scope variables. Use
 `jest.requireActual( "react" )` instead, or you get "module factory is not
 allowed to reference out-of-scope variables".
-
----
-
-*Verified against 6d8408e9a.*

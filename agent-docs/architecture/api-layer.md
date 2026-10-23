@@ -60,7 +60,3 @@ Every call passes an explicit `FIELDS` object naming exactly what it needs,
 nested where the response is nested (`default_photo: { url: true }`). Our users
 are frequently on slow or metered connections, so an unfiltered response is a
 user-visible cost, not a tidiness question.
-
----
-
-*Verified against 6d8408e9a.*

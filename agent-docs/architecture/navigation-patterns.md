@@ -51,7 +51,3 @@ uses React Native's `Linking` API directly:
 - Email-confirmation URLs go to `LoginStackNavigator` with `emailConfirmed: true`.
 
 Adding a route means editing that hook, not a config object.
-
----
-
-*Verified against 6d8408e9a.*

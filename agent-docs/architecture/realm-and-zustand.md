@@ -89,7 +89,3 @@ Every model has `static mapApiToRealm(...)` for the inbound direction. For the o
 ### Realm and API field names sometimes differ — legacy debt, not convention
 
 Pre-schema-v3 fields were renamed snake_case to match the API wire format but kept a camelCase on-disk column via `mapTo` (e.g. accessor `preferred_common_name` / `default_photo`, but a *live* object also exposes `preferredCommonName` / `defaultPhoto`). Fields added after v3 have **no `mapTo`** and are plain snake_case in both Realm and the API (e.g. `rank_level`, `iconic_taxon_name`). There is no rule for which to use; when in doubt, check the model's `properties` definition for a `mapTo`.
-
----
-
-*Verified against 6d8408e9a.*

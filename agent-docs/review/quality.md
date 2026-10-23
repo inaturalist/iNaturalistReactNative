@@ -58,7 +58,3 @@ they are worth stating — but each still needs the severity floor in `REVIEW.md
 
 If a quality observation cannot state a failure scenario or a concrete cost, `REVIEW.md`
 drops it — and it says so in the drop report rather than reporting it anyway.
-
----
-
-*Verified against 909ec2089.*

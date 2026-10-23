@@ -80,7 +80,3 @@ describe( "shows tooltip", () => {
 
 The full RNTL matcher list is `docs/guides/llm-guidelines.md` inside
 `@testing-library/react-native`.
-
----
-
-*Verified against 6d8408e9a.*

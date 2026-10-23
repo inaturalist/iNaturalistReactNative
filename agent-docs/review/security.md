@@ -38,7 +38,3 @@ severity that makes a secret safe to log.
   Analytics is a third party.
 - Requesting a field is a disclosure decision. Adding `private_location` to a `fields` filter
   for a view that did not need it is a finding even though nothing renders it yet.
-
----
-
-*Verified against 909ec2089.*
