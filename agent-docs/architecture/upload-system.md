@@ -64,9 +64,11 @@ comments. A server-side wording change breaks this branch silently.
 ## Progress
 
 `EventRegister` events drive it. Per-observation total is
-`1 + unsyncedMediaCount + 0.5 × alreadySyncedButModifiedMediaCount`: each
-unsynced item emits 0.5 on upload and 0.5 on attach, so only
-already-synced-but-changed evidence contributes a half. Toolbar progress is
+`1 + unsyncedMediaCount + 0.5 × alreadySyncedButModifiedMediaCount + projectAttachment`,
+where `projectAttachment` is 1 when the observation is added to a project
+(`trackProjectAttachment`) and 0 otherwise. Each unsynced media item emits 0.5
+on upload and 0.5 on attach, so only already-synced-but-changed evidence
+contributes a half. Toolbar progress is
 `sum( currentIncrements ) / sum( totalIncrements )`.
 
 ---

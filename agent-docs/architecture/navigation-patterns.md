@@ -32,8 +32,12 @@ the decisions the tree does not explain.
    per-screen fade-in. React Navigation 7's `layout` prop is expected to replace
    it; see the comments in `TabStackNavigator.tsx` and `SharedStackScreens.tsx`
    before adding another wrapper.
-6. **Onboarding replaces the tab navigator** rather than sitting over it as a
-   modal, so nothing behind it is mounted while `!onboardingShown`.
+6. **`TabNavigator` stays registered during onboarding.** `OnboardingStackNavigator`
+   is registered first, as the initial route, only while `!onboardingShown`. The
+   carousel exits by resetting the root to `TabNavigator` with Login on top, and
+   React Navigation drops a reset that names an unregistered route. So any
+   root-level reset to `TabNavigator` during onboarding removes the carousel
+   without setting `onboardingShown`, and it returns on next launch.
 
 ## Deep linking is hand-rolled
 
@@ -42,7 +46,8 @@ uses React Native's `Linking` API directly:
 
 - `www.inaturalist.org` is the only allowed host.
 - `/observations/{id}` resolves to ObsDetails, fetching the observation from the
-  API *before* navigating.
+  API *before* navigating. It is deliberately not deferred during onboarding, so
+  it hits the reset described in point 6.
 - Email-confirmation URLs go to `LoginStackNavigator` with `emailConfirmed: true`.
 
 Adding a route means editing that hook, not a config object.

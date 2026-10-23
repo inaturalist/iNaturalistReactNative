@@ -93,6 +93,7 @@ Reference docs in `agent-docs/` — read the relevant one *before* changing a su
 | `conventions/component-conventions.md` | Component structure and accessibility conventions |
 | `testing/test-core.md` | Realm/Zustand test setup, mock taxa, worked example |
 | `testing/e2e.md` | Detox and Maestro, `testID` naming, verifying on a simulator |
+| `testing/scroll-benchmarking.md` | Measuring list scroll performance on a physical Android device |
 | `review/{platform,security,quality}.md` | Review lenses: the device matrix, iNat PII and geoprivacy, and the reuse/comments/readability pass |
 
 Reviewing a diff: `REVIEW.md` at the repo root is the severity floor and do-not-flag list.
