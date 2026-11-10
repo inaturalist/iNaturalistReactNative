@@ -17,27 +17,22 @@ const PROJECT_OBSERVATION_FIELDS_FIELDS = {
 const PROJECT_OBSERVATION_RULE_FIELDS = {
   id: true,
   operand_id: true,
-  operand_type: true,
   operator: true,
   place: {
     display_name: true,
     id: true,
   },
-  project: {
-    id: true,
-    title: true,
-  },
   taxon: {
+    // TODO: MOB-1946 this should be changed to request a persitable taxon
     ancestor_ids: true,
+    default_photo: {
+      url: true,
+    },
     id: true,
     name: true,
     preferred_common_name: true,
     rank: true,
     rank_level: true,
-  },
-  user: {
-    id: true,
-    login: true,
   },
 };
 
@@ -114,4 +109,45 @@ export const ICONIC_TAXA_COUNTS_FIELDS = {
   taxon: {
     name: true,
   },
+};
+
+export const SPECIES_COUNTS_SUMMARY_FIELDS = {
+  taxon: {
+    id: true,
+  },
+};
+
+export const SPECIES_COUNTS_VERBOSE_SUMMARY_FIELDS = {
+  taxon: {
+    iconic_taxon_name: true,
+    id: true,
+    name: true,
+    preferred_common_name: true,
+  },
+};
+
+export const LIMITED_TAXON_FIELDS = {
+  ancestor_ids: true,
+  default_photo: {
+    id: true,
+    url: true,
+  },
+  representative_photo: {
+    id: true,
+    url: true,
+  },
+  iconic_taxon_name: true,
+  name: true,
+  preferred_common_name: true,
+  rank: true,
+  rank_level: true,
+  taxon_photos: {
+    photo: {
+      url: true,
+    },
+  },
+};
+
+export const SPECIES_COUNTS_DETAILS_FIELDS = {
+  taxon: LIMITED_TAXON_FIELDS,
 };
