@@ -70,7 +70,6 @@ export type SharedStackParamList = {
       "PhotoSharing" |
       "GroupPhotos";
     entryScreen?: "CameraWithDevice" | "GroupPhotos";
-    // eslint-disable-next-line no-use-before-define
     previousScreen?: ParamListRoute<RootStackParamList>;
   } | undefined;
   // From MatchContainer
@@ -415,7 +414,6 @@ export type BaseNoBottomTabStackParamList = {
     lastScreen?: "Camera";
     fromAICamera?: boolean;
     skipGroupPhotos?: boolean;
-    // eslint-disable-next-line no-use-before-define
     previousScreen?: ParamListRoute<RootStackParamList>;
   };
   // From AddObsButton
@@ -432,7 +430,6 @@ export type BaseNoBottomTabStackParamList = {
   Camera: {
     addEvidence?: boolean;
     camera?: "AI" | "Standard";
-    // eslint-disable-next-line no-use-before-define
     previousScreen?: ParamListRoute<RootStackParamList>;
   };
   // From AddObsButton
@@ -443,7 +440,6 @@ export type BaseNoBottomTabStackParamList = {
   // { addEvidence: true }
   SoundRecorder: {
     addEvidence?: boolean;
-    // eslint-disable-next-line no-use-before-define
     previousScreen?: ParamListRoute<RootStackParamList>;
   };
   // From PhotoSharing
