@@ -170,8 +170,10 @@ describe( "Match → Edit → species page", ( ) => {
 } );
 
 describe( "Match → Edit → back to Match", ( ) => {
-  let geocodeSpy;
-  afterEach( ( ) => geocodeSpy?.mockRestore( ) );
+  // geocodePosition is already a jest.fn (see __mocks__), so mockRestore
+  // would wipe its implementation. Put the original back instead
+  const defaultGeocode = Geocoder.geocodePosition.getMockImplementation( );
+  afterEach( ( ) => Geocoder.geocodePosition.mockImplementation( defaultGeocode ) );
 
   // SUSPECTED BUG: going back from an ObsEdit opened on Match restores Match's
   // snapshot, and warns first whenever `unsavedChanges` is set
@@ -220,7 +222,7 @@ describe( "Match → Edit → back to Match", ( ) => {
   // warns about changes, and discarding drops the place name.
   it( "J-03 [bug] Edit on an observation without a place name, then back: warns about "
     + "changes the person didn't make", async ( ) => {
-    geocodeSpy = jest.spyOn( Geocoder, "geocodePosition" ).mockImplementation(
+    Geocoder.geocodePosition.mockImplementation(
       ( ) => Promise.resolve( [{ locality: "Ames", adminArea: "IA", countryCode: "US" }] ),
     );
     const observation = makeNewObservation( {
