@@ -35,42 +35,8 @@ export interface UseSuggestionsOfflineSuggestion {
 export type UseSuggestionsSuggestion =
     UseSuggestionsOnlineSuggestion | UseSuggestionsOfflineSuggestion;
 
-export interface UseSuggestionsResult {
-  suggestions: {
-    otherSuggestions: UseSuggestionsSuggestion[];
-    topSuggestion: UseSuggestionsSuggestion | undefined;
-    topSuggestionType: TopSuggestionType;
-  };
-  usingOfflineSuggestions: boolean;
-  urlWillCrashOffline: boolean;
-  refetchSuggestions: () => void;
-  onlineSuggestionsUpdatedAt: number;
-  onlineSuggestionsError: Error | null;
-  onlineSuggestions?: {
-    results: UseSuggestionsOnlineSuggestion[];
-    commonAncestor?: UseSuggestionsOnlineSuggestion;
-  };
-  timedOut: boolean;
-  resetTimeout: ( options?: { isRetry?: boolean } ) => void;
-}
-
-type MaybeLatLng = { lat: number; lng: number } | { lat: undefined; lng: undefined };
-
 export interface ScoreImageFile {
   uri: string;
   name: string;
   type: string;
-}
-
-export type ScoreImageParams = MaybeLatLng & {
-  image: ScoreImageFile;
-}
-
-export interface UseSuggestionsOptions {
-  shouldFetchOnlineSuggestions: boolean;
-  onFetchError: ( options: { isOnline: boolean } ) => void;
-  onFetched: ( options: { isOnline: boolean } ) => void;
-  scoreImageParams?: ScoreImageParams;
-  queryKey: string[];
-  onlineSuggestionsAttempted: boolean;
 }
