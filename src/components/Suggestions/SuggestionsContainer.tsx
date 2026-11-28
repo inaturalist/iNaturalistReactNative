@@ -17,7 +17,7 @@ import {
   useLocationPermission,
 } from "sharedHooks";
 import useFeatureFlag from "sharedHooks/useFeatureFlag";
-import useSuggestionsV2 from "sharedHooks/useSuggestions/useSuggestionsV2";
+import useSuggestions from "sharedHooks/useSuggestions/useSuggestions";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import useStore from "stores/useStore";
 
@@ -88,7 +88,7 @@ const SuggestionsContainer = ( ) => {
     usingOfflineSuggestions,
     urlWillCrashOffline,
     retry,
-  } = useSuggestionsV2( {
+  } = useSuggestions( {
     photoUri: selectedPhotoUri,
     location: shouldUseEvidenceLocation
       ? evidenceLocation

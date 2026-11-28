@@ -12,7 +12,7 @@ import { useDebugMode, useTranslation } from "sharedHooks";
 import type {
   OnlineSuggestionsQueryResponse,
 } from "sharedHooks/useSuggestions/onlineSuggestions";
-import type { OfflineStatus, OnlineStatus } from "sharedHooks/useSuggestions/useSuggestionsV2";
+import type { OfflineStatus, OnlineStatus } from "sharedHooks/useSuggestions/useSuggestions";
 
 interface Props {
   debugData: {

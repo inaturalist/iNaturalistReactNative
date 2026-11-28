@@ -13,7 +13,7 @@ import {
   INITIAL_SCORE_IMAGE_TIMEOUT,
   RETRY_SCORE_IMAGE_TIMEOUT,
 } from "sharedHooks/useSuggestions/onlineSuggestions";
-import useSuggestionsV2 from "sharedHooks/useSuggestions/useSuggestionsV2";
+import useSuggestions from "sharedHooks/useSuggestions/useSuggestions";
 import factory from "tests/factory";
 import setupUniqueRealm from "tests/helpers/uniqueRealm";
 
@@ -101,7 +101,7 @@ const renderSuggestionsHook = ( initialProps, queryClient = new QueryClient( {
   );
   const renderedStatuses = [];
   const utils = renderHook( props => {
-    const hookResult = useSuggestionsV2( props );
+    const hookResult = useSuggestions( props );
     renderedStatuses.push( hookResult.onlineStatus );
     return hookResult;
   }, { initialProps, wrapper } );
@@ -119,7 +119,7 @@ beforeEach( ( ) => {
   predictImage.mockResolvedValue( { predictions: [offlinePrediction] } );
 } );
 
-describe( "useSuggestionsV2", ( ) => {
+describe( "useSuggestions", ( ) => {
   it( "reports loading from the very first render", async ( ) => {
     scoreImage.mockImplementation( neverResolves );
     const { result, renderedStatuses } = renderSuggestionsHook( { photoUri: localPhotoUri } );

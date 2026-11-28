@@ -26,7 +26,7 @@ import {
 import useDebugMode from "sharedHooks/useDebugMode";
 import useFeatureFlag from "sharedHooks/useFeatureFlag";
 import useObservationLocation from "sharedHooks/useObservationLocation";
-import useSuggestionsV2 from "sharedHooks/useSuggestions/useSuggestionsV2";
+import useSuggestions from "sharedHooks/useSuggestions/useSuggestions";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import { FIREBASE_TRACE_ATTRIBUTES, FIREBASE_TRACES } from "stores/createFirebaseTraceSlice";
 import useStore from "stores/useStore";
@@ -104,7 +104,7 @@ const MatchContainer = ( ) => {
     onlineError,
     offlineError,
     usingOfflineSuggestions,
-  } = useSuggestionsV2( {
+  } = useSuggestions( {
     photoUri: photoToIdentify,
     location: suggestionLocation,
     enabled: permissionsKnown,

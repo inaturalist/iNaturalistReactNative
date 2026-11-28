@@ -32,7 +32,7 @@ import type { OfflineSuggestionsResponse } from "./predictOffline";
 import { predictOffline } from "./predictOffline";
 import { startOfflineExperimentInBackground } from "./suggestionComparisonExperiment";
 
-const logger = log.extend( "useSuggestionsV2" );
+const logger = log.extend( "useSuggestions" );
 
 const { useRealm } = RealmContext;
 
@@ -54,7 +54,7 @@ interface Coordinates {
   longitude: number;
 }
 
-export interface UseSuggestionsV2Options {
+export interface UseSuggestionsOptions {
   photoUri?: string | null;
   // each new coordinate pair starts a new request, so hold it steady while a
   // GPS fix is still settling
@@ -124,7 +124,7 @@ const saveTaxaToRealm = ( realm: Realm, response: OnlineSuggestionsQueryResponse
         const remoteTaxon = Taxon.mapApiToRealm( apiTaxon, realm );
         realm.create( "Taxon", Taxon.forUpdate( remoteTaxon ), UpdateMode.Modified );
       } );
-    }, "saving remote taxon from useSuggestionsV2" );
+    }, "saving remote taxon from useSuggestions" );
   } catch ( saveError ) {
     logger.error( "Failed to save suggested taxa", saveError );
   }
@@ -198,13 +198,13 @@ const attemptReducer = ( state: Attempt, action: AttemptAction ): Attempt => {
   }
 };
 
-const useSuggestionsV2 = ( {
+const useSuggestions = ( {
   photoUri,
   location,
   enabled = true,
   observationUuid,
   onlineTimeoutMs,
-}: UseSuggestionsV2Options ) => {
+}: UseSuggestionsOptions ) => {
   const realm = useRealm( );
   const queryClient = useQueryClient( );
   const currentUser = useCurrentUser( );
@@ -388,4 +388,4 @@ const useSuggestionsV2 = ( {
   };
 };
 
-export default useSuggestionsV2;
+export default useSuggestions;
