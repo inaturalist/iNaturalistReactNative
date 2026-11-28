@@ -9,8 +9,9 @@ import React from "react";
 import { Text } from "react-native";
 
 interface Props {
-  onPressClose: () => void;
-  updateIdentification: ( identification: { current: boolean } ) => void;
+  onPressClose: ( ) => void;
+  updateIdentification: ( identification: { current: false } ) => void;
+  // Only passed through, so for this component typing doesn't matter, still TODO though
   taxon: object;
 }
 
