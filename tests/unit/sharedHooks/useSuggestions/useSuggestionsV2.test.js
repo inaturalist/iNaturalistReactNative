@@ -12,7 +12,7 @@ import useCurrentUser from "sharedHooks/useCurrentUser";
 import {
   INITIAL_SCORE_IMAGE_TIMEOUT,
   RETRY_SCORE_IMAGE_TIMEOUT,
-} from "sharedHooks/useSuggestions/useOnlineSuggestions";
+} from "sharedHooks/useSuggestions/onlineSuggestions";
 import useSuggestionsV2 from "sharedHooks/useSuggestions/useSuggestionsV2";
 import factory from "tests/factory";
 import setupUniqueRealm from "tests/helpers/uniqueRealm";

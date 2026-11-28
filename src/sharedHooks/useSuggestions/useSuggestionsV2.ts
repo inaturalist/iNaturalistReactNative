@@ -19,18 +19,18 @@ import safeRealmWrite from "sharedHelpers/safeRealmWrite";
 import useCurrentUser from "sharedHooks/useCurrentUser";
 
 import filterSuggestions from "./filterSuggestions";
-import { startOfflineExperimentInBackground } from "./suggestionComparisonExperiment";
-import type { OfflineSuggestionsResponse } from "./useOfflineSuggestions";
-import { predictOffline } from "./useOfflineSuggestions";
 import type {
   OnlineSuggestionsApiResponse,
   OnlineSuggestionsQueryResponse,
-} from "./useOnlineSuggestions";
+} from "./onlineSuggestions";
 import {
   INITIAL_SCORE_IMAGE_TIMEOUT,
   RETRY_SCORE_IMAGE_TIMEOUT,
   shimApiResponseForCommonAncestor,
-} from "./useOnlineSuggestions";
+} from "./onlineSuggestions";
+import type { OfflineSuggestionsResponse } from "./predictOffline";
+import { predictOffline } from "./predictOffline";
+import { startOfflineExperimentInBackground } from "./suggestionComparisonExperiment";
 
 const logger = log.extend( "useSuggestionsV2" );
 

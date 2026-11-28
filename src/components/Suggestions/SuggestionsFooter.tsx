@@ -11,7 +11,7 @@ import React from "react";
 import { useDebugMode, useTranslation } from "sharedHooks";
 import type {
   OnlineSuggestionsQueryResponse,
-} from "sharedHooks/useSuggestions/useOnlineSuggestions";
+} from "sharedHooks/useSuggestions/onlineSuggestions";
 import type { OfflineStatus, OnlineStatus } from "sharedHooks/useSuggestions/useSuggestionsV2";
 
 interface Props {

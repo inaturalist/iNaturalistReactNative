@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react-native";
 import React from "react";
-import useOnlineSuggestions, {
+import {
   INITIAL_SCORE_IMAGE_TIMEOUT,
   RETRY_SCORE_IMAGE_TIMEOUT,
-} from "sharedHooks/useSuggestions/useOnlineSuggestions";
+} from "sharedHooks/useSuggestions/onlineSuggestions";
+import useOnlineSuggestions from "sharedHooks/useSuggestions/useOnlineSuggestions";
 
 // Simulate a score_image request that never finishes, i.e. a slow connection
 jest.mock( "sharedHooks/useAuthenticatedQuery", ( ) => ( {
