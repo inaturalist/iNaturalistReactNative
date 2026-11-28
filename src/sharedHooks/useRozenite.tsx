@@ -83,6 +83,10 @@ const useRozenite = ( { storageAdapters }: RozeniteOptions ) => {
     resolvedValue: photoEditingEnabled,
     setOverride: setPhotoEditingEnabled,
   } = useFeatureFlagForDebug( FeatureFlag.PhotoEditingEnabled );
+  const {
+    resolvedValue: matchV2Enabled,
+    setOverride: setMatchV2Enabled,
+  } = useFeatureFlagForDebug( FeatureFlag.MatchV2Enabled );
 
   const sections = useMemo(
     () => [
@@ -175,6 +179,15 @@ const useRozenite = ( { storageAdapters }: RozeniteOptions ) => {
               setPhotoEditingEnabled( !photoEditingEnabled );
             },
           },
+          {
+            id: "match-v2",
+            type: "toggle",
+            title: "Match V2",
+            value: matchV2Enabled,
+            onUpdate: () => {
+              setMatchV2Enabled( !matchV2Enabled );
+            },
+          },
         ],
       } ),
     ],
@@ -189,6 +202,8 @@ const useRozenite = ( { storageAdapters }: RozeniteOptions ) => {
       setMyObservationsSmallGridViewEnabled,
       photoEditingEnabled,
       setPhotoEditingEnabled,
+      matchV2Enabled,
+      setMatchV2Enabled,
     ],
   );
 
