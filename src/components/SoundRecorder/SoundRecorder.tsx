@@ -68,6 +68,7 @@ const SoundRecorder = ( ) => {
   audioRecorderPlayer.setSubscriptionDuration( 0.09 ); // optional. Default is 0.1
 
   const addSound = async ( ) => {
+    // Type guard; unreachable in practice since confirm is hidden until a sound is recorded
     if ( !uri ) return;
     if ( !params.addEvidence ) {
       // New observation with sound
