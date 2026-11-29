@@ -8,8 +8,7 @@ import type { StateCreator } from "zustand";
 //    so will be reset to their defaults on app start.
 // 2. the value returned by the API's `/v2/feature_flags`, which is driven by Flipper on the web
 //    (/admin/feature_flags/flipper). Fetched on app start and when the signed-in user changes
-// 3. `flagsEnabledForAdminsInTestFlight`, for admins on iOS TestFlight builds
-// 4. the hard-coded entry in `hardcodedFeatureFlagDefaults`. Used whenever the API didn't
+// 3. the hard-coded entry in `hardcodedFeatureFlagDefaults`. Used whenever the API didn't
 //    return the flag: offline, request failed, or the flag doesn't exist in Flipper
 
 // To add a new feature flag, add entries below, following the example of `MyFeatureFlagEnabled`.
@@ -31,10 +30,6 @@ export enum FeatureFlag {
   OnboardingV2Enabled = "onboarding_v2",
   PhotoEditingEnabled = "photo_editing",
 }
-
-export const flagsEnabledForAdminsInTestFlight: FeatureFlag[] = [
-  FeatureFlag.MyObservationsSmallGridViewEnabled,
-];
 
 export const hardcodedFeatureFlagDefaults: Record<FeatureFlag, boolean> = {
   // [FeatureFlag.MyFeatureFlagEnabled]: false,
