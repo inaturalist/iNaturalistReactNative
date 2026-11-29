@@ -443,6 +443,24 @@ describe( "useSuggestions", ( ) => {
     expect( ImageResizer.createResizedImage ).toHaveBeenCalledTimes( 2 );
   } );
 
+  it( "keeps the resized photo past react-query's default gcTime", async ( ) => {
+    jest.useFakeTimers( );
+    try {
+      const { result } = renderSuggestionsHook(
+        { photoUri: localPhotoUri },
+        new QueryClient( { defaultOptions: { queries: { retry: false } } } ),
+      );
+      await waitFor( ( ) => expect( result.current.onlineStatus ).toBe( "fetched" ) );
+      await act( async ( ) => { await jest.advanceTimersByTimeAsync( 10 * 60 * 1000 ); } );
+      act( ( ) => result.current.retry( ) );
+      await waitFor( ( ) => expect( scoreImage ).toHaveBeenCalledTimes( 2 ) );
+      await waitFor( ( ) => expect( result.current.onlineStatus ).toBe( "fetched" ) );
+      expect( ImageResizer.createResizedImage ).toHaveBeenCalledTimes( 1 );
+    } finally {
+      jest.useRealTimers( );
+    }
+  } );
+
   describe( "online timeout", ( ) => {
     beforeEach( ( ) => jest.useFakeTimers( ) );
     afterEach( ( ) => jest.useRealTimers( ) );

@@ -78,13 +78,17 @@ const willCrashOffline = ( photoUri: string, isConnected: boolean | null ) => (
 // an API response into unhandled rejections, so these skip it
 const PHOTO_RESIZE_ERROR = "PhotoResizeError";
 
-// Resized once per photo; reloads and location changes reuse the file
+// Resized once per photo per app session; reloads, location changes and later
+// visits reuse the file
 const resizePhoto = async ( photoUri: string, queryClient: QueryClient ) => {
   const queryKey = ["resizedPhotoForScoreImage", photoUri];
   const resize = ( ) => queryClient.fetchQuery( {
     queryKey,
     queryFn: async ( ) => ( await flattenUploadParams( photoUri ) ).image,
     staleTime: Infinity,
+    // The cached value only points at the file, which lives until startup
+    // cleanup or sign-out, so keep the pointer as long
+    gcTime: Infinity,
     retry: false,
     // resizing is local, so it shouldn't wait for react-query to think the
     // device is online
