@@ -20,12 +20,28 @@ import React, {
   useState,
 } from "react";
 import { StatusBar } from "react-native";
-import AudioRecorderPlayer from "react-native-audio-recorder-player";
+import type { AudioSet } from "react-native-audio-recorder-player";
+import AudioRecorderPlayer, {
+  AudioEncoderAndroidType,
+  AudioSourceAndroidType,
+  OutputFormatAndroidType,
+} from "react-native-audio-recorder-player";
 import Observation from "realmModels/Observation";
 import ObservationSound from "realmModels/ObservationSound";
 import useTranslation from "sharedHooks/useTranslation";
 import useStore from "stores/useStore";
 import colors from "styles/tailwindColors";
+
+// Without these, Android falls back to MediaRecorder's defaults (8 kHz, ~12 kbps),
+// which cut off most bird song. iOS already defaults to 44.1 kHz.
+const AUDIO_SET: AudioSet = {
+  AudioSourceAndroid: AudioSourceAndroidType.MIC,
+  AudioEncoderAndroid: AudioEncoderAndroidType.AAC,
+  OutputFormatAndroid: OutputFormatAndroidType.MPEG_4,
+  AudioSamplingRateAndroid: 44100,
+  AudioEncodingBitRateAndroid: 192000,
+  AudioChannelsAndroid: 1,
+};
 
 const INITIAL_SOUND = {
   // recording
@@ -97,7 +113,7 @@ const SoundRecorder = ( ) => {
   const startRecording = useCallback( async () => {
     const cachedFile = await audioRecorderPlayer.startRecorder(
       undefined,
-      undefined,
+      AUDIO_SET,
       true,
     );
     setStatus( RECORDING );
