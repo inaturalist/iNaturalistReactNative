@@ -6,9 +6,7 @@ import {
 import Suggestions from "components/Suggestions/Suggestions";
 import i18next from "i18next";
 import React from "react";
-import {
-  internalUseSuggestionsInitialSuggestions as initialSuggestions,
-} from "sharedHooks/useSuggestions/filterSuggestions";
+import filterSuggestions from "sharedHooks/useSuggestions/filterSuggestions";
 import useStore from "stores/useStore";
 import factory from "tests/factory";
 import { renderComponent } from "tests/helpers/render";
@@ -17,6 +15,7 @@ const mockCreateId = jest.fn( );
 const mockOnTaxonChosen = jest.fn( );
 
 const initialStoreState = useStore.getState( );
+const initialSuggestions = filterSuggestions( [] );
 
 const mockTaxon = factory( "RemoteTaxon", {
   rank_level: 20,

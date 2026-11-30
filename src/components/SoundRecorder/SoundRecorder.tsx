@@ -1,5 +1,3 @@
-// @flow
-
 import { useNavigation, useRoute } from "@react-navigation/native";
 import MediaViewerModal from "components/MediaViewer/MediaViewerModal";
 import {
@@ -14,20 +12,36 @@ import {
 } from "components/SharedComponents";
 import { TopAndBottomInsetViewWrapper } from "components/SharedComponents/ViewWrapper";
 import { View } from "components/styledComponents";
-import type { Node } from "react";
+import type { NoBottomTabStackScreenProps } from "navigation/types";
 import React, {
   useCallback,
   useMemo,
   useRef,
   useState,
 } from "react";
-import { StatusBar } from "react-native";
-import AudioRecorderPlayer from "react-native-audio-recorder-player";
+import { Platform, StatusBar } from "react-native";
+import type { AudioSet } from "react-native-audio-recorder-player";
+import AudioRecorderPlayer, {
+  AudioEncoderAndroidType,
+  AudioSourceAndroidType,
+  OutputFormatAndroidType,
+} from "react-native-audio-recorder-player";
 import Observation from "realmModels/Observation";
 import ObservationSound from "realmModels/ObservationSound";
 import useTranslation from "sharedHooks/useTranslation";
 import useStore from "stores/useStore";
 import colors from "styles/tailwindColors";
+
+// Without these, Android falls back to MediaRecorder's defaults (8 kHz, ~12 kbps),
+// which cut off most bird song. iOS already defaults to 44.1 kHz.
+const ANDROID_AUDIO_SET: AudioSet = {
+  AudioSourceAndroid: AudioSourceAndroidType.MIC,
+  AudioEncoderAndroid: AudioEncoderAndroidType.AAC,
+  OutputFormatAndroid: OutputFormatAndroidType.MPEG_4,
+  AudioSamplingRateAndroid: 44100,
+  AudioEncodingBitRateAndroid: 192000,
+  AudioChannelsAndroid: 1,
+};
 
 const INITIAL_SOUND = {
   // recording
@@ -39,49 +53,48 @@ const NOT_STARTED = "notStarted";
 const RECORDING = "recording";
 const STOPPED = "stopped";
 
+type RecorderStatus = typeof NOT_STARTED | typeof RECORDING | typeof STOPPED;
+
+// [position in ms, metering in dB]
+type MeteringSample = [number, number | undefined];
+
 export const MAX_SOUNDS_ALLOWED = 20;
 
-const SoundRecorder = (): Node => {
+const SoundRecorder = ( ) => {
   const audioRecorderPlayerRef = useRef( new AudioRecorderPlayer( ) );
   const audioRecorderPlayer = audioRecorderPlayerRef.current;
   const [mediaViewerVisible, setMediaViewerVisible] = useState( false );
   const setObservations = useStore( state => state.setObservations );
-  const navigation = useNavigation( );
-  const { params } = useRoute();
+  const navigation = useNavigation<NoBottomTabStackScreenProps<"SoundRecorder">["navigation"]>( );
+  const { params } = useRoute<NoBottomTabStackScreenProps<"SoundRecorder">["route"]>( );
   const { t } = useTranslation();
   const [sound, setSound] = useState( INITIAL_SOUND );
-  const [uri, setUri] = useState( null );
+  const [uri, setUri] = useState<string | null>( null );
   const [helpShown, setHelpShown] = useState( false );
   const [exitWarningShown, setExitWarningShown] = useState( false );
   const [resetWarningShown, setResetWarningShown] = useState( false );
-  const meteringHistory = useRef( [] );
+  const meteringHistory = useRef<MeteringSample[]>( [] );
   const currentObservation = useStore( state => state.currentObservation );
   const observations = useStore( state => state.observations );
   const currentObservationIndex = useStore( state => state.currentObservationIndex );
   const updateObservations = useStore( state => state.updateObservations );
 
-  const [
-    status,
-    setStatus,
-  ]: [
-    "notStarted" | "recording" | "stopped",
-    Function
-  ] = useState( NOT_STARTED );
+  const [status, setStatus] = useState<RecorderStatus>( NOT_STARTED );
 
   audioRecorderPlayer.setSubscriptionDuration( 0.09 ); // optional. Default is 0.1
 
   const addSound = async ( ) => {
+    // Type guard; unreachable in practice since confirm is hidden until a sound is recorded
+    if ( !uri ) return;
     if ( !params.addEvidence ) {
       // New observation with sound
       const newObservation = await Observation.createObsWithSoundPath( uri );
       setObservations( [newObservation] );
     } else {
       // Add new sounds to existing observation
-      let updatedCurrentObservation = currentObservation;
-
       const obsSound = await ObservationSound.new( uri );
-      updatedCurrentObservation = Observation
-        .appendObsSounds( [obsSound], updatedCurrentObservation );
+      const updatedCurrentObservation = Observation
+        .appendObsSounds( [obsSound], currentObservation );
 
       const updatedObservations = [...observations];
       updatedObservations[currentObservationIndex] = updatedCurrentObservation;
@@ -99,8 +112,10 @@ const SoundRecorder = (): Node => {
 
   const startRecording = useCallback( async () => {
     const cachedFile = await audioRecorderPlayer.startRecorder(
-      null,
-      null,
+      undefined,
+      Platform.OS === "android"
+        ? ANDROID_AUDIO_SET
+        : undefined,
       true,
     );
     setStatus( RECORDING );
@@ -191,7 +206,7 @@ const SoundRecorder = (): Node => {
   };
 
   const sounds = uri
-    ? [{ file_url: uri }]
+    ? [{ file_url: uri, hidden: false }]
     : [];
 
   const helpText = useMemo( ( ) => {
@@ -204,6 +219,8 @@ const SoundRecorder = (): Node => {
     if ( params.addEvidence ) {
       navigation.navigate( "ObsEdit" );
     } else {
+      // TS2322: BottomTabParamList requires initialRouteName on tab params.
+      // Fix when that shared type is loosened (same error in LoginForm).
       navigation.navigate( "TabNavigator", {
         screen: "ObservationsTab",
         params: {
@@ -222,6 +239,7 @@ const SoundRecorder = (): Node => {
             <View className="w-full h-full flex-row items-center overflow-hidden justify-end">
               { meteringHistory.current?.map( item => {
                 const [position, metering] = item;
+                if ( metering === undefined ) return null;
                 return (
                   <View
                     key={`metering-${position}`}
@@ -277,7 +295,7 @@ const SoundRecorder = (): Node => {
             onBack();
           }
         }}
-        mediaCaptured={uri}
+        mediaCaptured={!!uri}
         confirmHidden={status === RECORDING}
         closeHidden={status === RECORDING}
       >
@@ -320,6 +338,7 @@ const SoundRecorder = (): Node => {
         confirm={onBack}
         onPressClose={( ) => setExitWarningShown( false )}
         buttonText={t( "DISCARD-RECORDING" )}
+        loading={false}
       />
       <WarningSheet
         hidden={!resetWarningShown}
@@ -331,6 +350,7 @@ const SoundRecorder = (): Node => {
         }}
         onPressClose={( ) => setResetWarningShown( false )}
         buttonText={t( "RESET-RECORDING" )}
+        loading={false}
       />
     </TopAndBottomInsetViewWrapper>
   );

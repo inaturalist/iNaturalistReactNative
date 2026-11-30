@@ -1,4 +1,3 @@
-// @flow
 import {
   BottomSheet,
   ButtonBar,
@@ -6,17 +5,17 @@ import {
 } from "components/SharedComponents";
 import { View } from "components/styledComponents";
 import { t } from "i18next";
-import type { Node } from "react";
 import React from "react";
 import { Text } from "react-native";
 
-type Props = {
-  onPressClose: Function,
-  updateIdentification: Function,
-  taxon: Object
+interface Props {
+  onPressClose: ( ) => void;
+  updateIdentification: ( identification: { current: false } ) => void;
+  // Only passed through, so for this component typing doesn't matter, still TODO though
+  taxon: object;
 }
 
-const showTaxon = taxon => {
+const showTaxon = ( taxon: object ) => {
   if ( !taxon ) {
     return <Text>{t( "Unknown-organism" )}</Text>;
   }
@@ -31,10 +30,11 @@ const WithdrawIDSheet = ( {
   onPressClose,
   updateIdentification,
   taxon,
-}: Props ): Node => {
+}: Props ) => {
   const buttons = [
     {
-      text: t( "CANCEL" ),
+      title: t( "CANCEL" ),
+      isPrimary: false,
       onPress: ( ) => {
         onPressClose();
       },
@@ -45,7 +45,8 @@ const WithdrawIDSheet = ( {
       level: "secondary",
     },
     {
-      text: t( "WITHDRAW-ID" ),
+      title: t( "WITHDRAW-ID" ),
+      isPrimary: true,
       onPress: ( ) => {
         updateIdentification( { current: false } );
         onPressClose();

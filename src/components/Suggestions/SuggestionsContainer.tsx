@@ -17,7 +17,7 @@ import {
   useLocationPermission,
 } from "sharedHooks";
 import useFeatureFlag from "sharedHooks/useFeatureFlag";
-import useSuggestionsV2 from "sharedHooks/useSuggestions/useSuggestionsV2";
+import useSuggestions from "sharedHooks/useSuggestions/useSuggestions";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import useStore from "stores/useStore";
 
@@ -25,17 +25,6 @@ import fetchCoarseUserLocation from "../../sharedHelpers/fetchCoarseUserLocation
 import useNavigateWithTaxonSelected from "./hooks/useNavigateWithTaxonSelected";
 import Suggestions from "./Suggestions";
 import TaxonSearchButton from "./TaxonSearchButton";
-
-// Still used by MatchContainer
-export enum FETCH_STATUSES {
-  FETCH_STATUS_LOADING = "loading",
-  FETCH_STATUS_ONLINE_FETCHED = "online-fetched",
-  FETCH_STATUS_ONLINE_ERROR = "online-error",
-  FETCH_STATUS_OFFLINE_FETCHED = "offline-fetched",
-  FETCH_STATUS_OFFLINE_ERROR = "offline-error",
-  FETCH_STATUS_OFFLINE_SKIPPED = "offline-skipped",
-  FETCH_STATUS_ONLINE_SKIPPED = "online-skipped"
-}
 
 const SuggestionsContainer = ( ) => {
   const navigation = useNavigation( );
@@ -99,7 +88,7 @@ const SuggestionsContainer = ( ) => {
     usingOfflineSuggestions,
     urlWillCrashOffline,
     retry,
-  } = useSuggestionsV2( {
+  } = useSuggestions( {
     photoUri: selectedPhotoUri,
     location: shouldUseEvidenceLocation
       ? evidenceLocation
