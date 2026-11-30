@@ -12,8 +12,8 @@ import useCurrentUser from "sharedHooks/useCurrentUser";
 import {
   INITIAL_SCORE_IMAGE_TIMEOUT,
   RETRY_SCORE_IMAGE_TIMEOUT,
-} from "sharedHooks/useSuggestions/useOnlineSuggestions";
-import useSuggestionsV2 from "sharedHooks/useSuggestions/useSuggestionsV2";
+} from "sharedHooks/useSuggestions/onlineSuggestions";
+import useSuggestions from "sharedHooks/useSuggestions/useSuggestions";
 import factory from "tests/factory";
 import setupUniqueRealm from "tests/helpers/uniqueRealm";
 
@@ -101,7 +101,7 @@ const renderSuggestionsHook = ( initialProps, queryClient = new QueryClient( {
   );
   const renderedStatuses = [];
   const utils = renderHook( props => {
-    const hookResult = useSuggestionsV2( props );
+    const hookResult = useSuggestions( props );
     renderedStatuses.push( hookResult.onlineStatus );
     return hookResult;
   }, { initialProps, wrapper } );
@@ -119,7 +119,7 @@ beforeEach( ( ) => {
   predictImage.mockResolvedValue( { predictions: [offlinePrediction] } );
 } );
 
-describe( "useSuggestionsV2", ( ) => {
+describe( "useSuggestions", ( ) => {
   it( "reports loading from the very first render", async ( ) => {
     scoreImage.mockImplementation( neverResolves );
     const { result, renderedStatuses } = renderSuggestionsHook( { photoUri: localPhotoUri } );
@@ -441,6 +441,24 @@ describe( "useSuggestionsV2", ( ) => {
     await waitFor( ( ) => expect( scoreImage ).toHaveBeenCalledTimes( 2 ) );
     await waitFor( ( ) => expect( result.current.onlineStatus ).toBe( "fetched" ) );
     expect( ImageResizer.createResizedImage ).toHaveBeenCalledTimes( 2 );
+  } );
+
+  it( "keeps the resized photo past react-query's default gcTime", async ( ) => {
+    jest.useFakeTimers( );
+    try {
+      const { result } = renderSuggestionsHook(
+        { photoUri: localPhotoUri },
+        new QueryClient( { defaultOptions: { queries: { retry: false } } } ),
+      );
+      await waitFor( ( ) => expect( result.current.onlineStatus ).toBe( "fetched" ) );
+      await act( async ( ) => { await jest.advanceTimersByTimeAsync( 10 * 60 * 1000 ); } );
+      act( ( ) => result.current.retry( ) );
+      await waitFor( ( ) => expect( scoreImage ).toHaveBeenCalledTimes( 2 ) );
+      await waitFor( ( ) => expect( result.current.onlineStatus ).toBe( "fetched" ) );
+      expect( ImageResizer.createResizedImage ).toHaveBeenCalledTimes( 1 );
+    } finally {
+      jest.useRealTimers( );
+    }
   } );
 
   describe( "online timeout", ( ) => {
