@@ -258,8 +258,9 @@ const useSuggestions = ( {
       } )
       : skipToken,
     enabled: !!inputs && isConnected !== false && !attempt.gaveUp,
-    // This hook decides when the device is offline. React-query's own idea of
-    // it comes from NetInfo too, but treats "not known yet" as offline and
+    // useSuggestions handles being offline itself: `enabled` above, and the
+    // effect below that gives up when the connection drops. React-query's own
+    // check also reads NetInfo, but treats "not known yet" as offline and
     // would hold the request without starting the timeout
     networkMode: "always",
     staleTime: Infinity,
