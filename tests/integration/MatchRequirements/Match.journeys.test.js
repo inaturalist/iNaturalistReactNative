@@ -15,7 +15,7 @@ import Geocoder from "react-native-geocoder-reborn";
 import useStore from "stores/useStore";
 import setupUniqueRealm from "tests/helpers/uniqueRealm";
 
-import { renderMatch } from "./matchHarness";
+import { describeEachImplementation, renderMatch } from "./matchHarness";
 import {
   ICONIC_TAXA,
   makeNewObservation,
@@ -127,162 +127,164 @@ const showMatchWith = async ( observation, results, screens ) => {
 
 const DISCARD_CHANGES_WARNING = "By exiting, changes to your observation will not be saved.";
 
-describe( "Match → Edit → species page", ( ) => {
-  // SUSPECTED BUG: TaxonDetails decides it was opened from Match by looking
-  // for "Match" anywhere in the stack (fromMatch, TaxonDetails.tsx:129), not
-  // at the screen right below it. ObsEdit opened from Match keeps Match in the
-  // stack, so a species page opened from ObsEdit's Identify list also gets
-  // Match's Save and Discard buttons (TaxonDetails.tsx:450) next to SELECT
-  // THIS TAXON. Discard there leaves the flow without saving
-  // (useExitObservationFlow) and without the warning ObsEdit would give, so
-  // the new observation is gone.
-  it( "J-01 [bug] Edit, Identify, species info: Discard throws away the new observation "
-    + "with no warning", async ( ) => {
-    const observation = observationWithLocation( );
-    const { impl, currentRoute, stack } = await showMatchWith(
-      observation,
-      CONFIDENT_RESULTS,
-      { ObsEdit, Suggestions: SuggestionsContainer, TaxonDetails },
-    );
-    await impl.pressEdit( actor );
-    await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "ObsEdit" ) );
-    await actor.press( await screen.findByTestId( "ObsEdit.IDWithAI" ) );
-    await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "Suggestions" ) );
-    await waitFor( ( ) => expect( world.onlineCalls( ) ).toHaveLength( 2 ) );
-    await world.respondOnline( CONFIDENT_RESULTS, { call: 1 } );
-    await screen.findByTestId( `SuggestionsList.taxa.${TAXA.cupPlant.id}` );
-    // The top suggestion's info button
-    await actor.press( screen.getAllByLabelText( "More info" )[0] );
-    await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "TaxonDetails" ) );
-    expect( currentRoute( ).params ).toMatchObject( { id: TAXA.cupPlant.id } );
-    expect( stack( ) ).toEqual( ["Camera", "Match", "ObsEdit", "Suggestions", "TaxonDetails"] );
+describeEachImplementation( scenario => {
+  describe( "Match → Edit → species page", ( ) => {
+    // SUSPECTED BUG: TaxonDetails decides it was opened from Match by looking
+    // for "Match" anywhere in the stack (fromMatch, TaxonDetails.tsx:129), not
+    // at the screen right below it. ObsEdit opened from Match keeps Match in the
+    // stack, so a species page opened from ObsEdit's Identify list also gets
+    // Match's Save and Discard buttons (TaxonDetails.tsx:450) next to SELECT
+    // THIS TAXON. Discard there leaves the flow without saving
+    // (useExitObservationFlow) and without the warning ObsEdit would give, so
+    // the new observation is gone.
+    scenario( "J-01 [bug] Edit, Identify, species info: Discard throws away the new observation "
+      + "with no warning", async ( ) => {
+      const observation = observationWithLocation( );
+      const { impl, currentRoute, stack } = await showMatchWith(
+        observation,
+        CONFIDENT_RESULTS,
+        { ObsEdit, Suggestions: SuggestionsContainer, TaxonDetails },
+      );
+      await impl.pressEdit( actor );
+      await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "ObsEdit" ) );
+      await actor.press( await screen.findByTestId( "ObsEdit.IDWithAI" ) );
+      await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "Suggestions" ) );
+      await waitFor( ( ) => expect( world.onlineCalls( ) ).toHaveLength( 2 ) );
+      await world.respondOnline( CONFIDENT_RESULTS, { call: 1 } );
+      await screen.findByTestId( `SuggestionsList.taxa.${TAXA.cupPlant.id}` );
+      // The top suggestion's info button
+      await actor.press( screen.getAllByLabelText( "More info" )[0] );
+      await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "TaxonDetails" ) );
+      expect( currentRoute( ).params ).toMatchObject( { id: TAXA.cupPlant.id } );
+      expect( stack( ) ).toEqual( ["Camera", "Match", "ObsEdit", "Suggestions", "TaxonDetails"] );
 
-    // The page offers the way out this journey expects...
-    expect( await screen.findByTestId( "TaxonDetails.SelectButton" ) ).toBeVisible( );
-    // ...and Match's, which only make sense when Match is the screen below
-    expect( screen.getByTestId( "MatchScreen.saveButton" ) ).toBeVisible( );
-    expect( screen.getByTestId( "MatchScreen.discardButton" ) ).toBeVisible( );
+      // The page offers the way out this journey expects...
+      expect( await screen.findByTestId( "TaxonDetails.SelectButton" ) ).toBeVisible( );
+      // ...and Match's, which only make sense when Match is the screen below
+      expect( screen.getByTestId( "MatchScreen.saveButton" ) ).toBeVisible( );
+      expect( screen.getByTestId( "MatchScreen.discardButton" ) ).toBeVisible( );
 
-    await actor.press( screen.getByTestId( "MatchScreen.discardButton" ) );
-    await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "TabNavigator" ) );
-    expect( savedObservation( observation.uuid ) ).toBeNull( );
+      await actor.press( screen.getByTestId( "MatchScreen.discardButton" ) );
+      await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "TabNavigator" ) );
+      expect( savedObservation( observation.uuid ) ).toBeNull( );
+    } );
   } );
-} );
 
-describe( "Match → Edit → back to Match", ( ) => {
-  // geocodePosition is already a jest.fn (see __mocks__), so mockRestore
-  // would wipe its implementation. Put the original back instead
-  const defaultGeocode = Geocoder.geocodePosition.getMockImplementation( );
-  afterEach( ( ) => Geocoder.geocodePosition.mockImplementation( defaultGeocode ) );
+  describe( "Match → Edit → back to Match", ( ) => {
+    // geocodePosition is already a jest.fn (see __mocks__), so mockRestore
+    // would wipe its implementation. Put the original back instead
+    const defaultGeocode = Geocoder.geocodePosition.getMockImplementation( );
+    afterEach( ( ) => Geocoder.geocodePosition.mockImplementation( defaultGeocode ) );
 
-  // SUSPECTED BUG: going back from an ObsEdit opened on Match restores Match's
-  // snapshot, and warns first whenever `unsavedChanges` is set
-  // (ObsEditHeader.js:104-106). ObsEdit's own location watch writes the GPS
-  // fix with updateObservationKeys (ObsEdit.js:76-80), which always sets
-  // `unsavedChanges`. So if GPS hasn't settled before the person taps the
-  // pencil, backing out warns about changes they never made, and the only way
-  // back to Match throws the location away. Match then starts GPS again.
-  it( "J-02 [bug] Edit before GPS settles, then back: warns about changes the person "
-    + "didn't make and drops the location", async ( ) => {
-    const observation = makeNewObservation( );
-    const { impl, currentRoute } = await showMatchWith(
-      observation,
-      CONFIDENT_RESULTS,
-      { ObsEdit },
-    );
-    expect( world.gps.watching ).toBe( 1 );
-    await impl.pressEdit( actor );
-    await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "ObsEdit" ) );
-    // ObsEdit starts its own GPS watch and gets the fix Match was waiting for
-    await waitFor( ( ) => expect( world.gps.watching ).toBe( 2 ) );
-    await world.deliverGpsFix( { latitude: 10, longitude: 20 } );
-    await world.advance( 1_000 );
-    expect( useStore.getState( ).currentObservation ).toMatchObject( {
-      latitude: 10, longitude: 20,
+    // SUSPECTED BUG: going back from an ObsEdit opened on Match restores Match's
+    // snapshot, and warns first whenever `unsavedChanges` is set
+    // (ObsEditHeader.js:104-106). ObsEdit's own location watch writes the GPS
+    // fix with updateObservationKeys (ObsEdit.js:76-80), which always sets
+    // `unsavedChanges`. So if GPS hasn't settled before the person taps the
+    // pencil, backing out warns about changes they never made, and the only way
+    // back to Match throws the location away. Match then starts GPS again.
+    scenario( "J-02 [bug] Edit before GPS settles, then back: warns about changes the person "
+      + "didn't make and drops the location", async ( ) => {
+      const observation = makeNewObservation( );
+      const { impl, currentRoute } = await showMatchWith(
+        observation,
+        CONFIDENT_RESULTS,
+        { ObsEdit },
+      );
+      expect( world.gps.watching ).toBe( 1 );
+      await impl.pressEdit( actor );
+      await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "ObsEdit" ) );
+      // ObsEdit starts its own GPS watch and gets the fix Match was waiting for
+      await waitFor( ( ) => expect( world.gps.watching ).toBe( 2 ) );
+      await world.deliverGpsFix( { latitude: 10, longitude: 20 } );
+      await world.advance( 1_000 );
+      expect( useStore.getState( ).currentObservation ).toMatchObject( {
+        latitude: 10, longitude: 20,
+      } );
+
+      // The person changed nothing and goes back
+      await actor.press( screen.getByTestId( "ObsEdit.BackButton" ) );
+      await world.advance( 500 );
+      expect( currentRoute( ).name ).toBe( "ObsEdit" );
+      expect( screen.getByText( DISCARD_CHANGES_WARNING ) ).toBeVisible( );
+      await actor.press( screen.getAllByText( "DISCARD CHANGES" ).at( -1 ) );
+      await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "Match" ) );
+      expect( useStore.getState( ).currentObservation.latitude ).toBeUndefined( );
+      expect( impl.read( ALL_TAXA ) ).toMatchObject( { map: false, addLocationButton: true } );
+      // and Match has to look for the location all over again
+      expect( world.gps.watching ).toBe( 3 );
     } );
 
-    // The person changed nothing and goes back
-    await actor.press( screen.getByTestId( "ObsEdit.BackButton" ) );
-    await world.advance( 500 );
-    expect( currentRoute( ).name ).toBe( "ObsEdit" );
-    expect( screen.getByText( DISCARD_CHANGES_WARNING ) ).toBeVisible( );
-    await actor.press( screen.getAllByText( "DISCARD CHANGES" ).at( -1 ) );
-    await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "Match" ) );
-    expect( useStore.getState( ).currentObservation.latitude ).toBeUndefined( );
-    expect( impl.read( ALL_TAXA ) ).toMatchObject( { map: false, addLocationButton: true } );
-    // and Match has to look for the location all over again
-    expect( world.gps.watching ).toBe( 3 );
-  } );
+    // SUSPECTED BUG: same cause as J-02, different trigger. ObsEdit fills in a
+    // missing place name on arrival (EvidenceSectionContainer.js:136-166), and
+    // that write also sets `unsavedChanges`. A Match observation can easily have
+    // coordinates but no place name (the camera's lookup timed out, or Match's
+    // own lookup lags, see R-LOC-12), so just opening ObsEdit and backing out
+    // warns about changes, and discarding drops the place name.
+    scenario( "J-03 [bug] Edit on an observation without a place name, then back: warns about "
+      + "changes the person didn't make", async ( ) => {
+      Geocoder.geocodePosition.mockImplementation(
+        ( ) => Promise.resolve( [{ locality: "Ames", adminArea: "IA", countryCode: "US" }] ),
+      );
+      const observation = makeNewObservation( {
+        latitude: 41.5, longitude: -93.6, positional_accuracy: 5,
+      } );
+      const { impl, currentRoute } = await showMatchWith(
+        observation,
+        CONFIDENT_RESULTS,
+        { ObsEdit },
+      );
+      await impl.pressEdit( actor );
+      await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "ObsEdit" ) );
+      await world.advance( 1_000 );
+      expect( useStore.getState( ).currentObservation.place_guess ).toBe( "Ames, IA, US" );
 
-  // SUSPECTED BUG: same cause as J-02, different trigger. ObsEdit fills in a
-  // missing place name on arrival (EvidenceSectionContainer.js:136-166), and
-  // that write also sets `unsavedChanges`. A Match observation can easily have
-  // coordinates but no place name (the camera's lookup timed out, or Match's
-  // own lookup lags, see R-LOC-12), so just opening ObsEdit and backing out
-  // warns about changes, and discarding drops the place name.
-  it( "J-03 [bug] Edit on an observation without a place name, then back: warns about "
-    + "changes the person didn't make", async ( ) => {
-    Geocoder.geocodePosition.mockImplementation(
-      ( ) => Promise.resolve( [{ locality: "Ames", adminArea: "IA", countryCode: "US" }] ),
-    );
-    const observation = makeNewObservation( {
-      latitude: 41.5, longitude: -93.6, positional_accuracy: 5,
+      await actor.press( screen.getByTestId( "ObsEdit.BackButton" ) );
+      await world.advance( 500 );
+      expect( currentRoute( ).name ).toBe( "ObsEdit" );
+      expect( screen.getByText( DISCARD_CHANGES_WARNING ) ).toBeVisible( );
+      await actor.press( screen.getAllByText( "DISCARD CHANGES" ).at( -1 ) );
+      await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "Match" ) );
+
+      await impl.pressSave( actor );
+      await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "TabNavigator" ) );
+      expect( savedObservation( observation.uuid ).place_guess ).toBeNull( );
     } );
-    const { impl, currentRoute } = await showMatchWith(
-      observation,
-      CONFIDENT_RESULTS,
-      { ObsEdit },
-    );
-    await impl.pressEdit( actor );
-    await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "ObsEdit" ) );
-    await world.advance( 1_000 );
-    expect( useStore.getState( ).currentObservation.place_guess ).toBe( "Ames, IA, US" );
-
-    await actor.press( screen.getByTestId( "ObsEdit.BackButton" ) );
-    await world.advance( 500 );
-    expect( currentRoute( ).name ).toBe( "ObsEdit" );
-    expect( screen.getByText( DISCARD_CHANGES_WARNING ) ).toBeVisible( );
-    await actor.press( screen.getAllByText( "DISCARD CHANGES" ).at( -1 ) );
-    await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "Match" ) );
-
-    await impl.pressSave( actor );
-    await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "TabNavigator" ) );
-    expect( savedObservation( observation.uuid ).place_guess ).toBeNull( );
-  } );
-} );
-
-describe( "Match → My Observations", ( ) => {
-  afterEach( ( ) => {
-    useStore.setState( { myObsOffset: 0, myObsOffsetToRestore: 0 } );
   } );
 
-  // SUSPECTED BUG: My Observations scrolls to `myObsOffsetToRestore` when its
-  // list lays out (MyObservationsResults.tsx:328-333, 643). The other ways of
-  // saving a new observation clear it so the new one shows at the top
-  // (BottomButtonsContainer.tsx:82-85, TaxonDetails.tsx:245-247), but Match's
-  // Save doesn't (MatchContainer.tsx:456-465). Worse, Match's pencil sets it
-  // to wherever My Observations was last scrolled (useNavigateToObsEdit.ts:46).
-  // So after a trip to ObsEdit and back, saving on Match lands the person
-  // part way down their list with the new observation out of sight.
-  it( "J-04 [bug] Edit and back, then Save: My Observations is told to reopen scrolled "
-    + "down, away from the new observation", async ( ) => {
-    // How far down My Observations the person was before opening the camera
-    useStore.setState( { myObsOffset: 2400, myObsOffsetToRestore: 0 } );
-    const observation = observationWithLocation( );
-    const { impl, currentRoute } = await showMatchWith(
-      observation,
-      CONFIDENT_RESULTS,
-      { ObsEdit },
-    );
-    await impl.pressEdit( actor );
-    await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "ObsEdit" ) );
-    // Nothing changed, so this goes straight back to Match
-    await actor.press( screen.getByTestId( "ObsEdit.BackButton" ) );
-    await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "Match" ) );
+  describe( "Match → My Observations", ( ) => {
+    afterEach( ( ) => {
+      useStore.setState( { myObsOffset: 0, myObsOffsetToRestore: 0 } );
+    } );
 
-    await impl.pressSave( actor );
-    await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "TabNavigator" ) );
-    expect( savedObservation( observation.uuid ) ).toBeTruthy( );
-    expect( useStore.getState( ).myObsOffsetToRestore ).toBe( 2400 );
+    // SUSPECTED BUG: My Observations scrolls to `myObsOffsetToRestore` when its
+    // list lays out (MyObservationsResults.tsx:328-333, 643). The other ways of
+    // saving a new observation clear it so the new one shows at the top
+    // (BottomButtonsContainer.tsx:82-85, TaxonDetails.tsx:245-247), but Match's
+    // Save doesn't (MatchContainer.tsx:456-465). Worse, Match's pencil sets it
+    // to wherever My Observations was last scrolled (useNavigateToObsEdit.ts:46).
+    // So after a trip to ObsEdit and back, saving on Match lands the person
+    // part way down their list with the new observation out of sight.
+    scenario( "J-04 [bug] Edit and back, then Save: My Observations is told to reopen scrolled "
+      + "down, away from the new observation", async ( ) => {
+      // How far down My Observations the person was before opening the camera
+      useStore.setState( { myObsOffset: 2400, myObsOffsetToRestore: 0 } );
+      const observation = observationWithLocation( );
+      const { impl, currentRoute } = await showMatchWith(
+        observation,
+        CONFIDENT_RESULTS,
+        { ObsEdit },
+      );
+      await impl.pressEdit( actor );
+      await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "ObsEdit" ) );
+      // Nothing changed, so this goes straight back to Match
+      await actor.press( screen.getByTestId( "ObsEdit.BackButton" ) );
+      await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "Match" ) );
+
+      await impl.pressSave( actor );
+      await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "TabNavigator" ) );
+      expect( savedObservation( observation.uuid ) ).toBeTruthy( );
+      expect( useStore.getState( ).myObsOffsetToRestore ).toBe( 2400 );
+    } );
   } );
 } );

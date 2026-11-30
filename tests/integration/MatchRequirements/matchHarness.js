@@ -16,6 +16,8 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import setStoreStateFeatureFlags from "tests/helpers/setStoreStateFeatureFlags";
 
+import V2_NOT_YET_MET from "./v2NotYetMet";
+
 // As StartupService does: React Query pauses requests while NetInfo says offline
 onlineManager.setEventListener( setOnline => NetInfo.addEventListener( state => {
   setOnline( !!state.isConnected );
@@ -70,8 +72,17 @@ export const IMPLEMENTATIONS = {
   },
 };
 
-// Suites that don't use describeEachImplementation run against MATCH_IMPL
-let screenUnderTest = process.env.MATCH_IMPL || "v1";
+let screenUnderTest = "v1";
+
+// Defines a test that expects V2 to fail it while its ID is listed in
+// V2_NOT_YET_MET. Titles start with the scenario's ID
+const scenarioFor = implementation => ( title, fn, timeout ) => {
+  const id = title.split( " " )[0];
+  const notYetMet = implementation === "v2" && V2_NOT_YET_MET[id];
+  return notYetMet
+    ? it.failing( `${title} [V2 not yet: ${notYetMet}]`, fn, timeout )
+    : it( title, fn, timeout );
+};
 
 // Defines every scenario once per implementation. `defineScenarios` gets a
 // `scenario` function to use in place of `it`, and the implementation's name
@@ -80,7 +91,7 @@ export const describeEachImplementation = defineScenarios => {
     beforeEach( ( ) => {
       screenUnderTest = implementation;
     } );
-    defineScenarios( it, implementation );
+    defineScenarios( scenarioFor( implementation ), implementation );
   } );
 };
 

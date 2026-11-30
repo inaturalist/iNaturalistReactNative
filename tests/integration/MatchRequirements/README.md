@@ -49,6 +49,8 @@ These are pinned as they behave today (see [Suspected bugs](#suspected-bugs)).
 - `ObservationFlowState.test.js` (`S-…`) covers the observation-flow state
   that Match shares with other screens. Some of what it checks shows up on
   other screens, not on Match.
+- `v2NotYetMet.js` lists the scenarios V2 doesn't meet yet (see
+  [V1 and V2](#v1-and-v2)).
 - [`REQUIREMENTS.md`](REQUIREMENTS.md) lists every scenario by ID, grouped by
   topic, with suspected bugs marked.
 
@@ -70,19 +72,33 @@ The IDs are referenced from the acceptance criteria, the product spec and the
 Product quiz, so keep them stable. Renumbering means updating all three, plus
 `REQUIREMENTS.md`.
 
-## Running against V2
+## V1 and V2
 
-`matchHarness.js` has an `IMPLEMENTATIONS` map with an entry for each
-version: its component, a `setUp` that sets the `match_v2` flag, a `read`
-function that returns the same shape as `readV1`, and the same actions
-(`pressSave`, `chooseAlternative` and so on). V2 reads the module stubs'
-test IDs until the real modules replace them.
-
-A suite that wraps its scenarios in `describeEachImplementation` runs each one
-on V1 and on V2. The other suites run against one version at a time:
+Every scenario runs twice, once per entry in `IMPLEMENTATIONS` in
+`matchHarness.js`: `v1`, and `v2`, which is the same `MatchContainer` with the
+`MatchV2Enabled` flag on. Test names start with the version, so `-t` can pick
+one:
 
 ```bash
-MATCH_IMPL=v2 npx jest tests/integration/MatchRequirements
+npx jest tests/integration/MatchRequirements -t "^v2 "
 ```
 
-Without `MATCH_IMPL`, they run against V1.
+`readV2` returns the same shape as `readV1`, with `null` for whatever V2
+doesn't show yet. Scenarios V2 doesn't meet yet are listed by ID, with what's
+missing, in `v2NotYetMet.js`. Under V2 they run as `it.failing`, so their
+titles end in `[V2 not yet: …]` and each one has to keep failing. When a V2
+module makes one pass, Jest reports "Failing test passed even though it was
+supposed to fail": take its ID off the list, and fill in `readV2` or the `v2`
+actions if the scenario needs them.
+
+To add a scenario, use the `scenario` function that `describeEachImplementation`
+passes in, not `it`, and start its title with its ID.
+
+### `[bug]` rows while building V2
+
+When V2 work runs into a `[bug]` row, do whatever is more natural or easier, and
+when it's ambiguous, fix it. If a fix forces a product decision, ask Product one
+yes/no question then. A bug fixed in V2 keeps its V1 expectation (the bug) and
+gets a V2 one (the fix): branch on the `implementation` that
+`describeEachImplementation` passes in, and mark the row in REQUIREMENTS.md as
+fixed in V2.
