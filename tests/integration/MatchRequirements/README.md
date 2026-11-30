@@ -72,12 +72,17 @@ Product quiz, so keep them stable. Renumbering means updating all three, plus
 
 ## Running against V2
 
-`matchHarness.js` has an `IMPLEMENTATIONS` map. To test V2, add an entry with
-its component, a `read` function that returns the same shape as `readV1`, and
-the same actions (`pressSave`, `chooseAlternative` and so on). Then run:
+`matchHarness.js` has an `IMPLEMENTATIONS` map with an entry for each
+version: its component, a `setUp` that sets the `match_v2` flag, a `read`
+function that returns the same shape as `readV1`, and the same actions
+(`pressSave`, `chooseAlternative` and so on). V2 reads the module stubs'
+test IDs until the real modules replace them.
+
+A suite that wraps its scenarios in `describeEachImplementation` runs each one
+on V1 and on V2. The other suites run against one version at a time:
 
 ```bash
 MATCH_IMPL=v2 npx jest tests/integration/MatchRequirements
 ```
 
-Without `MATCH_IMPL`, the tests run against V1.
+Without `MATCH_IMPL`, they run against V1.

@@ -13,17 +13,23 @@ import INatPaperProvider from "providers/INatPaperProvider";
 import React from "react";
 import { Text } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { FeatureFlag } from "stores/createFeatureFlagSlice";
+import setStoreStateFeatureFlags from "tests/helpers/setStoreStateFeatureFlags";
 
 // As StartupService does: React Query pauses requests while NetInfo says offline
 onlineManager.setEventListener( setOnline => NetInfo.addEventListener( state => {
   setOnline( !!state.isConnected );
 } ) );
 
-// Each implementation of the Match screen under test. V2 adds an entry with
-// its own component and reader once it exists.
+const notBuiltInV2 = name => ( ) => {
+  throw new Error( `${name} isn't built in Match V2 yet` );
+};
+
+// Each implementation of the Match screen under test
 export const IMPLEMENTATIONS = {
   v1: {
     Component: MatchContainer,
+    setUp: ( ) => setStoreStateFeatureFlags( { [FeatureFlag.MatchV2Enabled]: false } ),
     // eslint-disable-next-line no-use-before-define
     read: candidates => readV1( candidates ),
     // Actions a person takes, expressed per implementation
@@ -42,9 +48,41 @@ export const IMPLEMENTATIONS = {
     pressEdit: actor => actor.press( screen.getByTestId( "ObsEditIcon" ) ),
     pressObservationPhoto: actor => actor.press( screen.getByTestId( "MatchScreen.ObsPhoto" ) ),
   },
+  // The same container with the V2 flag on. Reads the module stubs' test IDs
+  // until the real modules replace them
+  v2: {
+    Component: MatchContainer,
+    setUp: ( ) => setStoreStateFeatureFlags( { [FeatureFlag.MatchV2Enabled]: true } ),
+    // eslint-disable-next-line no-use-before-define
+    read: ( ) => readV2( ),
+    pressSave: actor => actor.press( screen.getByTestId( "MatchScreen.saveButton" ) ),
+    pressDiscard: actor => actor.press( screen.getByTestId( "MatchScreen.discardButton" ) ),
+    chooseAlternative: ( actor, taxon ) => actor.press(
+      screen.getByTestId( `MatchV2.alternative.${taxon.id}` ),
+    ),
+    chooseGroup: ( actor, iconicTaxon ) => actor.press(
+      screen.getByTestId( `IconicSuggestion.${iconicTaxon.id}` ),
+    ),
+    pressAddLocation: actor => actor.press( screen.getByTestId( "MatchV2.addLocation" ) ),
+    pressLearnMore: actor => actor.press( screen.getByTestId( "MatchV2.learnMore" ) ),
+    pressEdit: actor => actor.press( screen.getByTestId( "MatchV2.edit" ) ),
+    pressObservationPhoto: notBuiltInV2( "pressObservationPhoto" ),
+  },
 };
 
-export const SCREEN_UNDER_TEST = process.env.MATCH_IMPL || "v1";
+// Suites that don't use describeEachImplementation run against MATCH_IMPL
+let screenUnderTest = process.env.MATCH_IMPL || "v1";
+
+// Defines every scenario once per implementation. `defineScenarios` gets a
+// `scenario` function to use in place of `it`, and the implementation's name
+export const describeEachImplementation = defineScenarios => {
+  describe.each( Object.keys( IMPLEMENTATIONS ) )( "%s", implementation => {
+    beforeEach( ( ) => {
+      screenUnderTest = implementation;
+    } );
+    defineScenarios( it, implementation );
+  } );
+};
 
 const VERDICTS = [
   "You observed this species",
@@ -128,6 +166,41 @@ function readV1( candidates ) {
   };
 }
 
+// The same shape as readV1. Null where V2 has nothing to show yet
+function readV2( ) {
+  const taxonEl = screen.queryByTestId( /^MatchV2\.taxon\.\d+$/ );
+  const confidenceEl = screen.queryByTestId( "MatchV2.confidence" );
+  const alternatives = screen.queryAllByTestId( /^MatchV2\.alternative\.\d+$/ )
+    .map( el => Number( el.props.testID.split( "." )[2] ) );
+  return {
+    crashed: !!screen.queryByTestId( "Harness.crashed" ),
+    analyzing: !!screen.queryByText( "Analyzing for the best identification..." ),
+    kind: screen.queryByTestId( "MatchV2.kind" )
+      ? collectTexts( screen.getByTestId( "MatchV2.kind" ) ).join( "" )
+      : null,
+    verdict: null,
+    top: taxonEl && confidenceEl
+      ? {
+        id: Number( taxonEl.props.testID.split( "." )[2] ),
+        confidence: Number( collectTexts( confidenceEl ).join( "" ).replace( /[^\d.]/g, "" ) ),
+      }
+      : null,
+    alternativesHeading: null,
+    alternatives,
+    groupPicker: screen.queryAllByTestId( /^IconicSuggestion\.\d+$/ ).length > 0,
+    addLocationButton: !!screen.queryByTestId( "MatchV2.addLocation" ),
+    learnMore: screen.queryByTestId( "MatchV2.learnMore" )
+      ? "shown"
+      : null,
+    locationPermissionPrompt: !!screen.queryByText( "Improve suggestions by using your location" ),
+    addLocationBusy: !!screen.queryByTestId( "MatchV2.addLocation" )?.props
+      .accessibilityState?.disabled,
+    map: null,
+    photoCount: null,
+    mediaViewerOpen: null,
+  };
+}
+
 const Stack = createNativeStackNavigator( );
 
 // Every place Match can send someone, so a scenario can check where it ended
@@ -182,7 +255,8 @@ export const renderMatch = ( { from, screens = {} } = {} ) => {
   const queryClient = new QueryClient( {
     defaultOptions: { queries: { gcTime: Infinity } },
   } );
-  const Component = SCREENS[SCREEN_UNDER_TEST];
+  const Component = SCREENS[screenUnderTest];
+  IMPLEMENTATIONS[screenUnderTest].setUp( );
   render(
     <QueryClientProvider client={queryClient}>
       <INatPaperProvider>
@@ -219,7 +293,7 @@ export const renderMatch = ( { from, screens = {} } = {} ) => {
       </INatPaperProvider>
     </QueryClientProvider>,
   );
-  const impl = IMPLEMENTATIONS[SCREEN_UNDER_TEST];
+  const impl = IMPLEMENTATIONS[screenUnderTest];
   return {
     impl,
     currentRoute: ( ) => navigationRef.getCurrentRoute( ),
