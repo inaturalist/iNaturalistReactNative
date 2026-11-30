@@ -352,6 +352,11 @@ export interface ApiIdentification {
   hidden?: boolean;
 }
 
+export interface ApiSubscription {
+  id?: number;
+  user_id?: number;
+}
+
 export interface ApiNotification {
   comment?: ApiComment;
   comment_id?: number;
@@ -507,4 +512,11 @@ export interface ApiSpeciesCountVerboseSummary extends ApiCount {
 // When using SPECIES_COUNTS_DETAILS_FIELDS
 export interface ApiSpeciesCountDetails extends ApiCount {
   taxon: ApiTaxonLimited;
+}
+
+// When using METRIC_FIELDS
+export interface ApiQualityMetric extends ApiRecord {
+  agree: boolean;
+  metric: string;
+  user_id: number | null;
 }

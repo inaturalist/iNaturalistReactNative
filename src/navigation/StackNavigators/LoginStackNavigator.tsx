@@ -6,15 +6,13 @@ import LearnMore from "components/LoginSignUp/LearnMore";
 import Login from "components/LoginSignUp/Login";
 import SignUp from "components/LoginSignUp/SignUp";
 import SignUpConfirmation from "components/LoginSignUp/SignUpConfirmation";
-import { CloseButton } from "components/SharedComponents";
-import BackButton from "components/SharedComponents/Buttons/BackButton";
+import { BackButton, CloseButton } from "components/SharedComponents";
 import {
   hideHeaderLeft,
   showSimpleCustomHeader,
 } from "navigation/navigationOptions";
 import type { LoginStackParamList } from "navigation/types";
 import React from "react";
-import colors from "styles/tailwindColors";
 
 const Stack = createNativeStackNavigator<LoginStackParamList>( );
 
@@ -25,8 +23,6 @@ const LoginCloseButton = ( ) => (
   />
 );
 
-const LearnMoreBackButton = ( ) => <BackButton color={colors.white} inCustomHeader />;
-
 const LOGIN_SCREEN_OPTIONS = {
   headerTitle: "",
   headerTransparent: true,
@@ -35,6 +31,8 @@ const LOGIN_SCREEN_OPTIONS = {
     backgroundColor: "black",
   },
 } as const;
+
+const LoginBackButton = ( ) => <BackButton color="white" inCustomHeader />;
 
 const LoginStackNavigator = ( ) => (
   <Stack.Navigator>
@@ -60,11 +58,14 @@ const LoginStackNavigator = ( ) => (
     <Stack.Screen
       name="LearnMore"
       component={LearnMore}
-      // Opened directly from onboarding sign-up, it's this stack's first
-      // screen, so there's no native back button
-      options={( { navigation } ) => ( navigation.getState( ).index === 0
-        ? { ...LOGIN_SCREEN_OPTIONS, headerLeft: LearnMoreBackButton }
-        : LOGIN_SCREEN_OPTIONS )}
+      // iOS only shows its native back button when this stack has a screen
+      // to go back to, so Learn More opened straight from onboarding needs
+      // its own, which leaves the stack
+      options={( { navigation, route } ) => (
+        navigation.getState( ).routes[0]?.key === route.key
+          ? { ...LOGIN_SCREEN_OPTIONS, headerLeft: LoginBackButton }
+          : LOGIN_SCREEN_OPTIONS
+      )}
     />
     <Stack.Screen
       name="SignUpConfirmation"
