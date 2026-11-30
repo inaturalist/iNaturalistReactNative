@@ -52,8 +52,9 @@ export interface MatchV2State {
   // Showing an offline result: the AI answered with the on-device model,
   // which also happens online when the server fails
   usingOfflineSuggestions: boolean;
-  // The server didn't answer: it errored, timed out, or the phone is offline
-  noServerAnswer: boolean;
+  // The online request errored or timed out while the phone was connected.
+  // Offline is isOffline
+  serverFailed: boolean;
   isFetchingLocation: boolean;
   missing: MissingData;
   hasMissingData: boolean;
