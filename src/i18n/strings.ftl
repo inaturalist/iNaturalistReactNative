@@ -1672,7 +1672,7 @@ The-community-agrees-on-an-identification = The community agrees on an identific
 the-community-vets-the-identification = <0>the community </0><1>vets the identification</1>
 The-exact-location-will-be-hidden = The exact location will be hidden publicly, and instead generalized to a larger area. (Threatened and endangered species are automatically obscured).
 # Onboarding Impact screen: body of a story about a moth rediscovered in New
-# Zealand. The Frosted Phoenix is the moth's common name
+# Zealand. The Frosted Phoenix is the moth's common name (taxon ID: 398171)
 The-Frosted-Phoenix-hadnt-been-spotted-in-decades = The Frosted Phoenix hadn't been spotted in decades and was once thought extinct... until a tourist shared a photo on iNaturalist without realizing what it was.
 # Description for modal that pops up when user first logs in and goes to notifications screen
 The-iNaturalist-community-will-help-verify-and-refine-identifications = The iNaturalist community will help verify and refine identifications on your observations to create Research Grade data for science and conservation.
