@@ -16,6 +16,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import setStoreStateFeatureFlags from "tests/helpers/setStoreStateFeatureFlags";
 
+import { V1_ONLY, V2_ONLY } from "./oneVersionOnly";
 import V2_NOT_YET_MET from "./v2NotYetMet";
 
 // As StartupService does: React Query pauses requests while NetInfo says offline
@@ -74,14 +75,26 @@ export const IMPLEMENTATIONS = {
 
 let screenUnderTest = "v1";
 
+const listedForBoth = Object.keys( V1_ONLY )
+  .filter( id => V2_ONLY[id] || V2_NOT_YET_MET[id] );
+if ( listedForBoth.length > 0 ) {
+  throw new Error( `Listed as V1-only and for V2: ${listedForBoth.join( ", " )}` );
+}
+
+// Each version leaves out the other's one-version scenarios
+const LEFT_OUT = { v1: V2_ONLY, v2: V1_ONLY };
+
 // Defines a test that expects V2 to fail it while its ID is listed in
 // V2_NOT_YET_MET. Titles start with the scenario's ID
 const scenarioFor = implementation => ( title, fn, timeout ) => {
   const id = title.split( " " )[0];
+  if ( LEFT_OUT[implementation][id] ) return;
   const notYetMet = implementation === "v2" && V2_NOT_YET_MET[id];
-  return notYetMet
-    ? it.failing( `${title} [V2 not yet: ${notYetMet}]`, fn, timeout )
-    : it( title, fn, timeout );
+  if ( notYetMet ) {
+    it.failing( `${title} [V2 not yet: ${notYetMet}]`, fn, timeout );
+  } else {
+    it( title, fn, timeout );
+  }
 };
 
 // Defines every scenario once per implementation. `defineScenarios` gets a

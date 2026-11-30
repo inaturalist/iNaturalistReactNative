@@ -2,7 +2,9 @@
 
 Every scenario in this folder, by ID. Text matches the test titles; when a
 title changes, update it here too. **bug** marks a suspected bug, pinned as it
-behaves today (see the [README](README.md#suspected-bugs)).
+behaves today (see the [README](README.md#suspected-bugs)). **V1 only** and
+**V2 only** mark scenarios that run on one version (see the
+[README](README.md#scenarios-for-one-version-only)).
 
 ## The result
 

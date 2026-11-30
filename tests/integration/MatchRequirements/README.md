@@ -49,6 +49,7 @@ These are pinned as they behave today (see [Suspected bugs](#suspected-bugs)).
 - `ObservationFlowState.test.js` (`S-…`) covers the observation-flow state
   that Match shares with other screens. Some of what it checks shows up on
   other screens, not on Match.
+- `oneVersionOnly.js` lists the scenarios that run on only V1 or only V2.
 - `v2NotYetMet.js` lists the scenarios V2 doesn't meet yet (see
   [V1 and V2](#v1-and-v2)).
 - [`REQUIREMENTS.md`](REQUIREMENTS.md) lists every scenario by ID, grouped by
@@ -93,6 +94,18 @@ actions if the scenario needs them.
 
 To add a scenario, use the `scenario` function that `describeEachImplementation`
 passes in, not `it`, and start its title with its ID.
+
+### Scenarios for one version only
+
+Not every V1 scenario carries over. When one doesn't make sense on V2's
+screen, or V2 does that job differently on purpose, add its ID to `V1_ONLY` in
+`oneVersionOnly.js` with the reason, and mark its row in REQUIREMENTS.md
+**V1 only**. V2's different version is a new scenario with its own ID.
+
+Behavior that's new in V2 gets new scenarios, written the same way V1's were:
+an ID, a row in REQUIREMENTS.md marked **V2 only**, and a test that reads the
+screen through the harness. List those IDs in `V2_ONLY`. Each version leaves
+the other's one-version scenarios out entirely, so they don't show as skipped.
 
 ### `[bug]` rows while building V2
 
