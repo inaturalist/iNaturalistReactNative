@@ -136,6 +136,13 @@ export const POST_FOR_USER_FIELDS = {
   },
 };
 
+export const POST_DETAILS = {
+  body: true,
+  id: true,
+  published_at: true,
+  title: true,
+};
+
 export const ICONIC_TAXA_COUNTS_FIELDS = {
   count: true,
   taxon: {
@@ -160,4 +167,10 @@ export const SPECIES_COUNTS_VERBOSE_SUMMARY_FIELDS = {
 
 export const SPECIES_COUNTS_DETAILS_FIELDS = {
   taxon: LIMITED_TAXON_FIELDS,
+};
+
+export const METRICS_FIELDS = {
+  metric: true,
+  agree: true,
+  user_id: true,
 };

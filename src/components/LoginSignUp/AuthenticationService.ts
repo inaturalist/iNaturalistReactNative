@@ -1,5 +1,4 @@
 import type { QueryClient } from "@tanstack/query-core";
-import type { ApiUser } from "api/types";
 import { getUserAgent } from "api/userAgent";
 import { fetchUserEmailAvailable, fetchUserMe } from "api/users";
 import type { ApiResponse, ApisauceInstance } from "apisauce";
@@ -654,7 +653,7 @@ async function afterAuthenticateUser(
   const options = {
     api_token: apiToken,
   };
-  const remoteUser = await fetchUserMe( { }, options ) as ApiUser;
+  const remoteUser = await fetchUserMe( { }, options );
   const localUser = remoteUser
     ? {
       ...remoteUser,
@@ -807,15 +806,16 @@ const resetPassword = async ( email: string ) => {
  *
  * @param email
  *
- * @returns boolean if email is available or not
+ * @returns boolean if email is available or not, undefined if the response
+ * has no answer
  */
-const emailAvailable = async ( email: string ) => {
-  // try to fetch user data (especially for loading user icon) from userMe
+const emailAvailable = async ( email: string ): Promise<boolean | undefined> => {
   const apiToken = await getAnonymousJWT( );
   const options = {
     api_token: apiToken,
   };
-  const response = await fetchUserEmailAvailable( email, options ) as { available: boolean };
+  const response = await fetchUserEmailAvailable( email, options ) as
+    { available?: boolean } | null | undefined;
   return response?.available;
 };
 
