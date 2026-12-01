@@ -6,9 +6,11 @@ export const V1_ONLY = {
   "R-RESULT-06": "V2 asks for the group instead of listing unconfident matches (R-RESULT-17)",
   "R-RESULT-13": "V2 doesn't list unconfident matches (R-RESULT-18)",
   "R-SAVE-05": "V2 doesn't list unconfident matches, so there's nothing to choose",
+  "R-NET-13": "V2 holds the connection until a retry, so Learn more waits (R-NET-16)",
 };
 
 export const V2_ONLY = {
   "R-RESULT-17": "V2's version of R-RESULT-06",
   "R-RESULT-18": "V2's version of R-RESULT-13",
+  "R-NET-16": "V2's version of R-NET-13",
 };

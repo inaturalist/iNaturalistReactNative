@@ -1275,6 +1275,23 @@ describeEachImplementation( scenario => {
         learnMore: "species",
       } );
     } );
+
+    scenario( "R-NET-16 offline from the start, then the connection returns: the API isn't asked "
+      + "and online-only content waits for a retry", async ( ) => {
+      world.setNetwork( false );
+      world.setObservation( observationWithLocation( ) );
+      const { impl } = renderMatch( );
+      await waitFor( ( ) => expect( world.offlineCalls( ) ).toHaveLength( 1 ) );
+      await world.respondOffline( [prediction( TAXA.cupPlant, 95 )] );
+      await waitFor( ( ) => expect( impl.read( ALL_TAXA ).analyzing ).toBe( false ) );
+      await world.setNetwork( true );
+      await world.advance( 6_000 );
+      expect( world.onlineCalls( ) ).toHaveLength( 0 );
+      expect( impl.read( ALL_TAXA ) ).toMatchObject( {
+        top: { id: TAXA.cupPlant.id },
+        learnMore: null,
+      } );
+    } );
   } );
 
   describe( "Third pass: edges", ( ) => {

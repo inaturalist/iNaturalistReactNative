@@ -20,7 +20,6 @@ const V2_NOT_YET_MET = {
   "R-NET-02": "verdict",
   "R-NET-05": "Learn more wording",
   "R-NET-09": "common name",
-  "R-NET-13": "Learn more wording",
   "R-LOC-14": "map",
   "R-MAP-01": "map",
   "R-MAP-02": "map",

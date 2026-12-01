@@ -97,8 +97,9 @@ In `Match.requirements.test.js`.
 | R-NET-10b |  | Falling back after an online attempt: the on-device model uses the location |
 | R-NET-11 |  | Offline, nothing confident but a common ancestor: the ancestor is the match |
 | R-NET-12 |  | Offline, the model's prediction is human: shows only human |
-| R-NET-13 |  | Offline from the start, then the connection returns: the API isn't asked and the on-device answer stays |
+| R-NET-13 | **V1 only** | Offline from the start, then the connection returns: the API isn't asked and the on-device answer stays |
 | R-NET-15 |  | The API answers with an empty response |
+| R-NET-16 | **V2 only** | Offline from the start, then the connection returns: the API isn't asked and online-only content waits for a retry |
 | B-02 |  | After a slow first answer, the online answer asked for with the GPS location is used |
 
 ## Location
