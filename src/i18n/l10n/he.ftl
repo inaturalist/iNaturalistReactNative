@@ -1337,6 +1337,7 @@ You-are-offline-Tap-to-try-again = את.ה במצב לא מקוון. יש להק
 You-can-add-up-to-20-media = באפשרותך להוסיף עד 20 תמונות ו-20 קולות לכל תצפית.
 You-can-adjust-your-location-privacy-on-every-observation = You can adjust your location privacy on every observation
 You-can-also-check-out-merchandise = תראו גם את המוצרים של iNaturalist ו-Seek בחנות שלנו למטה!
+YOU-CAN-ALSO-UPLOAD-PHOTOS = YOU CAN ALSO UPLOAD PHOTOS
 You-can-always-revisit-this-later-in-settings = You can always revisit this later in settings.
 You-can-click-join-on-the-project-page = ניתן ללחוץ על "הצטרפות" בדף הפרויקט.
 You-can-find-answers-on-our-help-page = תוכלו למצוא תשובות בדף העזרה שלנו.

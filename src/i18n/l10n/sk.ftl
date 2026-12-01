@@ -1337,6 +1337,7 @@ You-are-offline-Tap-to-try-again = Ste offline. Kliknutím to skúste znova.
 You-can-add-up-to-20-media = Môžete pridať až 20 fotografií a 20 zvukov na pozorovanie.
 You-can-adjust-your-location-privacy-on-every-observation = You can adjust your location privacy on every observation
 You-can-also-check-out-merchandise = Môžete sa tiež pozrieť na tovar pre iNaturalist a Seek v našom obchode nižšie!
+YOU-CAN-ALSO-UPLOAD-PHOTOS = YOU CAN ALSO UPLOAD PHOTOS
 You-can-always-revisit-this-later-in-settings = You can always revisit this later in settings.
 You-can-click-join-on-the-project-page = Môžete kliknúť na "pripojiť sa" na stránke projektu.
 You-can-find-answers-on-our-help-page = Odpovede môžete nájsť na našej stránke pomocníka.
