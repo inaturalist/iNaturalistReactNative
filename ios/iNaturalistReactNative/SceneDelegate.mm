@@ -10,12 +10,11 @@
 
 @implementation SceneDelegate
 
-// RN's own scene-aware bootstrap/linking APIs (RCTReactNativeFactory's
-// startReactNative...connectionOptions: and RCTLinkingManager's scene:... methods)
-// aren't in our pinned React Native version yet, so this hand-rolls the
-// equivalent of the pre-scene AppDelegate flow on top of UIScene lifecycle.
-// TODO: once RN ships official SceneDelegate support (tracked upstream in
-// facebook/react-native's SceneDelegate migration), switch to those APIs.
+// Mirrors the RN 0.88 template's SceneDelegate. RN 0.88 added
+// startReactNativeWithModuleName:inWindow:connectionOptions: and
+// +[RCTLinkingManager scene:...]; until we're on 0.88+ this hand-rolls what
+// those do.
+// TODO: on RN 0.88+, switch to those APIs (keep the ShareMenuManager calls).
 - (void)scene:(UIScene *)scene
     willConnectToSession:(UISceneSession *)session
                  options:(UISceneConnectionOptions *)connectionOptions
@@ -25,22 +24,23 @@
   }
   UIWindowScene *windowScene = (UIWindowScene *)scene;
 
-  self.reactNativeFactory = [[RCTReactNativeFactory alloc] initWithDelegate:self];
   self.dependencyProvider = [RCTAppDependencyProvider new];
+  self.reactNativeFactory = [[RCTReactNativeFactory alloc] initWithDelegate:self];
 
   self.window = [[UIWindow alloc] initWithWindowScene:windowScene];
 
-  // Reconstruct the pieces of launchOptions that iOS used to hand to
-  // application:didFinishLaunchingWithOptions: for a cold launch via URL or
-  // universal link, so RCTLinkingManager's getInitialURL() keeps working.
+  // Same as RN 0.88's RCTConvertConnectionOptionsToLaunchOptions: rebuild the
+  // launchOptions a cold launch via URL or universal link used to get, so
+  // RCTLinkingManager's getInitialURL() keeps working.
   NSMutableDictionary *launchOptions = [NSMutableDictionary dictionary];
   UIOpenURLContext *urlContext = connectionOptions.URLContexts.anyObject;
   NSUserActivity *userActivity = connectionOptions.userActivities.anyObject;
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
-  if (urlContext != nil) {
+  if (urlContext.URL != nil) {
     launchOptions[UIApplicationLaunchOptionsURLKey] = urlContext.URL;
-  } else if (userActivity != nil) {
+  }
+  if (userActivity != nil) {
     // RCTLinkingManager.getInitialURL() reads this back out via the literal
     // string "UIApplicationLaunchOptionsUserActivityKey" (there is no public
     // UIKit constant for it), so we must match that key exactly here.
