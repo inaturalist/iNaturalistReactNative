@@ -1337,6 +1337,7 @@ You-are-offline-Tap-to-try-again = Çevrim dışısınız. Tekrar denemek için 
 You-can-add-up-to-20-media = Gözlem başına en çok 20 fotoğraf ve 20 ses ekleyebilirsin.
 You-can-adjust-your-location-privacy-on-every-observation = You can adjust your location privacy on every observation
 You-can-also-check-out-merchandise = Ayrıca iNaturalist ve Seek ürünlerine aşağıdaki mağazamızdan göz atabilirsiniz!
+YOU-CAN-ALSO-UPLOAD-PHOTOS = YOU CAN ALSO UPLOAD PHOTOS
 You-can-always-revisit-this-later-in-settings = You can always revisit this later in settings.
 You-can-click-join-on-the-project-page = Proje sayfasındaki “katıl” butonuna tıklayabilirsiniz.
 You-can-find-answers-on-our-help-page = Cevapları yardım sayfamızda bulabilirsiniz.

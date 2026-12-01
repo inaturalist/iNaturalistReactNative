@@ -1343,6 +1343,7 @@ You-are-offline-Tap-to-try-again = Du är offline. Tryck för att försöka igen
 You-can-add-up-to-20-media = Du kan lägga till upp till 20 bilder och 20 ljud per fynd.
 You-can-adjust-your-location-privacy-on-every-observation = You can adjust your location privacy on every observation
 You-can-also-check-out-merchandise = Du kan också kolla in varor för iNaturalist och Seek i vår butik nedan!
+YOU-CAN-ALSO-UPLOAD-PHOTOS = YOU CAN ALSO UPLOAD PHOTOS
 You-can-always-revisit-this-later-in-settings = You can always revisit this later in settings.
 You-can-click-join-on-the-project-page = Du kan klicka på ”gå med” på projektsidan.
 You-can-find-answers-on-our-help-page = Du kan hitta svar på vår hjälpsida.

@@ -1337,6 +1337,7 @@ You-are-offline-Tap-to-try-again = 您現在是離線狀態。點擊並重試。
 You-can-add-up-to-20-media = 每筆觀察紀錄您最多可以新增 20 張照片和 20 筆錄音檔。
 You-can-adjust-your-location-privacy-on-every-observation = You can adjust your location privacy on every observation
 You-can-also-check-out-merchandise = 您還可在下面的線上商店查看愛自然(iNaturalist)和 Seek 的商品！
+YOU-CAN-ALSO-UPLOAD-PHOTOS = YOU CAN ALSO UPLOAD PHOTOS
 You-can-always-revisit-this-later-in-settings = You can always revisit this later in settings.
 You-can-click-join-on-the-project-page = 您可以在專案的頁面上按 「加入」。
 You-can-find-answers-on-our-help-page = 您可在我們的說明頁面上找到答案。

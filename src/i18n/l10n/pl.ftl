@@ -1348,6 +1348,7 @@ You-are-offline-Tap-to-try-again = Jesteś offline. Stuknij, aby spróbować pon
 You-can-add-up-to-20-media = Do jednej obserwacji można dodać maksymalnie 20 zdjęć i 20 dźwięków.
 You-can-adjust-your-location-privacy-on-every-observation = You can adjust your location privacy on every observation
 You-can-also-check-out-merchandise = Możesz również sprawdzić towary dla iNaturalist i Seek w naszym sklepie poniżej!
+YOU-CAN-ALSO-UPLOAD-PHOTOS = YOU CAN ALSO UPLOAD PHOTOS
 You-can-always-revisit-this-later-in-settings = You can always revisit this later in settings.
 You-can-click-join-on-the-project-page = Możesz kliknąć "dołącz" na stronie projektu.
 You-can-find-answers-on-our-help-page = Odpowiedzi można znaleźć na naszej stronie pomocy.
