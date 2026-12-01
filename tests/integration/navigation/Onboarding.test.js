@@ -622,6 +622,63 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
     } );
 
+    // The redirect pushes onboarding instead of resetting the root to it only
+    // so these tests can pass. In jest, a root reset that removes a navigator
+    // gets reverted: React Navigation's unmount cleanup for that navigator
+    // writes back a stale copy of the root state. Cause unknown (jest setup or
+    // React Navigation); on the iOS simulator the reset sticks. Switching the
+    // redirect to a reset fails these tests for that reason alone
+    it( "moves to the welcome step when the flag turns on after launch", async ( ) => {
+      setStoreStateFeatureFlags( { } );
+      renderApp( );
+      await findMyObservations( );
+      setStoreStateFeatureFlags( { [FeatureFlag.OnboardingV2Enabled]: true } );
+      expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
+      expect( screen.queryByTestId( "CustomTabBar" ) ).toBeNull( );
+    } );
+
+    it( "closes the app on Android back from the welcome step opened after launch", async ( ) => {
+      const pressHardwareBack = mockHardwareBack( );
+      const exitApp = jest.spyOn( BackHandler, "exitApp" ).mockImplementation( ( ) => { } );
+      setStoreStateFeatureFlags( { } );
+      renderApp( );
+      await findMyObservations( );
+      setStoreStateFeatureFlags( { [FeatureFlag.OnboardingV2Enabled]: true } );
+      expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
+      act( ( ) => { pressHardwareBack( ); } );
+      expect( exitApp ).toHaveBeenCalled( );
+      expect( screen.getByTestId( "Onboarding.welcome" ) ).toBeVisible( );
+      exitApp.mockRestore( );
+    } );
+
+    it( "moves from Login to the welcome step when the flag turns on", async ( ) => {
+      setStoreStateFeatureFlags( { } );
+      renderApp( );
+      await findMyObservations( );
+      await actor.press( screen.getByText( i18next.t( "Already-have-an-iNaturalist-account" ) ) );
+      expect( await screen.findByTestId( "Login.email" ) ).toBeVisible( );
+      setStoreStateFeatureFlags( { [FeatureFlag.OnboardingV2Enabled]: true } );
+      expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
+      expect( screen.queryByTestId( "Login.email" ) ).toBeNull( );
+    } );
+
+    it( "doesn't move to onboarding when the flag turns on after logging in", async ( ) => {
+      setStoreStateFeatureFlags( { } );
+      authenticateUser.mockImplementationOnce( async ( ) => {
+        await signIn( mockUser );
+        return { success: true };
+      } );
+      renderApp( );
+      await findMyObservations( );
+      await actor.press( screen.getByText( i18next.t( "Already-have-an-iNaturalist-account" ) ) );
+      await logIn( );
+      expect( await screen.findByTestId( "CustomTabBar" ) ).toBeVisible( );
+      setStoreStateFeatureFlags( { [FeatureFlag.OnboardingV2Enabled]: true } );
+      await act( async ( ) => { jest.runOnlyPendingTimers( ); } );
+      expect( screen.getByTestId( "CustomTabBar" ) ).toBeVisible( );
+      expect( queryMounted( "Onboarding.welcome" ) ).toBeNull( );
+    } );
+
     it( "keeps local observations through the steps to my observations", async ( ) => {
       const observation = factory( "LocalObservation" );
       await Observation.saveLocalObservationForUpload( observation, global.realm );

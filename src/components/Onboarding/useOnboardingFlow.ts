@@ -22,14 +22,17 @@ const useOnboardingFlow = ( ) => {
   const stepId: OnboardingStepId = name;
   const blocksBack = getStepBlocksBack( stepId );
 
-  // A step that blocks back still lets back close the app when it's the
-  // first screen
+  // Back on the first step closes the app, even on a step that blocks back.
+  // Onboarding pushed over the app after launch has screens beneath it, so
+  // close the app explicitly rather than uncover them
   useFocusEffect(
     useCallback( ( ) => {
-      const backHandler = BackHandler.addEventListener(
-        "hardwareBackPress",
-        ( ) => blocksBack && navigation.canGoBack( ),
-      );
+      const backHandler = BackHandler.addEventListener( "hardwareBackPress", ( ) => {
+        if ( navigation.getState( ).index > 0 ) return blocksBack;
+        if ( !navigation.canGoBack( ) ) return false;
+        BackHandler.exitApp( );
+        return true;
+      } );
       return ( ) => backHandler.remove( );
     }, [blocksBack, navigation] ),
   );
