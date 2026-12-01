@@ -56,7 +56,7 @@ export interface DeriveMatchStateInput {
   match?: ApiSuggestion;
   // Sorted by score, without `match`
   otherMatches: ApiSuggestion[];
-  // Picked in taxon search (MOB-2020)
+  // Picked in taxon search
   userSelectedTaxon?: ApiTaxon | RealmTaxon;
   chosenGroup?: RealmTaxon;
   isLoading: boolean;

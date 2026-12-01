@@ -4,12 +4,9 @@ import type { RealmPhoto, RealmTaxon } from "realmModels/types";
 // The four layouts in the design
 export type MatchKind = "species" | "higherRank" | "noId" | "userSelected";
 
-// Why there's no match, for the no-ID copy (MOB-2021). "notConfident" means the AI
-// returned results but none was confident enough to be the match
+// TODO: unclear how we're handling notConfident just yet
 export type NoIdReason = "soundOnly" | "noResults" | "notConfident";
 
-// No media field: Match always opens with a photo, or a sound for a
-// sound-only observation
 export interface MissingData {
   location: boolean;
   date: boolean;
@@ -43,28 +40,23 @@ export interface MatchV2State {
   chosenGroup?: RealmTaxon;
   // Sorted by score, without `match`
   otherMatches: ApiSuggestion[];
-  // Whether the screen's taxon is human. A human AI match is "species" at any
-  // rank, and modules that don't make sense for people hide
+  // TODO: unclear how we're handling isHuman
   isHuman: boolean;
   isLoading: boolean;
-  // The phone has no connection, per NetInfo
+  // informed by NetInfo at state level for functional consistency
   isOffline: boolean;
-  // Showing an offline result: the AI answered with the on-device model,
-  // which also happens online when the server fails
   usingOfflineSuggestions: boolean;
-  // The online request errored or timed out while the phone was connected.
-  // Offline is isOffline
+  // The online request errored or timed out while the phone was connected
   serverFailed: boolean;
   isFetchingLocation: boolean;
   missing: MissingData;
   hasMissingData: boolean;
   // Whether data was missing when the result first appeared. Stays the same
-  // for the rest of the visit (MOB-2029)
+  // for the rest of the visit
   startedWithMissingData: boolean;
 }
 
 export interface OpenTaxonDetailsOptions {
-  // Defaults to the screen's taxon
   taxonId?: number;
   photo?: ApiPhoto | RealmPhoto;
 }
