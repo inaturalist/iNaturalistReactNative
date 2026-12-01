@@ -79,6 +79,22 @@ const useRozenite = ( { storageAdapters }: RozeniteOptions ) => {
     resolvedValue: myObservationsSmallGridViewEnabled,
     setOverride: setMyObservationsSmallGridViewEnabled,
   } = useFeatureFlagForDebug( FeatureFlag.MyObservationsSmallGridViewEnabled );
+  const {
+    resolvedValue: photoEditingEnabled,
+    setOverride: setPhotoEditingEnabled,
+  } = useFeatureFlagForDebug( FeatureFlag.PhotoEditingEnabled );
+  const {
+    resolvedValue: matchV2Enabled,
+    setOverride: setMatchV2Enabled,
+  } = useFeatureFlagForDebug( FeatureFlag.MatchV2Enabled );
+  const {
+    resolvedValue: matchCommunityNotesEnabled,
+    setOverride: setMatchCommunityNotesEnabled,
+  } = useFeatureFlagForDebug( FeatureFlag.MatchCommunityNotesEnabled );
+  const {
+    resolvedValue: matchCommunityNotesNonEnglishEnabled,
+    setOverride: setMatchCommunityNotesNonEnglishEnabled,
+  } = useFeatureFlagForDebug( FeatureFlag.MatchCommunityNotesNonEnglishEnabled );
 
   const sections = useMemo(
     () => [
@@ -162,6 +178,42 @@ const useRozenite = ( { storageAdapters }: RozeniteOptions ) => {
               setMyObservationsSmallGridViewEnabled( !myObservationsSmallGridViewEnabled );
             },
           },
+          {
+            id: "photo-editing",
+            type: "toggle",
+            title: "Photo Editing",
+            value: photoEditingEnabled,
+            onUpdate: () => {
+              setPhotoEditingEnabled( !photoEditingEnabled );
+            },
+          },
+          {
+            id: "match-v2",
+            type: "toggle",
+            title: "Match V2",
+            value: matchV2Enabled,
+            onUpdate: () => {
+              setMatchV2Enabled( !matchV2Enabled );
+            },
+          },
+          {
+            id: "match-community-notes",
+            type: "toggle",
+            title: "Match Community Notes",
+            value: matchCommunityNotesEnabled,
+            onUpdate: () => {
+              setMatchCommunityNotesEnabled( !matchCommunityNotesEnabled );
+            },
+          },
+          {
+            id: "match-community-notes-non-english",
+            type: "toggle",
+            title: "Match Community Notes (non-English)",
+            value: matchCommunityNotesNonEnglishEnabled,
+            onUpdate: () => {
+              setMatchCommunityNotesNonEnglishEnabled( !matchCommunityNotesNonEnglishEnabled );
+            },
+          },
         ],
       } ),
     ],
@@ -174,6 +226,14 @@ const useRozenite = ( { storageAdapters }: RozeniteOptions ) => {
       setTraditionalProjectsEnabled,
       myObservationsSmallGridViewEnabled,
       setMyObservationsSmallGridViewEnabled,
+      photoEditingEnabled,
+      setPhotoEditingEnabled,
+      matchV2Enabled,
+      setMatchV2Enabled,
+      matchCommunityNotesEnabled,
+      setMatchCommunityNotesEnabled,
+      matchCommunityNotesNonEnglishEnabled,
+      setMatchCommunityNotesNonEnglishEnabled,
     ],
   );
 

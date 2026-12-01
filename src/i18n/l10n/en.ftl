@@ -25,9 +25,15 @@
 
 # Subheader under logo in the login screen
 A-global-community-for-nature = A global community for nature
+# Onboarding Impact screen: body of a story about an invasive lace bug found
+# in London
+A-London-commuter-noticed-a-tiny-insect = A London commuter noticed a tiny insect and shared a photo on iNaturalist. It turned out to be an invasive species previously not recorded in the area for 18 years.
 # Onboarding observation story screen: checklist item completeing "An
 # observation is:". Text in tags is bold
 a-photo-or-sound-recording = <0>a </0><1>photo</1><0> or </0><1>sound recording</1>
+# Onboarding Impact screen: body of a story about a new mantis species found in
+# Australia. Text in <1> tags is a scientific name, shown in italics
+A-woman-walking-in-her-neighborhood-photographed-a-mantis = <0>A woman walking in her neighborhood photographed a mantis, and it turned out to be a species completely new to science — now named </0><1>Inimia nat</1><0>, or </0><1>I. nat</1><0> for short.</0>
 # Header for a general description, e.g. of a user, or of iNaturalist itself
 ABOUT = ABOUT
 # Header on a project's details explaining what collection projects are, all
@@ -174,6 +180,9 @@ All-taxa = All taxa
 # Button on Explore and Projects that opens the location permission prompt so
 # nearby results can be shown
 ALLOW-LOCATION-ACCESS = ALLOW LOCATION ACCESS
+# Link on the onboarding sign-up email step that opens Login. The <0> part is
+# the question and the <1> part is the bold link text.
+Already-have-an-account-Log-in = <0>Already have an account? </0><1>Log in</1>
 # Button asking if user has an existing iNaturalist account
 Already-have-an-iNaturalist-account = Already have an iNaturalist account?
 # Display name for the iconic taxa category for amphibia
@@ -257,6 +266,8 @@ attribution-cc-by-nd = some rights reserved (CC BY-ND)
 attribution-cc-by-sa = some rights reserved (CC BY-SA)
 # Month of August
 August = August
+# Country name, shown as the location of a story on the onboarding Impact screen
+Australia = Australia
 # Title of a camera tip about reptiles
 Back-and-full-body = Back and full body
 # Title of a camera tip about amphibians
@@ -275,8 +286,9 @@ Body-parts-and-colors = Body parts and colors
 # These are used by screen readers to label actionable elements iOS: https://developer.apple.com/documentation/uikit/uiaccessibilityelement/1619577-accessibilitylabel
 # iOS Guidelines "A string that succinctly identifies the accessibility element." Starts with capital letter, no ending punctuation.
 Bulk-importer = Bulk importer
-# Message in the sheet shown when leaving the observation editor with unsaved
-# changes
+# Onboarding welcome screen: consent shown above the Get Started and Log In
+# buttons. <0> is a link to a screen explaining the terms and data licensing
+By-continuing-you-agree-to-our-Terms-of-Use-and-Privacy-Policy-Learn-More = By continuing, you agree to our Terms of Use and Privacy Policy. <0>Learn More</0>
 By-exiting-changes-not-saved = By exiting, changes to your observation will not be saved.
 # Message in the sheet shown when leaving the observation editor with a new,
 # unsaved observation
@@ -304,8 +316,8 @@ CANCEL = CANCEL
 # Button that cancels an alert, e.g. when sharing a log file without an email
 # app
 Cancel = Cancel
-# Option meaning the organism is captive or cultivated (not wild), used in the
-# observation editor, Explore filters, and project rules
+# Accessibility label for a button that closes the photo cropper without cropping
+Cancel-crop = Cancel crop
 Captive-Cultivated = Captive/Cultivated
 # Quality grade indicating observation does not quality for Needs ID or
 # Research Grade, e.g. missing media, voted out, etc.
@@ -372,6 +384,8 @@ Chooses-taxon = Chooses taxon
 Chooses-top-taxon = Chooses top taxon
 # Title of a camera tip about crustaceans
 Claws-and-legs = Claws and legs
+# Tips how to take good photos
+Clear-photo-of-a-single-living-thing = Clear photo of a single living thing
 # Label for a button that closes a window or popup
 Close = Close
 # Accessibility label for a button that closes the permission request screen
@@ -408,6 +422,8 @@ COMMENT = COMMENT
 Comment-options = Comment options
 # Label for a setting that shows the common name first
 Common-Name-Scientific-Name = Common Name (Scientific Name)
+# Tips how to take good photos
+common-species-are-great-just-make-sure-the-shot-is-as-sharp-as-possible = common species are great! Just make sure the shot is as sharp as possible and focused on one plant or animal.
 # Label for section of ObsDetails with community comments and ids
 Community-Discussion = Community Discussion
 # Link on the About iNaturalist screen that opens the community guidelines
@@ -461,6 +477,12 @@ CREATE-AN-ACCOUNT = CREATE AN ACCOUNT
 # Option in the add-observation sheet that creates an observation without photos
 # or sounds
 Create-observation-with-no-evidence = Create observation with no evidence
+# Button on Suggestions, shown when there are no suggestions, that opens the
+# photo cropper so the photo can be cropped
+CROP-PHOTO = CROP PHOTO
+# Accessibility label for buttons that open the photo cropper, in the photo
+# viewer and on Suggestions
+Crop-photo = Crop photo
 # Heading of a section of camera tips about crustaceans
 Crustaceans = Crustaceans
 # Section header on the observation detail screen's Details tab, all caps as a
@@ -804,8 +826,8 @@ Every-time-a-collection-project = Every time a collection project's page is load
 # All-caps section header in the observation editor for photos, sounds,
 # location, and date
 EVIDENCE = EVIDENCE
-# Option label in Explore filters for filtering observations by a single
-# observed or uploaded date
+# Tips how to take good photos
+Evidence-is-ok = Evidence is ok!
 Exact-Date = Exact Date
 # All-caps button label in Explore filters showing the selected date filter mode
 # (a single date)
@@ -902,6 +924,8 @@ For-slugs-photograph-the-right-side-where-the-breathing-hole-is = For slugs, pho
 For-spiders-try-a-head-on-shot-The-way-the-eyes-are-arranged-can-help-identify-the-family = For spiders, try a head-on shot. The way the eyes are arranged can help identify the family.
 # Forgot password link
 Forgot-Password = Forgot Password
+# Onboarding welcome screen: subtitle describing iNaturalist
+Free-non-profit-community-powered = Free, non-profit, community-powered.
 # Display name for the iconic taxa category for fungi
 Fungi = Fungi
 # All-caps header of the sheet in the observation editor for choosing the
@@ -919,6 +943,8 @@ Get-close-ups-of-the-surface-Small-details-can-separate-similar-sea-stars-and-ur
 Get-feedback-from-naturalists-and-experts-who-will-help-verify = Get feedback from naturalists and experts who will help verify and refine your identifications.
 # Body of the camera tip "Face, ears, and markings" for mammals
 Get-images-of-any-markings-or-patterns-and-the-ear-shape-if-you-can-Keep-your-distance = Get images of any markings or patterns, and the ear shape if you can. Keep your distance!
+# Onboarding welcome screen: button that starts the introduction to iNaturalist
+GET-STARTED = GET STARTED
 # Body of the camera tip "Head from top and side" for amphibians
 Get-the-eyes-snout-and-any-markings-in-the-shot = Get the eyes, snout, and any markings in the shot.
 # Body of the camera tip "Head close-up" for fishes
@@ -970,11 +996,13 @@ Highest = Highest
 HIGHEST-RANK = HIGHEST RANK
 # Title of a camera tip about insects
 Host-plant = Host plant
-# Checkbox label on the sign-up screen. <0> wraps regular text, <1> wraps the
-# word "required" in italics
+# Tips how to take good photos
+HOW-TO-MAKE-A-GOOD-OBSERVATION = HOW TO MAKE A GOOD OBSERVATION
+# Heading in the camera tips sheet above what makes a good observation
+How-to-make-a-good-observation = How to make a good observation
 I-agree-to-the-Terms-of-Use = <0>I agree to the Terms of Use and Privacy Policy, and I have reviewed the Community Guidelines (</0><1>required</1><0>).</0>
-# Accessibility label for a broad taxon group button (e.g. plants, birds). {
-# $iconicTaxon } is replaced with the group's name
+# Onboarding welcome screen: button that skips the introduction and opens Log In
+I-ALREADY-HAVE-AN-ACCOUNT = I ALREADY HAVE AN ACCOUNT
 Iconic-taxon-name = Iconic taxon name: { $iconicTaxon }
 # Option in the add observation sheet that opens the AI camera to identify
 # organisms live
@@ -1055,7 +1083,8 @@ Improve-suggestions-by-using-your-location = Improve suggestions by using your l
 IMPROVE-THESE-SUGGESTIONS-BY-USING-YOUR-LOCATION = IMPROVE THESE SUGGESTIONS BY USING YOUR LOCATION
 # Identification category
 improving--identification = Improving
-# All-caps section header in Settings for logged-in users' account settings
+# Accessibility label for the iNaturalist logo
+iNaturalist = iNaturalist
 INATURALIST-ACCOUNT-SETTINGS = INATURALIST ACCOUNT SETTINGS
 # Settings radio option making the AI camera the only add-observation option
 iNaturalist-AI-Camera = iNaturalist AI Camera
@@ -1135,7 +1164,9 @@ Introduced = Introduced
 # Establishment means on taxon details. { $place } is replaced with a place
 # name, e.g. a country or state
 Introduced-to-place = Introduced to { $place }
-# Description of the Research Grade quality grade on observation details
+# Onboarding Impact screen: title of a story about an invasive lace bug found
+# in London
+Invasive-lace-bug-species-spotted-in-a-new-location-by-London-bus-commuter = Invasive lace bug species spotted in a new location by London bus commuter
 It-can-now-be-shared-for-use-in-research = It can now be shared for use in research
 # Onboarding Research Grade screen: checklist item completing "Your
 # observation can become Research Grade when:". Text in <1> tags is bold
@@ -1245,7 +1276,8 @@ Leave-your-observations-in-this-project = Leave your observations in this projec
 Leave-your-observations-revoke-hidden-coordinates = Leave your observations in this project but prevent curators from viewing their hidden coordinates
 # Title of a camera tip about plants
 Leaves = Leaves
-# Heading text on the forgot password screen
+# Heading of the onboarding sign-up email step
+Lets-create-your-profile = Let’s create your profile
 Lets-reset-your-password = Let’s reset your password.
 # Button on the About screen that opens the list of open source software
 # licenses, also used as that list's title
@@ -1255,8 +1287,12 @@ Loading-iNaturalists-AI-Camera = Loading iNaturalist's AI Camera
 # Accessibility hint for the offline notice that can be tapped to reload content
 # once online
 Loads-content-that-requires-an-Internet-connection = Loads content that requires an Internet connection
-# Section heading for location on the observation details screen and in Explore
-# filters
+# Onboarding Impact screen: title of a story about volunteers in California
+# protecting migrating amphibians
+Local-volunteers-form-newt-brigade-to-protect-amphibians = Local volunteers form "newt brigade" to protect amphibians migrating across a road
+# Onboarding Impact screen: body of a story about volunteers in California
+# protecting migrating amphibians
+Local-volunteers-in-California-used-iNaturalist = Local volunteers in California used iNaturalist to coordinate protection for newts, frogs, and other amphibians migrating across a busy road.
 LOCATION = LOCATION
 # Accessibility label for location buttons/fields (e.g. camera location toggle,
 # observation location), and the Location requirement on project requirements
@@ -1357,16 +1393,16 @@ MONTHS = MONTHS
 More = More
 # Accessibility label for a button on a taxon result that opens taxon details
 More-info = More info
-# All-caps version of the Most faved sort option in Explore, used as a
-# header/label style
+# Onboarding Impact screen: shown below the headline. Text in <1> tags is bold
+More-than-8000-scientific-studies-have-relied-on-iNaturalist = <1>8,000+ scientific studies</1><0> have relied on iNaturalist observations!</0>
 MOST-FAVED = MOST FAVED
 # Sort option for observations: those with the most faves (favorites) appear
 # first
 Most-faved = Most faved
 # Label for species sort order, this option is selected by default
 Most-Observed-Default = Most Observed (Default)
-# Bulleted item in the list of observation requirements on a project's details
-# screen; lowercase fragment
+# Onboarding Impact screen: title of a story about a moth rediscovered in New Zealand
+Moth-presumed-extinct-for-decades-rediscovered-by-tourist = Moth presumed extinct for decades rediscovered by tourist
 must-be-captive-cultivated = must be captive / cultivated
 # Bulleted item in the list of observation requirements on a project's details
 # screen; lowercase fragment; means observation must have coordinates
@@ -1476,6 +1512,11 @@ Nearby = Nearby
 Needs-ID--quality-grade = Needs ID
 # Heading when creating a new observation
 New-Observation = New Observation
+# Onboarding Impact screen: title of a story about a new mantis species found in
+# Australia
+New-praying-mantis-species-discovered-by-woman-walking-in-her-neighborhood = New praying mantis species discovered by woman walking in her neighborhood
+# Country name, shown as the location of a story on the onboarding Impact screen
+New-Zealand = New Zealand
 # Sort order, refers to newest or oldest date
 Newest-to-oldest = Newest to oldest
 # Accessibility label for the arrow button in the observation editor that goes
@@ -1524,6 +1565,8 @@ Not-enough-space-left-on-device = Not enough space left on device
 # Error message description when not enough storage space on device, e.g. when
 # the disk is full and you try to save a photo
 Not-enough-space-left-on-device-try-again = There is not enough storage space left on your device to do that. Please free up some space and try again.
+# Tips how to take good photos
+not-pets-garden-plants-or-zoo-animals-only-things-living-freely = not pets, garden plants, or zoo animals — only things living freely on their own.
 # Header for observation description on observation detail
 NOTES = NOTES
 # Label for section in ObsDetails with notes/description of observation
@@ -1730,6 +1773,8 @@ Please-allow-Microphone-Access = Please allow Microphone Access
 # Error on the sign-up screen when the chosen password is not allowed (e.g.
 # password)
 Please-choose-a-different-password = Please choose a different password.
+# Error below the email field on sign-up when the address isn't in a valid email format
+Please-enter-a-valid-email-address = Please enter a valid email address.
 # Title of a screen asking for permission when permission has been denied
 Please-Grant-Permission = Please Grant Permission
 # Title of the sheet on My Observations asking the user to log in to sync
@@ -2138,6 +2183,9 @@ REVIEWED = REVIEWED
 # Filter option in Explore advanced search to show only observations the user
 # has reviewed
 Reviewed-observations-only = Reviewed observations only
+# Accessibility label for a button in the photo viewer that turns the photo a
+# quarter turn counterclockwise
+Rotate-photo = Rotate photo
 # Label for the satellite map type
 Satellite--map-type = Satellite
 # Label for a button that persists something
@@ -2150,8 +2198,8 @@ Save-all-observations = Save all observations
 # Button at the bottom of the observation editor that saves edits to an existing
 # observation
 SAVE-CHANGES = SAVE CHANGES
-# Button in the upload prompt sheet on the taxon details screen that saves the
-# observation without uploading it now
+# Accessibility label for a button that crops the photo to the part inside the frame
+Save-crop = Save crop
 SAVE-FOR-LATER = SAVE FOR LATER
 # Button at the bottom of the location picker that confirms the chosen location
 # for the observation
@@ -2168,8 +2216,8 @@ Saved-search-not-added-maximum-of-X = Saved search not added, maximum of { $coun
 Saved-searches = Saved searches
 # Heading of the saved searches section on the advanced search screen
 SAVED-SEARCHES = SAVED SEARCHES
-# Option in Settings for how taxon names are displayed: show only the scientific
-# name
+# Tips how to take good photos
+scat-tracks-and-eggs-all-count-as-do-fallen-leaves-fruits = scat, tracks, and eggs all count, as do fallen leaves, fruits, and other parts of a plant or animal.
 Scientific-Name = Scientific Name
 # Option in Settings for how taxon names are displayed: scientific name first,
 # followed by the common name in parentheses
@@ -2484,6 +2532,9 @@ the-community-vets-the-identification = <0>the community </0><1>vets the identif
 # Description of the 'Obscured' option in the geoprivacy sheet of the
 # observation editor
 The-exact-location-will-be-hidden = The exact location will be hidden publicly, and instead generalized to a larger area. (Threatened and endangered species are automatically obscured).
+# Onboarding Impact screen: body of a story about a moth rediscovered in New
+# Zealand. The Frosted Phoenix is the moth's common name (taxon ID: 398171)
+The-Frosted-Phoenix-hadnt-been-spotted-in-decades = The Frosted Phoenix hadn't been spotted in decades and was once thought extinct... until a tourist shared a photo on iNaturalist without realizing what it was.
 # Description for modal that pops up when user first logs in and goes to notifications screen
 The-iNaturalist-community-will-help-verify-and-refine-identifications = The iNaturalist community will help verify and refine identifications on your observations to create Research Grade data for science and conservation.
 # Paragraph on the About screen explaining the iNaturalist Network of local
@@ -2620,6 +2671,10 @@ UNFOLLOW = UNFOLLOW
 # Title of the confirmation sheet shown when unfollowing a user from their
 # profile
 UNFOLLOW-USER = UNFOLLOW USER?
+# Country name, shown as the location of a story on the onboarding Impact screen
+United-Kingdom = United Kingdom
+# Country name, shown as the location of a story on the onboarding Impact screen
+United-States = United States
 # Text to show when a taoxn rank is unknown or missing
 Unknown--rank = Unknown
 # Text to show when a taxon or identification is unknown or missing
@@ -2778,7 +2833,8 @@ Welcome-back = Welcome back!
 What = What
 # Section heading on the About screen; all caps is a header style
 WHAT-IS-INATURALIST = WHAT IS INATURALIST?
-# Paragraph in the What is iNaturalist section of the About screen
+# Heading in the camera tips sheet above the tips for each group of organisms
+What-to-take-a-picture-of = What to take a picture of
 Whats-more-by-recording = What's more, by recording and sharing your observations, you'll create research-quality data for scientists working to better understand and protect nature. So if you like recording your findings from the outdoors, or if you just like learning about life, join us!
 # Onboarding observation story screen: label for the row showing when the
 # sample observation was made
@@ -2789,6 +2845,8 @@ When-tapping-the-green-observation-button = When tapping the green observation b
 # Onboarding observation story screen: label for the row showing where the
 # sample observation was made
 Where = Where
+# Onboarding welcome screen: tagline below the iNaturalist logo
+Where-your-curiosity-contributes-to-science = Where your curiosity contributes to science.
 # Onboarding observation story screen: label for the row showing who made the
 # sample observation
 Who = Who
@@ -2804,8 +2862,8 @@ WIKIPEDIA = WIKIPEDIA
 # Option meaning the organism is wild (not captive or cultivated), used in the
 # wild status sheet, Explore filters, and project rules
 Wild = Wild
-# Title of the wild status sheet in the observation editor and section heading
-# in Explore advanced search filters
+# Tips how to take good photos
+Wild-animals-and-plants = Wild animals and plants
 WILD-STATUS = WILD STATUS
 # Label for a button that withdraws an identification
 Withdraw = Withdraw
@@ -3023,6 +3081,9 @@ You-can-add-up-to-20-media = You can add up to 20 photos and 20 sounds per obser
 You-can-adjust-your-location-privacy-on-every-observation = You can adjust your location privacy on every observation
 # Text on the Donate screen introducing the link to the iNaturalist store
 You-can-also-check-out-merchandise = You can also check out merchandise for iNaturalist and Seek at our store below!
+# One-time tip in the AI camera, in a speech bubble pointing at the button
+# that opens the photo library to upload existing photos
+YOU-CAN-ALSO-UPLOAD-PHOTOS = YOU CAN ALSO UPLOAD PHOTOS
 # Body of the sheet shown when closing an onboarding education step; the demo can be replayed from Settings
 You-can-always-revisit-this-later-in-settings = You can always revisit this later in settings.
 # Empty-state hint on the Joined tab of the Projects screen, shown below the
@@ -3039,8 +3100,8 @@ You-can-now-upload-your-observations-to-iNaturalist-and-contribute = You can now
 You-can-only-add-20-photos-per-observation = You can only add 20 photos per observation
 # Body of the sheet shown when closing an onboarding sign-up step
 You-can-only-get-identifications-from-other-people-by-creating-an-account = You can only get identifications from other people by creating an account.
-# Alert message when sending app logs and no email app is installed (iOS); {
-# $email } is the support email address
+# Text below the heading of the onboarding sign-up email step, explaining why to create an account
+You-can-post-observations-and-other-naturalists-can-respond-to-what-you-find = You can post observations, and other naturalists can respond to what you find!
 You-can-still-share-the-file = You can still share the file with another app. If you can email it, please send it to { $email }
 # Onboarding community identification screen: a note left with a sample
 # identification of a spotted beetle, explaining how the identifier knew what
@@ -3118,8 +3179,8 @@ Your-location-uncertainty-is-over-x-km = Your location uncertainty is over { $x 
 Your-observation-can-become-Research-Grade-when = Your observation can become Research Grade when:
 # Title for modal shown to users after they make five observations
 Your-observations-can-help-science = Your observations can help science!
-# Explanation under the option to keep your observations in the project, in the
-# sheet for leaving a project
+# Onboarding Impact screen: headline. Text in <1> tags is underlined
+Your-observations-make-a-difference = <0>Your observations make a </0><1>difference</1><0>.</0>
 Your-observations-will-stay-in-the-project = Your observations will stay in the project and curators will still be able to view their hidden coordinates.
 # Subtitle on Add to Projects membership rule row (coordinates_shareable_by_project_curators?)
 Your-project-membership-settings-must-allow = Your project membership settings must allow project curators to access the true locations of your project observations. You change location permissions on the project's page.

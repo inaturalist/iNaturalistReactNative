@@ -65,7 +65,6 @@ const mockLocalTaxon = {
 
 const mockModelResult = {
   predictions: [factory( "ModelPrediction", {
-  // useOfflineSuggestions will filter out taxa w/ rank_level > 40
     rank_level: 20,
   } )],
 };
