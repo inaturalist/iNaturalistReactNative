@@ -16,6 +16,8 @@ All in `src/components/Match/V2/`.
 | `modules.ts` | `ModuleKey`, the `MatchV2Module` contract and `getModuleOrder( state )` |
 | `modules/` | One file per module (`About.tsx`, `Header.tsx`, …) with its `isVisible` rule and `Component`; stubs until each module's ticket lands |
 | `moduleRegistry.tsx` | Looks each module up by key. Fixed: building a module doesn't touch it |
+| `useMatchV2Query.ts` | How a module fetches its own data, with Match's connection and retry rules |
+| `retryRegistry.tsx` | Where failed module queries register so retry refetches only Match's queries |
 | `MatchV2Screen.tsx` | The frame: black status bar strip, scrolling `MatchV2Modules`, `MatchV2TopBar`, `MatchV2Footer` |
 
 ## How a module fits in
@@ -38,15 +40,11 @@ Data only one module needs (taxon details, community notes, seasonality, similar
 const About = ( ) => {
   const { state } = useMatchV2( );
   const taxonId = state.taxon?.id;
-  const { data, isSuccess, isError } = useAuthenticatedQuery(
+  const { data, isSuccess, isError } = useMatchV2Query(
     // Named for what it fetches, not for Match, so other screens can share it
     ["fetchTaxon", taxonId, ABOUT_FIELDS],
     optsWithAuth => fetchTaxon( taxonId, { fields: ABOUT_FIELDS }, optsWithAuth ),
-    {
-      enabled: !!taxonId && !state.isOffline,
-      refetchOnReconnect: false,
-      refetchOnWindowFocus: false,
-    },
+    { enabled: !!taxonId },
   );
   if ( state.isOffline ) return null; // or whatever the module shows offline
   if ( !isSuccess && !isError ) return <AboutLoading />;
@@ -55,7 +53,7 @@ const About = ( ) => {
 };
 ```
 
-- **Use `useAuthenticatedQuery` for now, with Match's connection rules.** Gate the query on `!state.isOffline` and turn off `refetchOnReconnect` and `refetchOnWindowFocus`: `isOffline` is the connection as of the last load or retry, so the screen only changes when the person taps retry (MOB-2043). `useMatchV2Query` is coming: it applies these rules itself and registers a failed query so retry refetches it, without touching the screens under Match in the stack.
+- **Use `useMatchV2Query`.** It's `useAuthenticatedQuery` with Match's connection rules: it doesn't fetch while `state.isOffline`, and doesn't refetch on reconnect or when the app comes back, so the screen only changes when the person taps retry (MOB-2043). A failed query registers for retry while it's on screen; retry refetches those, and screens under Match in the stack aren't touched.
 - **Key a query for what it fetches, not for Match.** When another screen fetches the same thing, use its key and fields, so the cache is shared. A shared key has to mean the same fetch: if the fields differ, put what differs in the key.
 - **Check loading in the module.** No Suspense. Offline the query never starts, so check `state.isOffline` before showing a loading state.
 - **Fetch per-item data only when it's shown.** Other possible matches fetches each match's top community note when the list is expanded, not before.

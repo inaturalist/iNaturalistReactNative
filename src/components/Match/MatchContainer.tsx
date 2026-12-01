@@ -42,6 +42,7 @@ import deriveMatchState, {
 } from "./V2/deriveMatchState";
 import { MatchV2Provider } from "./V2/MatchV2Context";
 import MatchV2Screen from "./V2/MatchV2Screen";
+import { createRetryRegistry, MatchV2RetryProvider } from "./V2/retryRegistry";
 import type { MatchV2Actions, OpenTaxonDetailsOptions } from "./V2/types";
 
 export type MatchButtonAction = "save" | "discard";
@@ -338,6 +339,8 @@ const MatchContainer = ( ) => {
     setOfflineAtLastLoad( isConnected === false );
   }
 
+  const [retryRegistry] = useState( createRetryRegistry );
+
   const matchV2State = matchV2Observation && deriveMatchState( {
     observation: matchV2Observation,
     match: topSuggestionWithLocalTaxon,
@@ -389,7 +392,7 @@ const MatchContainer = ( ) => {
       setOfflineAtLastLoad( offline );
       if ( offline ) return;
       retrySuggestions( );
-      // TODO(MOB-2043): also refetch the module queries that failed
+      retryRegistry.retryFailed( );
     },
   };
 
@@ -408,7 +411,9 @@ const MatchContainer = ( ) => {
               observation={matchV2Observation}
               actions={matchV2Actions}
             >
-              <MatchV2Screen />
+              <MatchV2RetryProvider registry={retryRegistry}>
+                <MatchV2Screen />
+              </MatchV2RetryProvider>
             </MatchV2Provider>
           )
           : (
