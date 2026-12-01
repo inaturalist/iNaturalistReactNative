@@ -13,7 +13,7 @@ import type {
 import { RealmContext } from "providers/contexts";
 import React, {
   useCallback,
-  useEffect, useMemo, useRef, useState,
+  useEffect, useLayoutEffect, useMemo, useRef, useState,
 } from "react";
 import type { ScrollView } from "react-native";
 import Photo from "realmModels/Photo";
@@ -41,7 +41,7 @@ import deriveMatchState, {
   toMatchV2Observation,
 } from "./V2/deriveMatchState";
 import { MatchV2Provider } from "./V2/MatchV2Context";
-import MatchV2Placeholder from "./V2/MatchV2Placeholder";
+import MatchV2Screen from "./V2/MatchV2Screen";
 import type { MatchV2Actions, OpenTaxonDetailsOptions } from "./V2/types";
 
 export type MatchButtonAction = "save" | "discard";
@@ -387,6 +387,11 @@ const MatchContainer = ( ) => {
     },
   };
 
+  // V2 draws its own top bar over the photos
+  useLayoutEffect( ( ) => {
+    navigation.setOptions( { headerShown: !matchV2Enabled } );
+  }, [navigation, matchV2Enabled] );
+
   return (
     <>
       <BottomInsetViewWrapper>
@@ -397,7 +402,7 @@ const MatchContainer = ( ) => {
               observation={matchV2Observation}
               actions={matchV2Actions}
             >
-              <MatchV2Placeholder />
+              <MatchV2Screen />
             </MatchV2Provider>
           )
           : (
