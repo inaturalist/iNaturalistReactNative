@@ -1,3 +1,5 @@
+import type { Geoprivacy } from "./geoprivacy";
+
 // https://github.com/inaturalist/iNaturalistAPI/blob/08e3aade068c50e02d0caf7a59c69ea87b70bc6e/lib/views/swagger_v1.yml.ejs#L2319-L2333
 export type License =
   | "cc-by"
@@ -72,10 +74,18 @@ export interface RealmProjectObservationField extends RealmObject {
   required: boolean;
 }
 
+export interface RealmProjectObservationRule extends RealmObject {
+  id: number;
+  operand_id?: number;
+  operator: string;
+  place_display_name?: string;
+}
+
 export interface RealmProject extends RealmObject {
   icon?: string;
   id: number;
   projectObservationFields: RealmProjectObservationField[];
+  project_observation_rules: RealmProjectObservationRule[];
   project_type?: string;
   title?: string;
 }
@@ -166,11 +176,12 @@ interface RealmIdentification extends RealmObject {
 export interface RealmObservationPojo {
   _created_at?: Date;
   _synced_at?: Date;
+  captive?: boolean | null;
   captive_flag: boolean | null;
   comments: RealmComment[];
   comments_viewed?: boolean;
   description: string | null;
-  geoprivacy: string | null;
+  geoprivacy: Geoprivacy;
   identifications: RealmIdentification[];
   identifications_viewed?: boolean;
   latitude: number | null;
@@ -192,7 +203,7 @@ export interface RealmObservationPojo {
   species_guess: string | null;
   taxon_id: number | null;
   taxon?: RealmTaxon;
-  taxon_geoprivacy?: "open" | "private" | "obscured" | null;
+  taxon_geoprivacy?: Geoprivacy;
   time_observed_at?: string;
   timeObservedAt?: string;
   uploadErrorMessage?: string | null;

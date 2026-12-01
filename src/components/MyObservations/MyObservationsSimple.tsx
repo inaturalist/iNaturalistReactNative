@@ -34,11 +34,11 @@ import Photo from "realmModels/Photo";
 import type {
   RealmObservation,
   RealmTaxon,
-  RealmUser,
 } from "realmModels/types";
-import type { OBSERVATIONS_SORT } from "sharedHelpers/observationsSort";
+import type { UserPojo } from "realmModels/User";
+import type { MyObservationsSort } from "sharedHelpers/observationsSort";
 import {
-  OBSERVATIONS_SORT_OPTIONS,
+  MY_OBSERVATIONS_SORT_OPTIONS,
   useObservationsSortLabels,
 } from "sharedHelpers/observationsSort";
 import type { SPECIES_SORT } from "sharedHelpers/speciesSort";
@@ -49,10 +49,12 @@ import {
 import { accessibleTaxonName } from "sharedHelpers/taxon";
 import { useGridLayout, useLayoutPrefs, useTranslation } from "sharedHooks";
 import useFeatureFlag from "sharedHooks/useFeatureFlag";
-import { FeatureFlag } from "stores/createFeatureFlagSlice";
+import { FeatureFlag, selectFeatureFlagsSettled } from "stores/createFeatureFlagSlice";
+import useStore from "stores/useStore";
 import colors from "styles/tailwindColors";
 import type { SpeciesCount } from "types/sorting";
 
+import FullScreenActivityIndicator from "./FullScreenActivityIndicator";
 import LoginSheet from "./LoginSheet";
 import MyObservationsGroupedByIconicTaxaView from "./MyObservationsGroupedByIconicTaxaView";
 import MyObservationsMapView from "./MyObservationsMapView";
@@ -67,7 +69,7 @@ import SimpleTaxonGridItem from "./SimpleTaxonGridItem";
 
 interface Props {
   activeTab: string;
-  currentUser?: RealmUser;
+  currentUser: UserPojo | null;
   fetchFromLastObservation: ( id: number ) => void;
   handleIndividualUploadPress: ( uuid: string ) => void;
   handlePullToRefresh: ( ) => Promise<void>;
@@ -83,13 +85,13 @@ interface Props {
   numUnuploadedObservations: number;
   numObsMissingBasics: number;
   observationIds: { uuid: string }[];
-  observationsSortOptionId: OBSERVATIONS_SORT;
+  observationsSortOptionId: MyObservationsSort;
   onEndReached: ( ) => void;
   onListLayout?: ( ) => void;
   onScroll?: ( ) => void;
   openSheet: ACTIVE_SHEET;
   setActiveTab: ( newTab: string ) => void;
-  setObservationsSortOptionId: ( value: OBSERVATIONS_SORT ) => void;
+  setObservationsSortOptionId: ( value: MyObservationsSort ) => void;
   setOpenSheet: ( value: ACTIVE_SHEET ) => void;
   setSpeciesSortOptionId: ( value: SPECIES_SORT ) => void;
   showNoResults: boolean;
@@ -101,6 +103,8 @@ interface Props {
   updateObservationsView: ( value: string ) => void;
   fetchMoreTaxa: ( ) => void;
   isFetchingTaxa?: boolean;
+  // True while the species list is being fetched, including its first page
+  isLoadingTaxa?: boolean;
   justFinishedSignup: boolean;
   loggedInWhileInDefaultMode?: boolean;
   refetchTaxa: ( ) => void;
@@ -121,8 +125,10 @@ interface TaxaSortOption {
 interface ObservationsSortOption {
   label: string;
   text?: string;
-  value: OBSERVATIONS_SORT;
+  value: MyObservationsSort;
 }
+
+const STAT_TAB_PADDING = "pt-[10px] px-3 pb-3";
 
 export const OBSERVATIONS_TAB = "observations";
 export const TAXA_TAB = "taxa";
@@ -163,6 +169,7 @@ const MyObservationsSimple = ( {
   updateObservationsView,
   fetchMoreTaxa,
   isFetchingTaxa,
+  isLoadingTaxa,
   justFinishedSignup,
   loggedInWhileInDefaultMode = false,
   refetchTaxa,
@@ -170,27 +177,22 @@ const MyObservationsSimple = ( {
   const { isDefaultMode } = useLayoutPrefs( );
   const { t } = useTranslation( );
   const { dispatch } = useMyObservations( );
-  const searchMyObservationsEnabled = useFeatureFlag(
-    FeatureFlag.SearchMyObservationsEnabled,
-  );
   // For now, searching from the species tab requires a signed-in user. for logged-out
   // users there's no server-side taxon search to run, since all their obs are local,
   // so tapping a card will continue to navigate to TaxonDetails.
-  const canSearchFromSpeciesTab = searchMyObservationsEnabled && !!currentUser;
-  const sortMyObservationsEnabled = useFeatureFlag(
-    FeatureFlag.SortMyObservationsEnabled,
-  );
-  const myObservationsMapViewEnabled = useFeatureFlag(
-    FeatureFlag.MyObservationsMapViewEnabled,
-  );
+  const canSearchFromSpeciesTab = !!currentUser;
   const myObservationsSmallGridViewEnabled = useFeatureFlag(
     FeatureFlag.MyObservationsSmallGridViewEnabled,
   );
+  const featureFlagsSettled = useStore( selectFeatureFlagsSettled );
+  // Keep a saved small grid selectable until the flag is known, so the bar matches the content
+  const smallGridAvailable = myObservationsSmallGridViewEnabled
+    || ( !featureFlagsSettled && layout === "smallGrid" );
   const viewOptions: ViewOption[] = ["grid", "list"];
-  if ( myObservationsSmallGridViewEnabled && currentUser ) {
+  if ( smallGridAvailable && currentUser ) {
     viewOptions.push( "smallGrid" );
   }
-  if ( myObservationsMapViewEnabled && currentUser ) {
+  if ( currentUser ) {
     viewOptions.push( "map" );
   }
   const speciesSortLabels = useSpeciesSortLabels( );
@@ -220,7 +222,7 @@ const MyObservationsSimple = ( {
     {} as Record<SPECIES_SORT, TaxaSortOption>,
   );
 
-  const observationsSortOptions = OBSERVATIONS_SORT_OPTIONS.reduce(
+  const observationsSortOptions = MY_OBSERVATIONS_SORT_OPTIONS.reduce(
     ( acc, sortBy ) => {
       const { label, text } = observationsSortLabels[sortBy];
       acc[sortBy] = {
@@ -230,7 +232,7 @@ const MyObservationsSimple = ( {
       };
       return acc;
     },
-    {} as Record<OBSERVATIONS_SORT, ObservationsSortOption>,
+    {} as Record<MyObservationsSort, ObservationsSortOption>,
   );
 
   const renderTaxaItem = useCallback( ( { item: speciesCount }: TaxaFlashListRenderItemProps ) => {
@@ -246,8 +248,8 @@ const MyObservationsSimple = ( {
     );
 
     const searchThisTaxon = ( ) => {
-      // fetchSpeciesCounts (logged in path) returns ApiTaxon-shaped (snake_case) taxa;
-      // the logged-out path returns real RealmTaxon (camelCase) objects.
+      // fetchSpeciesCounts and fetchTaxaObserved (logged in path) return ApiTaxon-shaped
+      // (snake_case) taxa; the logged-out path returns real RealmTaxon (camelCase) objects.
       // SpeciesCount.taxon is only typed as RealmTaxon, so narrow between both
       // shapes the same way SearchMyObservationsTaxon.tsx does.
       const taxon = speciesCount.taxon as ApiTaxon | RealmTaxon;
@@ -265,6 +267,7 @@ const MyObservationsSimple = ( {
           name: taxon.name || "",
           preferredCommonName,
           iconUri: photo?.url,
+          iconicTaxonName: taxon.iconic_taxon_name,
         },
       } );
       setActiveTab( OBSERVATIONS_TAB );
@@ -476,7 +479,7 @@ const MyObservationsSimple = ( {
           updateObservationsView={updateObservationsView}
           viewOptions={viewOptions}
         />
-        {sortMyObservationsEnabled && layout !== "map" && (
+        {layout !== "map" && (
           <SortButton
             onPress={() => setOpenSheet( ACTIVE_SHEET.SORT )}
             accessibilityLabel={t( "Change-observations-sort-order" )}
@@ -495,6 +498,16 @@ const MyObservationsSimple = ( {
       );
     }
     return null;
+  };
+
+  const renderEmptyTaxaContent = ( ) => {
+    if ( showSpeciesSearchEmptyState ) {
+      return <SearchEmptyState />;
+    }
+    if ( isLoadingTaxa && isConnected !== false ) {
+      return <FullScreenActivityIndicator />;
+    }
+    return renderOfflineNotice( );
   };
 
   function showOfflineAlert( ) {
@@ -519,7 +532,7 @@ const MyObservationsSimple = ( {
     setOpenSheet( ACTIVE_SHEET.NONE );
   };
 
-  const handleObservationsSortConfirm = ( optionId: OBSERVATIONS_SORT ) => {
+  const handleObservationsSortConfirm = ( optionId: MyObservationsSort ) => {
     if ( currentUser && !isConnected ) {
       showOfflineAlert( );
       return;
@@ -563,7 +576,10 @@ const MyObservationsSimple = ( {
               text: t( "Observations" ),
               onPress: () => setActiveTab( OBSERVATIONS_TAB ),
               renderComponent: ( ) => (
-                <ObservationsStatTab count={numTotalObservations} />
+                <ObservationsStatTab
+                  count={numTotalObservations}
+                  wrapperClassName={STAT_TAB_PADDING}
+                />
               ),
             },
             {
@@ -571,14 +587,15 @@ const MyObservationsSimple = ( {
               text: t( "Species" ),
               onPress: () => setActiveTab( TAXA_TAB ),
               renderComponent: ( ) => (
-                <SpeciesStatTab count={numTotalTaxa} />
+                <SpeciesStatTab
+                  count={numTotalTaxa}
+                  wrapperClassName={STAT_TAB_PADDING}
+                />
               ),
             },
           ]}
         />
-        {searchMyObservationsEnabled && (
-          <SearchedTaxonBanner />
-        )}
+        <SearchedTaxonBanner />
         { activeTab === OBSERVATIONS_TAB && renderObservationsTabContent( ) }
         { ( activeTab === TAXA_TAB && taxa.length > 0 ) && (
           <>
@@ -610,18 +627,14 @@ const MyObservationsSimple = ( {
             />
           </>
         )}
-        { ( activeTab === TAXA_TAB && taxa.length === 0 ) && (
-          showSpeciesSearchEmptyState
-            ? <SearchEmptyState />
-            : renderOfflineNotice( )
-        )}
+        { ( activeTab === TAXA_TAB && taxa.length === 0 ) && renderEmptyTaxaContent( ) }
       </ViewWrapper>
       {openSheet === ACTIVE_SHEET.SORT && activeTab === OBSERVATIONS_TAB && (
         <RadioButtonSheet
           headerText={t( "SORT-OBSERVATIONS" )}
           radioValues={observationsSortOptions}
           selectedValue={observationsSortOptionId}
-          confirm={optionId => handleObservationsSortConfirm( optionId as OBSERVATIONS_SORT )}
+          confirm={optionId => handleObservationsSortConfirm( optionId as MyObservationsSort )}
           onPressClose={() => setOpenSheet( ACTIVE_SHEET.NONE )}
         />
       )}

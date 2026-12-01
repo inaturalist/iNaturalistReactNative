@@ -17,12 +17,17 @@ import { RealmContext } from "providers/contexts";
 import React, {
   useCallback,
   useEffect,
+  useMemo,
   useReducer,
 } from "react";
 import { Alert, Platform } from "react-native";
 import fetchTaxonAndSave from "sharedHelpers/fetchTaxonAndSave";
+import type { ObservationWithActivity } from "sharedHelpers/getObservationParticipants";
+import getObservationParticipants from "sharedHelpers/getObservationParticipants";
+import { MENTION_SUGGESTION_LIMIT } from "sharedHelpers/mentions";
 import {
   useAuthenticatedMutation,
+  useCurrentUser,
   useTranslation,
 } from "sharedHooks";
 
@@ -44,9 +49,11 @@ interface Observation extends Record<string, unknown> {
   taxon?: Taxon;
   community_taxon?: Taxon;
   prefers_community_taxon: boolean | null;
-  user?: {
+  user?: NonNullable<ObservationWithActivity["user"]> & {
     prefers_community_taxa: boolean;
   };
+  comments?: ObservationWithActivity["comments"];
+  identifications?: ObservationWithActivity["identifications"];
 }
 
 interface Identification {
@@ -98,6 +105,7 @@ export const identReducer = ( state: IdentState, action: IdentAction ): IdentSta
       return {
         ...state,
         showPotentialDisagreementSheet: true,
+        showSuggestIdSheet: false,
       };
     case SET_NEW_IDENTIFICATION:
       return {
@@ -197,6 +205,12 @@ const IdentificationSheets: React.FC<Props> = ( {
 
   const realm = useRealm( );
   const { t } = useTranslation( );
+  const currentUser = useCurrentUser( );
+
+  const mentionSuggestions = useMemo(
+    ( ) => getObservationParticipants( observation, currentUser?.id, MENTION_SUGGESTION_LIMIT ),
+    [observation, currentUser?.id],
+  );
 
   const hasComment = ( newIdentification?.body || "" ).length > 0;
 
@@ -211,8 +225,9 @@ const IdentificationSheets: React.FC<Props> = ( {
   const onChangeIdentBody = useCallback( ( body: string ) => dispatch( {
     type: SET_NEW_IDENTIFICATION,
     taxon: newIdentification?.taxon || agreeIdentification?.taxon,
+    vision: newIdentification?.vision,
     body,
-  } ), [newIdentification?.taxon, agreeIdentification?.taxon] );
+  } ), [newIdentification?.taxon, newIdentification?.vision, agreeIdentification?.taxon] );
 
   const onCloseIdentBodySheet = useCallback( ( ) => {
     dispatch( { type: HIDE_EDIT_IDENT_BODY_SHEET } );
@@ -227,7 +242,7 @@ const IdentificationSheets: React.FC<Props> = ( {
     mutate: createIdentificationMutate,
     isPending: isCreateIdPending,
   } = useAuthenticatedMutation(
-    ( idParams, optsWithAuth ) => createIdentification( idParams, optsWithAuth ),
+    createIdentification,
     {
       onSuccess: data => {
         handleIdentificationMutationSuccess( data );
@@ -320,7 +335,7 @@ const IdentificationSheets: React.FC<Props> = ( {
     realm,
   ] );
 
-  const onAgree = useCallback( ( ident: Identification ) => {
+  const onAgree = useCallback( ( ident: { body?: string; taxon?: { id: number } } ) => {
     const agreeParams = {
       observation_id: observation?.uuid,
       taxon_id: ident.taxon?.id,
@@ -369,7 +384,7 @@ const IdentificationSheets: React.FC<Props> = ( {
   }, [doSuggestId] );
 
   const { mutate: createCommentMutate } = useAuthenticatedMutation(
-    ( commentParams, optsWithAuth ) => createComment( commentParams, optsWithAuth ),
+    createComment,
     {
       onSuccess: data => handleCommentMutationSuccess( data ),
       onError: ( e: Error ) => {
@@ -425,6 +440,7 @@ const IdentificationSheets: React.FC<Props> = ( {
         <TextInputSheet
           buttonText={t( "CONFIRM" )}
           mentionsEnabled
+          mentionSuggestions={mentionSuggestions}
           onPressClose={hideAddCommentSheet}
           headerText={addCommentHeaderText}
           textInputStyle={textInputStyle}
@@ -436,6 +452,7 @@ const IdentificationSheets: React.FC<Props> = ( {
         <TextInputSheet
           buttonText={t( "CONFIRM" )}
           mentionsEnabled
+          mentionSuggestions={mentionSuggestions}
           onPressClose={onCloseIdentBodySheet}
           headerText={addCommentHeaderText}
           textInputStyle={textInputStyle}
@@ -455,6 +472,9 @@ const IdentificationSheets: React.FC<Props> = ( {
       )}
       {showPotentialDisagreementSheet && newIdentification && (
         <PotentialDisagreementSheet
+          editIdentBody={editIdentBody}
+          hidden={showIdentBodySheet}
+          identBody={newIdentification.body}
           loading={isCreateIdPending}
           onPotentialDisagreePressed={onPotentialDisagreePressed}
           onPressClose={potentialDisagreeSheetDiscardChanges}

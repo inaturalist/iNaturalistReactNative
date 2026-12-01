@@ -1,10 +1,10 @@
 import { useNavigation } from "@react-navigation/native";
 import classnames from "classnames";
 import FadeInOutView from "components/Camera/FadeInOutView";
-import type { Camera } from "components/Camera/helpers/visionCameraWrapper";
 import useRotation from "components/Camera/hooks/useRotation";
 import useZoom from "components/Camera/hooks/useZoom";
 import { Body1, INatIcon, TaxonResult } from "components/SharedComponents";
+import Toast from "components/SharedComponents/Toast";
 import { View } from "components/styledComponents";
 import type { NoBottomTabStackScreenProps } from "navigation/types";
 import type { RefObject } from "react";
@@ -12,7 +12,9 @@ import React, { useCallback, useEffect, useState } from "react";
 import DeviceInfo from "react-native-device-info";
 import LinearGradient from "react-native-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { CameraDevice, TakePhotoOptions } from "react-native-vision-camera";
+import type {
+  CameraDevice, CameraPhotoOutput, CameraRef, CapturePhotoSettings,
+} from "react-native-vision-camera";
 import { VolumeManager } from "react-native-volume-manager";
 import convertScoreToConfidence from "sharedHelpers/convertScores";
 import { completeSentinelFile, logStage } from "sharedHelpers/sentinelFiles";
@@ -26,17 +28,17 @@ import type { UserLocation } from "sharedHooks/useWatchPosition";
 import useStore from "stores/useStore";
 import colors from "styles/tailwindColors";
 
+import type { SavePhotoOptions } from "../CameraContainer";
 import {
   handleCameraError,
-  handleCaptureError,
   handleClassifierError,
-  handleDeviceNotSupported,
   handleLog,
 } from "../helpers";
 import AICameraButtons from "./AICameraButtons";
 import FrameProcessorCamera from "./FrameProcessorCamera";
+import GoodObservationSheet from "./GoodObservationSheet";
 import usePredictions from "./hooks/usePredictions";
-import LocationStatus from "./LocationStatus";
+import useUploadCoachmark from "./hooks/useUploadCoachmark";
 
 const isTablet = DeviceInfo.isTablet();
 
@@ -63,18 +65,18 @@ const getResultContainerClassName = ( insetsTop: number ) => {
 // };
 
 interface Props {
-  camera: RefObject<Camera | null>;
+  camera: RefObject<CameraRef | null>;
   device: CameraDevice;
   flipCamera: ( ) => void;
   isLandscapeMode: boolean;
   toggleFlash: ( ) => void;
   takingPhoto: boolean;
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
-  takePhotoAndStoreUri: Function;
-  takePhotoOptions: TakePhotoOptions;
+  takePhotoAndStoreUri: ( options: SavePhotoOptions ) => Promise<string | undefined>;
+  takePhotoOptions: CapturePhotoSettings;
   userLocation: UserLocation | null;
   hasLocationPermissions: boolean;
   requestLocationPermissions: () => void;
+  photoOutput: CameraPhotoOutput;
 }
 
 const AICamera = ( {
@@ -89,22 +91,27 @@ const AICamera = ( {
   userLocation,
   hasLocationPermissions,
   requestLocationPermissions,
+  photoOutput,
 }: Props ) => {
   const navigation = useNavigation<NoBottomTabStackScreenProps<"Camera">["navigation"]>( );
   const sentinelFileName = useStore( state => state.sentinelFileName );
+  const {
+    isVisible: showUploadCoachmark,
+    dismiss: dismissUploadCoachmark,
+  } = useUploadCoachmark( );
   const setAICameraSuggestion = useStore( state => state.setAICameraSuggestion );
 
   const hasFlash = device?.hasFlash;
   const { isDebug } = useDebugMode( );
   const { isDefaultMode } = useLayoutPrefs( );
   const {
-    animatedProps,
     handleZoomButtonPress,
     panToZoom,
     pinchToZoom,
     showZoomButton,
     zoomTextValue,
     resetZoom,
+    zoom,
   } = useZoom( device );
   const {
     rotatableAnimatedStyle,
@@ -150,7 +157,6 @@ const AICamera = ( {
   const insets = useSafeAreaInsets( );
 
   const onFlipCamera = () => {
-    resetZoom( );
     flipCamera( );
   };
 
@@ -169,13 +175,16 @@ const AICamera = ( {
       : null;
     setAICameraSuggestion( visionResult );
 
-    await takePhotoAndStoreUri( {
-      replaceExisting: true,
-      inactivateCallback: () => setInactive( true ),
-      navigateImmediately: true,
-      visionResult,
-    } );
-    setHasTakenPhoto( false );
+    try {
+      await takePhotoAndStoreUri( {
+        replaceExisting: true,
+        inactivateCallback: () => setInactive( true ),
+        navigateImmediately: true,
+        visionResult,
+      } );
+    } finally {
+      setHasTakenPhoto( false );
+    }
   }, [
     showPrediction,
     setAICameraSuggestion,
@@ -224,26 +233,31 @@ const AICamera = ( {
   };
 
   return (
-    <>
+    // onTouchStart sees every touch in the camera without taking part in the
+    // responder system, so the touch that dismisses the upload coachmark
+    // still reaches the control or camera preview underneath
+    <View
+      className="flex-1"
+      onTouchStart={dismissUploadCoachmark}
+    >
       {device && (
         <View className="w-full h-full absolute z-0">
           <FrameProcessorCamera
             cameraRef={camera}
             device={device}
             onTaxaDetected={handleTaxaDetected}
-            onClassifierError={handleClassifierError}
-            onDeviceNotSupported={handleDeviceNotSupported}
-            onCaptureError={handleCaptureError}
             onCameraError={handleCameraError}
+            onClassifierError={handleClassifierError}
             onLog={handleLog}
-            animatedProps={animatedProps}
             panToZoom={panToZoom}
+            photoOutput={photoOutput}
             pinchToZoom={pinchToZoom}
             takingPhoto={takingPhoto}
             inactive={inactive}
             resetCameraOnFocus={resetCameraOnFocus}
             userLocation={userLocation}
             useLocation={useLocation}
+            zoom={zoom}
           />
         </View>
       )}
@@ -287,11 +301,19 @@ const AICamera = ( {
                   : t( "Loading-iNaturalists-AI-Camera" )}
               </Body1>
             )}
-          <LocationStatus
-            useLocation={useLocation}
-            visible={locationStatusVisible}
-            onAnimationEnd={handleLocationStatusEnd}
-          />
+          {locationStatusVisible && (
+            <Toast
+              icon={useLocation
+                ? "map-marker-outline"
+                : "map-marker-outline-off"}
+              onHide={handleLocationStatusEnd}
+              text={useLocation
+                ? t( "Using-location" )
+                : t( "Ignoring-location" )}
+              variant="dark"
+              wrapperClassName="mt-4"
+            />
+          )}
           {isDebug && result && (
             <Body1 className="text-deeppink self-center mt-[22px]">
               {`Age of result: ${Date.now() - result.timestamp}ms`}
@@ -324,8 +346,10 @@ const AICamera = ( {
         useLocation={useLocation}
         toggleLocation={toggleLocation}
         completeSentinelFile={() => completeSentinelFile( sentinelFileName )}
+        showUploadCoachmark={showUploadCoachmark}
       />
-    </>
+      <GoodObservationSheet />
+    </View>
   );
 };
 

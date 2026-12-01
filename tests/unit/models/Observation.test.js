@@ -1,7 +1,10 @@
+import { photoUploadPath } from "appConstants/paths";
 import Observation from "realmModels/Observation";
 import ObservationFieldValue from "realmModels/ObservationFieldValue";
+import Photo from "realmModels/Photo";
 import ProjectObservation from "realmModels/ProjectObservation";
 import safeRealmWrite from "sharedHelpers/safeRealmWrite";
+import useStore from "stores/useStore";
 import factory from "tests/factory";
 import * as uuid from "uuid";
 
@@ -98,6 +101,57 @@ describe( "Observation", ( ) => {
         mockRemoteObservation.project_observations[0].project_id,
       );
     } );
+
+    it( "should store the server's captive without setting the owner's captive_flag", ( ) => {
+      const mockRemoteObservation = factory( "RemoteObservation", { captive: true } );
+      Observation.upsertRemoteObservations( [mockRemoteObservation], global.realm );
+
+      const obs = global.realm.objectForPrimaryKey( "Observation", mockRemoteObservation.uuid );
+      expect( obs.captive ).toBe( true );
+      expect( obs.captive_flag ).toBeNull( );
+    } );
+
+    it( "should keep captive from a detail fetch through a list fetch that omits it", ( ) => {
+      const mockRemoteObservation = factory( "RemoteObservation", { captive: true } );
+      Observation.upsertRemoteObservations( [mockRemoteObservation], global.realm );
+
+      // Shaped like a MyObs list fetch, which doesn't request captive
+      const { captive: _captive, ...listObservation } = mockRemoteObservation;
+      Observation.upsertRemoteObservations( [listObservation], global.realm );
+
+      const obs = global.realm.objectForPrimaryKey( "Observation", mockRemoteObservation.uuid );
+      expect( obs.captive ).toBe( true );
+    } );
+
+    it( "should not wipe a stored taxon photo when the taxon has no default_photo", ( ) => {
+      const taxonId = 47126;
+      const photoUrl = "https://example.com/plantae/square.jpg";
+      safeRealmWrite( global.realm, ( ) => {
+        global.realm.create( "Taxon", {
+          id: taxonId,
+          name: "Plantae",
+          default_photo: { id: 1, url: photoUrl },
+        }, "modified" );
+      }, "create Taxon for upsertRemoteObservations test" );
+
+      // Shaped like a MyObs list fetch, which limits taxon fields and omits
+      // default_photo
+      const mockRemoteObservation = factory( "RemoteObservation", {
+        taxon: {
+          id: taxonId,
+          name: "Plantae",
+          preferred_common_name: "Plants",
+          rank: "kingdom",
+          rank_level: 70,
+        },
+      } );
+
+      Observation.upsertRemoteObservations( [mockRemoteObservation], global.realm );
+
+      const taxon = global.realm.objectForPrimaryKey( "Taxon", taxonId );
+      expect( taxon.preferred_common_name ).toBe( "Plants" );
+      expect( taxon.default_photo?.url ).toBe( photoUrl );
+    } );
   } );
 
   describe( "needsSync", ( ) => {
@@ -171,6 +225,39 @@ describe( "Observation", ( ) => {
 
       const unsynced = Observation.filterUnsyncedObservations( global.realm );
       expect( unsynced.filtered( `uuid == "${obsUuid}"` ).length ).toBe( 1 );
+    } );
+  } );
+
+  describe( "isUnsyncedObservation", ( ) => {
+    it( "should return true for an unsynced observation", ( ) => {
+      const obsUuid = uuid.v4( );
+      safeRealmWrite( global.realm, ( ) => {
+        global.realm.create( "Observation", {
+          uuid: obsUuid,
+          _synced_at: null,
+        } );
+      }, "create unsynced obs" );
+
+      expect(
+        Observation.isUnsyncedObservation( global.realm, { uuid: obsUuid } ),
+      ).toBe( true );
+    } );
+
+    it( "should return false for a synced observation", ( ) => {
+      const obsUuid = uuid.v4( );
+      const updatedDate = new Date( "2020-01-01" );
+      const syncDate = new Date( "2020-01-02" );
+      safeRealmWrite( global.realm, ( ) => {
+        global.realm.create( "Observation", {
+          uuid: obsUuid,
+          _synced_at: syncDate,
+          _updated_at: updatedDate,
+        } );
+      }, "create synced obs" );
+
+      expect(
+        Observation.isUnsyncedObservation( global.realm, { uuid: obsUuid } ),
+      ).toBe( false );
     } );
   } );
 
@@ -293,6 +380,122 @@ describe( "Observation", ( ) => {
       const obs = global.realm.objectForPrimaryKey( "Observation", obsUuid );
       expect( obs.projectObservations[0]._synced_at ).toEqual( syncedAt );
       expect( obs.observationFieldValues[0]._synced_at ).toEqual( syncedAt );
+    } );
+
+    it( "saves an edited photo's new file to the same observation photo", async ( ) => {
+      const obsUuid = uuid.v4( );
+      const obsPhotoUuid = uuid.v4( );
+      const originalPath = `${photoUploadPath}/original.jpg`;
+      const editedPath = `${photoUploadPath}/edited.jpg`;
+      safeRealmWrite( global.realm, ( ) => {
+        global.realm.create( "Observation", {
+          uuid: obsUuid,
+          observationPhotos: [{
+            uuid: obsPhotoUuid,
+            position: 0,
+            photo: { localFilePath: originalPath },
+          }],
+        } );
+      }, "seed unsynced obs with a local photo for photo edit save test" );
+
+      const { prepareObsEdit, replacePhotoInObservation } = useStore.getState( );
+      prepareObsEdit( global.realm.objectForPrimaryKey( "Observation", obsUuid ) );
+      replacePhotoInObservation( Photo.getLocalPhotoUri( originalPath ), editedPath );
+      await Observation.saveLocalObservationForUpload(
+        useStore.getState( ).currentObservation,
+        global.realm,
+      );
+
+      const obs = global.realm.objectForPrimaryKey( "Observation", obsUuid );
+      expect( obs.observationPhotos ).toHaveLength( 1 );
+      expect( obs.observationPhotos[0].uuid ).toBe( obsPhotoUuid );
+      expect( obs.observationPhotos[0].photo.localFilePath ).toBe( editedPath );
+      expect( obs.observationPhotos[0].needsSync( ) ).toBe( true );
+    } );
+
+    describe( "with synced photos", ( ) => {
+      const updatedAt = new Date( "2020-01-01" );
+      const syncedAt = new Date( "2020-01-02" );
+
+      const seedSyncedObsWithPhotos = ( photoOverrides = [] ) => {
+        const obsUuid = uuid.v4( );
+        safeRealmWrite( global.realm, ( ) => {
+          global.realm.create( "Observation", {
+            uuid: obsUuid,
+            captive_flag: false,
+            _updated_at: updatedAt,
+            _synced_at: syncedAt,
+            observationPhotos: [0, 1, 2].map( position => ( {
+              uuid: uuid.v4( ),
+              position,
+              _updated_at: updatedAt,
+              _synced_at: syncedAt,
+              photo: { id: position + 1, url: `https://example.org/${position}.jpg` },
+              ...photoOverrides[position],
+            } ) ),
+          } );
+        }, "seed synced obs with photos for save test" );
+        return global.realm.objectForPrimaryKey( "Observation", obsUuid ).toJSON( );
+      };
+
+      const savedPhotos = async obs => {
+        const saved = await Observation.saveLocalObservationForUpload( obs, global.realm );
+        return saved.observationPhotos;
+      };
+
+      it( "does not mark photos for sync on an unrelated edit", async ( ) => {
+        const obs = seedSyncedObsWithPhotos( );
+
+        const photos = await savedPhotos( { ...obs, captive_flag: true } );
+
+        expect( photos.map( op => op.needsSync( ) ) ).toEqual( [false, false, false] );
+        expect( global.realm.objectForPrimaryKey( "Observation", obs.uuid ).needsSync( ) )
+          .toBe( true );
+      } );
+
+      // Web-added photos have no position on the server, so a photo that keeps
+      // its place still needs its position sent
+      it( "marks every photo for sync when any photo moves", async ( ) => {
+        const obs = seedSyncedObsWithPhotos( );
+        const reordered = obs.observationPhotos.map( op => ( {
+          ...op,
+          position: 2 - op.position,
+        } ) );
+
+        const photos = await savedPhotos( { ...obs, observationPhotos: reordered } );
+
+        expect( photos.map( op => op.needsSync( ) ) ).toEqual( [true, true, true] );
+      } );
+
+      it( "marks every photo for sync when a photo is added", async ( ) => {
+        const obs = seedSyncedObsWithPhotos( );
+        const newPhoto = {
+          _created_at: new Date( ),
+          _updated_at: new Date( ),
+          uuid: uuid.v4( ),
+          position: 3,
+          photo: { localFilePath: "new.jpg" },
+        };
+
+        const photos = await savedPhotos( {
+          ...obs,
+          observationPhotos: [...obs.observationPhotos, newPhoto],
+        } );
+
+        expect( photos.map( op => op.needsSync( ) ) ).toEqual( [true, true, true, true] );
+        expect( photos.map( op => op.wasSynced( ) ) ).toEqual( [true, true, true, false] );
+      } );
+
+      it( "keeps a photo change from an earlier save pending", async ( ) => {
+        const obs = seedSyncedObsWithPhotos( [
+          undefined,
+          { _updated_at: new Date( "2020-01-03" ) },
+        ] );
+
+        const photos = await savedPhotos( { ...obs, captive_flag: true } );
+
+        expect( photos.map( op => op.needsSync( ) ) ).toEqual( [false, true, false] );
+      } );
     } );
   } );
 } );

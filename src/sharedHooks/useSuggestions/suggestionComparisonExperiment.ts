@@ -1,8 +1,8 @@
 import { logFirebaseEvent } from "sharedHelpers/tracking";
 import { v4 as uuidv4 } from "uuid";
 
-import type { OfflineSuggestionsResponse } from "./useOfflineSuggestions";
-import type { OnlineSuggestionsQueryResponse } from "./useOnlineSuggestions";
+import type { OnlineSuggestionsQueryResponse } from "./onlineSuggestions";
+import type { OfflineSuggestionsResponse } from "./predictOffline";
 
 // GA has very limited support for structured data. Only certain built-in events have support for
 // non-primitive data structures. We're piggybacking on those built-ins for this reporting.

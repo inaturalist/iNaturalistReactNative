@@ -1,5 +1,4 @@
 import type { QueryClient } from "@tanstack/query-core";
-import type { ApiUser } from "api/types";
 import { getUserAgent } from "api/userAgent";
 import { fetchUserEmailAvailable, fetchUserMe } from "api/users";
 import type { ApiResponse, ApisauceInstance } from "apisauce";
@@ -34,6 +33,7 @@ import { getInstallID } from "sharedHelpers/installData";
 import { log, logFileDirectory, logWithoutRemote } from "sharedHelpers/logger";
 import removeAllFilesFromDirectory from "sharedHelpers/removeAllFilesFromDirectory";
 import safeRealmWrite from "sharedHelpers/safeRealmWrite";
+import syncFeatureFlags, { cancelFeatureFlagSync } from "sharedHelpers/syncFeatureFlags";
 import { setFirebaseDataCollectionEnabled } from "sharedHelpers/tracking";
 import useStore from "stores/useStore";
 import zustandMMKVBackingStorage from "stores/zustandMMKVBackingStorage";
@@ -47,6 +47,13 @@ const logger = log.extend( "AuthenticationService" );
 // module. Using a separate logger that only writes to disk avoids some
 // potential for infinite loops.
 const localLogger = logWithoutRemote.extend( "AuthenticationService" );
+
+const logDebugInfo = ( infoText: string ): void => {
+  if ( !isDebugModeSync( ) ) {
+    return;
+  }
+  localLogger.info( infoText );
+};
 
 // Base API domain can be overridden (in case we want to use staging URL) -
 // either by placing it in .env file, or in an environment variable.
@@ -118,14 +125,30 @@ async function getSensitiveItem(
     const item = await getItem( key, options );
     return item?.value ?? null;
   } catch ( e ) {
-    if ( e instanceof SensitiveInfoError && isDebugModeSync() ) {
+    if ( e instanceof SensitiveInfoError ) {
       switch ( e.code ) {
         case ErrorCode.NotFound:
           // Value doesn't exist
-          localLogger.info( `getItem not available for ${key}` );
+          logDebugInfo( `getItem not available for ${key}` );
+          break;
+        case ErrorCode.IntegrityViolation:
+          try {
+            if ( key === "jwtToken" ) {
+              logDebugInfo( "IntegrityViolation error for jwtToken, trying deleting" );
+              await deleteItem( "jwtToken", options );
+              await deleteItem( "jwtGeneratedAt", options );
+            }
+            clearAuthCache( );
+          } catch ( deleteError ) {
+            if ( deleteError instanceof SensitiveInfoError ) {
+              logDebugInfo(
+                `Error deleting jwtToken or jwtGeneratedAt: ${deleteError.message}`,
+              );
+            }
+          }
           break;
         default:
-          localLogger.info( `getItem unknown error for ${key}: ${e.message}` );
+          logDebugInfo( `getItem unknown error for ${key}: ${e.message}` );
           break;
       }
     }
@@ -146,8 +169,8 @@ async function setSensitiveItem( key: string, value: string, options = {} ) {
     clearAuthCache( );
     return result;
   } catch ( e ) {
-    if ( e instanceof SensitiveInfoError && isDebugModeSync( ) ) {
-      localLogger.info(
+    if ( e instanceof SensitiveInfoError ) {
+      logDebugInfo(
         `setItem error for ${key}, ${e.code} ${e.message}`,
       );
     }
@@ -166,8 +189,8 @@ async function deleteSensitiveItem(
     clearAuthCache( );
     return result;
   } catch ( e ) {
-    if ( e instanceof SensitiveInfoError && isDebugModeSync() ) {
-      localLogger.info(
+    if ( e instanceof SensitiveInfoError ) {
+      logDebugInfo(
         `deleteItem error for ${key}, ${e.code} ${e.message}`,
       );
     }
@@ -244,6 +267,7 @@ const signOut = async (
     queryClient: undefined,
   },
 ) => {
+  cancelFeatureFlagSync( );
   // This makes sure also any cookies will be deleted too (MOB-589)
   const apiClient = createAPI();
   // Don't await on this endpoint, to not delay the signout process
@@ -575,8 +599,12 @@ async function verifyCredentials(
   const formData = {
     format: "json",
     grant_type: "password",
-    client_id: EnvConfig.OAUTH_CLIENT_ID,
-    client_secret: EnvConfig.OAUTH_CLIENT_SECRET,
+    client_id: Platform.OS === "android"
+      ? EnvConfig.ANDROID_OAUTH_CLIENT_ID
+      : EnvConfig.IOS_OAUTH_CLIENT_ID,
+    client_secret: Platform.OS === "android"
+      ? EnvConfig.ANDROID_OAUTH_CLIENT_SECRET
+      : EnvConfig.IOS_OAUTH_CLIENT_SECRET,
     password,
     username,
     locale: i18next.language,
@@ -625,7 +653,7 @@ async function afterAuthenticateUser(
   const options = {
     api_token: apiToken,
   };
-  const remoteUser = await fetchUserMe( { }, options ) as ApiUser;
+  const remoteUser = await fetchUserMe( { }, options );
   const localUser = remoteUser
     ? {
       ...remoteUser,
@@ -647,6 +675,8 @@ async function afterAuthenticateUser(
     realm.create( "User", localUser, UpdateMode.Modified );
   }, "saving current user in AuthenticationService" );
   clearAuthCache( );
+  // Flipper resolves flags per user
+  syncFeatureFlags( apiToken );
   return {
     success: true,
     observationsCount: remoteUser?.observations_count,
@@ -678,8 +708,12 @@ async function authenticateUserByAssertion(
 ): Promise<AuthenticateUserResult> {
   const apiClient = createAPI( { Accept: "application/json" } );
   const formData = {
-    client_id: EnvConfig.OAUTH_CLIENT_ID,
-    client_secret: EnvConfig.OAUTH_CLIENT_SECRET,
+    client_id: Platform.OS === "android"
+      ? EnvConfig.ANDROID_OAUTH_CLIENT_ID
+      : EnvConfig.IOS_OAUTH_CLIENT_ID,
+    client_secret: Platform.OS === "android"
+      ? EnvConfig.ANDROID_OAUTH_CLIENT_SECRET
+      : EnvConfig.IOS_OAUTH_CLIENT_SECRET,
     locale: i18next.language,
     assertion,
     assertion_type: assertionType,
@@ -772,15 +806,16 @@ const resetPassword = async ( email: string ) => {
  *
  * @param email
  *
- * @returns boolean if email is available or not
+ * @returns boolean if email is available or not, undefined if the response
+ * has no answer
  */
-const emailAvailable = async ( email: string ) => {
-  // try to fetch user data (especially for loading user icon) from userMe
+const emailAvailable = async ( email: string ): Promise<boolean | undefined> => {
   const apiToken = await getAnonymousJWT( );
   const options = {
     api_token: apiToken,
   };
-  const response = await fetchUserEmailAvailable( email, options ) as { available: boolean };
+  const response = await fetchUserEmailAvailable( email, options ) as
+    { available?: boolean } | null | undefined;
   return response?.available;
 };
 

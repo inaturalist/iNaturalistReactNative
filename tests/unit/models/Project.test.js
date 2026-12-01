@@ -30,6 +30,16 @@ describe( "Project", ( ) => {
       expect( mappedProject.projectObservationFields ).toHaveLength( 1 );
       expect( mappedProject.project_type ).toBe( mockRemoteProject.project_type );
     } );
+
+    it( "maps rules", ( ) => {
+      const mockRemoteProject = factory( "RemoteProject", {
+        project_observation_rules: [factory( "RemoteProjectObservationRule" )],
+        rule_preferences: [{ field: "quality_grade", value: "research,needs_id" }],
+      } );
+      const mappedProject = Project.mapApiToRealm( mockRemoteProject );
+
+      expect( mappedProject.project_observation_rules ).toHaveLength( 1 );
+    } );
   } );
 
   describe( "upsertRemoteProjects", ( ) => {
@@ -47,6 +57,69 @@ describe( "Project", ( ) => {
       expect( pof1.obsField.id ).toBe(
         mockRemoteProject.project_observation_fields[0].observation_field.id,
       );
+    } );
+
+    it( "persists rules that survive mapRealmToPojo", ( ) => {
+      const mockRule = factory( "RemoteProjectObservationRule" );
+      const mockRemoteProject = factory( "RemoteProject", {
+        project_observation_rules: [mockRule],
+        rule_preferences: [
+          { field: "d1", value: "2026-09-10" },
+          { field: "members_only", value: true },
+          { field: "photos", value: false },
+          { field: "numeric", value: 3 },
+          { field: "sounds", value: null },
+        ],
+      } );
+      Project.upsertRemoteProjects( [mockRemoteProject], global.realm );
+
+      const upsertedProject = global.realm.objectForPrimaryKey( "Project", mockRemoteProject.id );
+      const pojo = Project.mapRealmToPojo( upsertedProject, global.realm );
+      const savedTaxon = global.realm.objectForPrimaryKey( "Taxon", mockRule.taxon.id );
+      expect( Array.from( savedTaxon.ancestor_ids ) ).toEqual( mockRule.taxon.ancestor_ids );
+      expect( pojo.project_observation_rules[0].taxon.id ).toBe( mockRule.operand_id );
+    } );
+
+    it( "aborts project upsert when rule taxon fails forUpdate", ( ) => {
+      const rejectRule = factory( "RemoteProjectObservationRule", {
+        operand_id: 999001,
+      } );
+      rejectRule.taxon = {
+        ancestor_ids: [],
+        id: 999001,
+        is_active: true,
+        name: "Mystery taxon",
+        rank: "species",
+        rank_level: 10,
+      };
+      const mockRemoteProject = factory( "RemoteProject", {
+        project_observation_rules: [rejectRule],
+      } );
+
+      expect( () => {
+        Project.upsertRemoteProjects( [mockRemoteProject], global.realm );
+      } ).toThrow( "Tried to save taxon w/o ancestor_ids" );
+
+      expect( global.realm.objectForPrimaryKey( "Taxon", 999001 ) ).toBeNull( );
+      expect( global.realm.objectForPrimaryKey( "Project", mockRemoteProject.id ) ).toBeNull( );
+    } );
+
+    it( "replaces cached rules on re-sync", ( ) => {
+      const mockRemoteProject = factory( "RemoteProject", {
+        project_observation_rules: [
+          factory( "RemoteProjectObservationRule" ),
+          factory( "RemoteProjectObservationRule" ),
+        ],
+      } );
+      Project.upsertRemoteProjects( [mockRemoteProject], global.realm );
+      const newRule = factory( "RemoteProjectObservationRule" );
+      Project.upsertRemoteProjects( [{
+        ...mockRemoteProject,
+        project_observation_rules: [newRule],
+      }], global.realm );
+
+      const upsertedProject = global.realm.objectForPrimaryKey( "Project", mockRemoteProject.id );
+      expect( upsertedProject.project_observation_rules.map( r => r.id ) ).toEqual( [newRule.id] );
     } );
   } );
 } );

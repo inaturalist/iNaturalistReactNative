@@ -12,23 +12,43 @@ type SyncingStatus = typeof SYNC_PENDING
   | typeof MANUAL_SYNC_IN_PROGRESS
   | typeof AUTOMATIC_SYNC_IN_PROGRESS;
 
-interface SyncObservationsSlice {
+interface SyncObservationsState {
   autoSyncAbortController: AbortController | null;
   currentDeleteCount: number;
   deleteError: string | null;
   deleteQueue: string[];
   deletionsCompletedAt: Date | null;
   initialNumDeletionsInQueue: number;
+  // Uuids deleted since launch, so views built from cached search results can
+  // keep hiding them, even if a lagging search index returns them again
+  locallyDeletedObservationUuids: string[];
   syncingStatus: SyncingStatus;
 }
 
-const DEFAULT_STATE: SyncObservationsSlice = {
+interface SyncObservationsActions {
+  addToDeleteQueue: ( uuids: string[] ) => void;
+  removeFromDeleteQueue: ( ) => void;
+  startNextDeletion: ( ) => void;
+  completeLocalDeletions: ( ) => void;
+  resetSyncObservationsSlice: ( ) => void;
+  setDeletionError: ( message: string ) => void;
+  setSyncingStatus: ( syncingStatus: SyncingStatus ) => void;
+  resetSyncToolbar: ( ) => void;
+  startManualSync: ( ) => void;
+  startAutomaticSync: ( ) => void;
+  completeSync: ( ) => void;
+}
+
+export type SyncObservationsSlice = SyncObservationsState & SyncObservationsActions;
+
+const DEFAULT_STATE: SyncObservationsState = {
   autoSyncAbortController: null,
   currentDeleteCount: 1,
   deleteError: null,
   deleteQueue: [],
   deletionsCompletedAt: null,
   initialNumDeletionsInQueue: 0,
+  locallyDeletedObservationUuids: [],
   syncingStatus: SYNC_PENDING,
 };
 
@@ -47,6 +67,7 @@ const createSyncObservationsSlice: StateCreator<SyncObservationsSlice> = ( set, 
         + ( typeof uuids === "string"
           ? 1
           : uuids.length ),
+      locallyDeletedObservationUuids: state.locallyDeletedObservationUuids.concat( uuids ),
     } );
   } ),
   removeFromDeleteQueue: ( ) => set( state => {

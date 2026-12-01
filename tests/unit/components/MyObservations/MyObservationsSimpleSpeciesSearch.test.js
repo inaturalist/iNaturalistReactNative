@@ -1,8 +1,10 @@
 import { screen, userEvent, within } from "@testing-library/react-native";
+import { ACTIVE_SHEET } from "components/MyObservations/MyObservationsResults";
 import MyObservationsSimple, { OBSERVATIONS_TAB, TAXA_TAB }
   from "components/MyObservations/MyObservationsSimple";
 import initI18next from "i18n/initI18next";
 import React from "react";
+import { SPECIES_SORT } from "sharedHelpers/speciesSort";
 import useStore from "stores/useStore";
 import factory from "tests/factory";
 import { renderComponent } from "tests/helpers/render";
@@ -17,13 +19,9 @@ const mockSpeciesCounts = [{ count: 3, taxon: mockTaxon }];
 
 const mockCurrentUser = factory( "LocalUser" );
 
-let mockSearchEnabled = false;
-
 jest.mock( "sharedHooks/useFeatureFlag", ( ) => ( {
   __esModule: true,
-  default: jest.fn( flag => ( flag === "searchMyObservationsEnabled"
-    ? mockSearchEnabled
-    : false ) ),
+  default: jest.fn( ( ) => false ),
 } ) );
 
 const mockedNavigate = jest.fn( );
@@ -38,17 +36,22 @@ jest.mock( "@react-navigation/native", ( ) => {
 } );
 
 const mockSetActiveTab = jest.fn( );
+const mockSetSpeciesSortOptionId = jest.fn( );
 
 const renderSpeciesTab = ( {
   currentUser = undefined,
   isConnected = true,
+  isLoadingTaxa = false,
   taxa = mockSpeciesCounts,
   showSpeciesSearchEmptyState = false,
+  speciesSortOptionId = SPECIES_SORT.COUNT_DESC,
+  openSheet = ACTIVE_SHEET.NONE,
 } = {} ) => renderComponent(
   <MyObservationsSimple
     activeTab={TAXA_TAB}
     currentUser={currentUser}
     isConnected={isConnected}
+    isLoadingTaxa={isLoadingTaxa}
     observationIds={[]}
     onEndReached={jest.fn( )}
     updateObservationsView={jest.fn( )}
@@ -57,6 +60,10 @@ const renderSpeciesTab = ( {
     showSpeciesSearchEmptyState={showSpeciesSearchEmptyState}
     fetchMoreTaxa={jest.fn( )}
     refetchTaxa={jest.fn( )}
+    speciesSortOptionId={speciesSortOptionId}
+    setSpeciesSortOptionId={mockSetSpeciesSortOptionId}
+    openSheet={openSheet}
+    setOpenSheet={jest.fn( )}
   />,
 );
 
@@ -71,9 +78,9 @@ beforeAll( async ( ) => {
 
 beforeEach( ( ) => {
   useStore.setState( initialStoreState, true );
-  mockSearchEnabled = false;
   mockedNavigate.mockClear( );
   mockSetActiveTab.mockClear( );
+  mockSetSpeciesSortOptionId.mockClear( );
 } );
 
 describe( "MyObservationsSimple species tab", ( ) => {
@@ -100,11 +107,20 @@ describe( "MyObservationsSimple species tab", ( ) => {
     expect( screen.queryByTestId( "MyObservationsSearchEmptyState.reset" ) ).toBeNull( );
   } );
 
-  describe( "when the search feature flag is enabled and signed in", ( ) => {
-    beforeEach( ( ) => {
-      mockSearchEnabled = true;
-    } );
+  it( "renders an activity indicator while the species list loads", ( ) => {
+    renderSpeciesTab( { taxa: [], isLoadingTaxa: true } );
 
+    expect( screen.getByTestId( "FullScreenActivityIndicator" ) ).toBeVisible( );
+  } );
+
+  it( "renders the offline notice instead of an activity indicator when offline", ( ) => {
+    renderSpeciesTab( { taxa: [], isLoadingTaxa: true, isConnected: false } );
+
+    expect( screen.getByText( "You are offline. Tap to try again." ) ).toBeVisible( );
+    expect( screen.queryByTestId( "FullScreenActivityIndicator" ) ).toBeNull( );
+  } );
+
+  describe( "when signed in", ( ) => {
     it( "searches the taxon and switches to the observations tab when a "
       + "species card is pressed", async ( ) => {
       renderSpeciesTab( { currentUser: mockCurrentUser } );
@@ -132,11 +148,7 @@ describe( "MyObservationsSimple species tab", ( ) => {
     } );
   } );
 
-  describe( "when the search feature flag is enabled but signed out", ( ) => {
-    beforeEach( ( ) => {
-      mockSearchEnabled = true;
-    } );
-
+  describe( "when signed out", ( ) => {
     it( "navigates to taxon details instead of searching when a species "
       + "card is pressed", async ( ) => {
       renderSpeciesTab( { currentUser: undefined } );
@@ -157,23 +169,18 @@ describe( "MyObservationsSimple species tab", ( ) => {
     } );
   } );
 
-  describe( "when the search feature flag is disabled", ( ) => {
-    it( "navigates to taxon details when a species card is pressed", async ( ) => {
-      renderSpeciesTab( { currentUser: mockCurrentUser } );
+  it( "offers date observed sorts and applies the one chosen", async ( ) => {
+    renderSpeciesTab( { openSheet: ACTIVE_SHEET.SORT } );
 
-      await actor.press( screen.getByTestId( "SimpleTaxonGridItem" ) );
+    expect( screen.getByText( "Date Observed: Newest" ) ).toBeVisible( );
+    expect( screen.getByText( "Species first observed recently appear first" ) ).toBeVisible( );
+    expect( screen.getByText( "Date Observed: Oldest" ) ).toBeVisible( );
+    expect( screen.getByText( "Species first observed least recently appear first" ) )
+      .toBeVisible( );
 
-      expect( mockedNavigate ).toHaveBeenCalledWith( expect.objectContaining( {
-        name: "TaxonDetails",
-        params: { id: mockTaxon.id },
-      } ) );
-      expect( mockSetActiveTab ).not.toHaveBeenCalled( );
-    } );
+    await actor.press( screen.getByText( "Date Observed: Newest" ) );
+    await actor.press( screen.getByText( "CONFIRM" ) );
 
-    it( "does not render the info icon button", ( ) => {
-      renderSpeciesTab( { currentUser: mockCurrentUser } );
-
-      expect( screen.queryByTestId( "SimpleTaxonGridItem.infoButton" ) ).toBeNull( );
-    } );
+    expect( mockSetSpeciesSortOptionId ).toHaveBeenCalledWith( SPECIES_SORT.DATE_OBSERVED_NEWEST );
   } );
 } );

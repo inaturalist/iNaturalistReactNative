@@ -1,6 +1,9 @@
-// Generic types, please keep alphabetized
 export interface ApiDefaultResult {
   id: number;
+}
+
+export interface ApiCount {
+  count: number;
 }
 
 export interface ApiOpts {
@@ -11,12 +14,16 @@ export interface ApiParams {
   per_page?: number;
   page?: number;
   fields?: "all" | object;
+  rule_details?: boolean;
   ttl?: number;
 }
 
 export interface ApiGetByIdParams extends ApiParams {
   id: number;
 }
+
+// Params for wrappers that don't have endpoint-specific types yet
+export type ApiUntypedParams = object;
 
 export interface ApiPlace {
   id?: number;
@@ -42,7 +49,8 @@ export interface ApiPostForUser extends ApiPost {
 
 export interface ProjectRulePreference {
   field: string;
-  value: string | null;
+  // e.g. members_only is a boolean
+  value: string | number | boolean | null;
 }
 
 interface ApiObservationField {
@@ -58,30 +66,6 @@ interface ApiProjectObservationField {
   observation_field: ApiObservationField;
   position: number;
   required: boolean | null;
-}
-
-// Result from using PROJECT_SUMMARY_FIELDS
-export interface ApiProjectSummary {
-  icon: string;
-  id: number;
-  project_type: "collection" | "umbrella" | ""; // FYI "" means "traditional"
-  rule_preferences: ProjectRulePreference[];
-  title: string;
-}
-
-// Result from using PROJECT_DETAIL_FIELDS
-export interface ApiProject extends ApiProjectSummary {
-  description: string;
-  header_image_url: string | null;
-  membership_model: "inviteonly" | "open" | null;
-  place_id: number | null;
-  project_observation_fields: ApiProjectObservationField[];
-  user_ids: number[];
-}
-
-// Result from using PROJECT_SUMMARY_POF_FIELDS
-export interface ApiProjectSummaryWithPOF extends ApiProjectSummary {
-  project_observation_fields: ApiProjectObservationField[];
 }
 
 export interface ApiResponse<T> {
@@ -143,6 +127,13 @@ export interface ApiObservationPhoto {
   uuid?: string;
 }
 
+export interface ApiPhotoWithLicense {
+  photo: {
+    licenseCode?: string | null;
+    license_code?: string | null;
+  };
+}
+
 export interface ApiObservationSound {
   id?: number;
   sound?: ApiSound;
@@ -151,12 +142,14 @@ export interface ApiObservationSound {
 }
 
 export interface ApiTaxon {
+  ancestor_ids?: number[];
   default_photo?: ApiPhoto;
   representative_photo?: ApiPhoto;
   iconic_taxon_name?: string;
   id?: number;
   name?: string;
   preferred_common_name?: string;
+  rank?: string;
   rank_level?: number;
   taxonPhotos?: { photo: ApiPhoto }[];
   defaultPhoto?: ApiPhoto;
@@ -187,6 +180,162 @@ export interface ApiUser extends ApiRecord {
   species_count?: number;
 }
 
+// When using LIMITED_TAXON_FIELDS
+export interface ApiTaxonLimited extends ApiRecord {
+  ancestor_ids: number[];
+  default_photo: {
+    id: number;
+    url: string | null;
+  } | null;
+  iconic_taxon_name: string | null;
+  name: string;
+  preferred_common_name: string | null;
+  rank: string;
+  rank_level: number;
+  representative_photo: {
+    id: number;
+    url: string | null;
+  } | null;
+  taxon_photos: {
+    photo: {
+      url: string | null;
+    } | null;
+  }[];
+}
+
+// When using TAXON_PERSISTABLE_FIELDS
+export interface ApiTaxonPersistable {
+  ancestor_ids: number[];
+  default_photo: {
+    attribution: string;
+    hidden: boolean;
+    id: number;
+    license_code: string | null;
+    url: string | null;
+  } | null;
+  iconic_taxon_name: string | null;
+  id: number;
+  name: string;
+  preferred_common_name: string | null;
+  rank: string;
+  rank_level: number;
+}
+
+// users/me when using REMOTE_USER_FIELDS. Nullability follows iNaturalistAPI's
+// lib/models/user.js as of 9f9738d6 (2026-10-28), not its OpenAPI schema
+export interface ApiUserMe {
+  created_at: string;
+  description: string | null;
+  icon_url: string | null;
+  id: number;
+  identifications_count: number;
+  journal_posts_count: number;
+  locale: string | null;
+  login: string;
+  monthly_supporter: boolean;
+  name: string | null;
+  observations_count: number;
+  place_id: number | null;
+  prefers_common_names: boolean;
+  prefers_no_tracking: boolean;
+  prefers_scientific_name_first: boolean;
+  roles: string[];
+  site: {
+    name: string;
+  } | null;
+  species_count: number;
+  updated_at: string;
+}
+
+type Operator =
+  | "georeferenced?"
+  | "captive?"
+  | "coordinates_shareable_by_project_curators?"
+  | "has_a_photo?"
+  | "has_a_sound?"
+  | "has_media?"
+  | "identified?"
+  | "verifiable?"
+  | "wild?"
+  | "on_list?";
+
+// Certain rules fetched with PROJECT_OBSERVATION_RULE_FIELDS
+interface ApiRule {
+  id: number;
+  operand_id: null;
+  operator: Operator;
+}
+
+// Certain rules fetched with PROJECT_OBSERVATION_RULE_FIELDS
+interface ApiRuleHasOF {
+  id: number;
+  operand_id: number;
+  operator: "has_observation_field?";
+}
+
+// Certain rules fetched with PROJECT_OBSERVATION_RULE_FIELDS
+interface ApiRuleInPlace {
+  id: number;
+  operand_id: number;
+  operator: "observed_in_place?";
+  place: {
+    id: number;
+    display_name: string | null;
+  } | null;
+}
+
+// Certain rules fetched with PROJECT_OBSERVATION_RULE_FIELDS
+interface ApiRuleInTaxon {
+  id: number;
+  operand_id: number;
+  operator: "in_taxon?";
+  taxon: ApiTaxonPersistable | null;
+}
+
+export type ApiProjectObservationRule = ApiRule | ApiRuleHasOF | ApiRuleInPlace | ApiRuleInTaxon;
+
+// "", "bioblitz", "contest", and "assessment" are all traditional
+export type ApiProjectType =
+  | "collection"
+  | "umbrella"
+  | ""
+  | "bioblitz"
+  | "contest"
+  | "assessment";
+
+// Result from using PROJECT_SUMMARY_FIELDS
+export interface ApiProjectSummary {
+  icon: string;
+  id: number;
+  project_type: ApiProjectType;
+  rule_preferences: ProjectRulePreference[];
+  title: string;
+}
+
+// Result from using PROJECT_DETAIL_FIELDS
+export interface ApiProject extends ApiProjectSummary {
+  admins: {
+    user: {
+      icon_url: string | null;
+      id: number;
+      login: string;
+    };
+  }[] | null;
+  description: string;
+  header_image_url: string | null;
+  membership_model: "inviteonly" | "open" | null;
+  place_id: number | null;
+  project_observation_fields: ApiProjectObservationField[];
+  project_observation_rules: ApiProjectObservationRule[];
+  user_ids: number[];
+}
+
+// Result from using PROJECT_SUMMARY_POF_FIELDS
+export interface ApiProjectSummaryWithPOF extends ApiProjectSummary {
+  project_observation_fields: ApiProjectObservationField[];
+  project_observation_rules: ApiProjectObservationRule[];
+}
+
 export interface ApiComment {
   body?: string;
   user?: ApiUser;
@@ -201,6 +350,11 @@ export interface ApiIdentification {
   taxon?: ApiTaxon;
   user?: ApiUser;
   hidden?: boolean;
+}
+
+export interface ApiSubscription {
+  id?: number;
+  user_id?: number;
 }
 
 export interface ApiNotification {
@@ -324,6 +478,7 @@ export interface ApiObservationFilterParams extends ApiParams {
 }
 
 export interface ApiObservationsSearchParams extends ApiObservationFilterParams {
+  id_above?: number;
   id_below?: number;
   order?: typeof ORDER_ASC | typeof ORDER_DESC;
   order_by?: typeof ORDER_BY_CREATED_AT |
@@ -335,4 +490,33 @@ export interface ApiObservationsSearchParams extends ApiObservationFilterParams 
     typeof ORDER_BY_UPDATED_AT |
     typeof ORDER_BY_VOTES;
   return_bounds?: boolean;
+}
+
+// When using SPECIES_COUNTS_SUMMARY_FIELDS
+export interface ApiSpeciesCountSummary extends ApiRecord {
+  taxon: {
+    id: number;
+  };
+}
+
+// When using SPECIES_COUNTS_VERBOSE_SUMMARY_FIELDS
+export interface ApiSpeciesCountVerboseSummary extends ApiCount {
+  taxon: {
+    iconic_taxon_name: string | null;
+    id: number;
+    name: string;
+    preferred_common_name: string | null;
+  } | null;
+}
+
+// When using SPECIES_COUNTS_DETAILS_FIELDS
+export interface ApiSpeciesCountDetails extends ApiCount {
+  taxon: ApiTaxonLimited;
+}
+
+// When using METRIC_FIELDS
+export interface ApiQualityMetric extends ApiRecord {
+  agree: boolean;
+  metric: string;
+  user_id: number | null;
 }

@@ -1,7 +1,12 @@
+import type { Query } from "@tanstack/react-query";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { searchObservations } from "api/observations";
 import { getJWT } from "components/LoginSignUp/AuthenticationService";
 import type { IconicTaxaSectionState } from "components/MyObservations/helpers/iconicTaxaSections";
+import {
+  categoryToDeepen,
+  ICONIC_TAXA_STALE_TIME,
+} from "components/MyObservations/helpers/iconicTaxaSections";
 import { RealmContext } from "providers/contexts";
 import { useCallback, useMemo } from "react";
 import Observation from "realmModels/Observation";
@@ -10,16 +15,13 @@ import { handleRetryDelay, reactQueryRetry } from "sharedHelpers/logging";
 import type { OBSERVATIONS_SORT } from "sharedHelpers/observationsSort";
 import { observationSortToApiParams } from "sharedHelpers/observationsSort";
 import { useCurrentUser, useStateResetOn } from "sharedHooks";
+import useStore from "stores/useStore";
 
 const { useRealm } = RealmContext;
 
 export const QUERY_KEY = "useIconicTaxaSectionObservations";
 
 export const PER_PAGE = 20;
-
-// Pages stay cached long enough to survive leaving and coming back to the tab. Without this,
-// React Query's default of 0 would refetch every page a heavy user has loaded on every remount.
-const STALE_TIME = 1000 * 60 * 5;
 
 type IconicTaxonPage = string[];
 
@@ -38,15 +40,19 @@ interface Params {
 
 interface Result {
   sections: Map<ICONIC_TAXA_GROUP, IconicTaxaSectionState>;
-  // start fetching the next category that has anything to fetch
-  advanceFrontier: ( ) => void;
-  // The caller knows only that the user is near the end of one category's tiles;
-  // so we need to manage the following states:
+  // start fetching the next category that has anything to fetch and isn't collapsed
+  advanceFrontier: ( _closed: Set<ICONIC_TAXA_GROUP> ) => void;
+  // request the first page for a specific category when the user opens it
+  activateCategory: ( _category: ICONIC_TAXA_GROUP ) => void;
+  // The caller knows only that the user is near the end of one category's tiles, which, if they're
+  // scrolling fast, could be be a never-fetched section below the one they were scrolling through.
+  // Decided by the nearest fetched, open section at or above it (see categoryToDeepen):
   //
   //   something already in flight     -> nothing, so scrolling can't stack up requests
-  //   errored, or collapsed           -> nothing; a failed section waits for retryCategory
-  //   the category has pages left     -> fetch its next page
-  //   never fetched, or fully loaded  -> start the next category that has anything to fetch
+  //   landed on a collapsed category  -> nothing
+  //   errored                         -> nothing; a failed section waits for retryCategory
+  //   it has pages left               -> fetch its next page
+  //   fully loaded, or none above     -> start the next category that has anything to fetch
   nearingEndOfSection: ( category: ICONIC_TAXA_GROUP ) => void;
   retryCategory: ( category: ICONIC_TAXA_GROUP ) => void;
   refreshSections: ( ) => void;
@@ -62,7 +68,10 @@ interface Result {
 // sibling components could each own one and pass their data up. That swaps this bookkeeping for
 // components that exist only to fetch. Worth revisiting if we run into issue with this approach.
 //
-// Only one request is ever in flight: activation walks down the categories one at a time
+// Scrolling shouldn't stack up requests: nearingEndOfSection ignores anything that arrives while
+// a fetch is running, so activation walks down the categories one at a time.
+// However, a user opening a section (activateCategory) will fetch a page even if something else
+// is still loading.
 const useIconicTaxaSectionObservations = ( {
   collapsedCategories,
   enabled,
@@ -76,6 +85,12 @@ const useIconicTaxaSectionObservations = ( {
   const sortParams = useMemo( ( ) => observationSortToApiParams( sortBy ), [sortBy] );
   const sortKey = `${sortParams.order_by}-${sortParams.order}`;
 
+  // Cached pages still list an observation the user has deleted, and the search index can keep
+  // returning it for a few seconds after, so deleted uuids are filtered out every time the
+  // sections are built rather than removed from the cache once
+  const locallyDeletedUuids = useStore( state => state.locallyDeletedObservationUuids );
+  const deletedUuids = useMemo( ( ) => new Set( locallyDeletedUuids ), [locallyDeletedUuids] );
+
   // Changing sort invalidates every page, so this starts over rather than re-requesting them
   // all under the new order
   const [requestedPages, setPages] = useStateResetOn( sortKey, NOTHING_REQUESTED );
@@ -85,14 +100,16 @@ const useIconicTaxaSectionObservations = ( {
   // scroll or collapse their way down. Seeded rather than written back, so requestedPages
   // stays honest about what the user has actually asked for. Categories the server has nothing
   // for are skipped: their header still renders and will show any locally-saved observations,
-  // but there's nothing to request.
+  // but there's nothing to request. Collapsed categories are skipped too.
   const pagesByCategory = useMemo( ( ) => {
     if ( Object.keys( requestedPages ).length > 0 ) return requestedPages;
-    const first = orderedCounts.find( ( { count } ) => count > 0 );
+    const first = orderedCounts.find(
+      ( { category, count } ) => count > 0 && !collapsedCategories.has( category ),
+    );
     return first
       ? { [first.category]: 1 }
       : requestedPages;
-  }, [orderedCounts, requestedPages] );
+  }, [collapsedCategories, orderedCounts, requestedPages] );
 
   const descriptors = useMemo( ( ) => orderedCounts.flatMap( ( { category } ) => {
     const highestPage = pagesByCategory[category] ?? 0;
@@ -131,7 +148,8 @@ const useIconicTaxaSectionObservations = ( {
 
     // Offset pagination can repeat an observation across pages if the underlying set shifts
     // between requests, and a repeated uuid would be a duplicate key in the list
-    const uuids = [...new Set( pages.flatMap( page => page.data ?? [] ) )];
+    const uuids = [...new Set( pages.flatMap( page => page.data ?? [] ) )]
+      .filter( uuid => !deletedUuids.has( uuid ) );
 
     return {
       category,
@@ -141,7 +159,7 @@ const useIconicTaxaSectionObservations = ( {
       isError: pages.some( page => page.isError ),
       hasMore: highestPage * PER_PAGE < count,
     };
-  } ), [orderedCounts, pageIndexesByCategory, pagesByCategory] );
+  } ), [deletedUuids, orderedCounts, pageIndexesByCategory, pagesByCategory] );
 
   const results = useQueries( {
     queries: descriptors.map( ( { category, page } ) => ( {
@@ -166,7 +184,13 @@ const useIconicTaxaSectionObservations = ( {
           fields: Observation.ADVANCED_MODE_LIST_FIELDS,
           ttl: -1,
         }, { api_token: apiToken } );
-        const observations = response?.results || [];
+        // Read at fetch time, since a delete can land while this page is in flight. Skipped
+        // before the Realm write so a lagging index can't recreate an observation that's
+        // already been deleted locally.
+        const { locallyDeletedObservationUuids } = useStore.getState( );
+        const observations = ( response?.results || [] ).filter(
+          ( { uuid }: { uuid: string } ) => !locallyDeletedObservationUuids.includes( uuid ),
+        );
         // Deliberately not caught: tiles hydrate from Realm by uuid, so a page whose
         // observations didn't make it into Realm can't render. Failing the query puts the
         // section into its error state, with a retry, instead of a run of blank tiles.
@@ -174,12 +198,12 @@ const useIconicTaxaSectionObservations = ( {
         return observations.map( ( { uuid }: { uuid: string } ) => uuid );
       },
       enabled: enabled && !!currentUser,
-      staleTime: STALE_TIME,
+      staleTime: ICONIC_TAXA_STALE_TIME,
       // Every page a user has scrolled through stays mounted, so a single global event would
       // fan out into one request per loaded page, all at once — 50 parallel observation
       // searches for someone deep in a large category who backgrounds the app or walks through
       // a tunnel. staleTime only narrows the window that can happen in; these close it. This
-      // view refreshes on pull-to-refresh and after an upload instead.
+      // view refreshes only on pull-to-refresh instead.
       // Turning off reconnect also means a section that failed while offline won't quietly
       // recover, which is why the error row it renders has to offer a retry.
       refetchOnReconnect: false,
@@ -209,31 +233,46 @@ const useIconicTaxaSectionObservations = ( {
     [sections],
   );
 
-  const advanceFrontier = useCallback( ( ) => {
-    const next = orderedCounts.find(
-      ( { category, count } ) => count > 0 && !pagesByCategory[category],
-    );
+  const advanceFrontier = useCallback( ( closed: Set<ICONIC_TAXA_GROUP> ) => {
+    const next = orderedCounts.find( ( { category, count } ) => count > 0
+      && !pagesByCategory[category]
+      && !closed.has( category ) );
     if ( !next ) return;
     setPages( { ...pagesByCategory, [next.category]: 1 } );
   }, [orderedCounts, pagesByCategory, setPages] );
 
+  // Ask for a specific section rather than whatever the frontier would pick next,
+  // since the section a user tapped can sit below categories that are still unrequested.
+  const activateCategory = useCallback( ( category: ICONIC_TAXA_GROUP ) => {
+    if ( pagesByCategory[category] ) return;
+    const entry = orderedCounts.find( counted => counted.category === category );
+    if ( !entry || entry.count === 0 ) return;
+    setPages( { ...pagesByCategory, [category]: 1 } );
+  }, [orderedCounts, pagesByCategory, setPages] );
+
   // See the Result type above for the full set of cases this decides between
   const nearingEndOfSection = useCallback( ( category: ICONIC_TAXA_GROUP ) => {
-    if ( anyFetching ) return;
-    const section = sections.get( category );
-    if ( section?.isError || collapsedCategories.has( category ) ) return;
-    if ( !section?.isActivated || !section.hasMore ) {
-      advanceFrontier( );
+    if ( anyFetching || collapsedCategories.has( category ) ) return;
+    const decision = categoryToDeepen(
+      orderedCounts.map( counted => counted.category ),
+      sections,
+      collapsedCategories,
+      category,
+    );
+    if ( decision.action === "wait" ) return;
+    if ( decision.action === "advance" ) {
+      advanceFrontier( collapsedCategories );
       return;
     }
     setPages( {
       ...pagesByCategory,
-      [category]: ( pagesByCategory[category] ?? 0 ) + 1,
+      [decision.category]: ( pagesByCategory[decision.category] ?? 0 ) + 1,
     } );
   }, [
     advanceFrontier,
     anyFetching,
     collapsedCategories,
+    orderedCounts,
     pagesByCategory,
     sections,
     setPages,
@@ -245,15 +284,59 @@ const useIconicTaxaSectionObservations = ( {
     } );
   }, [currentUser?.id, queryClient, sortParams] );
 
+  // Reloads only the first page of each open section the user has loaded, so a refresh costs one
+  // request per open section rather than one per page they've scrolled through. Pull-to-refresh can
+  // only happen at the top of the list, so dropping the depth shouldn't matter, and the
+  // deeper pages load again one at a time as they scroll back down.
   const refreshSections = useCallback( ( ) => {
+    const kept = orderedCounts
+      .map( ( { category } ) => category )
+      .filter( category => pagesByCategory[category]
+        && !collapsedCategories.has( category ) );
+
+    if ( Object.keys( requestedPages ).length > 0 ) {
+      setPages( Object.fromEntries( kept.map( category => [category, 1] ) ) );
+    }
+
     // Scoped to the current user and sort selection. Pages cached under another sort, or
     // another user, would otherwise refire the moment they were rendered again.
-    queryClient.invalidateQueries( { queryKey: [QUERY_KEY, currentUser?.id, sortParams] } );
-  }, [currentUser?.id, queryClient, sortParams] );
+    const queryKey = [QUERY_KEY, currentUser?.id, sortParams];
+    // A page's key goes on to its category and then its page number
+    const categoryOf = ( query: Query ) => query.queryKey[3];
+    const pageOf = ( query: Query ) => query.queryKey[4];
+
+    // Removed rather than marked stale
+    queryClient.removeQueries( {
+      queryKey,
+      predicate: query => {
+        const page = pageOf( query );
+        return typeof page === "number" && page > 1;
+      },
+    } );
+    // A plain invalidate would refetch every mounted page right away, before the reset above
+    // unmounts the deeper ones. Mark them stale instead, and refetch only the first pages.
+    queryClient.invalidateQueries( { queryKey, refetchType: "none" } );
+    queryClient.refetchQueries( {
+      queryKey,
+      type: "active",
+      predicate: query => pageOf( query ) === 1
+        && kept.some( category => category === categoryOf( query ) ),
+    } );
+  }, [
+    collapsedCategories,
+    currentUser?.id,
+    orderedCounts,
+    pagesByCategory,
+    queryClient,
+    requestedPages,
+    setPages,
+    sortParams,
+  ] );
 
   return {
     sections,
     advanceFrontier,
+    activateCategory,
     nearingEndOfSection,
     retryCategory,
     refreshSections,

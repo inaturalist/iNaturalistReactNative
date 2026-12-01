@@ -3,7 +3,12 @@ import {
 } from "@react-native-community/netinfo";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import type { FlashListRef } from "@shopify/flash-list";
+import { useQueryClient } from "@tanstack/react-query";
+import { LIMITED_TAXON_FIELDS } from "api/fields";
 import { fetchSpeciesCounts } from "api/observations";
+import type { ApiSpeciesCountDetails } from "api/types";
+import { fetchTaxaObserved } from "api/users";
+import type { MyObservationsStackScreenProps } from "navigation/types";
 import { RealmContext } from "providers/contexts";
 import {
   MY_OBSERVATIONS_ACTION,
@@ -18,13 +23,15 @@ import React, {
 } from "react";
 import { Alert } from "react-native";
 import Observation from "realmModels/Observation";
-import Taxon from "realmModels/Taxon";
 import type { RealmObservation } from "realmModels/types";
-import type { OBSERVATIONS_SORT } from "sharedHelpers/observationsSort";
+import type { MyObservationsSort } from "sharedHelpers/observationsSort";
 import type { SPECIES_SORT } from "sharedHelpers/speciesSort";
 import {
+  earliestObservedOn,
+  isSpeciesCountsSort,
   sortSpeciesCounts,
-  speciesSortToApiParams,
+  speciesSortToSpeciesCountsParams,
+  speciesSortToTaxaObservedParams,
 } from "sharedHelpers/speciesSort";
 import startupPerformanceTracker from "sharedHelpers/startupPerformanceTracker";
 import {
@@ -37,12 +44,15 @@ import {
   useStoredLayout,
   useTranslation,
 } from "sharedHooks";
-import useFeatureFlag from "sharedHooks/useFeatureFlag";
-import useLocalObservationIds from "sharedHooks/useLocalObservationIds";
-import useObservationCounts from "sharedHooks/useObservationCounts";
-import { FeatureFlag } from "stores/createFeatureFlagSlice";
-import type { MyObservationsSlice } from "stores/createMyObservationsSlice";
 import {
+  markCurrentUserSpeciesCountStale,
+  setCurrentUserSpeciesCount,
+} from "sharedHooks/useCurrentUserSpeciesCount";
+import useFeatureFlag from "sharedHooks/useFeatureFlag";
+import useObservationCounts from "sharedHooks/useObservationCounts";
+import { FeatureFlag, selectFeatureFlagsSettled } from "stores/createFeatureFlagSlice";
+import {
+  UPLOAD_COMPLETE,
   UPLOAD_PENDING,
 } from "stores/createUploadObservationsSlice";
 import useStore, { zustandStorage } from "stores/useStore";
@@ -70,23 +80,24 @@ const MyObservationsResults = ( ) => {
   const { isDefaultMode, loggedInWhileInDefaultMode } = useLayoutPrefs();
   const { t } = useTranslation( );
   const realm = useRealm( );
-  const navigation = useNavigation( );
+  const navigation = useNavigation<
+    MyObservationsStackScreenProps<"MyObservationsResults">["navigation"]
+  >( );
   const listRef = useRef<FlashListRef<RealmObservation>>( null );
   const taxaListRef = useRef<FlashListRef<SpeciesCount>>( null );
   const navigateToObsEdit = useNavigateToObsEdit( );
 
   const { state: myObsState, dispatch: myObsDispatch } = useMyObservations( );
 
-  const setStartUploadObservations = useStore( state => state.setStartUploadObservations );
   const uploadQueue = useStore( state => state.uploadQueue );
+  const setStartUploadObservations = useStore( state => state.setStartUploadObservations );
   const addToUploadQueue = useStore( state => state.addToUploadQueue );
   const addTotalToolbarIncrements = useStore( state => state.addTotalToolbarIncrements );
   const startManualSync = useStore( state => state.startManualSync );
   const startAutomaticSync = useStore( state => state.startAutomaticSync );
   const myObsOffsetToRestore = useStore( state => state.myObsOffsetToRestore );
   const setMyObsOffset = useStore( state => state.setMyObsOffset );
-  const clearMyObservationsViewState: MyObservationsSlice["clearMyObservationsViewState"]
-    = useStore( ( state: MyObservationsSlice ) => state.clearMyObservationsViewState );
+  const clearMyObservationsViewState = useStore( state => state.clearMyObservationsViewState );
   const uploadStatus = useStore( state => state.uploadStatus );
   const justFinishedSignup: boolean = useStore( state => state.layout.justFinishedSignup );
   // As soon as we leave this screen, the user is no longer considered as just finished signup
@@ -98,18 +109,13 @@ const MyObservationsResults = ( ) => {
     return unsubscribe;
   }, [navigation, setJustFinishedSignup] );
 
-  const localObservationIds = useLocalObservationIds();
-  const sortMyObservationsEnabled = useFeatureFlag( FeatureFlag.SortMyObservationsEnabled );
-  const searchMyObservationsEnabled = useFeatureFlag( FeatureFlag.SearchMyObservationsEnabled );
-  const myObservationsMapViewEnabled = useFeatureFlag(
-    FeatureFlag.MyObservationsMapViewEnabled,
-  );
   const myObservationsSmallGridViewEnabled = useFeatureFlag(
     FeatureFlag.MyObservationsSmallGridViewEnabled,
   );
+  const featureFlagsSettled = useStore( selectFeatureFlagsSettled );
   const { isConnected } = useNetInfo( );
   const {
-    observationIds: queryObservationIds,
+    observationIds,
     isServerAuthoritative,
     isLoading: isLoadingFromQuery,
     isFetchingNextPage: isFetchingNextPageFromQuery,
@@ -117,14 +123,7 @@ const MyObservationsResults = ( ) => {
     refetch: refetchFromQuery,
     totalResults: searchTotalResults,
   } = useMyObservationsQuery( );
-  // Only use server-ordered result when at least one of the features that needs it is enabled;
-  // when neither is, we use the plain local list anyway
-  const myObsQueryEnabled = sortMyObservationsEnabled || searchMyObservationsEnabled;
-  const useServerOrder = myObsQueryEnabled && isServerAuthoritative;
-  const observationIds = myObsQueryEnabled
-    ? queryObservationIds
-    : localObservationIds;
-  const hasActiveSearch = searchMyObservationsEnabled && !!myObsState.searchedTaxon;
+  const hasActiveSearch = !!myObsState.searchedTaxon;
   const showSearchOfflineNotice = hasActiveSearch && isConnected === false;
   const showSearchEmptyState = hasActiveSearch
     && isConnected !== false
@@ -144,32 +143,34 @@ const MyObservationsResults = ( ) => {
   // If the current view mode becomes unavailable (feature flag disabled or logged out),
   // fall back to grid rather than getting stuck on an unrenderable view
   useEffect( ( ) => {
-    const viewUnavailable = (
-      layout === "map" && ( !myObservationsMapViewEnabled || !currentUser )
-    ) || (
-      layout === "smallGrid" && ( !myObservationsSmallGridViewEnabled || !currentUser )
-    );
-    if ( viewUnavailable ) {
+    const mapSignedOut = layout === "map" && !currentUser;
+    const smallGridSignedOut = layout === "smallGrid" && !currentUser;
+    const smallGridFlagDisabled = layout === "smallGrid"
+      // smallGrid may be remotely enabled but locally disabled
+      // wait for featureFlags to settle before any sideEffects
+      && featureFlagsSettled
+      && !myObservationsSmallGridViewEnabled;
+    if ( mapSignedOut || smallGridSignedOut || smallGridFlagDisabled ) {
       clearMyObservationsViewState( );
       writeLayoutToStorage( "grid" );
     }
   }, [
     clearMyObservationsViewState,
     layout,
-    myObservationsMapViewEnabled,
     myObservationsSmallGridViewEnabled,
+    featureFlagsSettled,
     currentUser,
     writeLayoutToStorage,
   ] );
 
   // Scroll to the top when a sync pulls in observations we've never seen locally
   const scrollToTopForNewRemoteObs = useCallback( ( ) => {
-    if ( useServerOrder ) { return; }
+    if ( isServerAuthoritative ) { return; }
     listRef.current?.scrollToOffset( { offset: 0, animated: true } );
     setMyObsOffset( 0 );
   }, [
     setMyObsOffset,
-    useServerOrder,
+    isServerAuthoritative,
   ] );
 
   const { startUploadObservations } = useUploadObservations( canUpload );
@@ -202,7 +203,7 @@ const MyObservationsResults = ( ) => {
     } );
   };
 
-  const setObservationsSortOptionId = ( value: OBSERVATIONS_SORT ) => {
+  const setObservationsSortOptionId = ( value: MyObservationsSort ) => {
     myObsDispatch( {
       type: MY_OBSERVATIONS_ACTION.SET_OBSERVATIONS_SORT,
       observationsSort: value,
@@ -315,10 +316,10 @@ const MyObservationsResults = ( ) => {
   const handlePullToRefresh = useCallback( async ( ) => {
     await syncManually( { skipUploads: true } );
     refetchObservationsUpdates( );
-    if ( useServerOrder ) {
+    if ( isServerAuthoritative ) {
       refetchFromQuery( );
     }
-  }, [syncManually, refetchObservationsUpdates, useServerOrder, refetchFromQuery] );
+  }, [syncManually, refetchObservationsUpdates, isServerAuthoritative, refetchFromQuery] );
 
   // Scroll the list to the offset we need to restore, e.g. when you are
   // scrolled way down, edit an observation, and return. Entering ObsEdit
@@ -409,34 +410,54 @@ const MyObservationsResults = ( ) => {
 
     return leafTaxonIds.map( id => {
       const obs = localObs.filter( o => o.taxon.id === id );
-      return { count: obs.length, taxon: obs[0].taxon };
+      return {
+        count: obs.length,
+        taxon: obs[0].taxon,
+        first_observed_on: earliestObservedOn( obs ),
+      };
     } );
   }, [currentUser, activeTab, realm, leafTaxonIds] );
 
-  // Map the selected sort option to API params
-  const sortAPIParams = useMemo(
-    () => speciesSortToApiParams( myObsState.speciesSort ),
-    [myObsState.speciesSort],
-  );
+  // Count sorts use species_counts. Date sorts use taxa_observed, which can sort by first
+  // observed date but is more expensive, so we only call it when that sort is chosen
+  const { fetchSpecies, speciesParams } = useMemo( ( ) => {
+    const sort = myObsState.speciesSort;
+    if ( isSpeciesCountsSort( sort ) ) {
+      return {
+        fetchSpecies: fetchSpeciesCounts<ApiSpeciesCountDetails>,
+        speciesParams: {
+          user_id: currentUser?.id,
+          ...speciesSortToSpeciesCountsParams( sort ),
+        },
+      };
+    }
+    return {
+      fetchSpecies: fetchTaxaObserved,
+      speciesParams: {
+        id: currentUser?.id,
+        ...speciesSortToTaxaObservedParams( sort ),
+      },
+    };
+  }, [currentUser?.id, myObsState.speciesSort] );
 
   const {
     data: remoteObservedTaxaCounts,
+    dataUpdatedAt: remoteObservedTaxaCountsUpdatedAt,
     isFetching: isLoadingTaxa,
     isFetchingNextPage: isFetchingTaxa,
     fetchNextPage: fetchMoreTaxa,
     totalResults: numTotalTaxaRemote,
     refetch: refetchTaxa,
   } = useInfiniteScroll(
-    `MyObsSimple-fetchSpeciesCounts-${currentUser?.id}-${myObsState.speciesSort}`,
-    fetchSpeciesCounts,
+    `MyObsSimple-fetchSpecies-${currentUser?.id}-${myObsState.speciesSort}`,
+    fetchSpecies,
     {
-      user_id: currentUser?.id,
-      ...sortAPIParams,
+      ...speciesParams,
       ...( myObsState.searchedTaxon?.id
         ? { taxon_id: myObsState.searchedTaxon.id }
         : {} ),
       fields: {
-        taxon: Taxon.LIMITED_TAXON_FIELDS,
+        taxon: LIMITED_TAXON_FIELDS,
       },
     },
     {
@@ -448,41 +469,95 @@ const MyObservationsResults = ( ) => {
     ? numTotalTaxaRemote
     : numTotalTaxaLocal;
 
-  const numTotalObservations = totalResultsRemote || observationIds.length;
+  // We want to show the server's totals when signed in, and local counts when signed out.
+  let freshObservationsCount: number | undefined;
+  if ( !currentUser ) {
+    freshObservationsCount = observationIds.length;
+  } else if ( typeof totalResultsRemote === "number" ) {
+    // A signed-in user with no uploaded obs should still see their local count
+    freshObservationsCount = totalResultsRemote || observationIds.length;
+  }
+  const freshSpeciesCount = hasActiveSearch
+    ? undefined
+    : numTotalTaxa;
 
   // When a search is active, we want to show a live, search-informed total for observation and
-  // species counts, otherwise, fallback to the values from zustand
+  // species counts. Otherwise show the fresh totals, falling back to the last stored totals
+  // when we don't have fresh ones (e.g. offline or still loading)
   const displayedObservationsCount = hasActiveSearch
     ? searchTotalResults
-    : numOfUserObservations;
+    : freshObservationsCount ?? numOfUserObservations;
 
   const displayedSpeciesCount = hasActiveSearch
     ? numTotalTaxa
-    : numOfUserSpecies;
+    : freshSpeciesCount ?? numOfUserSpecies;
 
   // Pagination for the rendered list follows whichever source is authoritative:
-  const isFetchingNextPageForList = useServerOrder
+  const isFetchingNextPageForList = isServerAuthoritative
     ? isFetchingNextPageFromQuery
     : isFetchingNextPage;
-  const handleEndReached = useServerOrder
+  const handleEndReached = isServerAuthoritative
     ? fetchNextPageFromQuery
     : fetchNextPage;
 
   useEffect( ( ) => {
-    // persist this number in zustand so a user can see their latest observations count
-    // even if they're offline
-    if ( numTotalObservations > numOfUserObservations ) {
-      zustandStorage.setItem( "numOfUserObservations", numTotalObservations );
+    // persist the latest observations count in zustand so a user can see it offline.
+    if (
+      typeof freshObservationsCount === "number"
+      && freshObservationsCount !== numOfUserObservations
+    ) {
+      zustandStorage.setItem( "numOfUserObservations", freshObservationsCount );
     }
-  }, [numTotalObservations, numOfUserObservations] );
+  }, [freshObservationsCount, numOfUserObservations] );
 
   useEffect( ( ) => {
-    // persist this number in zustand so a user can see their latest species count
-    // even if they're offline
-    if ( numTotalTaxa > numOfUserSpecies ) {
-      zustandStorage.setItem( "numOfUserSpecies", numTotalTaxa );
+    // persist the latest species count in zustand so a user can see it offline. Counts can
+    // go down (e.g. deleted obs), so store any change, not just increases
+    if ( typeof freshSpeciesCount === "number" && freshSpeciesCount !== numOfUserSpecies ) {
+      zustandStorage.setItem( "numOfUserSpecies", freshSpeciesCount );
     }
-  }, [numTotalTaxa, numOfUserSpecies] );
+  }, [freshSpeciesCount, numOfUserSpecies] );
+
+  // Share the species list's total with the current user's species count so their profile can
+  // show it without fetching it again. Search results are filtered, so they don't count
+  const queryClient = useQueryClient( );
+  useEffect( ( ) => {
+    if (
+      currentUserId
+      && !hasActiveSearch
+      && typeof numTotalTaxaRemote === "number"
+      && remoteObservedTaxaCountsUpdatedAt
+    ) {
+      setCurrentUserSpeciesCount(
+        queryClient,
+        currentUserId,
+        numTotalTaxaRemote,
+        remoteObservedTaxaCountsUpdatedAt,
+      );
+    }
+  }, [
+    currentUserId,
+    hasActiveSearch,
+    numTotalTaxaRemote,
+    queryClient,
+    remoteObservedTaxaCountsUpdatedAt,
+  ] );
+
+  // Uploads and deletions can add or remove species, so the shared count needs refreshing
+  useEffect( ( ) => {
+    if ( uploadStatus === UPLOAD_COMPLETE ) {
+      markCurrentUserSpeciesCountStale( queryClient );
+    }
+  }, [queryClient, uploadStatus] );
+  // deletionsCompletedAt keeps its last value, so only react when it changes, not on mount
+  const deletionsCompletedAt = useStore( state => state.deletionsCompletedAt );
+  const prevDeletionsCompletedAt = useRef( deletionsCompletedAt );
+  useEffect( ( ) => {
+    if ( deletionsCompletedAt && deletionsCompletedAt !== prevDeletionsCompletedAt.current ) {
+      markCurrentUserSpeciesCountStale( queryClient );
+    }
+    prevDeletionsCompletedAt.current = deletionsCompletedAt;
+  }, [deletionsCompletedAt, queryClient] );
 
   useEffect( () => {
     const newObservationCount = observationIds.length - prevObservationsLength.current;
@@ -552,6 +627,7 @@ const MyObservationsResults = ( ) => {
       isConnected={isConnected}
       isFetchingNextPage={isFetchingNextPageForList}
       isFetchingTaxa={isFetchingTaxa}
+      isLoadingTaxa={isLoadingTaxa}
       justFinishedSignup={justFinishedSignup}
       layout={layout}
       listRef={listRef}

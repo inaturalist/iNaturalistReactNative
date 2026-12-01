@@ -18,7 +18,10 @@ import React, { useMemo, useState } from "react";
 import { Button, View } from "react-native";
 import RNRestart from "react-native-restart";
 import { openInatUrl, parseInatUrl } from "sharedHelpers/inatUrlNavigation";
-import { store as installDataMMKVStorage } from "sharedHelpers/installData";
+import {
+  store as installDataMMKVStorage,
+  useOnboardingShown,
+} from "sharedHelpers/installData";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 
 interface RozeniteOptions {
@@ -26,6 +29,7 @@ interface RozeniteOptions {
 }
 
 const launchHaltStorageKey = "haltLaunch";
+
 // eslint-disable-next-line arrow-body-style
 export const shouldHaltLaunchForDebug = ( ) => {
   const result = installDataMMKVStorage.getBoolean( launchHaltStorageKey ) || false;
@@ -55,6 +59,7 @@ HaltedLaunch.displayName = "HaltedLaunch";
 // note: Rozenite plugins are automatically disabled / noops in Production builds
 const useRozenite = ( { storageAdapters }: RozeniteOptions ) => {
   const [pastedInatUrl, setPastedInatUrl] = useState( "" );
+  const [onboardingShown, setOnboardingShown] = useOnboardingShown( );
   const navigation = useNavigation();
   const queryClient = useQueryClient();
   useTanStackQueryDevTools( queryClient );
@@ -66,30 +71,30 @@ const useRozenite = ( { storageAdapters }: RozeniteOptions ) => {
   useFileSystemDevTools( {
     adapter: createRNFSAdapter( RNFS ),
   } );
-  const { resolvedValue: exploreV2Enabled, setOverride: setExploreV2Enabled }
-    = useFeatureFlagForDebug( FeatureFlag.ExploreV2Enabled );
-  const { resolvedValue: newsEnabled, setOverride: setNewsEnabled }
-    = useFeatureFlagForDebug( FeatureFlag.NewsEnabled );
   const {
     resolvedValue: traditionalProjectsEnabled,
     setOverride: setTraditionalProjectsEnabled,
   } = useFeatureFlagForDebug( FeatureFlag.TraditionalProjectsEnabled );
   const {
-    resolvedValue: searchMyObservationsEnabled,
-    setOverride: setSearchMyObservationsEnabled,
-  } = useFeatureFlagForDebug( FeatureFlag.SearchMyObservationsEnabled );
-  const {
-    resolvedValue: sortMyObservationsEnabled,
-    setOverride: setSortMyObservationsEnabled,
-  } = useFeatureFlagForDebug( FeatureFlag.SortMyObservationsEnabled );
-  const {
-    resolvedValue: myObservationsMapViewEnabled,
-    setOverride: setMyObservationsMapViewEnabled,
-  } = useFeatureFlagForDebug( FeatureFlag.MyObservationsMapViewEnabled );
-  const {
     resolvedValue: myObservationsSmallGridViewEnabled,
     setOverride: setMyObservationsSmallGridViewEnabled,
   } = useFeatureFlagForDebug( FeatureFlag.MyObservationsSmallGridViewEnabled );
+  const {
+    resolvedValue: photoEditingEnabled,
+    setOverride: setPhotoEditingEnabled,
+  } = useFeatureFlagForDebug( FeatureFlag.PhotoEditingEnabled );
+  const {
+    resolvedValue: matchV2Enabled,
+    setOverride: setMatchV2Enabled,
+  } = useFeatureFlagForDebug( FeatureFlag.MatchV2Enabled );
+  const {
+    resolvedValue: matchCommunityNotesEnabled,
+    setOverride: setMatchCommunityNotesEnabled,
+  } = useFeatureFlagForDebug( FeatureFlag.MatchCommunityNotesEnabled );
+  const {
+    resolvedValue: matchCommunityNotesNonEnglishEnabled,
+    setOverride: setMatchCommunityNotesNonEnglishEnabled,
+  } = useFeatureFlagForDebug( FeatureFlag.MatchCommunityNotesNonEnglishEnabled );
 
   const sections = useMemo(
     () => [
@@ -110,10 +115,19 @@ const useRozenite = ( { storageAdapters }: RozeniteOptions ) => {
             },
           },
           {
+            id: "onboarding-shown",
+            type: "toggle",
+            title: "Onboarding shown",
+            value: !!onboardingShown,
+            onUpdate: () => {
+              setOnboardingShown( !onboardingShown );
+            },
+          },
+          {
             id: "open-inat-url",
             type: "input",
             title: "Open iNat URL",
-            description: "Paste an observation, taxon, or project URL to navigate to it.",
+            description: "Paste an observation, taxon, project, or post URL.",
             value: pastedInatUrl,
             placeholder: "https://www.inaturalist.org/observations/12345",
             applyLabel: "Go",
@@ -147,57 +161,12 @@ const useRozenite = ( { storageAdapters }: RozeniteOptions ) => {
         title: "Feature Flags",
         items: [
           {
-            id: "explore-v2",
-            type: "toggle",
-            title: "ExploreV2",
-            value: exploreV2Enabled,
-            onUpdate: () => {
-              setExploreV2Enabled( !exploreV2Enabled );
-            },
-          },
-          {
-            id: "news",
-            type: "toggle",
-            title: "Blog",
-            value: newsEnabled,
-            onUpdate: () => {
-              setNewsEnabled( !newsEnabled );
-            },
-          },
-          {
             id: "traditional-projects",
             type: "toggle",
             title: "TraditionalProjects",
             value: traditionalProjectsEnabled,
             onUpdate: () => {
               setTraditionalProjectsEnabled( !traditionalProjectsEnabled );
-            },
-          },
-          {
-            id: "search-my-observations",
-            type: "toggle",
-            title: "Search My Observations",
-            value: searchMyObservationsEnabled,
-            onUpdate: () => {
-              setSearchMyObservationsEnabled( !searchMyObservationsEnabled );
-            },
-          },
-          {
-            id: "sort-my-observations",
-            type: "toggle",
-            title: "Sort My Observations",
-            value: sortMyObservationsEnabled,
-            onUpdate: () => {
-              setSortMyObservationsEnabled( !sortMyObservationsEnabled );
-            },
-          },
-          {
-            id: "my-observations-map-view",
-            type: "toggle",
-            title: "My Observations Map View",
-            value: myObservationsMapViewEnabled,
-            onUpdate: () => {
-              setMyObservationsMapViewEnabled( !myObservationsMapViewEnabled );
             },
           },
           {
@@ -209,26 +178,62 @@ const useRozenite = ( { storageAdapters }: RozeniteOptions ) => {
               setMyObservationsSmallGridViewEnabled( !myObservationsSmallGridViewEnabled );
             },
           },
+          {
+            id: "photo-editing",
+            type: "toggle",
+            title: "Photo Editing",
+            value: photoEditingEnabled,
+            onUpdate: () => {
+              setPhotoEditingEnabled( !photoEditingEnabled );
+            },
+          },
+          {
+            id: "match-v2",
+            type: "toggle",
+            title: "Match V2",
+            value: matchV2Enabled,
+            onUpdate: () => {
+              setMatchV2Enabled( !matchV2Enabled );
+            },
+          },
+          {
+            id: "match-community-notes",
+            type: "toggle",
+            title: "Match Community Notes",
+            value: matchCommunityNotesEnabled,
+            onUpdate: () => {
+              setMatchCommunityNotesEnabled( !matchCommunityNotesEnabled );
+            },
+          },
+          {
+            id: "match-community-notes-non-english",
+            type: "toggle",
+            title: "Match Community Notes (non-English)",
+            value: matchCommunityNotesNonEnglishEnabled,
+            onUpdate: () => {
+              setMatchCommunityNotesNonEnglishEnabled( !matchCommunityNotesNonEnglishEnabled );
+            },
+          },
         ],
       } ),
     ],
     [
       pastedInatUrl,
+      onboardingShown,
+      setOnboardingShown,
       navigation,
-      exploreV2Enabled,
-      setExploreV2Enabled,
-      newsEnabled,
-      setNewsEnabled,
       traditionalProjectsEnabled,
       setTraditionalProjectsEnabled,
-      searchMyObservationsEnabled,
-      setSearchMyObservationsEnabled,
-      sortMyObservationsEnabled,
-      setSortMyObservationsEnabled,
-      myObservationsMapViewEnabled,
-      setMyObservationsMapViewEnabled,
       myObservationsSmallGridViewEnabled,
       setMyObservationsSmallGridViewEnabled,
+      photoEditingEnabled,
+      setPhotoEditingEnabled,
+      matchV2Enabled,
+      setMatchV2Enabled,
+      matchCommunityNotesEnabled,
+      setMatchCommunityNotesEnabled,
+      matchCommunityNotesNonEnglishEnabled,
+      setMatchCommunityNotesNonEnglishEnabled,
     ],
   );
 

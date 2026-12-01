@@ -64,10 +64,33 @@ jest.mock( "@react-native-community/netinfo", () => mockRNCNetInfo );
 jest.mock( "react-native-device-info", () => mockRNDeviceInfo );
 jest.mock( "react-native-safe-area-context", () => mockSafeAreaContext );
 
-// Reanimated 4.2 + Worklets 0.7: Jest loads native worklets which fails in Node. See:
-// https://github.com/software-mansion/react-native-reanimated/discussions/8806
-// we can remove this once the fix is released
+// Worklets resolves its .native files under Jest's react-native preset, which
+// crashes in Node. Upstream's opt-in fix is react-native-worklets/jest/resolver
+// (software-mansion/react-native-reanimated#8988), but it replaces the RN
+// preset's resolver, so we mock the package instead.
 jest.mock( "react-native-worklets", () => require( "react-native-worklets/src/mock" ) );
+
+// Reanimated 4.4 + draggable-flatlist: prebuilt scroll handlers in node_modules
+// lack __closure on some renders, crashing useHandler in Jest (Object.keys on
+// undefined). FlatList stand-in is enough for evidence-list integration tests.
+jest.mock( "react-native-draggable-flatlist", () => {
+  const React = jest.requireActual( "react" );
+  const { FlatList, View } = jest.requireActual( "react-native" );
+
+  const DraggableFlatList = React.forwardRef( ( props, ref ) => (
+    React.createElement( FlatList, { ...props, ref } )
+  ) );
+
+  const ScaleDecorator = ( { children } ) => (
+    React.createElement( View, null, children )
+  );
+
+  return {
+    __esModule: true,
+    default: DraggableFlatList,
+    ScaleDecorator,
+  };
+} );
 
 require( "react-native-reanimated" ).setUpTests();
 
@@ -76,11 +99,16 @@ jest.setTimeout( 50000 );
 
 // Mock inaturalistjs so we can make some fake responses
 jest.mock( "inaturalistjs" );
+// keeps its attributes, like the real one
+inatjs.FileUpload.mockImplementation( function FileUpload( attrs ) {
+  Object.assign( this, attrs );
+} );
 inatjs.observations.observers.mockResolvedValue( makeResponse( ) );
 inatjs.observations.search.mockResolvedValue( makeResponse( ) );
 inatjs.observations.speciesCounts.mockResolvedValue( makeResponse( ) );
 inatjs.observations.updates.mockResolvedValue( makeResponse( ) );
 inatjs.users.projects.mockResolvedValue( makeResponse( ) );
+inatjs.users.taxaObserved.mockResolvedValue( makeResponse( ) );
 inatjs.project_observations.create.mockResolvedValue( makeResponse( ) );
 inatjs.project_observations.update.mockResolvedValue( makeResponse( ) );
 inatjs.project_observations.delete.mockResolvedValue( undefined );
@@ -88,6 +116,7 @@ inatjs.observation_field_values.create.mockResolvedValue( makeResponse( ) );
 inatjs.observation_field_values.update.mockResolvedValue( makeResponse( ) );
 inatjs.observation_field_values.delete.mockResolvedValue( undefined );
 inatjs.computervision.score_image.mockResolvedValue( makeResponse( ) );
+inatjs.feature_flags.get.mockResolvedValue( { flags: {}, experiments: {} } );
 
 // Set up mocked fetch for testing (or disabling) fetch requests
 fetchMock.enableMocks( );

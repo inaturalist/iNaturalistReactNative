@@ -1,11 +1,12 @@
 import CameraFlip from "components/Camera/Buttons/CameraFlip";
+import CameraTips from "components/Camera/Buttons/CameraTips";
 import Flash from "components/Camera/Buttons/Flash";
 import Zoom from "components/Camera/Buttons/Zoom";
 import TabletButtons from "components/Camera/TabletButtons";
 import React from "react";
-import type { ViewStyle } from "react-native";
 import DeviceInfo from "react-native-device-info";
-import type { TakePhotoOptions } from "react-native-vision-camera";
+import type { AnimatedStyle } from "react-native-reanimated";
+import type { CapturePhotoSettings } from "react-native-vision-camera";
 
 const isTablet = DeviceInfo.isTablet( );
 
@@ -14,13 +15,13 @@ interface Props {
   handleClose: ( ) => void;
   disabled: boolean;
   photosTaken: boolean;
-  rotatableAnimatedStyle: ViewStyle;
+  rotatableAnimatedStyle: AnimatedStyle;
   handleCheckmarkPress: ( ) => void;
   toggleFlash: ( ) => void;
   flipCamera: ( ) => void;
   handleZoomButtonPress: ( ) => void;
   hasFlash: boolean;
-  takePhotoOptions: TakePhotoOptions;
+  takePhotoOptions: CapturePhotoSettings;
   zoomTextValue: string;
   showZoomButton: boolean;
 }
@@ -42,6 +43,10 @@ const CameraOptionsButtons = ( {
 }: Props ) => {
   const renderPhoneCameraOptions = () => (
     <>
+      <CameraTips
+        rotatableAnimatedStyle={rotatableAnimatedStyle}
+        cameraTipsClassName="absolute top-[18px] right-[18px]"
+      />
       <Flash
         toggleFlash={toggleFlash}
         hasFlash={hasFlash}

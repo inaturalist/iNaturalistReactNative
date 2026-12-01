@@ -3,44 +3,6 @@ import { Realm } from "@realm/react";
 import Photo from "./Photo";
 
 class Taxon extends Realm.Object {
-  static TAXON_FIELDS = {
-    ancestor_ids: true,
-    default_photo: {
-      id: true,
-      url: true,
-      attribution: true,
-      license_code: true,
-    },
-    iconic_taxon_name: true,
-    is_active: true,
-    name: true,
-    preferred_common_name: true,
-    rank: true,
-    rank_level: true,
-  };
-
-  static LIMITED_TAXON_FIELDS = {
-    ancestor_ids: true,
-    default_photo: {
-      id: true,
-      url: true,
-    },
-    representative_photo: {
-      id: true,
-      url: true,
-    },
-    iconic_taxon_name: true,
-    name: true,
-    preferred_common_name: true,
-    rank: true,
-    rank_level: true,
-    taxon_photos: {
-      photo: {
-        url: true,
-      },
-    },
-  };
-
   static STATEOFMATTER_LEVEL = 100;
 
   static KINGDOM_LEVEL = 70;
@@ -111,14 +73,6 @@ class Taxon extends Realm.Object {
 
   static INFRAHYBRID_LEVEL = 5;
 
-  static mimicRealmMappedPropertiesSchema( taxon ) {
-    return {
-      ...taxon,
-      default_photo: Photo.mapApiToRealm( taxon?.default_photo ),
-      preferredCommonName: taxon.preferred_common_name,
-    };
-  }
-
   static compileSearchableName( taxon ) {
     const names = [
       taxon.name,
@@ -153,11 +107,16 @@ class Taxon extends Realm.Object {
    * @returns {object}
    */
   static mapApiToRealm( taxon, _realm = null ) {
-    return {
+    const mappedTaxon = {
       ...taxon,
       id: Number( taxon?.id ),
-      default_photo: Photo.mapApiToRealm( taxon?.default_photo ),
     };
+    // we should only map default_photo when the API actually sends one; many requests
+    // omit this field, and writing an empty Photo wipes the one already stored in Realm
+    if ( taxon?.default_photo ) {
+      mappedTaxon.default_photo = Photo.mapApiToRealm( taxon.default_photo );
+    }
+    return mappedTaxon;
   }
 
   /**
@@ -198,12 +157,21 @@ class Taxon extends Realm.Object {
     primaryKey: "id",
     properties: {
       id: "int",
+      _searchableName: {
+        type: "string",
+        indexed: "full-text",
+        optional: true,
+      },
+      _synced_at: "date?",
+      ancestor_ids: "int[]",
       default_photo: {
         type: "object",
         objectType: "Photo",
         mapTo: "defaultPhoto",
         optional: true,
       },
+      iconic_taxon_name: "string?",
+      isIconic: "bool?",
       name: {
         type: "string",
         // indexed: "full-text",
@@ -215,17 +183,8 @@ class Taxon extends Realm.Object {
         mapTo: "preferredCommonName",
         optional: true,
       },
-      _searchableName: {
-        type: "string",
-        indexed: "full-text",
-        optional: true,
-      },
       rank: "string?",
       rank_level: "float?",
-      isIconic: "bool?",
-      iconic_taxon_name: "string?",
-      ancestor_ids: "int[]",
-      _synced_at: "date?",
       taxonPhotos: "TaxonPhoto[]",
     },
   };

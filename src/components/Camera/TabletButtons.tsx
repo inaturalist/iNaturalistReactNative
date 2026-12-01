@@ -4,10 +4,11 @@ import RotatableIconWrapper from "components/Camera/RotatableIconWrapper";
 import { CloseButton } from "components/SharedComponents";
 import { View } from "components/styledComponents";
 import React from "react";
-import type { ViewStyle } from "react-native";
-import type { TakePhotoOptions } from "react-native-vision-camera";
+import type { AnimatedStyle } from "react-native-reanimated";
+import type { CapturePhotoSettings } from "react-native-vision-camera";
 
 import CameraFlip from "./Buttons/CameraFlip";
+import CameraTips from "./Buttons/CameraTips";
 import Flash from "./Buttons/Flash";
 import GreenCheckmark from "./Buttons/GreenCheckmark";
 import Location from "./Buttons/Location";
@@ -47,11 +48,11 @@ interface Props {
   hasFlash?: boolean;
   hasPhotoLibraryButton?: boolean;
   photosTaken?: boolean;
-  rotatableAnimatedStyle: ViewStyle;
+  rotatableAnimatedStyle: AnimatedStyle;
   showPrediction?: boolean;
   showZoomButton: boolean;
   takePhoto: ( ) => Promise<void>;
-  takePhotoOptions: TakePhotoOptions;
+  takePhotoOptions: CapturePhotoSettings;
   toggleFlash: ( ) => void;
   zoomTextValue: string;
   useLocation: boolean;
@@ -110,6 +111,10 @@ const TabletButtons = ( {
   return (
     <View className={classnames( tabletCameraOptionsClasses )} pointerEvents="box-none">
       { photosTaken && <CameraButtonPlaceholder extraClassName="mb-[25px]" /> }
+      <CameraTips
+        rotatableAnimatedStyle={rotatableAnimatedStyle}
+        cameraTipsClassName="m-0 mb-[25px]"
+      />
       {!isDefaultMode && (
         <Location
           rotatableAnimatedStyle={rotatableAnimatedStyle}

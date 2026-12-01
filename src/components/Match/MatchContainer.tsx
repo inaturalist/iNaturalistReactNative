@@ -1,16 +1,8 @@
-import {
-  useNetInfo,
-} from "@react-native-community/netinfo";
 import { useNavigation } from "@react-navigation/native";
 import type { ApiPhoto, ApiSuggestion } from "api/types";
 import { Body3, Heading4 } from "components/SharedComponents";
 import { BottomInsetViewWrapper } from "components/SharedComponents/ViewWrapper";
 import { View } from "components/styledComponents";
-import flattenUploadParams from "components/Suggestions/helpers/flattenUploadParams";
-import {
-  FETCH_STATUSES,
-} from "components/Suggestions/SuggestionsContainer";
-import isEqual from "lodash/isEqual";
 import orderBy from "lodash/orderBy";
 import type {
   NoBottomTabStackScreenProps,
@@ -20,21 +12,22 @@ import type {
 import { RealmContext } from "providers/contexts";
 import React, {
   useCallback,
-  useEffect, useMemo, useReducer, useRef, useState,
+  useEffect, useMemo, useRef, useState,
 } from "react";
 import type { ScrollView } from "react-native";
+import Photo from "realmModels/Photo";
 import type { RealmPhoto, RealmTaxon } from "realmModels/types";
 import fetchPlaceName from "sharedHelpers/fetchPlaceName";
 import saveObservation from "sharedHelpers/saveObservation";
 import shouldFetchObservationLocation from "sharedHelpers/shouldFetchObservationLocation";
 import {
-  useExitObservationFlow, useLocationPermission, useSuggestions,
+  useExitObservationFlow, useLocationPermission,
 } from "sharedHooks";
 import useDebugMode from "sharedHooks/useDebugMode";
+import useFeatureFlag from "sharedHooks/useFeatureFlag";
 import useObservationLocation from "sharedHooks/useObservationLocation";
-import {
-  internalUseSuggestionsInitialSuggestions,
-} from "sharedHooks/useSuggestions/filterSuggestions";
+import useSuggestions from "sharedHooks/useSuggestions/useSuggestions";
+import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import { FIREBASE_TRACE_ATTRIBUTES, FIREBASE_TRACES } from "stores/createFirebaseTraceSlice";
 import useStore from "stores/useStore";
 
@@ -42,91 +35,19 @@ import tryToReplaceWithLocalTaxon from "./helpers/tryToReplaceWithLocalTaxon";
 import Match from "./Match";
 import PreMatchLoadingScreen from "./PreMatchLoadingScreen";
 
-interface ImageParamsType {
-  uri?: string;
-  image: {
-    uri: string;
-    name: string;
-    type: string;
-  };
-  lat?: number;
-  lng?: number;
-}
-
-interface State {
-  onlineFetchStatus: FETCH_STATUSES;
-  offlineFetchStatus: FETCH_STATUSES;
-  scoreImageParams: ImageParamsType | null;
-  queryKey: ( string | { shouldUseEvidenceLocation: boolean } )[];
-  shouldUseEvidenceLocation: boolean;
-}
-
 export type MatchButtonAction = "save" | "discard";
 
-type Action =
-  | { type: "SET_UPLOAD_PARAMS"; scoreImageParams: ImageParamsType }
-  | { type: "SET_ONLINE_FETCH_STATUS"; onlineFetchStatus: FETCH_STATUSES }
-  | { type: "SET_OFFLINE_FETCH_STATUS"; offlineFetchStatus: FETCH_STATUSES }
-  | { type: "SET_LOCATION"; scoreImageParams: ImageParamsType; shouldUseEvidenceLocation: boolean };
-
-const getQueryKey = ( selectedPhotoUri: string, shouldUseEvidenceLocation: boolean ) => [
-  "scoreImage",
-  selectedPhotoUri,
-  { shouldUseEvidenceLocation },
-];
-
-const initialState: State = {
-  onlineFetchStatus: FETCH_STATUSES.FETCH_STATUS_LOADING,
-  offlineFetchStatus: FETCH_STATUSES.FETCH_STATUS_LOADING,
-  scoreImageParams: null,
-  queryKey: [],
-  shouldUseEvidenceLocation: false,
-};
-
-const reducer = ( state: State, action: Action ): State => {
-  switch ( action.type ) {
-    case "SET_UPLOAD_PARAMS":
-      return {
-        ...state,
-        scoreImageParams: action.scoreImageParams,
-        queryKey: getQueryKey( action.scoreImageParams.image.uri, state.shouldUseEvidenceLocation ),
-      };
-    case "SET_ONLINE_FETCH_STATUS":
-      return {
-        ...state,
-        onlineFetchStatus: action.onlineFetchStatus,
-      };
-    case "SET_OFFLINE_FETCH_STATUS":
-      return {
-        ...state,
-        offlineFetchStatus: action.offlineFetchStatus,
-      };
-    case "SET_LOCATION":
-      return {
-        ...state,
-        onlineFetchStatus: FETCH_STATUSES.FETCH_STATUS_LOADING,
-        offlineFetchStatus: FETCH_STATUSES.FETCH_STATUS_LOADING,
-        scoreImageParams: action.scoreImageParams,
-        shouldUseEvidenceLocation: action.shouldUseEvidenceLocation,
-        queryKey: getQueryKey(
-          action.scoreImageParams.image.uri,
-          action.shouldUseEvidenceLocation,
-        ),
-      };
-    default:
-      throw new Error( );
-  }
-};
 const { useRealm } = RealmContext;
 
 const MatchContainer = ( ) => {
-  const hasLoadedRef = useRef( false );
   const { isDebug } = useDebugMode( );
   const scrollRef = useRef<ScrollView>( null );
   const currentObservation = useStore( state => state.currentObservation );
   const getCurrentObservation = useStore( state => state.getCurrentObservation );
   const cameraRollUris = useStore( state => state.cameraRollUris );
   const updateObservationKeys = useStore( state => state.updateObservationKeys );
+  const replacePhotoInObservation = useStore( state => state.replacePhotoInObservation );
+  const photoEditingEnabled = useFeatureFlag( FeatureFlag.PhotoEditingEnabled );
   const navigation = useNavigation<
     NoBottomTabStackScreenProps<"Match">["navigation"] &
     TabStackScreenProps<"Match">["navigation"]
@@ -142,13 +63,16 @@ const MatchContainer = ( ) => {
 
   const observationPhoto = obsPhotos?.[0]?.photo?.url
     || obsPhotos?.[0]?.photo?.localFilePath;
+  // While the first photo has edits waiting for the media viewer to close,
+  // keep identifying the photo as it was, so suggestions don't change behind
+  // the viewer. Closing the viewer identifies the edited photo
+  const [photoBeforeEdits, setPhotoBeforeEdits] = useState<string>( );
+  const photoToIdentify = photoBeforeEdits || observationPhoto;
 
   const realm = useRealm( );
   const exitObservationFlow = useExitObservationFlow( {
     skipStoreReset: true,
   } );
-
-  const { isConnected } = useNetInfo( );
 
   const evidenceHasLocation = !!currentObservation?.latitude;
 
@@ -158,96 +82,33 @@ const MatchContainer = ( ) => {
     longitude?: number;
   } | null>( null );
 
-  const [state, dispatch] = useReducer( reducer, {
-    ...initialState,
-    shouldUseEvidenceLocation: evidenceHasLocation,
-  } );
-
   const stopFirebaseTrace = useStore( state => state.stopFirebaseTrace );
 
-  const {
-    scoreImageParams,
-    onlineFetchStatus,
-    offlineFetchStatus,
-    queryKey,
-    shouldUseEvidenceLocation,
-  } = state;
+  // Read once, then replaced by the first GPS fix, so later fixes don't each
+  // ask the AI again
+  const [suggestionLocation, setSuggestionLocation] = useState( ( ) => (
+    evidenceHasLocation
+      ? { latitude: currentObservation?.latitude, longitude: currentObservation?.longitude }
+      : null
+  ) );
 
-  const shouldFetchOnlineSuggestions = ( hasPermissions !== undefined )
-      && onlineFetchStatus === FETCH_STATUSES.FETCH_STATUS_LOADING;
-
-  const onlineSuggestionsAttempted
-     = onlineFetchStatus === FETCH_STATUSES.FETCH_STATUS_ONLINE_FETCHED
-      || onlineFetchStatus === FETCH_STATUSES.FETCH_STATUS_ONLINE_ERROR;
-
-  const onFetchError = useCallback(
-    ( { isOnline }: { isOnline: boolean } ) => {
-      if ( isOnline ) {
-        dispatch( {
-          type: "SET_ONLINE_FETCH_STATUS",
-          onlineFetchStatus: FETCH_STATUSES.FETCH_STATUS_ONLINE_ERROR,
-        } );
-      } else {
-        dispatch( {
-          type: "SET_OFFLINE_FETCH_STATUS",
-          offlineFetchStatus: FETCH_STATUSES.FETCH_STATUS_OFFLINE_ERROR,
-        } );
-        // If offline is finished, and online still in loading state it means it never started
-        if ( onlineFetchStatus === FETCH_STATUSES.FETCH_STATUS_LOADING ) {
-          dispatch( {
-            type: "SET_ONLINE_FETCH_STATUS",
-            onlineFetchStatus: FETCH_STATUSES.FETCH_STATUS_ONLINE_SKIPPED,
-          } );
-        }
-      }
-    },
-    [onlineFetchStatus],
-  );
-
-  const onFetched = useCallback(
-    ( { isOnline }: { isOnline: boolean } ) => {
-      if ( isOnline ) {
-        dispatch( {
-          type: "SET_ONLINE_FETCH_STATUS",
-          onlineFetchStatus: FETCH_STATUSES.FETCH_STATUS_ONLINE_FETCHED,
-        } );
-        // Currently we start offline only when online has an error, so
-        // we can register offline as skipped if online is successful
-        dispatch( {
-          type: "SET_OFFLINE_FETCH_STATUS",
-          offlineFetchStatus: FETCH_STATUSES.FETCH_STATUS_OFFLINE_SKIPPED,
-        } );
-      } else {
-        dispatch( {
-          type: "SET_OFFLINE_FETCH_STATUS",
-          offlineFetchStatus: FETCH_STATUSES.FETCH_STATUS_OFFLINE_FETCHED,
-        } );
-        // If offline is finished, and online still in loading state it means it never started
-        if ( onlineFetchStatus === FETCH_STATUSES.FETCH_STATUS_LOADING ) {
-          dispatch( {
-            type: "SET_ONLINE_FETCH_STATUS",
-            onlineFetchStatus: FETCH_STATUSES.FETCH_STATUS_ONLINE_SKIPPED,
-          } );
-        }
-      }
-    },
-    [onlineFetchStatus],
-  );
+  // Wait until we know about location permission so we don't ask without
+  // location and then again with it
+  const permissionsKnown = hasPermissions !== undefined;
 
   const {
-    timedOut,
-    onlineSuggestionsError,
-    onlineSuggestionsUpdatedAt,
     suggestions,
+    isLoading,
+    onlineStatus,
+    offlineStatus,
+    onlineError,
+    offlineError,
     usingOfflineSuggestions,
-    refetchSuggestions,
-  } = useSuggestions( observationPhoto, {
-    shouldFetchOnlineSuggestions,
-    onFetchError,
-    onFetched,
-    scoreImageParams,
-    queryKey,
-    onlineSuggestionsAttempted,
+  } = useSuggestions( {
+    photoUri: photoToIdentify,
+    location: suggestionLocation,
+    enabled: permissionsKnown,
+    observationUuid: currentObservation?.uuid,
   } );
 
   const [hasRefetchedSuggestions, setHasRefetchedSuggestions] = useState( false );
@@ -317,32 +178,7 @@ const MatchContainer = ( ) => {
     }
   }, [currentUserLocation, updateObservationKeys] );
 
-  const handleRefetchSuggestions = useCallback( ( location: {
-    latitude?: number;
-    longitude?: number;
-  } ) => {
-    const newScoreImageParams = {
-      ...scoreImageParams,
-      lat: location?.latitude,
-      lng: location?.longitude,
-    };
-    dispatch( {
-      type: "SET_LOCATION",
-      shouldUseEvidenceLocation: true,
-      scoreImageParams: newScoreImageParams,
-    } );
-    refetchSuggestions();
-    setHasRefetchedSuggestions( true );
-    // // Scroll to top of the screen
-    scrollToTop( );
-  }, [
-    refetchSuggestions,
-    scoreImageParams,
-    scrollToTop,
-  ] );
-
   useEffect( () => {
-    if ( !scoreImageParams ) return;
     if ( userLocation === currentUserLocation ) return;
     if ( !userLocation?.latitude ) return;
 
@@ -351,18 +187,21 @@ const MatchContainer = ( ) => {
 
     getCurrentUserPlaceName();
 
-    if ( !hasRefetchedSuggestions && suggestions ) {
-      handleRefetchSuggestions( userLocation );
+    if ( !hasRefetchedSuggestions ) {
+      setSuggestionLocation( {
+        latitude: userLocation.latitude,
+        longitude: userLocation.longitude,
+      } );
+      setHasRefetchedSuggestions( true );
+      scrollToTop( );
     }
   }, [
     userLocation,
     currentUserLocation,
-    scoreImageParams,
-    suggestions,
     hasRefetchedSuggestions,
     updateObservationKeys,
     getCurrentUserPlaceName,
-    handleRefetchSuggestions,
+    scrollToTop,
   ] );
 
   const onSuggestionChosen = useCallback( ( selection: ApiSuggestion ) => {
@@ -370,40 +209,22 @@ const MatchContainer = ( ) => {
     scrollToTop( );
   }, [scrollToTop] );
 
-  const createUploadParams = useCallback( async ( uri: string, showLocation: boolean ) => {
-    const newImageParams = await flattenUploadParams( uri );
-    if ( showLocation && currentObservation?.latitude ) {
-      newImageParams.lat = currentObservation?.latitude;
-      newImageParams.lng = currentObservation?.longitude;
+  // Edited copies replace the originals in the observation. Only the first
+  // photo is identified, so only its edits need new suggestions
+  const editPhotoInViewer = useCallback( ( uri: string, newLocalFilePath: string ) => {
+    const firstPhotoUri = Photo.getLocalPhotoUri( obsPhotos?.[0]?.photo?.localFilePath );
+    if ( uri === firstPhotoUri ) {
+      setPhotoBeforeEdits( photo => photo || observationPhoto );
     }
-    return newImageParams;
-  }, [
-    currentObservation,
-  ] );
+    replacePhotoInObservation( uri, newLocalFilePath );
+  }, [obsPhotos, observationPhoto, replacePhotoInObservation] );
 
-  const setImageParams = useCallback( async ( ) => {
-    if ( isConnected === false ) {
-      return;
-    }
-    const newImageParams = await createUploadParams( observationPhoto, shouldUseEvidenceLocation );
-    dispatch( { type: "SET_UPLOAD_PARAMS", scoreImageParams: newImageParams } );
-  }, [
-    createUploadParams,
-    isConnected,
-    observationPhoto,
-    shouldUseEvidenceLocation,
-  ] );
-
-  useEffect( ( ) => {
-    if ( !hasLoadedRef.current
-      // TODO: part of MOB-1081, see `internalUseSuggestionsInitialSuggestions`
-      // we shouldn't rely on implementation internals to consumer drive state
-      && isEqual( internalUseSuggestionsInitialSuggestions, suggestions )
-    ) {
-      hasLoadedRef.current = true;
-      setImageParams( );
-    }
-  }, [setImageParams, suggestions] );
+  const identifyEditedPhoto = useCallback( ( ) => {
+    if ( !photoBeforeEdits ) return;
+    setPhotoBeforeEdits( undefined );
+    // The chosen suggestion was for the photo before it was edited
+    setSelectedSuggestionId( undefined );
+  }, [photoBeforeEdits] );
 
   const taxon = topSuggestion?.taxon;
   const taxonId = taxon?.id;
@@ -417,25 +238,23 @@ const MatchContainer = ( ) => {
     topSuggestion,
   );
 
-  const suggestionsLoading = onlineFetchStatus === FETCH_STATUSES.FETCH_STATUS_LOADING
-    || offlineFetchStatus === FETCH_STATUSES.FETCH_STATUS_LOADING;
+  const suggestionsLoading = !permissionsKnown || isLoading;
+  // Settled, whether online, on-device, or neither, including when the device
+  // was offline from the start or the connection dropped mid-request
+  const suggestionsSettled = !suggestionsLoading && onlineStatus !== "idle";
+  const answeredOnline = onlineStatus === "fetched";
 
   useEffect( ( ) => {
-    if (
-      onlineSuggestionsAttempted
-      && !suggestionsLoading
-    ) {
-      // This should capture a case where online and offline have had a chance to load
+    if ( suggestionsSettled ) {
       stopFirebaseTrace(
         FIREBASE_TRACES.AI_CAMERA_TO_MATCH,
-        { [FIREBASE_TRACE_ATTRIBUTES.ONLINE]: `${!usingOfflineSuggestions}` },
+        { [FIREBASE_TRACE_ATTRIBUTES.ONLINE]: `${answeredOnline}` },
       );
     }
   }, [
-    onlineSuggestionsAttempted,
-    suggestionsLoading,
+    suggestionsSettled,
+    answeredOnline,
     stopFirebaseTrace,
-    usingOfflineSuggestions,
   ] );
 
   // Remove the top suggestion from the list of other suggestions
@@ -489,6 +308,10 @@ const MatchContainer = ( ) => {
           iconicTaxon={iconicTaxon}
           setIconicTaxon={setIconicTaxon}
           taxonToSave={taxon}
+          onEditPhoto={photoEditingEnabled
+            ? editPhotoInViewer
+            : undefined}
+          onMediaViewerClosed={identifyEditedPhoto}
         />
         {renderPermissionsGate( {
           // If the user grants location permission while on this screen,
@@ -511,12 +334,12 @@ const MatchContainer = ( ) => {
           <View className="bg-deeppink text-white p-3">
             <Heading4 className="text-white">Diagnostics</Heading4>
             <Body3 className="text-white">
-              Online fetch status:
-              {JSON.stringify( onlineFetchStatus )}
+              Online status:
+              {JSON.stringify( onlineStatus )}
             </Body3>
             <Body3 className="text-white">
-              Offline fetch status:
-              {JSON.stringify( offlineFetchStatus )}
+              Offline status:
+              {JSON.stringify( offlineStatus )}
             </Body3>
             <Body3 className="text-white">
               Lat/lng:
@@ -528,16 +351,12 @@ const MatchContainer = ( ) => {
               {JSON.stringify( usingOfflineSuggestions )}
             </Body3>
             <Body3 className="text-white">
-              Timed out:
-              {JSON.stringify( timedOut )}
+              Online error:
+              {JSON.stringify( onlineError?.message )}
             </Body3>
             <Body3 className="text-white">
-              Online suggestions error:
-              {JSON.stringify( onlineSuggestionsError )}
-            </Body3>
-            <Body3 className="text-white">
-              Online suggestions updated at:
-              {JSON.stringify( onlineSuggestionsUpdatedAt )}
+              Offline error:
+              {JSON.stringify( offlineError?.message )}
             </Body3>
           </View>
         )}

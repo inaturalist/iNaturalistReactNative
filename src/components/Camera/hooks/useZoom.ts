@@ -1,3 +1,4 @@
+import clamp from "lodash/clamp";
 import indexOf from "lodash/indexOf";
 import last from "lodash/last";
 import {
@@ -12,11 +13,10 @@ import {
 import {
   Extrapolation,
   interpolate,
-  useAnimatedProps,
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
-import type { CameraDevice, CameraProps } from "react-native-vision-camera";
+import type { CameraDevice } from "react-native-vision-camera";
 import { scheduleOnRN } from "react-native-worklets";
 
 // This is taken from react-native-vision library itself: https://github.com/mrousavy/react-native-vision-camera/blob/9eed89aac6155eba155595f3e006707152550d0d/package/example/src/Constants.ts#L19 https://github.com/mrousavy/react-native-vision-camera/blob/9eed89aac6155eba155595f3e006707152550d0d/package/example/src/CameraPage.tsx#L34
@@ -29,46 +29,120 @@ const SCALE_FULL_ZOOM = 3;
 const PAN_ZOOM_MIN_DISTANCE = -100;
 const PAN_ZOOM_MAX_DISTANCE = 100;
 
+const formatZoomLabel = ( value: number ) => String( Math.round( value * 10 ) / 10 );
+
+// The first switch factor is the wide lens. iOS often reports that handoff as
+// video zoom 2, which is shown as 1×, so each label is the stop divided by it.
+// Ultra-wide sits at minZoom, below that factor. An empty list (Android 5.2.2)
+// still uses the physical cameras.
+const lensButtons = (
+  device: CameraDevice,
+  minZoom: number,
+  ceiling: number,
+) => {
+  const factors = [...( device.zoomLensSwitchFactors ?? [] )]
+    .filter( factor => factor > 0 && factor >= minZoom && factor <= ceiling )
+    .sort( ( a, b ) => a - b );
+  const hasUltraWide = minZoom < 1 || device.physicalDevices?.some(
+    physicalDevice => physicalDevice.type === "ultra-wide-angle",
+  );
+
+  if ( factors.length === 0 ) {
+    const zoomButtonOptions = ["1"];
+    if ( hasUltraWide ) {
+      zoomButtonOptions.unshift( ".5" );
+    }
+    if ( device.physicalDevices?.some(
+      physicalDevice => physicalDevice.type === "telephoto",
+    ) ) {
+      zoomButtonOptions.push( "3" );
+    }
+    return {
+      usesSwitchFactors: false,
+      wideZoom: clamp( 1, minZoom, ceiling ),
+      zoomButtonOptions,
+      zoomButtonValues: zoomButtonOptions.map( option => clamp(
+        Number( option ),
+        minZoom,
+        ceiling,
+      ) ),
+    };
+  }
+
+  const wideZoom = hasUltraWide
+    ? factors[0]
+    : 1;
+  const stops = [...factors];
+  if ( minZoom < stops[0] ) {
+    stops.unshift( minZoom );
+  }
+  const zoomButtonValues = [...new Set( stops )];
+  return {
+    usesSwitchFactors: true,
+    wideZoom: clamp( wideZoom, minZoom, ceiling ),
+    zoomButtonOptions: zoomButtonValues.map(
+      stop => formatZoomLabel( stop / wideZoom ),
+    ),
+    zoomButtonValues,
+  };
+};
+
 const useZoom = ( device: CameraDevice ) => {
+  const { maxZoom, minZoom, isVirtualDevice } = device;
   const initialZoomTextValue = "1";
-  const zoomButtonOptions = useMemo( () => {
-    const options = [initialZoomTextValue];
-    if ( device?.physicalDevices?.includes( "ultra-wide-angle-camera" ) ) {
-      // Add a 0.5x zoom option for ultra-wide-angle cameras to front of array
-      options.unshift( ".5" );
-    }
-    if ( device?.physicalDevices?.includes( "telephoto-camera" ) ) {
-      // Add a 3x zoom option for telephoto cameras to end of array
-      options.push( "3" );
-    }
-    return options;
-  }, [device?.physicalDevices] );
-  const minZoom = device?.minZoom ?? 1;
-  const neutralZoom = device?.neutralZoom ?? 2;
-  // this maxZoom zooms to 3x magnification on an iPhone 15 Pro
-  // currently the camera viewport is different than the photo taken
-  // so the photo taken with this zoom looks accurate compared with the native camera
-  // photo taken, but the camera preview looks a little too small
-  const maxZoomWithButton = neutralZoom ** 2.5;
-  const maxZoomWithPinch = Math.min( device.maxZoom ?? 1, MAX_ZOOM_FACTOR );
-  const initialZoom = !device?.isMultiCam
+  const maxZoomWithPinch = Math.min( maxZoom ?? 1, MAX_ZOOM_FACTOR );
+  const {
+    usesSwitchFactors,
+    wideZoom,
+    zoomButtonOptions,
+    zoomButtonValues,
+  } = useMemo(
+    ( ) => lensButtons( device, minZoom, maxZoomWithPinch ),
+    [device, maxZoomWithPinch, minZoom],
+  );
+  // Virtual cameras open on the wide lens (1×). On iOS that is the first
+  // switch factor, not minZoom, which is the ultra-wide 0.5× stop.
+  const initialZoom = !isVirtualDevice
     ? minZoom
-    : neutralZoom;
+    : wideZoom;
+
   const zoom = useSharedValue( initialZoom );
   const startZoom = useSharedValue( initialZoom );
-  const [zoomTextValue, setZoomTextValue] = useState( initialZoomTextValue );
 
-  const zoomButtonValues = [minZoom, neutralZoom, maxZoomWithButton];
-
-  useEffect( ( ) => {
-    const newInitialZoom = !device?.isMultiCam
-      ? minZoom
-      : neutralZoom;
-    zoom.set( newInitialZoom );
-    startZoom.set( newInitialZoom );
-  }, [device?.isMultiCam, minZoom, neutralZoom, zoom, startZoom] );
+  const labelForDeviceZoom = ( deviceZoom: number ) => {
+    const closest = zoomButtonValues.reduce(
+      ( best, value, index ) => (
+        Math.abs( value - deviceZoom ) < Math.abs( zoomButtonValues[best] - deviceZoom )
+          ? index
+          : best
+      ),
+      0,
+    );
+    return zoomButtonOptions[closest] ?? initialZoomTextValue;
+  };
+  const [zoomTextValue, setZoomTextValue] = useState(
+    ( ) => ( usesSwitchFactors
+      ? labelForDeviceZoom( initialZoom )
+      : initialZoomTextValue ),
+  );
 
   const handleZoomButtonPress = ( ) => {
+    if ( usesSwitchFactors && zoomButtonValues.length > 1 ) {
+      const currentIndex = zoomButtonValues.reduce(
+        ( best, value, index ) => (
+          Math.abs( value - zoom.get( ) ) < Math.abs( zoomButtonValues[best] - zoom.get( ) )
+            ? index
+            : best
+        ),
+        0,
+      );
+      const nextIndex = ( currentIndex + 1 ) % zoomButtonValues.length;
+      const nextZoom = zoomButtonValues[nextIndex];
+      const nextLabel = zoomButtonOptions[nextIndex];
+      zoom.set( withSpring( nextZoom ) );
+      setZoomTextValue( nextLabel );
+      return;
+    }
     if ( zoomTextValue === last( zoomButtonOptions ) ) {
       zoom.set( withSpring( zoomButtonValues[0] ) );
       setZoomTextValue( zoomButtonOptions[0] );
@@ -85,24 +159,45 @@ const useZoom = ( device: CameraDevice ) => {
   }, [startZoom, zoom] );
 
   const resetZoom = useCallback( ( ) => {
+    const closest = zoomButtonValues.reduce(
+      ( best, value, index ) => (
+        Math.abs( value - initialZoom ) < Math.abs( zoomButtonValues[best] - initialZoom )
+          ? index
+          : best
+      ),
+      0,
+    );
     zoom.set( initialZoom );
-    setZoomTextValue( initialZoomTextValue );
-  }, [initialZoom, initialZoomTextValue, zoom] );
+    startZoom.set( initialZoom );
+    setZoomTextValue( usesSwitchFactors
+      ? ( zoomButtonOptions[closest] ?? initialZoomTextValue )
+      : initialZoomTextValue );
+  }, [
+    initialZoom,
+    initialZoomTextValue,
+    startZoom,
+    usesSwitchFactors,
+    zoom,
+    zoomButtonOptions,
+    zoomButtonValues,
+  ] );
+
+  useEffect( () => {
+    resetZoom();
+  }, [device.id, resetZoom] );
 
   const updateZoomTextValue = useCallback( ( newZoom: number ) => {
-    const closestZoomTextValue = zoomButtonOptions.reduce(
-      ( prev, curr ) => {
-        if ( newZoom === minZoom ) {
-          return zoomButtonOptions[0];
-        }
-        return (
-          Math.abs( curr - newZoom ) < Math.abs( prev - newZoom )
-            ? curr
-            : prev );
-      },
+    // Compare against the zoom factors the buttons map to, not the labels themselves: a
+    // label like "3" is a magnification, while newZoom is a device zoom factor.
+    const closestIndex = zoomButtonValues.reduce(
+      ( closest, value, index ) => (
+        Math.abs( value - newZoom ) < Math.abs( zoomButtonValues[closest] - newZoom )
+          ? index
+          : closest ),
+      0,
     );
-    setZoomTextValue( closestZoomTextValue );
-  }, [zoomButtonOptions, minZoom] );
+    setZoomTextValue( zoomButtonOptions[closestIndex] );
+  }, [zoomButtonOptions, zoomButtonValues] );
 
   const onZoomChange = useCallback( ( newValue: number ) => {
     "worklet";
@@ -117,10 +212,6 @@ const useZoom = ( device: CameraDevice ) => {
 
     scheduleOnRN( updateZoomTextValue, newZoom );
   }, [maxZoomWithPinch, minZoom, updateZoomTextValue, startZoom, zoom] );
-
-  const animatedProps = useAnimatedProps < CameraProps >(
-    () => ( { zoom: zoom.get( ) } ),
-  );
 
   const pinchToZoom = useMemo( ( ) => Gesture.Pinch( )
     .runOnJS( true )
@@ -169,13 +260,13 @@ const useZoom = ( device: CameraDevice ) => {
     } );
 
   return {
-    animatedProps,
     handleZoomButtonPress,
     panToZoom,
     pinchToZoom,
     resetZoom,
-    showZoomButton: device?.isMultiCam,
+    showZoomButton: isVirtualDevice,
     zoomTextValue,
+    zoom,
   };
 };
 

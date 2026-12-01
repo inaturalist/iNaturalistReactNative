@@ -1,12 +1,32 @@
+import type { PROJECT_SUMMARY_FIELDS } from "api/fields";
 import { searchProjects } from "api/projects";
+import type { ApiProjectSummary, ApiResponse } from "api/types";
 import flatten from "lodash/flatten";
+import { useTranslation } from "react-i18next";
+import sortByTitle from "sharedHelpers/sortByTitle";
 import {
   useAuthenticatedInfiniteQuery,
 } from "sharedHooks";
 
 const ITEMS_PER_PAGE = 20;
 
-const useInfiniteProjectsScroll = ( { params: newInputParams, enabled }: object ): object => {
+export interface UseInfiniteProjectsScrollOptions {
+  params: {
+    fields: typeof PROJECT_SUMMARY_FIELDS;
+    q: string;
+    lat?: number;
+    lng?: number;
+    featured?: boolean;
+    order_by?: "distance";
+    spam?: boolean;
+  };
+  enabled: boolean;
+}
+
+const useInfiniteProjectsScroll = (
+  { params: newInputParams, enabled }: UseInfiniteProjectsScrollOptions,
+) => {
+  const { i18n } = useTranslation( );
   const baseParams = {
     ...newInputParams,
     per_page: ITEMS_PER_PAGE,
@@ -26,15 +46,7 @@ const useInfiniteProjectsScroll = ( { params: newInputParams, enabled }: object 
   } = useAuthenticatedInfiniteQuery(
     queryKey,
     async ( { pageParam }, optsWithAuth ) => {
-      const params = {
-        ...baseParams,
-      };
-
-      if ( pageParam ) {
-        params.page = pageParam;
-      } else {
-        params.page = 1;
-      }
+      const params = { ...baseParams, page: pageParam || 1 };
       return searchProjects( params, optsWithAuth );
     },
     // TO DO: we need to properly type queryOptions in useAuthenticatedInfiniteQuery
@@ -53,17 +65,14 @@ const useInfiniteProjectsScroll = ( { params: newInputParams, enabled }: object 
     /* eslint-enable consistent-return */
   );
 
-  const pages = data?.pages;
+  const pages: ApiResponse<ApiProjectSummary>[] | undefined = data?.pages;
   const allResults = pages?.map( page => page?.results );
-  const projects = flatten( allResults ).sort( ( a, b ) => {
-    if ( a.title < b.title ) {
-      return -1;
-    }
-    if ( a.title > b.title ) {
-      return 1;
-    }
-    return 0;
-  } );
+  const flattenedProjects = flatten( allResults );
+  // If the server has a requested order, keep it (e.g. Nearby tab's order_by=distance);
+  // otherwise, alphabetize
+  const projects = baseParams.order_by
+    ? flattenedProjects
+    : sortByTitle( flattenedProjects, i18n.language );
 
   return {
     isFetching,
