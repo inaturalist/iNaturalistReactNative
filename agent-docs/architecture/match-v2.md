@@ -14,12 +14,13 @@ All in `src/components/Match/V2/`.
 | `deriveMatchState.ts` | Pure function from the observation and the AI's results to `MatchV2State` |
 | `MatchV2Context.tsx` | `MatchV2Provider` and `useMatchV2()`, which returns `{ state, observation, actions }` |
 | `modules.ts` | `ModuleKey`, the `MatchV2Module` contract and `getModuleOrder( state )` |
-| `moduleRegistry.tsx` | Every module's `isVisible` rule and `Component`; stubs until each module's ticket lands |
+| `modules/` | One file per module (`About.tsx`, `Header.tsx`, …) with its `isVisible` rule and `Component`; stubs until each module's ticket lands |
+| `moduleRegistry.tsx` | Looks each module up by key. Fixed: building a module doesn't touch it |
 | `MatchV2Screen.tsx` | The frame: black status bar strip, scrolling `MatchV2Modules`, `MatchV2TopBar`, `MatchV2Footer` |
 
 ## How a module fits in
 
-A module is `{ key, isVisible( state ), Component }` in `moduleRegistry.tsx`.
+A module is `{ key, isVisible( state ), Component }`, the default export of its own file in `modules/`.
 
 - **No props.** The component reads what it needs with `useMatchV2()`.
 - **Visibility lives in `isVisible`**, not inside the component, so the order and the gaps stay right. Take the rule from the module's ticket ("Shown when CV returns species", offline behavior).
@@ -27,7 +28,7 @@ A module is `{ key, isVisible( state ), Component }` in `moduleRegistry.tsx`.
 - **No outer margins.** `MatchV2Modules` owns the gaps between modules, so the spacing pass is a one-file change.
 - **The state is a starting point.** If a module needs a field, value or action that isn't there, add it to `types.ts` and `deriveMatchState` (with tests) in that module's PR.
 
-Building a module means replacing its stub's `Component` (and its `isVisible`, if the ticket changes the rule). Put the component in `src/components/Match/V2/modules/`. Some stubs keep bare controls and test IDs that the requirement tests read; keep those test IDs, or update `readV2` in `tests/integration/MatchRequirements/matchHarness.js`, in the same PR.
+Building a module means replacing the stub `Component` in its file (and its `isVisible`, if the ticket changes the rule), adding any pieces it needs next to it. Module PRs only touch their own files, so they don't conflict. Some stubs keep bare controls and test IDs that the requirement tests read; keep those test IDs, or update `readV2` in `tests/integration/MatchRequirements/matchHarness.js`, in the same PR.
 
 ## Fetching a module's own data
 
