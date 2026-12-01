@@ -735,7 +735,8 @@ EDIT-LOCATION = EDIT LOCATION
 Edit-location = Edit location
 # Traditional project membership: edit curator access to hidden observation coordinates (not device GPS)
 EDIT-LOCATION-PERMISSIONS = EDIT LOCATION PERMISSIONS
-# Settings radio option to open the observation editor after taking photos; also
+# Screen title of the observation editor when editing a saved observation; also
+# Settings radio option to open the observation editor after taking photos, and
 # accessibility label for an upload icon on an observation that needs editing
 Edit-Observation = Edit Observation
 # Description under the iNaturalist account settings header in Settings
