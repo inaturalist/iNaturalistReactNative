@@ -1,7 +1,8 @@
 name: Android Preview
 # Builds a PR's Android APK and distributes it with Firebase App Distribution. Add the
 # `build-preview` label to a PR to build it; pushes rebuild while the label is on. The build
-# installs as "iNat #<PR number>" next to the Play Store app and points at staging.
+# installs as "iNat #<PR number>" next to the Play Store app and points at staging. Pushes to the
+# branches listed under `push` build too, installing as "iNat Preview".
 #
 # One-time setup:
 # - Firebase: in the FIREBASE_PROJECT_ID project, add an Android app for
@@ -18,17 +19,20 @@ permissions:
 on:
   pull_request:
     types: [labeled, synchronize, reopened]
+  push:
+    branches: [android-preview-with-onboarding]
 
 jobs:
   build:
     # Fork PRs don't get secrets
     if: >-
-      github.event.pull_request.head.repo.full_name == github.repository
-      && contains(github.event.pull_request.labels.*.name, 'build-preview')
-      && (github.event.action != 'labeled' || github.event.label.name == 'build-preview')
+      github.event_name == 'push'
+      || (github.event.pull_request.head.repo.full_name == github.repository
+        && contains(github.event.pull_request.labels.*.name, 'build-preview')
+        && (github.event.action != 'labeled' || github.event.label.name == 'build-preview'))
     # Job-level so that adding an unrelated label doesn't cancel a build in progress
     concurrency:
-      group: android-preview-${{ github.event.pull_request.number }}
+      group: android-preview-${{ github.event.pull_request.number || github.ref_name }}
       cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -37,7 +41,7 @@ jobs:
     - name: Check out Git repository
       uses: actions/checkout@v6
       with:
-        ref: ${{ github.event.pull_request.head.sha }}
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
     - name: Create .env.staging file
       env:
@@ -113,19 +117,30 @@ jobs:
       env:
         PR_NUMBER: ${{ github.event.pull_request.number }}
         PR_TITLE: ${{ github.event.pull_request.title }}
+        REF_NAME: ${{ github.ref_name }}
+        SHA: ${{ github.sha }}
       # Every physical phone (incl. 32-bit-only ones) and Apple silicon emulators; release also
       # builds x86/x86_64, which only Intel emulators and Chromebooks need
       run: |
         # The description lands in versionName, which AGP writes unescaped into BuildConfig.java
         # and the app sends in its User-Agent (OkHttp rejects non-ASCII headers), so keep it to
         # characters that are safe in both
-        TITLE=$(printf '%s' "$PR_TITLE" | LC_ALL=C tr -cd "A-Za-z0-9 ._,:()#/!?+'-" \
-          | tr -s ' ' | cut -c1-50 | sed 's/[[:space:]]*$//')
+        sanitize() {
+          printf '%s' "$1" | LC_ALL=C tr -cd "A-Za-z0-9 ._,:()#/!?+'-" \
+            | tr -s ' ' | cut -c1-50 | sed 's/[[:space:]]*$//'
+        }
+        if [ -n "$PR_NUMBER" ]; then
+          APP_NAME="iNat #$PR_NUMBER"
+          DESCRIPTION="#$PR_NUMBER: $(sanitize "$PR_TITLE")"
+        else
+          APP_NAME="iNat Preview"
+          DESCRIPTION="$(sanitize "$REF_NAME") ${SHA:0:7}"
+        fi
         ./gradlew assemblePreview \
           -PreactNativeArchitectures=arm64-v8a,armeabi-v7a \
           -PpreviewVersionCode=${{ github.run_number }} \
-          "-PpreviewAppName=iNat #$PR_NUMBER" \
-          "-PpreviewDescription=#$PR_NUMBER: $TITLE"
+          "-PpreviewAppName=$APP_NAME" \
+          "-PpreviewDescription=$DESCRIPTION"
 
     - name: Distribute with Firebase App Distribution
       id: distribute
@@ -135,14 +150,16 @@ jobs:
         FIREBASE_PREVIEW_GROUPS: ${{ vars.FIREBASE_PREVIEW_GROUPS }}
         PR_NUMBER: ${{ github.event.pull_request.number }}
         PR_TITLE: ${{ github.event.pull_request.title }}
-        HEAD_REF: ${{ github.event.pull_request.head.ref }}
-        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        HEAD_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       run: |
         set -o pipefail
         export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-credentials.json"
         printf '%s' "$FIREBASE_APP_DISTRIBUTION_CREDENTIALS" > "$GOOGLE_APPLICATION_CREDENTIALS"
-        printf '#%s %s\n%s @ %s\n' "$PR_NUMBER" "$PR_TITLE" "$HEAD_REF" "${HEAD_SHA:0:7}" \
-          > "$RUNNER_TEMP/release-notes.txt"
+        {
+          if [ -n "$PR_NUMBER" ]; then printf '#%s %s\n' "$PR_NUMBER" "$PR_TITLE"; fi
+          printf '%s @ %s\n' "$HEAD_REF" "${HEAD_SHA:0:7}"
+        } > "$RUNNER_TEMP/release-notes.txt"
         npx --yes firebase-tools@15.33.0 appdistribution:distribute \
           android/app/build/outputs/apk/preview/*-preview.apk \
           --app "$FIREBASE_PREVIEW_GOOGLE_APP_ID" \
@@ -153,8 +170,11 @@ jobs:
         TESTING_URI=$(sed -n 's/.*Share this release with testers who have access: //p' \
           "$RUNNER_TEMP/distribute.log" | head -n 1)
         echo "testing_uri=$TESTING_URI" >> "$GITHUB_OUTPUT"
+        echo "**Android preview** for $HEAD_REF @ ${HEAD_SHA:0:7}: ${TESTING_URI:-tester link not found in the log}" \
+          >> "$GITHUB_STEP_SUMMARY"
 
     - name: Comment on PR
+      if: github.event_name == 'pull_request'
       env:
         GH_TOKEN: ${{ github.token }}
         PR_NUMBER: ${{ github.event.pull_request.number }}
