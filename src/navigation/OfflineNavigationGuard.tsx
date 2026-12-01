@@ -28,15 +28,15 @@ const OfflineNavigationGuard = ( { children }: PropsWithChildren ) => {
     if ( previousRouteName !== currentRouteName && currentRouteName ) {
       logFirebaseScreenView( currentRouteName );
     }
-    if ( currentRouteName === "Login" && !isConnected ) {
+    // isConnected is null until NetInfo first reports, e.g. right after a cold
+    // launch from a link, so only a definite false counts as offline
+    if ( currentRouteName === "Login" && isConnected === false ) {
       // return to previous screen if offline
       navigationRef.current?.goBack( );
-      if ( !isConnected ) {
-        Alert.alert(
-          t( "Internet-Connection-Required" ),
-          t( "Please-try-again-when-you-are-connected-to-the-internet" ),
-        );
-      }
+      Alert.alert(
+        t( "Internet-Connection-Required" ),
+        t( "Please-try-again-when-you-are-connected-to-the-internet" ),
+      );
     }
   };
 
