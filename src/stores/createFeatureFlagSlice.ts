@@ -43,7 +43,7 @@ export const hardcodedFeatureFlagDefaults: Record<FeatureFlag, boolean> = {
   // [FeatureFlag.MyFeatureFlagEnabled]: false,
   [FeatureFlag.TraditionalProjectsEnabled]: false,
   [FeatureFlag.MyObservationsSmallGridViewEnabled]: false,
-  [FeatureFlag.OnboardingV2Enabled]: false,
+  [FeatureFlag.OnboardingV2Enabled]: true,
   [FeatureFlag.PhotoEditingEnabled]: false,
   [FeatureFlag.MatchV2Enabled]: false,
   [FeatureFlag.MatchCommunityNotesEnabled]: false,
