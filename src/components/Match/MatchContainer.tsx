@@ -148,8 +148,12 @@ const MatchContainer = ( ) => {
     if ( selectedSuggestionId ) {
       return orderedSuggestions.find( s => s.taxon.id === selectedSuggestionId );
     }
+    // topSuggestion is already a confident score or a common ancestor. With
+    // neither, V2 shows the top result as the match until Product's designs for
+    // a not-confident result land. Remove this to restore V2's no-ID handling
+    if ( matchV2Enabled ) return suggestions?.topSuggestion ?? orderedSuggestions[0];
     return suggestions?.topSuggestion;
-  }, [suggestions, orderedSuggestions, selectedSuggestionId] );
+  }, [suggestions, orderedSuggestions, selectedSuggestionId, matchV2Enabled] );
 
   const scrollToTop = useCallback( () => {
     if ( scrollRef.current ) {
