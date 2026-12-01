@@ -17,18 +17,20 @@ In `Match.requirements.test.js`.
 | R-RESULT-03 |  | Confident genus: talks about a group, not a species |
 | R-RESULT-04 |  | Nothing above 78 but a common ancestor: the ancestor is the match |
 | R-RESULT-05 |  | No results at all: asks for the group |
-| R-RESULT-06 |  | Results but none confident and no ancestor: lists them with no match |
+| R-RESULT-06 | **V1 only** | Results but none confident and no ancestor: lists them with no match |
 | R-RESULT-07 |  | A human anywhere in the results: shows only human |
 | R-RESULT-08 |  | Other suggestions are ordered by score, whatever order the API used |
 | R-RESULT-09 |  | Shows “Analyzing” until the AI answers |
 | R-RESULT-10 |  | Asking again after GPS shows “Analyzing” over the earlier answer |
 | R-RESULT-11 |  | Confidence shows one decimal; wording uses the rounded value |
 | R-RESULT-12 |  | A fractional score shows with one decimal |
-| R-RESULT-13 |  | The match threshold is strictly above 78 |
+| R-RESULT-13 | **V1 only** | The match threshold is strictly above 78 |
 | R-RESULT-13b |  | A score just above 78 is a match, shown as 78% |
 | R-RESULT-14 |  | No results but a common ancestor: treated as no results |
 | R-RESULT-15 |  | The fresh name from the API beats one stored on the device |
 | R-RESULT-16 |  | The AI camera's own guess isn't shown while Match analyzes |
+| R-RESULT-17 | **V2 only** | Results but none confident and no ancestor: asks for the group without listing them |
+| R-RESULT-18 | **V2 only** | A score of exactly 78 isn't a match: asks for the group |
 
 ## Choosing another suggestion or a group
 
@@ -52,7 +54,7 @@ In `Match.requirements.test.js`.
 | R-SAVE-02 |  | Save after choosing another suggestion keeps that one |
 | R-SAVE-03 |  | Save with no results and no group chosen saves without an ID |
 | R-SAVE-04 |  | Choosing a group then saving saves the group, not as an AI ID |
-| R-SAVE-05 |  | Choosing from an unconfident list then saving counts as an AI ID |
+| R-SAVE-05 | **V1 only** | Choosing from an unconfident list then saving counts as an AI ID |
 | R-SAVE-06 |  | Discard saves nothing and leaves to My Observations |
 | R-SAVE-07 |  | A human match is saved as an AI ID |
 | R-SAVE-08 |  | Save writes the observation's location into photos also saved to the camera roll |

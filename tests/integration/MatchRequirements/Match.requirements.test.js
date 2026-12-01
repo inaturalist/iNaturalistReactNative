@@ -214,6 +214,20 @@ describeEachImplementation( scenario => {
       } );
     } );
 
+    scenario( "R-RESULT-17 results but none confident and no ancestor: asks for the group "
+      + "without listing them", async ( ) => {
+      const { impl } = await showMatchWith( observationWithLocation( ), [
+        suggestion( TAXA.compassPlant, 40 ),
+        suggestion( TAXA.cupPlant, 60 ),
+      ] );
+      expect( impl.read( ALL_TAXA ) ).toMatchObject( {
+        top: null,
+        alternatives: [],
+        groupPicker: true,
+        learnMore: null,
+      } );
+    } );
+
     scenario( "R-RESULT-07 a human anywhere in the results: shows only human", async ( ) => {
       const { impl } = await showMatchWith( observationWithLocation( ), [
         suggestion( TAXA.cupPlant, 95 ),
@@ -1389,6 +1403,17 @@ describeEachImplementation( scenario => {
       expect( impl.read( ALL_TAXA ) ).toMatchObject( {
         top: null,
         alternatives: [TAXA.cupPlant.id],
+      } );
+    } );
+
+    scenario( "R-RESULT-18 a score of exactly 78 isn't a match: asks for the group", async ( ) => {
+      const { impl } = await showMatchWith( observationWithLocation( ), [
+        suggestion( TAXA.cupPlant, 78 ),
+      ] );
+      expect( impl.read( ALL_TAXA ) ).toMatchObject( {
+        top: null,
+        alternatives: [],
+        groupPicker: true,
       } );
     } );
 

@@ -7,7 +7,6 @@ const V2_NOT_YET_MET = {
   "R-RESULT-03": "verdict, Learn more wording",
   "R-RESULT-04": "verdict, alternatives heading, Learn more wording",
   "R-RESULT-05": "verdict",
-  "R-RESULT-06": "verdict, alternatives heading",
   "R-RESULT-11": "verdict",
   "R-RESULT-13b": "verdict",
   "R-RESULT-14": "verdict",
