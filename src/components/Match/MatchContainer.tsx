@@ -330,13 +330,21 @@ const MatchContainer = ( ) => {
     setStartedWithMissingData( hasMissingData( getMissingData( matchV2Observation ) ) );
   }
 
+  // The connection when the result first appeared, then at each retry. Held
+  // in between so a flapping connection doesn't reshuffle the modules; the
+  // person taps retry to refresh (MOB-2043)
+  const [offlineAtLastLoad, setOfflineAtLastLoad] = useState<boolean>( );
+  if ( offlineAtLastLoad === undefined && !suggestionsLoading ) {
+    setOfflineAtLastLoad( isConnected === false );
+  }
+
   const matchV2State = matchV2Observation && deriveMatchState( {
     observation: matchV2Observation,
     match: topSuggestionWithLocalTaxon,
     otherMatches: suggestionsWithLocalTaxonPhotos,
     selectedIconicTaxon: iconicTaxon,
     isLoading: suggestionsLoading,
-    isOffline: isConnected === false,
+    isOffline: offlineAtLastLoad ?? isConnected === false,
     usingOfflineSuggestions,
     serverFailed: onlineStatus === "error" || onlineStatus === "timed-out",
     isFetchingLocation,
@@ -372,8 +380,11 @@ const MatchContainer = ( ) => {
     // TODO(MOB-2029)
     openDatePicker: notBuiltYet,
     setCaptive: notBuiltYet,
-    // TODO(MOB-2043): also refetch V2's own queries
-    retry: retrySuggestions,
+    // TODO(MOB-2043): also refetch on-screen queries whose last fetch failed
+    retry: ( ) => {
+      setOfflineAtLastLoad( isConnected === false );
+      retrySuggestions( );
+    },
   };
 
   return (
