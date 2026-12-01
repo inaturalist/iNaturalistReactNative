@@ -37,7 +37,7 @@ export interface MatchV2State {
   // The taxon the screen is about: the person's own pick, else the match's
   taxon?: ApiTaxon | RealmTaxon;
   // The iconic taxon picked in the group picker (MOB-2022), if any
-  chosenGroup?: RealmTaxon;
+  selectedIconicTaxon?: RealmTaxon;
   // Sorted by score, without `match`
   otherMatches: ApiSuggestion[];
   // TODO: unclear how we're handling isHuman
@@ -67,7 +67,7 @@ export interface MatchV2Actions {
   goBack: ( ) => void;
   editObservation: ( ) => void;
   chooseAlternative: ( taxonId: number ) => void;
-  chooseGroup: ( taxon: RealmTaxon ) => void;
+  selectIconicTaxon: ( taxon: RealmTaxon ) => void;
   openTaxonSearch: ( ) => void;
   openTaxonDetails: ( options?: OpenTaxonDetailsOptions ) => void;
   openMediaViewer: ( index: number ) => void;

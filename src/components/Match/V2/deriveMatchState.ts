@@ -58,7 +58,7 @@ export interface DeriveMatchStateInput {
   otherMatches: ApiSuggestion[];
   // Picked in taxon search
   userSelectedTaxon?: ApiTaxon | RealmTaxon;
-  chosenGroup?: RealmTaxon;
+  selectedIconicTaxon?: RealmTaxon;
   isLoading: boolean;
   isOffline: boolean;
   usingOfflineSuggestions: boolean;
@@ -118,7 +118,7 @@ const deriveMatchState = ( input: DeriveMatchStateInput ): MatchV2State => {
       ? undefined
       : match,
     taxon,
-    chosenGroup: input.chosenGroup,
+    selectedIconicTaxon: input.selectedIconicTaxon,
     otherMatches: visibleOtherMatches,
     isHuman,
     isLoading,

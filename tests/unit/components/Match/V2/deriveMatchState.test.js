@@ -85,10 +85,10 @@ describe( "deriveMatchState", ( ) => {
     } );
 
     it( "is noId with no match, and a picked group doesn't change that", ( ) => {
-      const chosenGroup = { id: 47126, name: "Plantae" };
-      expect( derive( { chosenGroup } ) ).toMatchObject( {
+      const selectedIconicTaxon = { id: 47126, name: "Plantae" };
+      expect( derive( { selectedIconicTaxon } ) ).toMatchObject( {
         kind: "noId",
-        chosenGroup,
+        selectedIconicTaxon,
         taxon: undefined,
       } );
     } );

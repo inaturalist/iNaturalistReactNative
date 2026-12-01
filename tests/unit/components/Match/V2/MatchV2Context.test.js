@@ -9,7 +9,7 @@ const ACTION_NAMES = [
   "goBack",
   "editObservation",
   "chooseAlternative",
-  "chooseGroup",
+  "selectIconicTaxon",
   "openTaxonSearch",
   "openTaxonDetails",
   "openMediaViewer",
