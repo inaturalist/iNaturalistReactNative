@@ -2364,7 +2364,7 @@ PODS:
     - Yoga
   - RNDeviceInfo (15.0.1):
     - React-Core
-  - RNFBAnalytics (23.8.8):
+  - RNFBAnalytics (24.1.1):
     - FirebaseAnalytics/Core (= 12.10.0)
     - hermes-engine
     - RCTRequired
@@ -2387,7 +2387,7 @@ PODS:
     - ReactNativeDependencies
     - RNFBApp
     - Yoga
-  - RNFBApp (23.8.8):
+  - RNFBApp (24.1.1):
     - Firebase/CoreOnly (= 12.10.0)
     - hermes-engine
     - RCTRequired
@@ -2409,7 +2409,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - RNFBPerf (23.8.8):
+  - RNFBPerf (24.1.1):
     - Firebase/Performance (= 12.10.0)
     - hermes-engine
     - RCTRequired
@@ -3416,9 +3416,9 @@ SPEC CHECKSUMS:
   RNCPicker: 47d8598233e5858a65f6d91a80505d5ca86bd5f0
   RNDateTimePicker: fa311a6c2bf0a1f31b24297b25de32111978234e
   RNDeviceInfo: 36d7f232bfe7c9b5c494cb7793230424ed32c388
-  RNFBAnalytics: 3122b28f8a969e5ab7a6073ee97f378313c3d94e
-  RNFBApp: ff3a9aeb92a6c5d7423842de03bd06b701b41fb8
-  RNFBPerf: ac324df917a63dfdd80264634721725897f6bfdd
+  RNFBAnalytics: 10c6cbdeec770d4c0d7d429836eeb432166af01e
+  RNFBApp: 7c5493c4d8becb450789e676233d0a09823ed8b8
+  RNFBPerf: eb8cf7425e26011c71dee9757adc9295a205aba7
   RNGestureHandler: bf692d5a1f7b6ce7fe01fd4e6311ae1d543ddd3e
   RNGoogleSignin: f85989a7951701f98bf7cb5e0b173123bb6399ef
   RNLocalize: 17220985af7688b1dc3125d8aa14bcf904d730d6
