@@ -1,4 +1,4 @@
-import { useNetInfo } from "@react-native-community/netinfo";
+import NetInfo, { useNetInfo } from "@react-native-community/netinfo";
 import { useNavigation } from "@react-navigation/native";
 import type { ApiPhoto, ApiSuggestion } from "api/types";
 import { Body3, Heading4 } from "components/SharedComponents";
@@ -380,10 +380,16 @@ const MatchContainer = ( ) => {
     // TODO(MOB-2029)
     openDatePicker: notBuiltYet,
     setCaptive: notBuiltYet,
-    // TODO(MOB-2043): also refetch on-screen queries whose last fetch failed
-    retry: ( ) => {
-      setOfflineAtLastLoad( isConnected === false );
+    // Asks NetInfo when it runs, so a retry held from an earlier render
+    // doesn't act on that render's connection. Offline it only records that
+    // (MOB-2043: refresh only once a connection is back)
+    retry: async ( ) => {
+      const { isConnected: connected } = await NetInfo.refresh( );
+      const offline = connected === false;
+      setOfflineAtLastLoad( offline );
+      if ( offline ) return;
       retrySuggestions( );
+      // TODO(MOB-2043): also refetch the module queries that failed
     },
   };
 
