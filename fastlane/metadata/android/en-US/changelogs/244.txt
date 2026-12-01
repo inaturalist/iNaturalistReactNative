@@ -1,0 +1,6 @@
+FIXED
+* Bug fixes and performance improvements
+* In-app audio recordings quality improvements
+
+UPDATED
+* Reduce quality and footprint of photos stored in-app and uploaded
