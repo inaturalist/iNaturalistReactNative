@@ -24,6 +24,26 @@ export const TAXON_SUMMARY_FIELDS = {
   is_active: true,
 };
 
+const MATCH_PHOTO_FIELDS = {
+  id: true,
+  url: true,
+} as const;
+
+export const MATCH_TAXON_FIELDS = {
+  ...TAXON_PERSISTABLE_FIELDS,
+  conservation_status: {
+    authority: true,
+    iucn: true,
+    status: true,
+  },
+  default_photo: MATCH_PHOTO_FIELDS,
+  taxon_photos: {
+    photo: MATCH_PHOTO_FIELDS,
+  },
+  wikipedia_summary: true,
+  wikipedia_url: true,
+};
+
 export const LIMITED_TAXON_FIELDS = {
   ...TAXON_SUMMARY_FIELDS,
   default_photo: {

@@ -1,9 +1,11 @@
-import { PHOTO_FIELDS } from "api/fields";
+import { MATCH_TAXON_FIELDS, PHOTO_FIELDS } from "api/fields";
 import inatjs from "inaturalistjs";
 
 import type { ErrorWithResponse } from "./error";
 import handleError from "./error";
-import type { ApiOpts, ApiPhotoWithLicense, ApiUntypedParams } from "./types";
+import type {
+  ApiMatchTaxon, ApiOpts, ApiPhotoWithLicense, ApiUntypedParams,
+} from "./types";
 
 const ANCESTOR_FIELDS = {
   name: true,
@@ -46,6 +48,7 @@ function mapToLocalSchema<T extends RemoteTaxonWithPhotos>( taxon: T ): T {
   return taxon;
 }
 
+// TODO: replaces any `fields` the caller passes; consolidate with fetchTaxonWithFields
 async function fetchTaxon(
   id: number | number[],
   params: ApiUntypedParams = {},
@@ -99,6 +102,36 @@ async function fetchTaxon(
   }
 }
 
+// Sends `fields` unmodified, working around fetchTaxon replacing them
+async function fetchTaxonWithFields<T extends RemoteTaxonWithPhotos>(
+  functionName: string,
+  id: number,
+  fields: object,
+  params: ApiUntypedParams,
+  opts: ApiOpts,
+): Promise<T | null> {
+  try {
+    const response = await inatjs.taxa.fetch( id, { ...params, fields }, opts );
+    const result: T | undefined = response?.results?.[0];
+    return result
+      ? mapToLocalSchema( result )
+      : null;
+  } catch ( e ) {
+    await handleError(
+      e as ErrorWithResponse,
+      { context: { functionName, id, opts } },
+    );
+    return null;
+  }
+}
+
+// What Match V2 shows about the taxon it's about
+const fetchMatchTaxon = (
+  id: number,
+  params: ApiUntypedParams = {},
+  opts: ApiOpts = {},
+) => fetchTaxonWithFields<ApiMatchTaxon>( "fetchMatchTaxon", id, MATCH_TAXON_FIELDS, params, opts );
+
 async function searchTaxa( params: ApiUntypedParams = {}, opts: ApiOpts = {} ) {
   try {
     const searchParams = { ...PARAMS, ...params };
@@ -110,6 +143,7 @@ async function searchTaxa( params: ApiUntypedParams = {}, opts: ApiOpts = {} ) {
 }
 
 export {
+  fetchMatchTaxon,
   fetchTaxon,
   searchTaxa,
 };
