@@ -30,36 +30,6 @@ A module is `{ key, isVisible( state ), Component }`, the default export of its 
 
 Building a module means replacing the stub `Component` in its file (and its `isVisible`, if the ticket changes the rule), adding any pieces it needs next to it. Module PRs only touch their own files, so they don't conflict. Some stubs keep bare controls and test IDs that the requirement tests read; keep those test IDs, or update `readV2` in `tests/integration/MatchRequirements/matchHarness.js`, in the same PR.
 
-## Fetching a module's own data
-
-Data only one module needs (taxon details, community notes, seasonality, similar species) is fetched by that module, not put in the state.
-
-```tsx
-const About = ( ) => {
-  const { state } = useMatchV2( );
-  const taxonId = state.taxon?.id;
-  const { data, isSuccess, isError } = useAuthenticatedQuery(
-    // Named for what it fetches, not for Match, so other screens can share it
-    ["fetchTaxon", taxonId, ABOUT_FIELDS],
-    optsWithAuth => fetchTaxon( taxonId, { fields: ABOUT_FIELDS }, optsWithAuth ),
-    {
-      enabled: !!taxonId && !state.isOffline,
-      refetchOnReconnect: false,
-      refetchOnWindowFocus: false,
-    },
-  );
-  if ( state.isOffline ) return null; // or whatever the module shows offline
-  if ( !isSuccess && !isError ) return <AboutLoading />;
-  if ( !data ) return null;
-  return <AboutContent taxon={data} />;
-};
-```
-
-- **Use `useAuthenticatedQuery` for now, with Match's connection rules.** Gate the query on `!state.isOffline` and turn off `refetchOnReconnect` and `refetchOnWindowFocus`: `isOffline` is the connection as of the last load or retry, so the screen only changes when the person taps retry (MOB-2043). `useMatchV2Query` is coming: it applies these rules itself and registers a failed query so retry refetches it, without touching the screens under Match in the stack.
-- **Key a query for what it fetches, not for Match.** When another screen fetches the same thing, use its key and fields, so the cache is shared. A shared key has to mean the same fetch: if the fields differ, put what differs in the key.
-- **Check loading in the module.** No Suspense. Offline the query never starts, so check `state.isOffline` before showing a loading state.
-- **Fetch per-item data only when it's shown.** Other possible matches fetches each match's top community note when the list is expanded, not before.
-
 ## Connection fields
 
 | Field | Means |
@@ -68,7 +38,7 @@ const About = ( ) => {
 | `usingOfflineSuggestions` | Showing an offline result from the on-device model. Also happens online when the server fails |
 | `serverFailed` | The online request errored or timed out while connected |
 
-The offline banner shows on `isOffline || serverFailed`. Offline results carry only the taxon ID, scientific name, rank and iconic group, so modules that show names or photos fetch the rest online and use what's stored on the device offline.
+The offline banner shows on `isOffline || serverFailed`.
 
 ## The container
 
