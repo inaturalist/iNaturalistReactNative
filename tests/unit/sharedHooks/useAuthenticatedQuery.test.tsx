@@ -12,6 +12,12 @@ import type {
 } from "sharedHooks/useAuthenticatedQuery";
 import useAuthenticatedQuery, { authenticatedQueryKey } from "sharedHooks/useAuthenticatedQuery";
 
+const mockReactQueryRetry = jest.fn( );
+jest.mock( "sharedHelpers/logging", ( ) => ( {
+  ...jest.requireActual( "sharedHelpers/logging" ),
+  reactQueryRetry: ( ...args: unknown[] ) => mockReactQueryRetry( ...args ),
+} ) );
+
 const QUERY_KEY = ["useAuthenticatedQueryTest"];
 const loggedInKey = authenticatedQueryKey( QUERY_KEY, { userLoggedIn: true } );
 
@@ -27,8 +33,11 @@ interface ProbeProps {
 }
 
 const Probe = ( { queryFn, options }: ProbeProps ) => {
-  const { data } = useAuthenticatedQuery( QUERY_KEY, queryFn, options );
-  return <Text>{data ?? "no data"}</Text>;
+  const { data, isError } = useAuthenticatedQuery( QUERY_KEY, queryFn, options );
+  const text = isError
+    ? "error"
+    : data ?? "no data";
+  return <Text>{text}</Text>;
 };
 
 const renderProbe = (
@@ -41,10 +50,13 @@ const renderProbe = (
   </QueryClientProvider>,
 );
 
+class PhotoResizeError extends Error {}
+
 describe( "useAuthenticatedQuery", ( ) => {
   let queryClient: QueryClient;
 
   beforeEach( async ( ) => {
+    mockReactQueryRetry.mockReset( );
     queryClient = new QueryClient( { defaultOptions: { queries: { gcTime: Infinity } } } );
     await signIn( );
   } );
@@ -52,6 +64,70 @@ describe( "useAuthenticatedQuery", ( ) => {
   afterEach( ( ) => {
     queryClient.clear( );
     jest.restoreAllMocks( );
+  } );
+
+  describe( "retry", ( ) => {
+    const failingQueryFn = ( error = new Error( "nope" ) ) => jest.fn(
+      ( ): Promise<string> => Promise.reject( error ),
+    );
+    // Keeps retries instant; also shows a caller's retryDelay is used
+    const retryDelay = jest.fn( ( ) => 0 );
+
+    it( "doesn't retry when the caller's rule says no, though reactQueryRetry would", async ( ) => {
+      mockReactQueryRetry.mockReturnValue( true );
+      const error = new PhotoResizeError( "couldn't resize" );
+      const queryFn = failingQueryFn( error );
+      const retry = jest.fn(
+        ( _failureCount: number, e: Error ) => !( e instanceof PhotoResizeError ),
+      );
+
+      renderProbe( queryClient, queryFn, { retry, retryDelay } );
+
+      expect( await screen.findByText( "error" ) ).toBeVisible( );
+      expect( queryFn ).toHaveBeenCalledTimes( 1 );
+      expect( retry ).toHaveBeenCalledWith( 0, error );
+    } );
+
+    it( "defers to reactQueryRetry when the caller's rule says yes", async ( ) => {
+      mockReactQueryRetry.mockImplementation( failureCount => failureCount < 2 );
+      const queryFn = failingQueryFn( );
+
+      renderProbe( queryClient, queryFn, { retry: ( ) => true, retryDelay } );
+
+      expect( await screen.findByText( "error" ) ).toBeVisible( );
+      expect( queryFn ).toHaveBeenCalledTimes( 3 );
+      expect( retryDelay ).toHaveBeenCalled( );
+    } );
+
+    it( "doesn't retry when reactQueryRetry says no, whatever the caller's rule", async ( ) => {
+      mockReactQueryRetry.mockReturnValue( false );
+      const queryFn = failingQueryFn( );
+
+      renderProbe( queryClient, queryFn, { retry: true, retryDelay } );
+
+      expect( await screen.findByText( "error" ) ).toBeVisible( );
+      expect( queryFn ).toHaveBeenCalledTimes( 1 );
+    } );
+
+    it( "retries at most the number of times the caller gives", async ( ) => {
+      mockReactQueryRetry.mockReturnValue( true );
+      const queryFn = failingQueryFn( );
+
+      renderProbe( queryClient, queryFn, { retry: 1, retryDelay } );
+
+      expect( await screen.findByText( "error" ) ).toBeVisible( );
+      expect( queryFn ).toHaveBeenCalledTimes( 2 );
+    } );
+
+    it( "doesn't retry with retry: false", async ( ) => {
+      mockReactQueryRetry.mockReturnValue( true );
+      const queryFn = failingQueryFn( );
+
+      renderProbe( queryClient, queryFn, { retry: false, retryDelay } );
+
+      expect( await screen.findByText( "error" ) ).toBeVisible( );
+      expect( queryFn ).toHaveBeenCalledTimes( 1 );
+    } );
   } );
 
   describe( "options", ( ) => {
@@ -68,6 +144,7 @@ describe( "useAuthenticatedQuery", ( ) => {
           select: letters => letters.length,
           enabled: query => query.state.dataUpdateCount < 10,
           refetchInterval: ( ) => false,
+          retry: ( failureCount: number, error: Error ) => !!error && failureCount < 1,
         },
       );
       expectType<number | undefined>( data );

@@ -12,10 +12,9 @@ const LOGGED_IN_UNKNOWN = null;
 
 export type AuthenticatedQueryOptions<TQueryFnData, TData = TQueryFnData> = Omit<
   UseQueryOptions<TQueryFnData, Error, TData>,
-  "queryKey" | "queryFn" | "retry"
+  "queryKey" | "queryFn"
 > & {
   allowAnonymousJWT?: boolean;
-  retry?: boolean;
 }
 
 // The cache key useAuthenticatedQuery actually uses. Exported so code that writes to the cache
@@ -30,6 +29,26 @@ export const authenticatedQueryKey = (
 
 export type QueryFunction<Response>
   = ( options: { api_token: string | null } ) => Promise<Response>;
+
+type Retry = UseQueryOptions<unknown, Error>["retry"];
+
+// A caller's retry rule can only rule retries out; reactQueryRetry still has
+// the final say (e.g. no retrying a 404 or a 503)
+const authenticatedRetry = (
+  retry: Retry,
+  queryKey: QueryKey,
+): Retry => {
+  if ( retry === false ) return false;
+  return ( failureCount: number, error: Error ) => {
+    let callerAllows = true;
+    if ( typeof retry === "function" ) {
+      callerAllows = retry( failureCount, error );
+    } else if ( typeof retry === "number" ) {
+      callerAllows = failureCount < retry;
+    }
+    return callerAllows && reactQueryRetry( failureCount, error, { queryKey } );
+  };
+};
 
 // Should work like React Query's useQuery except it calls the queryFunction
 // with an object that includes the JWT.
@@ -71,6 +90,7 @@ function useAuthenticatedQuery<TQueryFnData, TData>(
     allowAnonymousJWT,
     enabled,
     retry,
+    retryDelay,
     ...options
   } = queryOptions;
 
@@ -92,12 +112,8 @@ function useAuthenticatedQuery<TQueryFnData, TData>(
       const apiToken = await getJWT( allowAnonymousJWT );
       return queryFunction( { api_token: apiToken } );
     },
-    retry: retry !== false
-      ? ( failureCount, error ) => reactQueryRetry( failureCount, error, {
-        queryKey,
-      } )
-      : false,
-    retryDelay: ( failureCount, error ) => handleRetryDelay( failureCount, error ),
+    retry: authenticatedRetry( retry, queryKey ),
+    retryDelay: retryDelay ?? handleRetryDelay,
     // Authenticated queries should not run until we know whether or not the
     // user is signed in
     enabled: userLoggedIn === LOGGED_IN_UNKNOWN
