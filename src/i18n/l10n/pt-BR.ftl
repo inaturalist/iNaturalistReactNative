@@ -1337,6 +1337,7 @@ You-are-offline-Tap-to-try-again = Você está offline. Toque para tentar novame
 You-can-add-up-to-20-media = Você pode adicionar até 20 fotos e 20 sons por observação.
 You-can-adjust-your-location-privacy-on-every-observation = You can adjust your location privacy on every observation
 You-can-also-check-out-merchandise = Você também pode conferir os produtos da iNaturalist e procurar em nossa loja abaixo!
+YOU-CAN-ALSO-UPLOAD-PHOTOS = YOU CAN ALSO UPLOAD PHOTOS
 You-can-always-revisit-this-later-in-settings = You can always revisit this later in settings.
 You-can-click-join-on-the-project-page = Você pode clicar em "juntar-se" na página do projeto.
 You-can-find-answers-on-our-help-page = Você pode encontrar respostas na nossa página de ajuda.

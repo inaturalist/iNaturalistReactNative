@@ -1337,6 +1337,7 @@ You-are-offline-Tap-to-try-again = Είστε εκτός σύνδεσης. Πα�
 You-can-add-up-to-20-media = Μπορείτε να προσθέσετε έως και 20 φωτογραφίες και 20 ήχους ανά παρατήρηση.
 You-can-adjust-your-location-privacy-on-every-observation = You can adjust your location privacy on every observation
 You-can-also-check-out-merchandise = Μπορείτε επίσης να δείτε τα εμπορεύματα για το iNaturalist και το Seek στο κατάστημά μας παρακάτω!
+YOU-CAN-ALSO-UPLOAD-PHOTOS = YOU CAN ALSO UPLOAD PHOTOS
 You-can-always-revisit-this-later-in-settings = You can always revisit this later in settings.
 You-can-click-join-on-the-project-page = Μπορείτε να κάνετε κλικ στο "συμμετοχή" στη σελίδα του έργου.
 You-can-find-answers-on-our-help-page = Μπορείτε να βρείτε απαντήσεις στη σελίδα βοήθειας.

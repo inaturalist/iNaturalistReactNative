@@ -1342,6 +1342,7 @@ You-are-offline-Tap-to-try-again = オフラインです。やり直すにはタ
 You-can-add-up-to-20-media = 観察記録毎に最大 20 枚の写真と 20 個の音声を追加できます。
 You-can-adjust-your-location-privacy-on-every-observation = You can adjust your location privacy on every observation
 You-can-also-check-out-merchandise = iNaturalistやSeekのグッズも下記のストアでチェックできます!
+YOU-CAN-ALSO-UPLOAD-PHOTOS = YOU CAN ALSO UPLOAD PHOTOS
 You-can-always-revisit-this-later-in-settings = You can always revisit this later in settings.
 You-can-click-join-on-the-project-page = You can click “join” on the project page.
 You-can-find-answers-on-our-help-page = You can find answers on our help page.

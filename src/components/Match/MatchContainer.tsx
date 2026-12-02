@@ -1,3 +1,4 @@
+import { useNetInfo } from "@react-native-community/netinfo";
 import { useNavigation } from "@react-navigation/native";
 import type { ApiPhoto, ApiSuggestion } from "api/types";
 import { Body3, Heading4 } from "components/SharedComponents";
@@ -21,7 +22,7 @@ import fetchPlaceName from "sharedHelpers/fetchPlaceName";
 import saveObservation from "sharedHelpers/saveObservation";
 import shouldFetchObservationLocation from "sharedHelpers/shouldFetchObservationLocation";
 import {
-  useExitObservationFlow, useLocationPermission,
+  useExitObservationFlow, useLocationPermission, useNavigateToObsEdit,
 } from "sharedHooks";
 import useDebugMode from "sharedHooks/useDebugMode";
 import useFeatureFlag from "sharedHooks/useFeatureFlag";
@@ -34,6 +35,14 @@ import useStore from "stores/useStore";
 import tryToReplaceWithLocalTaxon from "./helpers/tryToReplaceWithLocalTaxon";
 import Match from "./Match";
 import PreMatchLoadingScreen from "./PreMatchLoadingScreen";
+import deriveMatchState, {
+  getMissingData,
+  hasMissingData,
+  toMatchV2Observation,
+} from "./V2/deriveMatchState";
+import { MatchV2Provider } from "./V2/MatchV2Context";
+import MatchV2Placeholder from "./V2/MatchV2Placeholder";
+import type { MatchV2Actions, OpenTaxonDetailsOptions } from "./V2/types";
 
 export type MatchButtonAction = "save" | "discard";
 
@@ -48,6 +57,11 @@ const MatchContainer = ( ) => {
   const updateObservationKeys = useStore( state => state.updateObservationKeys );
   const replacePhotoInObservation = useStore( state => state.replacePhotoInObservation );
   const photoEditingEnabled = useFeatureFlag( FeatureFlag.PhotoEditingEnabled );
+  const matchV2Enabled = useFeatureFlag( FeatureFlag.MatchV2Enabled );
+  // isConnected is null until NetInfo's first check, which finishes long
+  // before Match opens
+  const { isConnected } = useNetInfo( );
+  const navigateToObsEdit = useNavigateToObsEdit( );
   const navigation = useNavigation<
     NoBottomTabStackScreenProps<"Match">["navigation"] &
     TabStackScreenProps<"Match">["navigation"]
@@ -104,6 +118,7 @@ const MatchContainer = ( ) => {
     onlineError,
     offlineError,
     usingOfflineSuggestions,
+    retry: retrySuggestions,
   } = useSuggestions( {
     photoUri: photoToIdentify,
     location: suggestionLocation,
@@ -133,8 +148,12 @@ const MatchContainer = ( ) => {
     if ( selectedSuggestionId ) {
       return orderedSuggestions.find( s => s.taxon.id === selectedSuggestionId );
     }
+    // topSuggestion is already a confident score or a common ancestor. With
+    // neither, V2 shows the top result as the match until Product's designs for
+    // a not-confident result land. Remove this to restore V2's no-ID handling
+    if ( matchV2Enabled ) return suggestions?.topSuggestion ?? orderedSuggestions[0];
     return suggestions?.topSuggestion;
-  }, [suggestions, orderedSuggestions, selectedSuggestionId] );
+  }, [suggestions, orderedSuggestions, selectedSuggestionId, matchV2Enabled] );
 
   const scrollToTop = useCallback( () => {
     if ( scrollRef.current ) {
@@ -204,6 +223,11 @@ const MatchContainer = ( ) => {
     scrollToTop,
   ] );
 
+  const chooseAlternative = useCallback( ( taxonIdChosen: number ) => {
+    setSelectedSuggestionId( taxonIdChosen );
+    scrollToTop( );
+  }, [scrollToTop] );
+
   const onSuggestionChosen = useCallback( ( selection: ApiSuggestion ) => {
     setSelectedSuggestionId( selection.taxon.id );
     scrollToTop( );
@@ -261,9 +285,9 @@ const MatchContainer = ( ) => {
   const otherSuggestions = orderedSuggestions
     .filter( suggestion => suggestion.taxon.id !== taxonId );
 
-  const navToTaxonDetails
-  = ( photo?: ApiPhoto | RealmPhoto ) => {
-    const navParams: SharedStackParamList["TaxonDetails"] = { id: taxonId };
+  const openTaxonDetails = ( options?: OpenTaxonDetailsOptions ) => {
+    const photo = options?.photo;
+    const navParams: SharedStackParamList["TaxonDetails"] = { id: options?.taxonId ?? taxonId };
     if ( !photo?.isRepresentativeButOtherTaxon ) {
       navParams.firstPhotoID = photo?.id;
     } else {
@@ -271,6 +295,8 @@ const MatchContainer = ( ) => {
     }
     navigation.push( "TaxonDetails", navParams );
   };
+
+  const navToTaxonDetails = ( photo?: ApiPhoto | RealmPhoto ) => openTaxonDetails( { photo } );
 
   const handleSaveOrDiscardPress = async ( action: MatchButtonAction ) => {
     if ( action === "save" ) {
@@ -290,29 +316,112 @@ const MatchContainer = ( ) => {
   const suggestionsWithLocalTaxonPhotos = otherSuggestions
     .map( suggestion => tryToReplaceWithLocalTaxon( localTaxa, suggestion ) );
 
+  const matchV2Observation = useMemo(
+    ( ) => ( currentObservation
+      ? toMatchV2Observation( currentObservation )
+      : null ),
+    [currentObservation],
+  );
+
+  // Whether data was missing when the result first appeared, kept for the
+  // rest of the visit
+  const [startedWithMissingData, setStartedWithMissingData] = useState<boolean>( );
+  if ( startedWithMissingData === undefined && !suggestionsLoading && matchV2Observation ) {
+    setStartedWithMissingData( hasMissingData( getMissingData( matchV2Observation ) ) );
+  }
+
+  // The connection when the result first appeared, then at each retry. Held
+  // in between so a flapping connection doesn't reshuffle the modules; the
+  // person taps retry to refresh (MOB-2043)
+  const [offlineAtLastLoad, setOfflineAtLastLoad] = useState<boolean>( );
+  if ( offlineAtLastLoad === undefined && !suggestionsLoading ) {
+    setOfflineAtLastLoad( isConnected === false );
+  }
+
+  const matchV2State = matchV2Observation && deriveMatchState( {
+    observation: matchV2Observation,
+    match: topSuggestionWithLocalTaxon,
+    otherMatches: suggestionsWithLocalTaxonPhotos,
+    selectedIconicTaxon: iconicTaxon,
+    isLoading: suggestionsLoading,
+    isOffline: offlineAtLastLoad ?? isConnected === false,
+    usingOfflineSuggestions,
+    serverFailed: onlineStatus === "error" || onlineStatus === "timed-out",
+    isFetchingLocation,
+    startedWithMissingData: !!startedWithMissingData,
+  } );
+
+  // What V1 passes to ObsEdit from each layout: the match, the group when
+  // there were no results at all, and nothing for an unconfident list
+  const taxonForObsEdit = topSuggestion
+    ? taxon
+    : ( otherSuggestions.length === 0 && iconicTaxon ) || undefined;
+
+  const notBuiltYet = ( ) => undefined;
+  const matchV2Actions: MatchV2Actions = {
+    save: ( ) => handleSaveOrDiscardPress( "save" ),
+    discard: ( ) => { handleSaveOrDiscardPress( "discard" ); },
+    goBack: ( ) => navigation.goBack( ),
+    editObservation: ( ) => {
+      if ( currentObservation ) {
+        navigateToObsEdit( currentObservation, "Match", taxonForObsEdit );
+      }
+    },
+    chooseAlternative,
+    selectIconicTaxon: setIconicTaxon,
+    openTaxonDetails,
+    addLocation: handleAddLocationPressed,
+    openLocationPicker: navToLocationPicker,
+    // TODO(MOB-2020): user-selected ID
+    openTaxonSearch: notBuiltYet,
+    // TODO(MOB-2016)
+    openMediaViewer: notBuiltYet,
+    addMedia: notBuiltYet,
+    // TODO(MOB-2029)
+    openDatePicker: notBuiltYet,
+    setCaptive: notBuiltYet,
+    // TODO(MOB-2043): also refetch on-screen queries whose last fetch failed
+    retry: ( ) => {
+      setOfflineAtLastLoad( isConnected === false );
+      retrySuggestions( );
+    },
+  };
+
   return (
     <>
       <BottomInsetViewWrapper>
-        <Match
-          observation={currentObservation}
-          obsPhotos={obsPhotos}
-          onSuggestionChosen={onSuggestionChosen}
-          handleSaveOrDiscardPress={handleSaveOrDiscardPress}
-          navToTaxonDetails={navToTaxonDetails}
-          isFetchingLocation={isFetchingLocation}
-          handleAddLocationPressed={handleAddLocationPressed}
-          topSuggestion={topSuggestionWithLocalTaxon}
-          otherSuggestions={suggestionsWithLocalTaxonPhotos}
-          suggestionsLoading={suggestionsLoading}
-          scrollRef={scrollRef}
-          iconicTaxon={iconicTaxon}
-          setIconicTaxon={setIconicTaxon}
-          taxonToSave={taxon}
-          onEditPhoto={photoEditingEnabled
-            ? editPhotoInViewer
-            : undefined}
-          onMediaViewerClosed={identifyEditedPhoto}
-        />
+        {matchV2Enabled
+          ? matchV2State && matchV2Observation && (
+            <MatchV2Provider
+              state={matchV2State}
+              observation={matchV2Observation}
+              actions={matchV2Actions}
+            >
+              <MatchV2Placeholder />
+            </MatchV2Provider>
+          )
+          : (
+            <Match
+              observation={currentObservation}
+              obsPhotos={obsPhotos}
+              onSuggestionChosen={onSuggestionChosen}
+              handleSaveOrDiscardPress={handleSaveOrDiscardPress}
+              navToTaxonDetails={navToTaxonDetails}
+              isFetchingLocation={isFetchingLocation}
+              handleAddLocationPressed={handleAddLocationPressed}
+              topSuggestion={topSuggestionWithLocalTaxon}
+              otherSuggestions={suggestionsWithLocalTaxonPhotos}
+              suggestionsLoading={suggestionsLoading}
+              scrollRef={scrollRef}
+              iconicTaxon={iconicTaxon}
+              setIconicTaxon={setIconicTaxon}
+              taxonToSave={taxon}
+              onEditPhoto={photoEditingEnabled
+                ? editPhotoInViewer
+                : undefined}
+              onMediaViewerClosed={identifyEditedPhoto}
+            />
+          )}
         {renderPermissionsGate( {
           // If the user grants location permission while on this screen,
           // we want to start watching the location no matter how the observation

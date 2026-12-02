@@ -1337,6 +1337,7 @@ You-are-offline-Tap-to-try-again = 您处于离线状态。点击重试。
 You-can-add-up-to-20-media = 每个观察记录最多可以添加20张照片和20个声音。
 You-can-adjust-your-location-privacy-on-every-observation = You can adjust your location privacy on every observation
 You-can-also-check-out-merchandise = 您也可以在下面的商店中购买iNaturalist 和Seek的周边商品！
+YOU-CAN-ALSO-UPLOAD-PHOTOS = YOU CAN ALSO UPLOAD PHOTOS
 You-can-always-revisit-this-later-in-settings = You can always revisit this later in settings.
 You-can-click-join-on-the-project-page = 您可以在项目页面点击“加入”。
 You-can-find-answers-on-our-help-page = 您可以在我们的帮助页面找到答案。

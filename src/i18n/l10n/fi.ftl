@@ -1340,6 +1340,7 @@ You-are-offline-Tap-to-try-again = Olet offline-tilassa. Yritä uudelleen napaut
 You-can-add-up-to-20-media = Voit liittää enintään 20 kuvaa ja 20 ääntä havaintoa kohden.
 You-can-adjust-your-location-privacy-on-every-observation = You can adjust your location privacy on every observation
 You-can-also-check-out-merchandise = Voit myös tutustua iNaturalistin ja Seekin tuotteisiin alla olevassa kaupassamme!
+YOU-CAN-ALSO-UPLOAD-PHOTOS = YOU CAN ALSO UPLOAD PHOTOS
 You-can-always-revisit-this-later-in-settings = Voit aina palata tähän myöhemmin asetuksista.
 You-can-click-join-on-the-project-page = Voit napsauttaa "liity" projektisivulla.
 You-can-find-answers-on-our-help-page = Löydät vastaukset ohjesivultamme.
