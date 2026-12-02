@@ -73,7 +73,6 @@ exports[`TaxonResult should render correctly 1`] = `
           {
             "alignItems": "center",
             "borderRadius": 12,
-            "borderWidth": 2,
             "height": 62,
             "justifyContent": "center",
             "maxHeight": 210,
@@ -141,6 +140,18 @@ exports[`TaxonResult should render correctly 1`] = `
             </View>
           </View>
         </View>
+        <View
+          style={
+            {
+              "borderRadius": 12,
+              "borderWidth": 2,
+              "height": "100%",
+              "position": "absolute",
+              "width": "100%",
+            }
+          }
+          testID="ObsImagePreview.placeholderBorder"
+        />
       </View>
     </View>
     <View
