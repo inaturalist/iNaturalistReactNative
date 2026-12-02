@@ -1,4 +1,4 @@
-import { useNetInfo } from "@react-native-community/netinfo";
+import NetInfo, { useNetInfo } from "@react-native-community/netinfo";
 import { useNavigation } from "@react-navigation/native";
 import type { ApiPhoto, ApiSuggestion } from "api/types";
 import { Body3, Heading4 } from "components/SharedComponents";
@@ -13,7 +13,7 @@ import type {
 import { RealmContext } from "providers/contexts";
 import React, {
   useCallback,
-  useEffect, useMemo, useRef, useState,
+  useEffect, useLayoutEffect, useMemo, useRef, useState,
 } from "react";
 import type { ScrollView } from "react-native";
 import Photo from "realmModels/Photo";
@@ -41,7 +41,7 @@ import deriveMatchState, {
   toMatchV2Observation,
 } from "./V2/deriveMatchState";
 import { MatchV2Provider } from "./V2/MatchV2Context";
-import MatchV2Placeholder from "./V2/MatchV2Placeholder";
+import MatchV2Screen from "./V2/MatchV2Screen";
 import type { MatchV2Actions, OpenTaxonDetailsOptions } from "./V2/types";
 
 export type MatchButtonAction = "save" | "discard";
@@ -380,12 +380,23 @@ const MatchContainer = ( ) => {
     // TODO(MOB-2029)
     openDatePicker: notBuiltYet,
     setCaptive: notBuiltYet,
-    // TODO(MOB-2043): also refetch on-screen queries whose last fetch failed
-    retry: ( ) => {
-      setOfflineAtLastLoad( isConnected === false );
+    // Asks NetInfo when it runs, so a retry held from an earlier render
+    // doesn't act on that render's connection. Offline it only records that
+    // (MOB-2043: refresh only once a connection is back)
+    retry: async ( ) => {
+      const { isConnected: connected } = await NetInfo.refresh( );
+      const offline = connected === false;
+      setOfflineAtLastLoad( offline );
+      if ( offline ) return;
       retrySuggestions( );
+      // TODO(MOB-2043): also refetch the module queries that failed
     },
   };
+
+  // V2 draws its own top bar over the photos
+  useLayoutEffect( ( ) => {
+    navigation.setOptions( { headerShown: !matchV2Enabled } );
+  }, [navigation, matchV2Enabled] );
 
   return (
     <>
@@ -397,7 +408,7 @@ const MatchContainer = ( ) => {
               observation={matchV2Observation}
               actions={matchV2Actions}
             >
-              <MatchV2Placeholder />
+              <MatchV2Screen />
             </MatchV2Provider>
           )
           : (
