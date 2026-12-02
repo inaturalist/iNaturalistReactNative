@@ -1,5 +1,6 @@
 import { render, renderHook, screen } from "@testing-library/react-native";
 import { MatchV2Provider, useMatchV2 } from "components/Match/V2/MatchV2Context";
+import { NO_MATCH_V2_DATA } from "components/Match/V2/useMatchV2Data";
 import React from "react";
 import { Text } from "react-native";
 
@@ -34,6 +35,7 @@ describe( "MatchV2Context", ( ) => {
     render(
       <MatchV2Provider
         state={{ kind: "species" }}
+        data={NO_MATCH_V2_DATA}
         observation={{ uuid: "obs-1" }}
         actions={actions}
       >

@@ -43,6 +43,7 @@ import deriveMatchState, {
 import { MatchV2Provider } from "./V2/MatchV2Context";
 import MatchV2Screen from "./V2/MatchV2Screen";
 import type { MatchV2Actions, OpenTaxonDetailsOptions } from "./V2/types";
+import useMatchV2Data from "./V2/useMatchV2Data";
 
 export type MatchButtonAction = "save" | "discard";
 
@@ -350,6 +351,9 @@ const MatchContainer = ( ) => {
     isFetchingLocation,
     startedWithMissingData: !!startedWithMissingData,
   } );
+  const { data: matchV2Data, refetch: refetchMatchV2Data } = useMatchV2Data(
+    ( matchV2Enabled && matchV2State ) || undefined,
+  );
 
   // What V1 passes to ObsEdit from each layout: the match, the group when
   // there were no results at all, and nothing for an unconfident list
@@ -389,7 +393,7 @@ const MatchContainer = ( ) => {
       setOfflineAtLastLoad( offline );
       if ( offline ) return;
       retrySuggestions( );
-      // TODO(MOB-2043): also refetch the module queries that failed
+      refetchMatchV2Data( );
     },
   };
 
@@ -405,6 +409,7 @@ const MatchContainer = ( ) => {
           ? matchV2State && matchV2Observation && (
             <MatchV2Provider
               state={matchV2State}
+              data={matchV2Data}
               observation={matchV2Observation}
               actions={matchV2Actions}
             >
