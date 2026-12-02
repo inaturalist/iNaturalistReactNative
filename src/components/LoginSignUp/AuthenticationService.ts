@@ -249,6 +249,28 @@ const isLoggedIn = async (): Promise<boolean> => {
 };
 
 /**
+ * Returns whether sensitive storage holds any login data, e.g. left in the
+ * iOS Keychain by an earlier install.
+ *
+ * @returns {Promise<boolean>}
+ */
+const hasSavedLoginData = async (): Promise<boolean> => {
+  try {
+    const options = { service: "app" };
+    const found = await Promise.all( [
+      hasItem( JWT_TOKEN_KEY, options ),
+      hasItem( JWT_GENERATED_AT_KEY, options ),
+      hasItem( USERNAME_KEY, options ),
+      hasItem( ACCESS_TOKEN_KEY, options ),
+    ] );
+    return found.some( Boolean );
+  } catch ( _error ) {
+    // Can not tell, so assume there is something to wipe
+    return true;
+  }
+};
+
+/**
  * Deletes the OAuth access token from sensitive storage. Used for debug flows
  * that need to test re-login without a full sign-out.
  *
@@ -834,6 +856,7 @@ export {
   emailAvailable,
   getAnonymousJWT,
   getJWT,
+  hasSavedLoginData,
   isCurrentUser,
   isLoggedIn,
   registerUser,
