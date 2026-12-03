@@ -1346,6 +1346,9 @@ MAP = MAP
 Map-Area = Map Area
 # Month of March
 March = March
+# Label under the percentage on the Match screen for how closely the AI's
+# suggestion matches the observation (i.e. 99% match)
+Match--label = Match
 # Radio button option for navigation flows in Settings
 Match-Screen = Match Screen
 # Identification category
