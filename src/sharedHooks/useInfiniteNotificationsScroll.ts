@@ -109,7 +109,7 @@ const useInfiniteNotificationsScroll = (
     fetchNextPage,
   } = useAuthenticatedInfiniteQuery(
     queryKey,
-    async ( { pageParam }: { pageParam: number }, optsWithAuth: ApiOpts ) => {
+    async ( { pageParam }, optsWithAuth ) => {
       const params = { ...BASE_PARAMS, ...notificationParams };
 
       if ( pageParam ) {

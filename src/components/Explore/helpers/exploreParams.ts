@@ -77,8 +77,8 @@ function getNextPageParamForExplore(
 // Actually modifieds the Explore API params before the request to include the
 // page params
 function addPageParamsForExplore( params: ApiObservationsSearchParamsForInfiniteQuery ) {
-  const { pageParam } = params;
-  const newParams = { ...params };
+  // pageParam itself is not an API param
+  const { pageParam, ...newParams } = params;
 
   // For the purposes of Explore, an undefined page or a page of 0 is the
   // default state before any data has loaded, so those values mean we're

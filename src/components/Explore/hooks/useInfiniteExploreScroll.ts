@@ -7,10 +7,11 @@ import type {
   ApiObservationsSearchResponse,
   ApiTotalBounds,
 } from "api/types";
+import i18n from "i18next";
 import flatten from "lodash/flatten";
 import { useCallback, useMemo } from "react";
 import Observation from "realmModels/Observation";
-import { useAuthenticatedInfiniteQuery } from "sharedHooks";
+import { useAuthenticatedInfiniteQuery, useCurrentUser } from "sharedHooks";
 
 import {
   addPageParamsForExplore,
@@ -37,6 +38,11 @@ const useInfiniteExploreScroll = (
   { params: newInputParams, enabled }: UseInfiniteExploreScrollParams,
 ): UseInfiniteExploreScrollReturn => {
   const queryClient = useQueryClient( );
+  const currentUser = useCurrentUser( );
+  // Signed out, the server has no account locale to pick names with
+  const locale = currentUser
+    ? undefined
+    : i18n?.language ?? "en";
 
   const baseParams = useMemo( () => ( {
     ...newInputParams,
@@ -75,8 +81,8 @@ const useInfiniteExploreScroll = (
     status,
   } = useAuthenticatedInfiniteQuery(
     queryKey,
-    async ( params, optsWithAuth ) => searchObservations(
-      addPageParamsForExplore( { ...baseParams, ...params } ),
+    async ( { pageParam }, optsWithAuth ) => searchObservations(
+      addPageParamsForExplore( { ...baseParams, ...( locale && { locale } ), pageParam } ),
       optsWithAuth,
     ),
     {
