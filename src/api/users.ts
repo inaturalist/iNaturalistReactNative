@@ -55,11 +55,11 @@ const fetchRemoteUser = async (
 ) => {
   if ( !id ) return null;
   try {
-    const { results } = await inatjs.users.fetch( id, {
-      ...REMOTE_USER_PARAMS,
-      ...params,
-      ...opts,
-    } );
+    const { results } = await inatjs.users.fetch(
+      id,
+      { ...REMOTE_USER_PARAMS, ...params },
+      opts,
+    );
     return results[0];
   } catch ( e ) {
     return handleError(
