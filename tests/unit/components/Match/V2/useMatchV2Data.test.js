@@ -145,6 +145,16 @@ describe( "useMatchV2Data", ( ) => {
     } );
   } );
 
+  it( "fails, and doesn't load later on its own, when the connection has dropped", async ( ) => {
+    act( ( ) => { onlineManager.setOnline( false ); } );
+    inatjs.taxa.fetch.mockRejectedValue( serverDown( ) );
+    const { result } = renderData( );
+    await waitFor( ( ) => expect( result.current.data.failed ).toBe( true ) );
+    act( ( ) => { onlineManager.setOnline( true ); } );
+    await settle( );
+    expect( inatjs.taxa.fetch ).toHaveBeenCalledTimes( 1 );
+  } );
+
   it( "doesn't refetch on its own when the connection comes back", async ( ) => {
     inatjs.taxa.fetch.mockResolvedValue( makeResponse( [TAXON] ) );
     const { result } = renderData( );

@@ -14,8 +14,10 @@ export const NO_MATCH_V2_DATA: MatchV2Data = {
 };
 
 // The screen only changes when the person retries (MOB-2043), so nothing
-// refetches on its own
+// refetches on its own. Without networkMode "always", a request made after
+// the connection drops would wait and load by itself on reconnect
 const MATCH_QUERY_OPTIONS = {
+  networkMode: "always",
   refetchOnReconnect: false,
   refetchOnWindowFocus: false,
 } as const;
