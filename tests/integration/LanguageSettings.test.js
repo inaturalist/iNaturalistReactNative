@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import Settings from "components/Settings/Settings";
 import { getInatLocaleFromSystemLocale } from "i18n/initI18next";
 import i18next from "i18next";
@@ -70,7 +70,12 @@ describe( "LanguageSettings", ( ) => {
     } );
 
     it( "allows change to Swedish and requests remote locale change", async ( ) => {
+      inatjs.users.me.mockClear( );
       renderAppWithComponent( <Settings /> );
+      // A loading overlay covers the settings until the user has loaded, but
+      // fireEvent would press through it
+      await waitFor( ( ) => expect( inatjs.users.me ).toHaveBeenCalled( ) );
+      await waitFor( ( ) => expect( screen.queryByRole( "progressbar" ) ).toBeNull( ) );
       const changeLocaleButton = await screen.findByText(
         i18next.t( "CHANGE-APP-LANGUAGE", { lang: "ru" } ),
       );
