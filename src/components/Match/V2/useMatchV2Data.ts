@@ -1,6 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { fetchMatchTaxon } from "api/taxa";
 import i18n from "i18next";
+import { useEffect, useRef, useState } from "react";
 import useAuthenticatedQuery from "sharedHooks/useAuthenticatedQuery";
 import useCurrentUser from "sharedHooks/useCurrentUser";
 
@@ -52,9 +53,22 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
     failed: taxonEnabled && taxonQuery.isError,
   };
 
+  // Retry reruns the AI too, so the refetch waits for its answer: fetching at
+  // once would ask about a taxon the screen is about to drop. cancelRefetch
+  // false joins the fetch a query that just came back already started
+  const [refetchRequests, setRefetchRequests] = useState( 0 );
+  const refetchesDone = useRef( 0 );
+  const { refetch: refetchTaxon } = taxonQuery;
+  const aiAnswering = !!state?.isLoading;
+  useEffect( ( ) => {
+    if ( refetchesDone.current === refetchRequests || aiAnswering ) return;
+    refetchesDone.current = refetchRequests;
+    if ( taxonEnabled ) refetchTaxon( { cancelRefetch: false } );
+  }, [refetchRequests, aiAnswering, taxonEnabled, refetchTaxon] );
+
   // Refetches everything, loaded or not: retry refreshes the whole screen
   const refetch = ( ) => {
-    if ( taxonEnabled ) taxonQuery.refetch( );
+    if ( online ) setRefetchRequests( count => count + 1 );
   };
 
   return { data, refetch };

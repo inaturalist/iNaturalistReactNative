@@ -124,4 +124,14 @@ describe( "Match V2 retry", ( ) => {
     await waitFor( ( ) => expect( inatjs.taxa.fetch ).toHaveBeenCalledTimes( 2 ) );
     expect( global.matchV2Probe.state.isOffline ).toBe( false );
   } );
+
+  it( "asks for the data once when the phone stayed online", async ( ) => {
+    await showMatch( );
+    await retry( );
+    await waitFor( ( ) => expect( world.onlineCalls( ) ).toHaveLength( 2 ) );
+    await world.respondOnline( [suggestion( TAXA.cupPlant, 95 )] );
+    await waitFor( ( ) => expect( inatjs.taxa.fetch ).toHaveBeenCalledTimes( 2 ) );
+    await world.advance( 1_000 );
+    expect( inatjs.taxa.fetch ).toHaveBeenCalledTimes( 2 );
+  } );
 } );
