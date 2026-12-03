@@ -122,18 +122,28 @@ describe( "deriveMatchState", ( ) => {
   describe( "missing data", ( ) => {
     it( "reports nothing missing for a complete observation", ( ) => {
       expect( derive( { } ) ).toMatchObject( {
-        missing: { location: false, date: false },
+        missing: { photoOrSound: false, location: false, date: false },
         hasMissingData: false,
       } );
     } );
 
     it.each( [
+      ["photoOrSound", { photos: [], soundCount: 0, mediaCount: 0 }],
       ["location", { location: null }],
       ["date", { observedOn: null }],
     ] )( "reports missing %s", ( field, observationOverrides ) => {
       const state = derive( { observation: { ...completeObservation, ...observationOverrides } } );
       expect( state.missing[field] ).toBe( true );
       expect( state.hasMissingData ).toBe( true );
+    } );
+
+    it( "doesn't report a missing location while it's still being fetched", ( ) => {
+      const state = derive( {
+        observation: { ...completeObservation, location: null },
+        isFetchingLocation: true,
+      } );
+      expect( state.missing.location ).toBe( false );
+      expect( state.hasMissingData ).toBe( false );
     } );
 
     it( "passes through whether data was missing at the start", ( ) => {

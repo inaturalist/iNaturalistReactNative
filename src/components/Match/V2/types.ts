@@ -8,6 +8,8 @@ export type MatchKind = "species" | "higherRank" | "noId" | "userSelected";
 export type NoIdReason = "soundOnly" | "noResults" | "notConfident";
 
 export interface MissingData {
+  photoOrSound: boolean;
+  // should not be counted as missing while the location is still being fetched
   location: boolean;
   date: boolean;
 }
