@@ -184,11 +184,11 @@ const TaxonDetails = ( ) => {
 
   const { data: seenByCurrentUser } = useQuery(
     ["fetchSpeciesCounts", taxon?.id],
-    ( ) => fetchSpeciesCounts<ApiSpeciesCountSummary>( {
+    ( { signal } ) => fetchSpeciesCounts<ApiSpeciesCountSummary>( {
       user_id: currentUser?.id,
       taxon_id: taxon?.id,
       fields: SPECIES_COUNTS_SUMMARY_FIELDS,
-    } ),
+    }, { signal } ),
     {
       enabled: !!( taxon && taxon?.id !== 0 && taxon?.rank_level <= 10 && currentUser ),
     },

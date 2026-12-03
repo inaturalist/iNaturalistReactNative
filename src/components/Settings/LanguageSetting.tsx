@@ -39,7 +39,7 @@ const LanguageSetting = ( { onChange }: Props ) => {
 
   const { data: locales } = useQuery(
     ["fetchAvailableLocales"],
-    ( ) => fetchAvailableLocales( {} ),
+    ( { signal } ) => fetchAvailableLocales( {}, { signal } ),
   );
 
   const localeOptions = localesToOptions( locales as LocalesResponse | undefined );

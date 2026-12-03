@@ -5,6 +5,7 @@ import makeWebshell, {
   HandleLinkPressFeature,
   useAutoheight,
 } from "@formidable-webview/webshell";
+import type { QueryKey } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { dismissAnnouncement, searchAnnouncements } from "api/announcements";
 import type { ApiAnnouncement } from "api/types";
@@ -68,13 +69,13 @@ interface AnnouncementQueryResponse {
 }
 
 const useAnnouncementsQuery = (
-  queryKey: string[],
+  queryKey: QueryKey,
   queryFn: QueryFunction<ApiAnnouncement[]>,
   isAuthenticated: boolean,
   dismissedAnnouncementIds: string[],
 ): AnnouncementQueryResponse => {
-  const queryFnWithoutDismissedIds = async () => {
-    const announcements = await queryFn( { api_token: null } );
+  const queryFnWithoutDismissedIds = async ( { signal }: { signal: AbortSignal } ) => {
+    const announcements = await queryFn( { api_token: null, signal } );
     return announcements
       .filter( ( { id } ) => !dismissedAnnouncementIds.includes( id ) );
   };
@@ -83,8 +84,7 @@ const useAnnouncementsQuery = (
     [...queryKey, dismissedAnnouncementIds],
     queryFnWithoutDismissedIds,
     { enabled: !isAuthenticated },
-  // TS TODO: our custom uQ doesn't yet handle generic response type
-  ) as AnnouncementQueryResponse;
+  );
 
   const authenticatedQuery = useAuthenticatedQuery(
     queryKey,
@@ -121,7 +121,6 @@ const Announcements = ( {
     isRefetching,
     refetch: refetchAnnouncements,
   } = useAnnouncementsQuery(
-    // TS TODO: RQ handles this and our wrappers should reflect that
     ["searchAnnouncements", apiParams],
     optsWithAuth => searchAnnouncements( apiParams, optsWithAuth ),
     isAuthenticated,
