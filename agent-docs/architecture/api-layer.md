@@ -46,7 +46,7 @@ Rules:
 - ALL calls go through wrapper functions (never call inaturalistjs directly from components)
 - Every call wrapped in try-catch with `handleError`
 - Responses transformed to Realm-compatible schema before returning
-- `params` = query/body data, `opts` = options including `api_token`
+- `params` = query/body data, `opts` = options including `api_token` and, from the query hooks, an abort `signal`; pass `opts` through to `inatjs` whole so the request can be aborted
 
 ## React Query Hooks
 
@@ -62,6 +62,7 @@ const { data, error, isLoading, refetch } = useAuthenticatedQuery(
 - Injects JWT via `getJWT(allowAnonymousJWT)`
 - Includes auth state in query key for cache separation
 - Custom retry logic per status code
+- `optsWithAuth` carries React Query's abort `signal`, so the request is aborted when the query is cancelled or its last observer unmounts (a cancelled fetch leaves nothing in the cache)
 
 ### useAuthenticatedQueries
 ```typescript
@@ -97,14 +98,27 @@ mutate( { uuid } );
 ```typescript
 const { data, fetchNextPage, isFetchingNextPage } = useAuthenticatedInfiniteQuery(
   queryKey,
-  async ( params, optsWithAuth ) => searchObservations( { ...baseParams, ...params }, optsWithAuth ),
+  async ( { pageParam = 1 }, optsWithAuth ) => searchObservations(
+    { ...baseParams, page: pageParam },
+    optsWithAuth,
+  ),
   { getNextPageParam, enabled },
 );
 const observations = flatten( data?.pages?.map( r => r.results ) ) || [];
 ```
+- Built from the same parts as `useAuthenticatedQuery` (exported from `useAuthenticatedQuery.ts`): login gate, login state in the query key, token, abort `signal`, and a caller `retry` that can only rule retries out
+- The fetch receives only `{ pageParam }` from React Query's context; `pageParam` is `undefined` for the first page unless `initialPageParam` is set
 
 ### useNonAuthenticatedQuery (useQuery.ts)
-For public endpoints that don't need JWT.
+```typescript
+const { data } = useNonAuthenticatedQuery(
+  ["fetchAvailableLocales"],
+  ( { signal } ) => fetchAvailableLocales( {}, { signal } ),
+);
+```
+- For public endpoints that don't need JWT; runs without waiting for the login check and adds nothing to the query key
+- The fetch receives `{ signal }`; pass it on in the API opts so the request can be aborted
+- Same retry handling as `useAuthenticatedQuery`: a caller's `retry` can only rule retries out
 
 ## Query Key Conventions
 
