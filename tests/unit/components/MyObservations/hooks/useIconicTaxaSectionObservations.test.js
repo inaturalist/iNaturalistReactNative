@@ -15,6 +15,7 @@ import factory from "tests/factory";
 jest.mock( "api/observations" );
 jest.mock( "components/LoginSignUp/AuthenticationService", ( ) => ( {
   getJWT: jest.fn( ( ) => Promise.resolve( "jwt" ) ),
+  isLoggedIn: jest.fn( ( ) => Promise.resolve( true ) ),
 } ) );
 jest.mock( "sharedHooks/useCurrentUser", ( ) => ( {
   __esModule: true,
@@ -96,6 +97,7 @@ describe( "useIconicTaxaSectionObservations", ( ) => {
       order: "desc",
       page: 1,
     } );
+    expect( searchObservations.mock.calls.at( -1 )[1] ).toMatchObject( { api_token: "jwt" } );
   } );
 
   it( "writes each page into Realm so tiles can hydrate from it", async ( ) => {

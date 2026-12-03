@@ -62,14 +62,10 @@ jest.mock( "sharedHooks/useCurrentUser", () => ( {
 } ) );
 
 let mockSeenQueryResults = [];
-jest.mock( "@tanstack/react-query", () => {
-  const actual = jest.requireActual( "@tanstack/react-query" );
-  return {
-    __esModule: true,
-    ...actual,
-    useQueries: ( { combine } ) => combine( mockSeenQueryResults ),
-  };
-} );
+jest.mock( "sharedHooks/useAuthenticatedQueries", () => ( {
+  __esModule: true,
+  default: ( { combine } ) => combine( mockSeenQueryResults ),
+} ) );
 
 const renderView = ( props = {} ) => renderComponent(
   <ExploreProvider initialState={initialExploreState}>

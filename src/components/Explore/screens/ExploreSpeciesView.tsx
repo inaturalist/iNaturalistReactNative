@@ -1,4 +1,3 @@
-import { useQueries } from "@tanstack/react-query";
 import { LIMITED_TAXON_FIELDS, SPECIES_COUNTS_SUMMARY_FIELDS } from "api/fields";
 import { fetchSpeciesCounts } from "api/observations";
 import type { ApiSpeciesCountSummary, ApiTaxon } from "api/types";
@@ -10,8 +9,8 @@ import type {
 } from "components/Explore/helpers/buildQueryParams";
 import i18n from "i18next";
 import React, { useCallback, useMemo } from "react";
-import { handleRetryDelay, reactQueryRetry } from "sharedHelpers/logging";
 import type { SpeciesCountsSortAPIParams } from "sharedHelpers/speciesSort";
+import useAuthenticatedQueries from "sharedHooks/useAuthenticatedQueries";
 import useCurrentUser from "sharedHooks/useCurrentUser";
 import useGridLayout from "sharedHooks/useGridLayout";
 import useInfiniteScroll from "sharedHooks/useInfiniteScroll";
@@ -68,30 +67,20 @@ const ExploreSpeciesView = ( { enabled, isConnected, params }: Props ) => {
     taxonIdChunks.push( taxonIds.slice( i, i + SPECIES_PAGE_SIZE ) );
   }
 
-  // useQueries executes taxonIdChunks.length queries,
+  // Executes taxonIdChunks.length queries,
   // relying on React Query's caching so each full chunk actually runs only once
-  // TODO split out a shared useQueries wrapper if multiple use sites become necessary
-  const observedIds = useQueries( {
+  const observedIds = useAuthenticatedQueries( {
     queries: taxonIdChunks.map( chunk => ( {
       queryKey: ["exploreSpeciesCountsSeen", currentUser?.id, chunk],
-      queryFn: ( ) => fetchSpeciesCounts<ApiSpeciesCountSummary>( {
+      queryFn: optsWithAuth => fetchSpeciesCounts<ApiSpeciesCountSummary>( {
         user_id: currentUser?.id,
         taxon_id: chunk,
         per_page: chunk.length,
         fields: SPECIES_COUNTS_SUMMARY_FIELDS,
-      } ),
+      }, optsWithAuth ),
       enabled: !!( currentUser && chunk.length > 0 ),
       // we don't really need to worry about a user's life list changing on this screen
       staleTime: Infinity,
-      retry: ( failureCount: number, error: unknown ) => reactQueryRetry(
-        failureCount,
-        error,
-        { queryKey: ["exploreSpeciesCountsSeen"] },
-      ),
-      retryDelay: ( failureCount: number, error: unknown ) => handleRetryDelay(
-        failureCount,
-        error,
-      ),
     } ) ),
     combine: results => {
       const ids: number[] = [];

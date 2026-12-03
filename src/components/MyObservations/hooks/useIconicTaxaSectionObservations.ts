@@ -1,7 +1,6 @@
 import type { Query } from "@tanstack/react-query";
-import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { searchObservations } from "api/observations";
-import { getJWT } from "components/LoginSignUp/AuthenticationService";
 import type { IconicTaxaSectionState } from "components/MyObservations/helpers/iconicTaxaSections";
 import {
   categoryToDeepen,
@@ -11,10 +10,10 @@ import { RealmContext } from "providers/contexts";
 import { useCallback, useMemo } from "react";
 import Observation from "realmModels/Observation";
 import type { ICONIC_TAXA_GROUP, IconicTaxaGroupCount } from "sharedHelpers/iconicTaxaGroupOrder";
-import { handleRetryDelay, reactQueryRetry } from "sharedHelpers/logging";
 import type { OBSERVATIONS_SORT } from "sharedHelpers/observationsSort";
 import { observationSortToApiParams } from "sharedHelpers/observationsSort";
 import { useCurrentUser, useStateResetOn } from "sharedHooks";
+import useAuthenticatedQueries from "sharedHooks/useAuthenticatedQueries";
 import useStore from "stores/useStore";
 
 const { useRealm } = RealmContext;
@@ -161,7 +160,7 @@ const useIconicTaxaSectionObservations = ( {
     };
   } ), [deletedUuids, orderedCounts, pageIndexesByCategory, pagesByCategory] );
 
-  const results = useQueries( {
+  const results = useAuthenticatedQueries( {
     queries: descriptors.map( ( { category, page } ) => ( {
       // realm is a handle to the one open database rather than something the results vary by,
       // so it doesn't belong in the key
@@ -173,8 +172,7 @@ const useIconicTaxaSectionObservations = ( {
         category,
         page,
       ],
-      queryFn: async ( ): Promise<IconicTaxonPage> => {
-        const apiToken = await getJWT( );
+      queryFn: async ( optsWithAuth ): Promise<IconicTaxonPage> => {
         const response = await searchObservations( {
           user_id: currentUser?.id,
           iconic_taxa: [category],
@@ -183,7 +181,7 @@ const useIconicTaxaSectionObservations = ( {
           per_page: PER_PAGE,
           fields: Observation.ADVANCED_MODE_LIST_FIELDS,
           ttl: -1,
-        }, { api_token: apiToken } );
+        }, optsWithAuth );
         // Read at fetch time, since a delete can land while this page is in flight. Skipped
         // before the Realm write so a lagging index can't recreate an observation that's
         // already been deleted locally.
@@ -208,15 +206,6 @@ const useIconicTaxaSectionObservations = ( {
       // recover, which is why the error row it renders has to offer a retry.
       refetchOnReconnect: false,
       refetchOnWindowFocus: false,
-      retry: ( failureCount: number, error: unknown ) => reactQueryRetry(
-        failureCount,
-        error,
-        { queryKey: [QUERY_KEY, category] },
-      ),
-      retryDelay: ( failureCount: number, error: unknown ) => handleRetryDelay(
-        failureCount,
-        error,
-      ),
     } ) ),
     combine,
   } );
