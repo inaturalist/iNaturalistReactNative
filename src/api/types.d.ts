@@ -8,6 +8,7 @@ export interface ApiCount {
 
 export interface ApiOpts {
   api_token?: string | null;
+  signal?: AbortSignal;
 }
 
 export interface ApiParams {

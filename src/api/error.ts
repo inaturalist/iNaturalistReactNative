@@ -79,6 +79,19 @@ export interface ErrorWithResponse {
   routeParams?: Record<string, unknown>;
 }
 
+// Wrappers pass their request opts as context; keep the JWT out of logs and
+// error messages
+function redactContext( context: Record<string, unknown> | null ) {
+  const opts = context?.opts;
+  if ( !context || typeof opts !== "object" || opts === null ) return context;
+  return {
+    ...context,
+    opts: Object.fromEntries(
+      Object.entries( opts ).filter( ( [key] ) => key !== "api_token" && key !== "signal" ),
+    ),
+  };
+}
+
 function createContext(
   e: ErrorWithResponse,
   options: HandleErrorOptions,
@@ -112,7 +125,7 @@ async function handleError(
   options: HandleErrorOptions = {},
 ): Promise<INatApiError | ErrorWithResponse> {
   // Get context from options if available
-  const originalContext = options?.context || null;
+  const originalContext = redactContext( options?.context || null );
   const context = createContext( e, options, originalContext );
   if ( !e.response ) {
     if ( e.status === 429 ) {
