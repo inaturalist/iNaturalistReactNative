@@ -705,7 +705,7 @@
   "Please-try-again-when-you-are-online": "Forsøg igen, når man igen er online!",
   "Point-the-camera-at-an-animal-plant-or-fungus": "Ret kameraet mod et dyr, en plante eller svamp",
   "POTENTIAL-DISAGREEMENT": "POTENTIEL UENIGHED",
-  "Potential-disagreement-description": "<0>Er beviset nok til at bekræfte, at dette er </0><1></1><0>?</0>",
+  "Potential-disagreement-description": "<0>Er beviset nok til at bekræfte, at dette er </0><1></1><0>?<0>",
   "Potential-disagreement-disagree": "<0>Nej, men denne er et medlem af </0><1></1>",
   "Potential-disagreement-unsure": "<0>Ved det ikke, men er overbevist om, at det er </0><1></1>",
   "Press-and-hold-to-view-more-options": "Tryk og hold for at se flere muligheder",

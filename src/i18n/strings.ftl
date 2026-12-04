@@ -1802,7 +1802,7 @@ Point-the-camera-at-an-animal-plant-or-fungus = Point the camera at an animal, p
 POTENTIAL-DISAGREEMENT = POTENTIAL DISAGREEMENT
 # Question at the top of the potential disagreement sheet; <1></1> is replaced
 # with the taxon name of the existing identification, <0> applies text styling
-Potential-disagreement-description = <0>Is the evidence enough to confirm this is </0><1></1><0>?</0>
+Potential-disagreement-description = <0>Is the evidence enough to confirm this is </0><1></1><0>?<0>
 # Radio option on the potential disagreement sheet; <1></1> is replaced with the
 # new, broader taxon name, <0> applies text styling
 Potential-disagreement-disagree = <0>No, but this is a member of </0><1></1>
