@@ -21,8 +21,7 @@ const ModuleStub = ( { moduleKey, children }: PropsWithChildren<Props> ) => (
   </View>
 );
 
-// The result kind, which the requirement tests read from the header and
-// no-ID stubs
+// The result kind, which the requirement tests read from the no-ID stub
 export const KindLine = ( ) => {
   const { state } = useMatchV2( );
   return (
