@@ -13,12 +13,15 @@ import { View } from "components/styledComponents";
 import React from "react";
 import { useTranslation } from "sharedHooks";
 
+import HeaderChips from "./HeaderChips";
+
 const Header = ( ) => {
   const { t } = useTranslation( );
   const { state, actions } = useMatchV2( );
   const { kind, match, taxon } = state;
   return (
     <View testID="MatchV2.module.header" className="bg-white rounded-t-[20px] p-[15px] gap-[10px]">
+      <HeaderChips />
       {taxon && (
         <View className="flex-row items-center gap-[10px]">
           <View testID={`MatchV2.taxon.${taxon.id}`} className="flex-1">
@@ -52,10 +55,10 @@ const Header = ( ) => {
   );
 };
 
-// MOB-2017; no ID has no header in the design
+// MOB-2017; no ID has a header only to show the missing data chip
 const headerModule: MatchV2Module = {
   key: "header",
-  isVisible: state => state.kind !== "noId",
+  isVisible: state => state.kind !== "noId" || state.hasMissingData,
   Component: Header,
 };
 

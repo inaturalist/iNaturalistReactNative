@@ -533,6 +533,7 @@
   "MEMBERS-WITHOUT-NUMBER": "{ $count ->\n  [one] MEMBER\n *[other] MEMBERS\n}",
   "Membership-in-this-project-is-by-invitation-only": "Membership in this project is by invitation only. If you'd like to join, please contact one of the curators and request an invitation.",
   "Menu": "Menu",
+  "MISSING-DATA": "MISSING DATA",
   "Missing-Date": "Missing Date",
   "MISSING-EVIDENCE": "MISSING EVIDENCE",
   "MISSING-INFO": "MISSING INFO",

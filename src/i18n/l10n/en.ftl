@@ -1374,6 +1374,9 @@ MEMBERS-WITHOUT-NUMBER =
 Membership-in-this-project-is-by-invitation-only = Membership in this project is by invitation only. If you'd like to join, please contact one of the curators and request an invitation.
 # Accessibility label for a button that opens a menu of options
 Menu = Menu
+# All-caps label on a chip at the top of the Match screen when the observation
+# has no photo or sound, location, or date
+MISSING-DATA = MISSING DATA
 # Shown in place of a date when an observation has no date
 Missing-Date = Missing Date
 # Title of the sheet in the observation editor explaining that an observation

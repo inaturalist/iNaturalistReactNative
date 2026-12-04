@@ -2,8 +2,10 @@ import { render, screen, userEvent } from "@testing-library/react-native";
 import deriveMatchState from "components/Match/V2/deriveMatchState";
 import { MatchV2Provider } from "components/Match/V2/MatchV2Context";
 import MatchV2Screen from "components/Match/V2/MatchV2Screen";
+import HeaderChips from "components/Match/V2/modules/HeaderChips";
 import initI18next from "i18n/initI18next";
 import React from "react";
+import { View } from "react-native";
 
 const suggestion = ( id, rankLevel, score ) => ( {
   combined_score: score,
@@ -12,6 +14,7 @@ const suggestion = ( id, rankLevel, score ) => ( {
 
 const SPECIES = suggestion( 1, 10, 95 );
 const GENUS = suggestion( 2, 20, 85 );
+const HUMAN = suggestion( 43584, 10, 90 );
 
 const completeObservation = {
   uuid: "obs-1",
@@ -22,6 +25,7 @@ const completeObservation = {
   observedOn: "2026-11-25",
   captive: false,
 };
+const noLocation = { ...completeObservation, location: null };
 
 const stateWith = ( { observation = completeObservation, ...overrides } ) => deriveMatchState( {
   observation,
@@ -52,6 +56,8 @@ const mountInProvider = ( state, children, actions = makeActions( ) ) => {
 
 const showScreen = ( state, actions ) => mountInProvider( state, <MatchV2Screen />, actions );
 
+const missingDataChip = ( ) => screen.queryByTestId( "MatchV2.missingDataChip" );
+
 beforeAll( async ( ) => {
   await initI18next( );
 } );
@@ -75,9 +81,77 @@ describe( "Match V2 header", ( ) => {
     await user.press( screen.getByTestId( "MatchV2.editId" ) );
     expect( actions.openTaxonSearch ).toHaveBeenCalled( );
   } );
+} );
 
-  it( "isn't shown with no ID", ( ) => {
-    showScreen( stateWith( { } ) );
-    expect( screen.queryByTestId( "MatchV2.module.header" ) ).toBeNull( );
+describe( "Match V2 header: Missing data chip", ( ) => {
+  it( "isn't shown when nothing is missing", ( ) => {
+    showScreen( stateWith( { match: SPECIES } ) );
+    expect( screen.getByTestId( "MatchV2.module.header" ) ).toBeVisible( );
+    expect( missingDataChip( ) ).toBeNull( );
+  } );
+
+  it.each( [
+    ["photo or sound", { ...completeObservation, photos: [], mediaCount: 0 }],
+    ["location", noLocation],
+    ["date", { ...completeObservation, observedOn: null }],
+  ] )( "is shown when the %s is missing", ( _field, observation ) => {
+    showScreen( stateWith( { observation, match: SPECIES } ) );
+    expect( missingDataChip( ) ).toBeVisible( );
+  } );
+
+  it.each( [
+    ["a higher-rank match", { match: GENUS }],
+    ["the person's own ID", { userSelectedTaxon: SPECIES.taxon }],
+    ["a human match", { match: HUMAN }],
+    ["offline suggestions", { match: SPECIES, isOffline: true, usingOfflineSuggestions: true }],
+  ] )( "is shown for %s", ( _description, overrides ) => {
+    showScreen( stateWith( { observation: noLocation, ...overrides } ) );
+    expect( missingDataChip( ) ).toBeVisible( );
+  } );
+
+  it( "isn't shown while the location is still being fetched", ( ) => {
+    showScreen( stateWith( {
+      observation: noLocation,
+      match: SPECIES,
+      isFetchingLocation: true,
+    } ) );
+    expect( missingDataChip( ) ).toBeNull( );
+  } );
+
+  describe( "with no ID", ( ) => {
+    it( "shows the header, above the no-ID tooltip, for the chip", ( ) => {
+      showScreen( stateWith( { observation: noLocation } ) );
+      const header = screen.getByTestId( "MatchV2.module.header" );
+      expect( header ).toContainElement( missingDataChip( ) );
+      const modules = screen.getAllByTestId( /^MatchV2\.module\./ )
+        .map( element => element.props.testID );
+      expect( modules.indexOf( "MatchV2.module.header" ) )
+        .toBeLessThan( modules.indexOf( "MatchV2.module.noIdTooltip" ) );
+    } );
+
+    it( "has no header when nothing is missing", ( ) => {
+      showScreen( stateWith( { } ) );
+      expect( screen.queryByTestId( "MatchV2.module.header" ) ).toBeNull( );
+    } );
+  } );
+} );
+
+describe( "HeaderChips", ( ) => {
+  // Stands in for the iconic taxon and New chips (MOB-2047, MOB-2046)
+  const otherChip = <View testID="otherChip" />;
+
+  it( "shows other chips alongside Missing data", ( ) => {
+    mountInProvider(
+      stateWith( { observation: noLocation, match: SPECIES } ),
+      <HeaderChips>{otherChip}</HeaderChips>,
+    );
+    expect( screen.getByTestId( "otherChip" ) ).toBeVisible( );
+    expect( missingDataChip( ) ).toBeVisible( );
+  } );
+
+  it( "shows other chips when nothing is missing", ( ) => {
+    mountInProvider( stateWith( { match: SPECIES } ), <HeaderChips>{otherChip}</HeaderChips> );
+    expect( screen.getByTestId( "otherChip" ) ).toBeVisible( );
+    expect( missingDataChip( ) ).toBeNull( );
   } );
 } );
