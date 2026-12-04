@@ -33,6 +33,7 @@ const setStyles = ( {
   forceDark,
   isFocus,
   isPrimary,
+  isNeutralLight,
   isWarning,
 }: {
   className?: string;
@@ -40,6 +41,7 @@ const setStyles = ( {
   forceDark?: boolean;
   isFocus: boolean;
   isPrimary: boolean;
+  isNeutralLight: boolean;
   isWarning: boolean;
 } ) => {
   const buttonClasses = [
@@ -90,6 +92,14 @@ const setStyles = ( {
         ? "bg-inatGreenDisabled"
         : "bg-inatGreen" );
     }
+  } else if ( isNeutralLight ) {
+    buttonClasses.push( "border bg-white" );
+    buttonClasses.push( disabled
+      ? "border-lightGray"
+      : "border-mediumGray" );
+    textClasses.push( disabled
+      ? "text-darkGrayDisabled"
+      : "text-darkGray" );
   } else {
     buttonClasses.push( "border border-[3px]" );
     buttonClasses.push( disabled
@@ -156,13 +166,15 @@ const Button = ( {
   const isPrimary = level === "primary";
   const isWarning = level === "warning";
   const isFocus = level === "focus";
-  const isNeutral = !isPrimary && !isWarning && !isFocus;
+  const isNeutralLight = level === "neutral-light";
+  const isNeutral = !isPrimary && !isWarning && !isFocus && !isNeutralLight;
   const { buttonClasses, textClasses } = setStyles( {
     className,
     disabled,
     forceDark,
     isFocus,
     isPrimary,
+    isNeutralLight,
     isWarning,
   } );
 
