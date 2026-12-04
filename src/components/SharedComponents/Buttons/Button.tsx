@@ -72,8 +72,8 @@ const setStyles = ( {
         ? "bg-mediumGray"
         : "bg-white" );
       textClasses.push( disabled
-        ? "text-black/50"
-        : "text-black" );
+        ? "text-darkGray/50"
+        : "text-darkGray" );
     } else {
       buttonClasses.push( disabled
         ? "bg-darkGrayDisabled"

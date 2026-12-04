@@ -601,7 +601,7 @@ exports[`Button primary with forceDark should render correctly 1`] = `
     numberOfLines={3}
     style={
       {
-        "color": "rgba(0, 0, 0, 1)",
+        "color": "rgba(69, 69, 69, 1)",
         "fontFamily": "Lato-Bold",
         "fontSize": 15,
         "letterSpacing": 2,
@@ -669,7 +669,7 @@ exports[`Button primary with forceDark should render correctly when disabled 1`]
     numberOfLines={3}
     style={
       {
-        "color": "#00000080",
+        "color": "#45454580",
         "fontFamily": "Lato-Bold",
         "fontSize": 15,
         "letterSpacing": 2,
@@ -936,7 +936,7 @@ exports[`Button primary with forceDark should render correctly when loading 1`] 
     numberOfLines={3}
     style={
       {
-        "color": "rgba(0, 0, 0, 1)",
+        "color": "rgba(69, 69, 69, 1)",
         "fontFamily": "Lato-Bold",
         "fontSize": 15,
         "letterSpacing": 2,
