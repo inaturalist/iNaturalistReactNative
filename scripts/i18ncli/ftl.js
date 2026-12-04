@@ -170,6 +170,57 @@ function isTranslationContainingDateFormat( item ) {
   return item.id.name.startsWith( "datetime-format" );
 }
 
+// All text in a Fluent pattern, including text inside select expression variants.
+// shortcut: variants are joined, so tag checks don't catch a tag present in only one
+// variant or split across variants; check per variant if tags ever appear in selectors
+function patternText( pattern ) {
+  if ( !pattern ) return "";
+  return pattern.elements.map( element => {
+    if ( element.type === "TextElement" ) return element.value;
+    if ( element.expression?.type === "SelectExpression" ) {
+      return element.expression.variants.map( variant => patternText( variant.value ) ).join( "" );
+    }
+    return "";
+  } ).join( "" );
+}
+
+// Numeric tags used by Trans components: <0>, </0>, <0/>. Groups: closing slash, tag number,
+// self-closing slash
+const NUMERIC_TAG_REGEX = /<(\/?)(\d+)\s*(\/?)>/g;
+
+// Sorted unique numeric tag numbers, e.g. "<0>a</0><1/>" => ["0", "1"]
+function numericTags( text ) {
+  return sortBy( uniq( [...text.matchAll( NUMERIC_TAG_REGEX )].map( match => match[2] ) ) );
+}
+
+// Returns an error message if numeric tags are not properly opened and closed
+function unbalancedTagsError( text ) {
+  const openTagNumbers = [];
+  const unexpectedTag = [...text.matchAll( NUMERIC_TAG_REGEX )].find(
+    ( [, closing, tagNumber, selfClosing] ) => {
+      if ( selfClosing ) return false;
+      if ( !closing ) {
+        openTagNumbers.push( tagNumber );
+        return false;
+      }
+      return openTagNumbers.pop( ) !== tagNumber;
+    },
+  );
+  if ( unexpectedTag ) return `unexpected ${unexpectedTag[0]}`;
+  return openTagNumbers.length > 0
+    ? `unclosed <${openTagNumbers[openTagNumbers.length - 1]}>`
+    : null;
+}
+
+// Map of message key to the numeric tags in the source strings
+async function readSourceTagsByKey( ) {
+  const ftlTxt = await fsp.readFile( path.join( I18N_BASE_PATH, "strings.ftl" ) );
+  return parseFtl( ftlTxt.toString( ) ).body.reduce( ( memo, item ) => {
+    if ( item.type === "Message" ) memo[item.id.name] = numericTags( patternText( item.value ) );
+    return memo;
+  }, {} );
+}
+
 async function validateFtlFile( ftlPath, options = {} ) {
   const ftlTxt = await fsp.readFile( ftlPath );
   const ftl = parseFtl( ftlTxt.toString( ) );
@@ -195,6 +246,18 @@ async function validateFtlFile( ftlPath, options = {} ) {
         errors.push( `Duplicate key: ${item.id.name}` );
       } else {
         keys[item.id.name] = true;
+      }
+      const text = patternText( item.value );
+      const tagError = unbalancedTagsError( text );
+      if ( tagError ) {
+        errors.push( `Unbalanced tags in ${item.id.name}: ${tagError}` );
+      }
+      const expectedTags = options.sourceTagsByKey?.[item.id.name];
+      const tags = numericTags( text );
+      if ( expectedTags && expectedTags.join( ) !== tags.join( ) ) {
+        errors.push(
+          `Tags in ${item.id.name} do not match source: expected [${expectedTags}], got [${tags}]`,
+        );
       }
     }
     if ( isTranslationContainingDateFormat( item ) ) {
@@ -230,8 +293,9 @@ async function validate() {
   await validateFtlFile( path.join( I18N_BASE_PATH, "strings.ftl" ) );
   // Validate translations
   const l10nPaths = await l10nFtlPaths( );
+  const sourceTagsByKey = await readSourceTagsByKey( );
   const results = await Promise.allSettled( l10nPaths.map(
-    ftlPath => validateFtlFile( ftlPath, { quiet: true, noExit: true } ),
+    ftlPath => validateFtlFile( ftlPath, { quiet: true, noExit: true, sourceTagsByKey } ),
   ) );
   if ( results.find( r => r.value === false ) ) {
     process.exit( 1 );
@@ -358,7 +422,9 @@ export {
   jsonifyLocalizations,
   normalize,
   normalizeFileNames,
+  numericTags,
   supportedLocales,
+  unbalancedTagsError,
   untranslatable,
   unused,
   validate,

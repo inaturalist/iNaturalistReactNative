@@ -705,7 +705,7 @@
   "Please-try-again-when-you-are-online": "Por favor tente novamente quando estiver online!",
   "Point-the-camera-at-an-animal-plant-or-fungus": "Aponte a câmera para um animal, planta ou fungo",
   "POTENTIAL-DISAGREEMENT": "POTENCIAL DESACORDO",
-  "Potential-disagreement-description": "<0>A evidência é suficiente para confirmar que esta é </0><1></1><0>?<0>",
+  "Potential-disagreement-description": "<0>A evidência é suficiente para confirmar que esta é </0><1></1><0>?</0>",
   "Potential-disagreement-disagree": "<0>Não, mas este é um membro de </0><1></1>",
   "Potential-disagreement-unsure": "<0>Eu não sei, mas tenho certeza que isto é </0><1></1>",
   "Press-and-hold-to-view-more-options": "Pressione e segure para ver mais opções",
