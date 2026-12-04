@@ -8,6 +8,7 @@ interface Props {
   iconicTaxonName?: string;
   imageClassName?: string;
   isBackground?: boolean;
+  onLoad?: ( uri: string ) => void;
   opaque?: boolean;
   uri?: {
     uri: string;
@@ -24,6 +25,7 @@ const ObsImage = ( {
   iconicTaxonName,
   imageClassName,
   isBackground = false,
+  onLoad,
   opaque = false,
   uri,
   white = false,
@@ -58,6 +60,7 @@ const ObsImage = ( {
           cachePolicy: "discWithCacheControl",
           resizeMode: "cover",
         }}
+        onSuccess={onLoad && ( ( ) => onLoad( uri.uri ) )}
       />
     ) }
     { opaque && (

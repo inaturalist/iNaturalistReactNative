@@ -37,7 +37,7 @@ const useTaxon = ( taxon: Object, fetchRemote = true, retryQuery = true ): Objec
     ? (
       !localTaxon.preferred_common_name
       || !localTaxon.default_photo?.url
-      || !localTaxon.taxon_photos
+      || !localTaxon.taxonPhotos?.length
     )
     : false;
   const localTaxonNeedsSync = (
@@ -45,7 +45,7 @@ const useTaxon = ( taxon: Object, fetchRemote = true, retryQuery = true ): Objec
     !localTaxon
     // Sync if the local copy hasn't been synced in a week
     || outOfDate
-    // Sync if missing a common name or default photo from being saved in Realm while offline
+    // Sync if missing a common name or photos, e.g. from being saved in Realm while offline
     || missingRequiredAttributes
   );
   const enabled = !!( canFetchTaxon && fetchRemote && localTaxonNeedsSync );
