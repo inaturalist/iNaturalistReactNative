@@ -1,4 +1,6 @@
-import type { ApiPhoto, ApiSuggestion, ApiTaxon } from "api/types";
+import type {
+  ApiMatchTaxon, ApiPhoto, ApiSuggestion, ApiTaxon,
+} from "api/types";
 import type { RealmPhoto, RealmTaxon } from "realmModels/types";
 
 // The four layouts in the design
@@ -54,6 +56,24 @@ export interface MatchV2State {
   // Whether data was missing when the result first appeared. Stays the same
   // for the rest of the visit
   startedWithMissingData: boolean;
+}
+
+// Data fetched for a module. "idle" when nothing is fetched: offline, or
+// nothing to fetch
+export interface Loadable<T> {
+  status: "idle" | "loading" | "success" | "error";
+  data?: T;
+}
+
+// Online data the modules show, all fetched by useMatchV2Data so retry
+// refetches it together. A module that needs more adds a field here and its
+// query there
+export interface MatchV2Data {
+  // The taxon the screen is about, for photos (MOB-2016), the status chip
+  // (MOB-1546) and About (MOB-2023). Null when the API has no such taxon
+  taxon: Loadable<ApiMatchTaxon | null>;
+  // Some of it didn't load, so the retry banner shows (MOB-2043)
+  failed: boolean;
 }
 
 export interface OpenTaxonDetailsOptions {

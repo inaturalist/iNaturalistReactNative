@@ -12,7 +12,8 @@ All in `src/components/Match/V2/`.
 |------|---------|
 | `types.ts` | `MatchV2State`, `MatchV2Observation` and `MatchV2Actions`: everything a module can read or do |
 | `deriveMatchState.ts` | Pure function from the observation and the AI's results to `MatchV2State` |
-| `MatchV2Context.tsx` | `MatchV2Provider` and `useMatchV2()`, which returns `{ state, observation, actions }` |
+| `MatchV2Context.tsx` | `MatchV2Provider` and `useMatchV2()`, which returns `{ state, data, observation, actions }` |
+| `useMatchV2Data.ts` | Every online query the modules need, and `refetch` for retry. `MatchContainer` runs it |
 | `modules.ts` | `ModuleKey`, the `MatchV2Module` contract and `getModuleOrder( state )` |
 | `modules/` | One file per module (`About.tsx`, `Header.tsx`, …) with its `isVisible` rule and `Component`; stubs until each module's ticket lands |
 | `moduleRegistry.tsx` | Looks each module up by key. Fixed: building a module doesn't touch it |
@@ -29,6 +30,16 @@ A module is `{ key, isVisible( state ), Component }`, the default export of its 
 - **The state is a starting point.** If a module needs a field, value or action that isn't there, add it to `types.ts` and `deriveMatchState` (with tests) in that module's PR.
 
 Building a module means replacing the stub `Component` in its file (and its `isVisible`, if the ticket changes the rule), adding any pieces it needs next to it. Module PRs only touch their own files, so they don't conflict. Some stubs keep bare controls and test IDs that the requirement tests read; keep those test IDs, or update `readV2` in `tests/integration/MatchRequirements/matchHarness.js`, in the same PR.
+
+## Module data
+
+Modules don't fetch. The online data they show comes from `useMatchV2Data`, so one request serves every module that needs it and retry refetches all of it. Read it with `useMatchV2()`: each field of `data` is `{ status, data }`, where `status` is `idle` (offline, or nothing to fetch), `loading`, `success` or `error`.
+
+- **To add data,** add a field to `MatchV2Data` in `types.ts`, its fetch function to `src/api`, and its query to `useMatchV2Data`. A taxon request with its own fields gets its own function in `api/taxa.ts`, like `fetchMatchTaxon`, named for what it's for: the fields live with the function, not with each caller. Enable the query only when a module that shows it can be visible, and include it in `refetch` and `failed`.
+- **Nothing fetches while `state.isOffline`, and nothing refetches on reconnect or focus.** The screen only changes when the person taps retry (MOB-2043), and retry refetches everything once the connection is back.
+- **Key a query for what it fetches, not for Match,** so other screens can share the cache. If the fields differ from another screen's query of the same name, put what differs in the key.
+- **`data.failed`** is true when any query failed, for the retry banner.
+- **Module tests** pass `data` to `MatchV2Provider`: the data the module shows, or `NO_MATCH_V2_DATA`, where every field is `idle`.
 
 ## Connection fields
 
