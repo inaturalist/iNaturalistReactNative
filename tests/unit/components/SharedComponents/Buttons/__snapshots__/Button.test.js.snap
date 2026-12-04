@@ -44,7 +44,7 @@ exports[`Button focus should render correctly 1`] = `
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 14,
+      "paddingTop": 13,
     }
   }
 >
@@ -112,7 +112,7 @@ exports[`Button focus when disabled should render correctly 1`] = `
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 14,
+      "paddingTop": 13,
     }
   }
 >
@@ -181,7 +181,7 @@ exports[`Button neutral should render correctly 1`] = `
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 14,
+      "paddingTop": 13,
     }
   }
 >
@@ -250,7 +250,7 @@ exports[`Button neutral when disabled should render correctly 1`] = `
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 14,
+      "paddingTop": 13,
     }
   }
 >
@@ -319,7 +319,7 @@ exports[`Button neutral-light should render correctly 1`] = `
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 14,
+      "paddingTop": 13,
     }
   }
 >
@@ -388,7 +388,7 @@ exports[`Button neutral-light when disabled should render correctly 1`] = `
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 14,
+      "paddingTop": 13,
     }
   }
 >
@@ -456,7 +456,7 @@ exports[`Button primary should render correctly 1`] = `
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 14,
+      "paddingTop": 13,
     }
   }
 >
@@ -524,7 +524,7 @@ exports[`Button primary when disabled should render correctly 1`] = `
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 14,
+      "paddingTop": 13,
     }
   }
 >
@@ -592,7 +592,7 @@ exports[`Button primary with forceDark should render correctly 1`] = `
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 14,
+      "paddingTop": 13,
     }
   }
 >
@@ -660,7 +660,7 @@ exports[`Button primary with forceDark should render correctly when disabled 1`]
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 14,
+      "paddingTop": 13,
     }
   }
 >
@@ -728,7 +728,7 @@ exports[`Button primary with forceDark should render correctly when loading 1`] 
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 14,
+      "paddingTop": 13,
     }
   }
 >
@@ -995,7 +995,7 @@ exports[`Button warning should render correctly 1`] = `
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 14,
+      "paddingTop": 13,
     }
   }
 >
@@ -1063,7 +1063,7 @@ exports[`Button warning when disabled should render correctly 1`] = `
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 14,
+      "paddingTop": 13,
     }
   }
 >
