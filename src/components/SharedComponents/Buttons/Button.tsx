@@ -33,6 +33,7 @@ const setStyles = ( {
   forceDark,
   isFocus,
   isPrimary,
+  isNeutralLight,
   isWarning,
 }: {
   className?: string;
@@ -40,6 +41,7 @@ const setStyles = ( {
   forceDark?: boolean;
   isFocus: boolean;
   isPrimary: boolean;
+  isNeutralLight: boolean;
   isWarning: boolean;
 } ) => {
   const buttonClasses = [
@@ -70,8 +72,8 @@ const setStyles = ( {
         ? "bg-mediumGray"
         : "bg-white" );
       textClasses.push( disabled
-        ? "text-black/50"
-        : "text-black" );
+        ? "text-darkGray/50"
+        : "text-darkGray" );
     } else {
       buttonClasses.push( disabled
         ? "bg-darkGrayDisabled"
@@ -91,10 +93,18 @@ const setStyles = ( {
         : "bg-inatGreen" );
     }
   } else {
-    buttonClasses.push( "border border-[3px]" );
-    buttonClasses.push( disabled
-      ? "border-darkGrayDisabled"
-      : "border-darkGray bg-white" );
+    // Neutral levels are outlines with no fill; neutral-light only has a thinner, lighter border
+    if ( isNeutralLight ) {
+      buttonClasses.push( "border" );
+      buttonClasses.push( disabled
+        ? "border-lightGray"
+        : "border-mediumGray" );
+    } else {
+      buttonClasses.push( "border border-[3px]" );
+      buttonClasses.push( disabled
+        ? "border-darkGrayDisabled"
+        : "border-darkGray" );
+    }
     textClasses.push( disabled
       ? "text-darkGrayDisabled"
       : "text-darkGray" );
@@ -109,14 +119,18 @@ const setStyles = ( {
 };
 
 const activityIndicatorColor = ( {
-  isPrimary, isWarning, isFocus,
+  forceDark, isPrimary, isWarning, isFocus,
 }: {
+  forceDark?: boolean;
   isPrimary: boolean;
   isWarning: boolean;
   isFocus: boolean;
 } ) => {
   if ( isPrimary ) {
-    return colors.white;
+    // forceDark primary is a white button, so it needs a dark spinner
+    return forceDark
+      ? colors.darkGray
+      : colors.white;
   }
   if ( isFocus ) {
     return colors.white;
@@ -156,6 +170,7 @@ const Button = ( {
   const isPrimary = level === "primary";
   const isWarning = level === "warning";
   const isFocus = level === "focus";
+  const isNeutralLight = level === "neutral-light";
   const isNeutral = !isPrimary && !isWarning && !isFocus;
   const { buttonClasses, textClasses } = setStyles( {
     className,
@@ -163,6 +178,7 @@ const Button = ( {
     forceDark,
     isFocus,
     isPrimary,
+    isNeutralLight,
     isWarning,
   } );
 
@@ -203,13 +219,13 @@ const Button = ( {
           className="mr-3 absolute right-0"
           color={!isNeutral
             ? activityIndicatorColor( {
-              isPrimary, isWarning, isFocus,
+              forceDark, isPrimary, isWarning, isFocus,
             } )
             : undefined}
         />
       )}
       {( icon && iconPosition === "left" ) && (
-        <View className="mr-2">
+        <View className="mr-[14px]">
           {icon}
         </View>
       )}
@@ -222,7 +238,7 @@ const Button = ( {
         {text}
       </Heading4>
       {( icon && iconPosition === "right" ) && (
-        <View className="ml-4">
+        <View className="ml-[14px]">
           {icon}
         </View>
       )}
