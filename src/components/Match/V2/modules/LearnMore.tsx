@@ -12,9 +12,10 @@ const LearnMore = ( ) => {
   const { t } = useTranslation( );
   const { state, actions } = useMatchV2( );
   return (
-    <View testID="MatchV2.module.learnMore" className="px-5">
+    <View testID="MatchV2.module.learnMore" className="px-[15px]">
       <Button
-        level="primary"
+        level="neutral"
+        className="border border-mediumGray"
         testID="MatchV2.learnMore"
         text={state.kind === "species"
           ? t( "LEARN-MORE-ABOUT-THIS-SPECIES" )
