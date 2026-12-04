@@ -119,14 +119,18 @@ const setStyles = ( {
 };
 
 const activityIndicatorColor = ( {
-  isPrimary, isWarning, isFocus,
+  forceDark, isPrimary, isWarning, isFocus,
 }: {
+  forceDark?: boolean;
   isPrimary: boolean;
   isWarning: boolean;
   isFocus: boolean;
 } ) => {
   if ( isPrimary ) {
-    return colors.white;
+    // forceDark primary is a white button, so it needs a dark spinner
+    return forceDark
+      ? colors.darkGray
+      : colors.white;
   }
   if ( isFocus ) {
     return colors.white;
@@ -215,7 +219,7 @@ const Button = ( {
           className="mr-3 absolute right-0"
           color={!isNeutral
             ? activityIndicatorColor( {
-              isPrimary, isWarning, isFocus,
+              forceDark, isPrimary, isWarning, isFocus,
             } )
             : undefined}
         />

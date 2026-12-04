@@ -38,3 +38,23 @@ describe.each( [["primary"], ["warning"], ["focus"], ["neutral"], ["neutral-ligh
     } );
   },
 );
+
+describe( "Button primary with forceDark", () => {
+  it( "should render correctly", () => {
+    render( <Button level="primary" forceDark text="PRIMARY FORCEDARK" /> );
+
+    expect( screen ).toMatchSnapshot();
+  } );
+
+  it( "should render correctly when disabled", () => {
+    render( <Button level="primary" forceDark text="PRIMARY FORCEDARK DISABLED" disabled /> );
+
+    expect( screen ).toMatchSnapshot();
+  } );
+
+  it( "should render correctly when loading", () => {
+    render( <Button level="primary" forceDark text="PRIMARY FORCEDARK LOADING" loading /> );
+
+    expect( screen ).toMatchSnapshot();
+  } );
+} );
