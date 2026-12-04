@@ -44,7 +44,7 @@ exports[`Button focus in dark mode should render correctly 1`] = `
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 13,
+      "paddingTop": 14,
     }
   }
 >
@@ -112,7 +112,7 @@ exports[`Button focus in dark mode when disabled should render correctly 1`] = `
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 13,
+      "paddingTop": 14,
     }
   }
 >
@@ -181,7 +181,7 @@ exports[`Button neutral in dark mode should render correctly 1`] = `
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 13,
+      "paddingTop": 14,
     }
   }
 >
@@ -250,7 +250,7 @@ exports[`Button neutral in dark mode when disabled should render correctly 1`] =
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 13,
+      "paddingTop": 14,
     }
   }
 >
@@ -319,7 +319,7 @@ exports[`Button neutral-light in dark mode should render correctly 1`] = `
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 13,
+      "paddingTop": 14,
     }
   }
 >
@@ -388,7 +388,7 @@ exports[`Button neutral-light in dark mode when disabled should render correctly
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 13,
+      "paddingTop": 14,
     }
   }
 >
@@ -456,7 +456,7 @@ exports[`Button primary in dark mode should render correctly 1`] = `
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 13,
+      "paddingTop": 14,
     }
   }
 >
@@ -524,7 +524,7 @@ exports[`Button primary in dark mode when disabled should render correctly 1`] =
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 13,
+      "paddingTop": 14,
     }
   }
 >
@@ -592,7 +592,7 @@ exports[`Button warning in dark mode should render correctly 1`] = `
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 13,
+      "paddingTop": 14,
     }
   }
 >
@@ -660,7 +660,7 @@ exports[`Button warning in dark mode when disabled should render correctly 1`] =
       "paddingBottom": 13,
       "paddingLeft": 10,
       "paddingRight": 10,
-      "paddingTop": 13,
+      "paddingTop": 14,
     }
   }
 >

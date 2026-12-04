@@ -51,7 +51,8 @@ const setStyles = ( {
     "items-center",
     "justify-center",
     "px-[10px]",
-    "py-[13px]",
+    "pt-[14px]",
+    "pb-[13px]",
     "rounded-lg",
     tailwindFontBold,
   ];
