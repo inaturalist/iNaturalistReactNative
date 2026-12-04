@@ -199,10 +199,10 @@ const MyObservationsSimple = ( {
       ? observationIds[0]?.uuid ?? null
       : null,
   );
-  const pivotNeverUploaded = !!pivotObservation && !pivotObservation.wasSynced( );
-  // MOB-2041: with Match V2, Match is only for drafts, so a never-uploaded observation
-  // reopens in ObsEdit instead of SavedMatch, even when opened from the pivot card
-  const pivotOpensInObsEditWithMatchV2 = matchV2Enabled && pivotNeverUploaded;
+  const pivotNeedsSync = !!pivotObservation && pivotObservation.needsSync( );
+  // MOB-2041: with Match V2, Match is only for drafts, so anything with unsynced changes
+  // reopens in ObsEdit instead of SavedMatch or ObsDetails, even when opened from the pivot card
+  const pivotOpensInObsEditWithMatchV2 = matchV2Enabled && pivotNeedsSync;
   // Keep a saved small grid selectable until the flag is known, so the bar matches the content
   const smallGridAvailable = myObservationsSmallGridViewEnabled
     || ( !featureFlagsSettled && layout === "smallGrid" );

@@ -1,7 +1,8 @@
-// For Match V2, Match is only for drafts. A saved observation that was never
-// uploaded reopens in ObsEdit from My Observations, instead of SavedMatch
+// For Match V2, Match is only for drafts. A saved observation with unsynced changes
+// reopens in ObsEdit from My Observations, instead of SavedMatch or ObsDetails
 
 import { screen, userEvent } from "@testing-library/react-native";
+import Observation from "realmModels/Observation";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import useStore from "stores/useStore";
 import factory from "tests/factory";
@@ -51,6 +52,16 @@ const makeUploadedObservation = ( ) => factory( "RemoteObservation", {
   observationPhotos: [factory( "RemoteObservationPhoto" )],
   user: mockUser,
 } );
+
+// Stores an uploaded observation, then edits it locally, as if it was saved offline
+const storeUploadedObservationWithUnsyncedChanges = observation => {
+  const realm = global.mockRealms[__filename];
+  Observation.upsertRemoteObservations( [observation], realm );
+  realm.write( ( ) => {
+    const stored = realm.objectForPrimaryKey( "Observation", observation.uuid );
+    stored._updated_at = new Date( stored._synced_at.getTime( ) + 1000 );
+  } );
+};
 
 const initialStoreState = useStore.getState( );
 
@@ -106,6 +117,18 @@ describe( "Reopening a saved observation from My Observations in Default mode", 
 
       expect( await screen.findByTestId( "ObsDetails.container" ) ).toBeVisible( );
       expect( screen.queryByTestId( "obs-edit" ) ).toBeNull( );
+    } );
+
+    it( "opens ObsEdit for an uploaded observation with unsynced changes", async ( ) => {
+      const observation = makeUploadedObservation( );
+      storeUploadedObservationWithUnsyncedChanges( observation );
+      // Remote upserts skip observations with unsynced changes, so this keeps the local edit
+      await renderAppWithObservations( [observation], __filename );
+
+      await tapGridItem( observation );
+
+      expect( await screen.findByTestId( "obs-edit" ) ).toBeVisible( );
+      expect( screen.queryByTestId( "ObsDetails.container" ) ).toBeNull( );
     } );
 
     it( "opens ObsEdit from the first-observation card", async ( ) => {

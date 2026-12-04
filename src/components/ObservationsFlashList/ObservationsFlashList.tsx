@@ -149,12 +149,11 @@ const ObservationsFlashList = ( {
         "Observation",
         uuid,
       );
-      const neverUploaded = !!realmObservation && !realmObservation.wasSynced( );
       // Advanced mode: anything with unsynced changes opens in ObsEdit
       const opensInObsEditInAdvancedMode = obsNeedsSync && !isDefaultMode;
-      // MOB-2041: with Match V2, Match is only for drafts, so a never-uploaded observation
-      // reopens in ObsEdit instead of SavedMatch
-      const opensInObsEditWithMatchV2 = matchV2Enabled && neverUploaded;
+      // MOB-2041: with Match V2, Match is only for drafts, so in either mode anything with
+      // unsynced changes, we'll open in ObsEdit instead of SavedMatch or ObsDetails
+      const opensInObsEditWithMatchV2 = matchV2Enabled && obsNeedsSync;
       if (
         realmObservation
         && ( opensInObsEditInAdvancedMode || opensInObsEditWithMatchV2 )
