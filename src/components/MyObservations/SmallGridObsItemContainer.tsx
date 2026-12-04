@@ -59,10 +59,13 @@ const SmallGridObsItemContainer = ( {
     : activeProgress;
 
   const onItemPress = ( ) => {
-    // MOB-2041: with Match V2, an observation that was never uploaded reopens in ObsEdit
-    // instead of SavedMatch
-    const neverUploaded = matchV2Enabled && !!observation && !observation.wasSynced( );
-    if ( observation && ( ( obsNeedsSync && !isDefaultMode ) || neverUploaded ) ) {
+    const neverUploaded = !!observation && !observation.wasSynced( );
+    // Advanced mode: anything with unsynced changes opens in ObsEdit
+    const opensInObsEditInAdvancedMode = obsNeedsSync && !isDefaultMode;
+    // MOB-2041: with Match V2, Match is only for drafts, so a never-uploaded observation
+    // reopens in ObsEdit instead of SavedMatch
+    const opensInObsEditWithMatchV2 = matchV2Enabled && neverUploaded;
+    if ( observation && ( opensInObsEditInAdvancedMode || opensInObsEditWithMatchV2 ) ) {
       navigateToObsEdit( observation );
       return;
     }

@@ -199,11 +199,10 @@ const MyObservationsSimple = ( {
       ? observationIds[0]?.uuid ?? null
       : null,
   );
-  // MOB-2041: with Match V2, an observation that was never uploaded reopens in ObsEdit
-  // instead of SavedMatch, even when opened from the pivot card
-  const pivotReopensInObsEdit = matchV2Enabled
-    && !!pivotObservation
-    && !pivotObservation.wasSynced( );
+  const pivotNeverUploaded = !!pivotObservation && !pivotObservation.wasSynced( );
+  // MOB-2041: with Match V2, Match is only for drafts, so a never-uploaded observation
+  // reopens in ObsEdit instead of SavedMatch, even when opened from the pivot card
+  const pivotOpensInObsEditWithMatchV2 = matchV2Enabled && pivotNeverUploaded;
   // Keep a saved small grid selectable until the flag is known, so the bar matches the content
   const smallGridAvailable = myObservationsSmallGridViewEnabled
     || ( !featureFlagsSettled && layout === "smallGrid" );
@@ -569,7 +568,7 @@ const MyObservationsSimple = ( {
   };
 
   const handlePivotCardGridItemPress = ( ) => {
-    if ( pivotObservation && pivotReopensInObsEdit ) {
+    if ( pivotObservation && pivotOpensInObsEditWithMatchV2 ) {
       navigateToObsEdit( pivotObservation );
       return;
     }
@@ -678,7 +677,7 @@ const MyObservationsSimple = ( {
             triggerCondition={numTotalObservations === 1}
             imageComponentOptions={{
               onImageComponentPress: handlePivotCardGridItemPress,
-              accessibilityHint: pivotReopensInObsEdit
+              accessibilityHint: pivotOpensInObsEditWithMatchV2
                 ? t( "Navigates-to-observation-edit-screen" )
                 : t( "Navigates-to-observation-details" ),
               imageComponent: observationIds.length

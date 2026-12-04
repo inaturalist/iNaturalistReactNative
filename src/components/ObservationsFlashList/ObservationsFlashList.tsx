@@ -149,12 +149,16 @@ const ObservationsFlashList = ( {
         "Observation",
         uuid,
       );
-      // MOB-2041: with Match V2, an observation that was never uploaded reopens in ObsEdit
-      // instead of SavedMatch
-      const neverUploaded = matchV2Enabled
-        && !!realmObservation
-        && !realmObservation.wasSynced( );
-      if ( realmObservation && ( ( obsNeedsSync && !isDefaultMode ) || neverUploaded ) ) {
+      const neverUploaded = !!realmObservation && !realmObservation.wasSynced( );
+      // Advanced mode: anything with unsynced changes opens in ObsEdit
+      const opensInObsEditInAdvancedMode = obsNeedsSync && !isDefaultMode;
+      // MOB-2041: with Match V2, Match is only for drafts, so a never-uploaded observation
+      // reopens in ObsEdit instead of SavedMatch
+      const opensInObsEditWithMatchV2 = matchV2Enabled && neverUploaded;
+      if (
+        realmObservation
+        && ( opensInObsEditInAdvancedMode || opensInObsEditWithMatchV2 )
+      ) {
         navigateToObsEdit( realmObservation );
       } else {
         // Uniquely identify the list this observation appears in so we can ensure
