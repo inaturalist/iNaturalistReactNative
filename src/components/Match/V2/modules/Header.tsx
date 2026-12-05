@@ -14,14 +14,20 @@ import React from "react";
 import { useTranslation } from "sharedHooks";
 
 import HeaderChips from "./HeaderChips";
+import IconicTaxonChip, { getIconicTaxonChipGroup } from "./IconicTaxonChip";
 
 const Header = ( ) => {
   const { t } = useTranslation( );
   const { state, actions } = useMatchV2( );
   const { kind, match, taxon } = state;
+  const iconicTaxonChipGroup = getIconicTaxonChipGroup( state );
   return (
     <View testID="MatchV2.module.header" className="bg-white rounded-t-[20px] p-[15px] gap-[10px]">
-      <HeaderChips />
+      {/* Decide here whether the chip shows: HeaderChips counts its children to
+      pick a layout, so a chip that renders null would leave an empty gap */}
+      <HeaderChips>
+        {iconicTaxonChipGroup && <IconicTaxonChip group={iconicTaxonChipGroup} />}
+      </HeaderChips>
       {taxon && (
         <View className="flex-row items-center gap-[10px]">
           <View testID={`MatchV2.taxon.${taxon.id}`} className="flex-1">

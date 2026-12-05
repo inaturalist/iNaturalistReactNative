@@ -2,10 +2,8 @@ import { render, screen, userEvent } from "@testing-library/react-native";
 import deriveMatchState from "components/Match/V2/deriveMatchState";
 import { MatchV2Provider } from "components/Match/V2/MatchV2Context";
 import MatchV2Screen from "components/Match/V2/MatchV2Screen";
-import HeaderChips from "components/Match/V2/modules/HeaderChips";
 import initI18next from "i18n/initI18next";
 import React from "react";
-import { View } from "react-native";
 
 const suggestion = ( id, rankLevel, score ) => ( {
   combined_score: score,
@@ -15,6 +13,10 @@ const suggestion = ( id, rankLevel, score ) => ( {
 const SPECIES = suggestion( 1, 10, 95 );
 const GENUS = suggestion( 2, 20, 85 );
 const HUMAN = suggestion( 43584, 10, 90 );
+const PLANT_SPECIES = {
+  ...SPECIES,
+  taxon: { ...SPECIES.taxon, iconic_taxon_name: "Plantae" },
+};
 
 const completeObservation = {
   uuid: "obs-1",
@@ -57,6 +59,7 @@ const mountInProvider = ( state, children, actions = makeActions( ) ) => {
 const showScreen = ( state, actions ) => mountInProvider( state, <MatchV2Screen />, actions );
 
 const missingDataChip = ( ) => screen.queryByTestId( "MatchV2.missingDataChip" );
+const iconicTaxonChip = ( ) => screen.queryByTestId( "MatchV2.iconicTaxonChip" );
 
 beforeAll( async ( ) => {
   await initI18next( );
@@ -136,22 +139,18 @@ describe( "Match V2 header: Missing data chip", ( ) => {
   } );
 } );
 
-describe( "HeaderChips", ( ) => {
-  // Stands in for the iconic taxon and New chips (MOB-2047, MOB-2046)
-  const otherChip = <View testID="otherChip" />;
-
-  it( "shows other chips alongside Missing data", ( ) => {
-    mountInProvider(
-      stateWith( { observation: noLocation, match: SPECIES } ),
-      <HeaderChips>{otherChip}</HeaderChips>,
-    );
-    expect( screen.getByTestId( "otherChip" ) ).toBeVisible( );
-    expect( missingDataChip( ) ).toBeVisible( );
+describe( "Match V2 header: iconic taxon chip", ( ) => {
+  it.each( [
+    ["online", { }],
+    ["offline", { isOffline: true, usingOfflineSuggestions: true }],
+  ] )( "is shown for a species match %s", ( _description, overrides ) => {
+    showScreen( stateWith( { match: PLANT_SPECIES, ...overrides } ) );
+    expect( iconicTaxonChip( ) ).toBeVisible( );
   } );
 
-  it( "shows other chips when nothing is missing", ( ) => {
-    mountInProvider( stateWith( { match: SPECIES } ), <HeaderChips>{otherChip}</HeaderChips> );
-    expect( screen.getByTestId( "otherChip" ) ).toBeVisible( );
-    expect( missingDataChip( ) ).toBeNull( );
+  it( "is shown alongside the Missing data chip", ( ) => {
+    showScreen( stateWith( { observation: noLocation, match: PLANT_SPECIES } ) );
+    expect( iconicTaxonChip( ) ).toBeVisible( );
+    expect( missingDataChip( ) ).toBeVisible( );
   } );
 } );
