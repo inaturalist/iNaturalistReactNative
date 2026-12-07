@@ -337,8 +337,9 @@ async function validateFtlFile( ftlPath, options = {} ) {
 async function validate() {
   // Validate source strings
   await validateFtlFile( path.join( I18N_BASE_PATH, "strings.ftl" ) );
-  // Validate translations
-  const l10nPaths = await l10nFtlPaths( );
+  // Validate translations. Skip en.ftl: it's a copy of strings.ftl that build only refreshes
+  // after validating, so a stale copy would block the fix it's about to receive
+  const l10nPaths = ( await l10nFtlPaths( ) ).filter( p => path.basename( p ) !== "en.ftl" );
   const sourceMessages = await readSourceMessages( );
   const results = await Promise.allSettled( l10nPaths.map(
     ftlPath => validateFtlFile( ftlPath, { quiet: true, noExit: true, sourceMessages } ),
