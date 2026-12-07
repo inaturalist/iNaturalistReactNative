@@ -26,10 +26,13 @@ import type { StateCreator } from "zustand";
 export enum FeatureFlag {
   // flags should use positive language ending with `Enabled`
   // MyFeatureFlagEnabled = "my_feature",
-  ExploreV2Enabled = "explore_v2",
   TraditionalProjectsEnabled = "traditional_projects",
   MyObservationsSmallGridViewEnabled = "my_observations_small_grid_view",
   OnboardingV2Enabled = "onboarding_v2",
+  PhotoEditingEnabled = "photo_editing",
+  MatchV2Enabled = "match_v2",
+  MatchCommunityNotesEnabled = "match_community_notes",
+  MatchCommunityNotesNonEnglishEnabled = "match_community_notes_non_english",
 }
 
 export const flagsEnabledForAdminsInTestFlight: FeatureFlag[] = [
@@ -38,18 +41,24 @@ export const flagsEnabledForAdminsInTestFlight: FeatureFlag[] = [
 
 export const hardcodedFeatureFlagDefaults: Record<FeatureFlag, boolean> = {
   // [FeatureFlag.MyFeatureFlagEnabled]: false,
-  [FeatureFlag.ExploreV2Enabled]: true,
   [FeatureFlag.TraditionalProjectsEnabled]: false,
   [FeatureFlag.MyObservationsSmallGridViewEnabled]: false,
   [FeatureFlag.OnboardingV2Enabled]: false,
+  [FeatureFlag.PhotoEditingEnabled]: false,
+  [FeatureFlag.MatchV2Enabled]: false,
+  [FeatureFlag.MatchCommunityNotesEnabled]: false,
+  [FeatureFlag.MatchCommunityNotesNonEnglishEnabled]: false,
 };
 
 const initialFeatureFlagDebugOverrides: Record<FeatureFlag, boolean | null> = {
   // [FeatureFlag.MyFeatureFlagEnabled]: null,
-  [FeatureFlag.ExploreV2Enabled]: null,
   [FeatureFlag.TraditionalProjectsEnabled]: null,
   [FeatureFlag.MyObservationsSmallGridViewEnabled]: null,
   [FeatureFlag.OnboardingV2Enabled]: null,
+  [FeatureFlag.PhotoEditingEnabled]: null,
+  [FeatureFlag.MatchV2Enabled]: null,
+  [FeatureFlag.MatchCommunityNotesEnabled]: null,
+  [FeatureFlag.MatchCommunityNotesNonEnglishEnabled]: null,
 };
 
 export type FeatureFlagApiStatus =

@@ -99,6 +99,10 @@ jest.setTimeout( 50000 );
 
 // Mock inaturalistjs so we can make some fake responses
 jest.mock( "inaturalistjs" );
+// keeps its attributes, like the real one
+inatjs.FileUpload.mockImplementation( function FileUpload( attrs ) {
+  Object.assign( this, attrs );
+} );
 inatjs.observations.observers.mockResolvedValue( makeResponse( ) );
 inatjs.observations.search.mockResolvedValue( makeResponse( ) );
 inatjs.observations.speciesCounts.mockResolvedValue( makeResponse( ) );
@@ -158,10 +162,12 @@ jest.mock( "@react-native-firebase/analytics", () => ( {
 jest.mock( "@react-native-firebase/perf", () => ( {
   getPerformance: jest.fn( ( ) => ( {
     dataCollectionEnabled: true,
-    startTrace: jest.fn( async ( ) => ( {
-      stop: jest.fn( ),
-      putAttribute: jest.fn( ),
-    } ) ),
+  } ) ),
+  trace: jest.fn( ( ) => ( {
+    start: jest.fn( async ( ) => null ),
+    stop: jest.fn( async ( ) => null ),
+    putAttribute: jest.fn( ),
+    putMetric: jest.fn( ),
   } ) ),
 } ) );
 

@@ -103,6 +103,8 @@ If you don't have the iOS simulator the e2e tests are [configured](https://githu
 
 If you have built the app already for a previous test, and just want to run an updated test without changing the app code, you can run `npm run e2e:test`.
 
+The iOS e2e builds in `.detoxrc.js` pass `ARCHS=arm64` to `xcodebuild`, so they only build for Apple Silicon Macs. On an Intel Mac the simulator can't run that build. Change `ARCHS=arm64` to `ARCHS=x86_64` in your local copy of `.detoxrc.js`, and don't commit that change.
+
 If you are running into some issues after the tests have been working for some time, try updating `applesimutils` with `brew update && brew upgrade applesimutils`.
 
 If you want to run the Android tests you need to prepare your environment. Before you dive into the [setup](https://wix.github.io/Detox/docs/19.x/introduction/android-dev-env), know that alternatively you might find it easier setting up the required local emulator, preferrably an AOSP (Android Open Source Project) version, using Android Studio. Make sure the emulator has the same name as in the `.detoxrc.js` file.
@@ -335,7 +337,7 @@ fastlane beta
 fastlane prod
 ```
 
-### Release Script
+### Internal Release Script
 
 1. Merge latest of main into beta
 1. Build from the beta branch
@@ -384,8 +386,13 @@ fastlane prod
 1. `bundle exec fastlane internal` to distribute the builds to internal test groups in TestFlight and the Play Store
 1. `bundle exec fastlane beta` to distribute the builds to external test groups in TestFlight and the Play Store
 1. Make a PR from beta into main
-1. If it's the end of the release cycle, `bundle exec fastlane prod` to prepare an App Store release on App Store Connect.
+
+### Production Release Script
+
+1. Merge latest of beta into release
+1. `bundle exec fastlane prod` to prepare an App Store release on App Store Connect.
 After this command line call, attach the latest build to the new version in the App Store Connect UI on the web and submit for review with manual release control. Haven't figured out a good way to automate this without submitting to review at the same time, maybe impossible.
 1. After receiving OK during iteration meeting, make App Store release available
     1. Start the staged release in App Store Connect
     1. Mark the Github release as the latest non-pre-release
+
