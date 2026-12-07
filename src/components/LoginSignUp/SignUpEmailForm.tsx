@@ -19,13 +19,14 @@ interface Props {
   // Called with the parsed email once it's been checked as available for
   // a new account, if the screen is still focused
   onAvailable: ( email: string ) => void;
-  onSignedIn: ( ) => void;
+  // Shows the third-party sign-in buttons, called once one of them signs in
+  onSignedIn?: ( ) => void;
   // Prefixes the email field's and Continue button's testIDs
   testID: string;
 }
 
-// Starting an account with an email, Apple or Google. Where the user goes
-// next is up to the screen hosting the form.
+// Starting an account with an email, and optionally Apple or Google. Where the
+// user goes next is up to the screen hosting the form.
 const SignUpEmailForm = ( { onAvailable, onSignedIn, testID }: Props ) => {
   const { t } = useTranslation( );
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>( );
@@ -111,13 +112,15 @@ const SignUpEmailForm = ( { onAvailable, onSignedIn, testID }: Props ) => {
         testID={`${testID}.next`}
         text={t( "CONTINUE" )}
       />
-      <View className="mt-[39px]">
-        <ThirdPartySignInButtons
-          disabled={busy}
-          onBusyChange={setSigningIn}
-          onSignedIn={onSignedIn}
-        />
-      </View>
+      {onSignedIn && (
+        <View className="mt-[39px]">
+          <ThirdPartySignInButtons
+            disabled={busy}
+            onBusyChange={setSigningIn}
+            onSignedIn={onSignedIn}
+          />
+        </View>
+      )}
     </>
   );
 };
