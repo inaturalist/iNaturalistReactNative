@@ -358,7 +358,7 @@ export type TabStackParamList = BaseTabStackParamList & SharedStackParamList;
 // Params for TabStackNavigator when hosted inside BottomTabNavigator, including which
 // inner stack screen should be shown first (see BottomTabNavigator initialParams).
 interface TabParams {
-  initialRouteName: keyof BaseTabStackParamList;
+  initialRouteName?: keyof BaseTabStackParamList;
 }
 
 // Note from the documentation:
