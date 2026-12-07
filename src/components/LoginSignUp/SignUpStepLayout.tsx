@@ -1,13 +1,13 @@
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { useNavigation, usePreventRemove } from "@react-navigation/native";
 import INatIconButton from "components/SharedComponents/Buttons/INatIconButton";
 import {
   Image, LinearGradient, ScrollView, View,
 } from "components/styledComponents";
 import type { PropsWithChildren, ReactNode } from "react";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import type { ImageSourcePropType } from "react-native";
 import {
-  BackHandler, Keyboard, StatusBar, useWindowDimensions,
+  Keyboard, StatusBar, useWindowDimensions,
 } from "react-native";
 import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -51,15 +51,7 @@ const SignUpStepLayout = ( {
   useEffect( ( ) => {
     navigation.setOptions( { gestureEnabled: !leavingDisabled } );
   }, [navigation, leavingDisabled] );
-  useFocusEffect(
-    useCallback( ( ) => {
-      const backHandler = BackHandler.addEventListener(
-        "hardwareBackPress",
-        ( ) => leavingDisabled,
-      );
-      return ( ) => backHandler.remove( );
-    }, [leavingDisabled] ),
-  );
+  usePreventRemove( leavingDisabled, ( ) => {} );
   const backgroundHeight = width * BACKGROUND_ASPECT_RATIO;
   const backgroundStyle = { width, height: backgroundHeight };
   // Raised as soon as an input is focused, so the form moves with the keyboard
