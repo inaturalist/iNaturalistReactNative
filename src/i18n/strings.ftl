@@ -1379,6 +1379,14 @@ MISSING-EVIDENCE = MISSING EVIDENCE
 # Title of the warning sheet on the add-to-projects screen when some projects
 # still need required info
 MISSING-INFO = MISSING INFO
+# Accessibility label for the count badge on an Often mistaken for card on the
+# Match screen: how often this species and the suggested one were confused in
+# identifications
+Mistaken-for-each-other-count =
+    { $count ->
+        [one] Mistaken for each other once
+       *[other] Mistaken for each other { $count } times
+    }
 # Display name for the iconic taxa category for mollusca
 Mollusks = Mollusks
 # Badge text on a user profile indicating the user is a monthly donor (currently
@@ -1670,6 +1678,9 @@ Offline-DQA-description = The DQA may not be accurate. Check your internet conne
 # Explanation on the identification suggestions screen when offline suggestions
 # are shown
 Offline-suggestions-may-differ-from-online = Offline suggestions may differ from online suggestions, and taxon images and common names may not load.
+# Title of the Match screen section showing species that people often
+# confuse with the suggested species
+Often-mistaken-for = Often mistaken for
 # Generic confirmation, e.g. button on a warning alert
 OK = OK
 # Sort order, refers to newest or oldest date
