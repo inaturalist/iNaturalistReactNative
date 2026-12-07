@@ -212,11 +212,24 @@ function unbalancedTagsError( text ) {
     : null;
 }
 
-// Map of message key to the numeric tags in the source strings
-async function readSourceTagsByKey( ) {
+// Sorted unique variable names referenced anywhere in a Fluent AST node, including select
+// expression selectors and function arguments, e.g. "{ $count -> ... }" => ["count"]
+function variableNames( node ) {
+  if ( !node || typeof node !== "object" ) return [];
+  if ( node.type === "VariableReference" ) return [node.id.name];
+  return sortBy( uniq( flatten( Object.values( node ).map( variableNames ) ) ) );
+}
+
+// Map of message key to the numeric tags and variables in the source strings
+async function readSourceMessages( ) {
   const ftlTxt = await fsp.readFile( path.join( I18N_BASE_PATH, "strings.ftl" ) );
   return parseFtl( ftlTxt.toString( ) ).body.reduce( ( memo, item ) => {
-    if ( item.type === "Message" ) memo[item.id.name] = numericTags( patternText( item.value ) );
+    if ( item.type === "Message" ) {
+      memo[item.id.name] = {
+        tags: numericTags( patternText( item.value ) ),
+        variables: variableNames( item.value ),
+      };
+    }
     return memo;
   }, {} );
 }
@@ -252,12 +265,21 @@ async function validateFtlFile( ftlPath, options = {} ) {
       if ( tagError ) {
         errors.push( `Unbalanced tags in ${item.id.name}: ${tagError}` );
       }
-      const expectedTags = options.sourceTagsByKey?.[item.id.name];
-      const tags = numericTags( text );
-      if ( expectedTags && expectedTags.join( ) !== tags.join( ) ) {
-        errors.push(
-          `Tags in ${item.id.name} do not match source: expected [${expectedTags}], got [${tags}]`,
-        );
+      const source = options.sourceMessages?.[item.id.name];
+      if ( source ) {
+        const tags = numericTags( text );
+        if ( source.tags.join( ) !== tags.join( ) ) {
+          errors.push(
+            `Tags in ${item.id.name} do not match source: expected [${source.tags}], got [${tags}]`,
+          );
+        }
+        const variables = variableNames( item.value );
+        if ( source.variables.join( ) !== variables.join( ) ) {
+          errors.push(
+            `Variables in ${item.id.name} do not match source: `
+            + `expected [${source.variables}], got [${variables}]`,
+          );
+        }
       }
     }
     if ( isTranslationContainingDateFormat( item ) ) {
@@ -293,9 +315,9 @@ async function validate() {
   await validateFtlFile( path.join( I18N_BASE_PATH, "strings.ftl" ) );
   // Validate translations
   const l10nPaths = await l10nFtlPaths( );
-  const sourceTagsByKey = await readSourceTagsByKey( );
+  const sourceMessages = await readSourceMessages( );
   const results = await Promise.allSettled( l10nPaths.map(
-    ftlPath => validateFtlFile( ftlPath, { quiet: true, noExit: true, sourceTagsByKey } ),
+    ftlPath => validateFtlFile( ftlPath, { quiet: true, noExit: true, sourceMessages } ),
   ) );
   if ( results.find( r => r.value === false ) ) {
     process.exit( 1 );
@@ -425,6 +447,7 @@ export {
   numericTags,
   supportedLocales,
   unbalancedTagsError,
+  variableNames,
   untranslatable,
   unused,
   validate,

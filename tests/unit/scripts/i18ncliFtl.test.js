@@ -1,4 +1,12 @@
-import { numericTags, unbalancedTagsError } from "../../../scripts/i18ncli/ftl";
+import { parse } from "@fluent/syntax";
+
+import {
+  numericTags,
+  unbalancedTagsError,
+  variableNames,
+} from "../../../scripts/i18ncli/ftl";
+
+const messageValue = ftl => parse( ftl ).body[0].value;
 
 describe( "numericTags", ( ) => {
   it( "returns unique sorted numeric tag indices", ( ) => {
@@ -39,5 +47,25 @@ describe( "unbalancedTagsError", ( ) => {
 
   it( "rejects crossed tags", ( ) => {
     expect( unbalancedTagsError( "<0><1></0></1>" ) ).toBe( "unexpected </0>" );
+  } );
+} );
+
+describe( "variableNames", ( ) => {
+  it( "returns sorted unique variables from placeables", ( ) => {
+    expect( variableNames( messageValue( "a = { $user2 } and { $user1 } and { $user1 }" ) ) )
+      .toEqual( ["user1", "user2"] );
+  } );
+
+  it( "includes select expression selectors and variants", ( ) => {
+    const ftl = "a = { $count ->\n    [one] 1 for { $user }\n   *[other] many\n}";
+    expect( variableNames( messageValue( ftl ) ) ).toEqual( ["count", "user"] );
+  } );
+
+  it( "includes function arguments", ( ) => {
+    expect( variableNames( messageValue( "a = { NUMBER($count) } items" ) ) ).toEqual( ["count"] );
+  } );
+
+  it( "returns nothing for plain text", ( ) => {
+    expect( variableNames( messageValue( "a = No variables" ) ) ).toEqual( [] );
   } );
 } );
