@@ -142,25 +142,23 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
   ];
   const STEP_IDS = STEPS_IN_ORDER.map( ( [stepId] ) => stepId );
 
-  const enterEmail = async email => {
-    const step = await screen.findByTestId( "Onboarding.signup_email" );
-    await actor.type( within( step ).getByTestId( "Onboarding.signup_email.email" ), email );
+  const enterEmail = async ( email, testID = "Onboarding.signup_email" ) => {
+    const step = await screen.findByTestId( testID );
+    await actor.type( within( step ).getByTestId( `${testID}.email` ), email );
   };
 
-  const enterCredentials = async ( username, password ) => {
-    const step = await screen.findByTestId( "Onboarding.signup_credentials" );
-    await actor.type(
-      within( step ).getByTestId( "Onboarding.signup_credentials.username" ),
-      username,
-    );
-    await actor.type(
-      within( step ).getByTestId( "Onboarding.signup_credentials.password" ),
-      password,
-    );
+  const enterCredentials = async (
+    username,
+    password,
+    testID = "Onboarding.signup_credentials",
+  ) => {
+    const step = await screen.findByTestId( testID );
+    await actor.type( within( step ).getByTestId( `${testID}.username` ), username );
+    await actor.type( within( step ).getByTestId( `${testID}.password` ), password );
   };
 
-  const agreeToTerms = async ( ) => {
-    const step = await screen.findByTestId( "Onboarding.signup_credentials" );
+  const agreeToTerms = async ( testID = "Onboarding.signup_credentials" ) => {
+    const step = await screen.findByTestId( testID );
     await actor.press(
       within( step ).getByLabelText(
         "I agree to the Terms of Use and Privacy Policy, and I have reviewed the Community "
