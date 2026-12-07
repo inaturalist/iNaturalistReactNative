@@ -4,6 +4,7 @@ import {
   numericTags,
   unbalancedTagsError,
   variableNames,
+  variantKeys,
 } from "../../../scripts/i18ncli/ftl";
 
 const messageValue = ftl => parse( ftl ).body[0].value;
@@ -67,5 +68,22 @@ describe( "variableNames", ( ) => {
 
   it( "returns nothing for plain text", ( ) => {
     expect( variableNames( messageValue( "a = No variables" ) ) ).toEqual( [] );
+  } );
+} );
+
+describe( "variantKeys", ( ) => {
+  it( "returns sorted unique identifier keys of select variants", ( ) => {
+    const ftl = "a = { $count ->\n    [one] 1 item\n   *[other] { $count } items\n}";
+    expect( variantKeys( messageValue( ftl ) ) ).toEqual( ["one", "other"] );
+  } );
+
+  it( "returns translated keys as they are written", ( ) => {
+    const ftl = "a = { $count ->\n    [una] 1 cosa\n   *[otras] { $count } cosas\n}";
+    expect( variantKeys( messageValue( ftl ) ) ).toEqual( ["otras", "una"] );
+  } );
+
+  it( "includes keys of nested selects and skips numeric keys", ( ) => {
+    const ftl = "a = { $x ->\n    [0] none\n   *[other] { $y ->\n        [few] f\n       *[many] m\n    }\n}";
+    expect( variantKeys( messageValue( ftl ) ) ).toEqual( ["few", "many", "other"] );
   } );
 } );

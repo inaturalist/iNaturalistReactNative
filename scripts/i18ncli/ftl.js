@@ -220,6 +220,19 @@ function variableNames( node ) {
   return sortBy( uniq( flatten( Object.values( node ).map( variableNames ) ) ) );
 }
 
+// Sorted unique identifier keys of select expression variants, e.g. "[one]" => ["one"].
+// Numeric keys like [0] are left out because they are never translated
+function variantKeys( node ) {
+  if ( !node || typeof node !== "object" ) return [];
+  if ( node.type === "Variant" && node.key.type === "Identifier" ) {
+    return sortBy( uniq( [node.key.name, ...variantKeys( node.value )] ) );
+  }
+  return sortBy( uniq( flatten( Object.values( node ).map( variantKeys ) ) ) );
+}
+
+// CLDR plural categories, the only keys Fluent matches numbers against
+const PLURAL_CATEGORIES = ["zero", "one", "two", "few", "many", "other"];
+
 // Map of message key to the numeric tags and variables in the source strings
 async function readSourceMessages( ) {
   const ftlTxt = await fsp.readFile( path.join( I18N_BASE_PATH, "strings.ftl" ) );
@@ -228,6 +241,7 @@ async function readSourceMessages( ) {
       memo[item.id.name] = {
         tags: numericTags( patternText( item.value ) ),
         variables: variableNames( item.value ),
+        variantKeys: variantKeys( item.value ),
       };
     }
     return memo;
@@ -278,6 +292,16 @@ async function validateFtlFile( ftlPath, options = {} ) {
           errors.push(
             `Variables in ${item.id.name} do not match source: `
             + `expected [${source.variables}], got [${variables}]`,
+          );
+        }
+        const unknownKeys = difference(
+          variantKeys( item.value ),
+          [...PLURAL_CATEGORIES, ...source.variantKeys],
+        );
+        if ( unknownKeys.length > 0 ) {
+          errors.push(
+            `Variant keys in ${item.id.name} are not plural categories or source keys: `
+            + `[${unknownKeys}]`,
           );
         }
       }
@@ -448,6 +472,7 @@ export {
   supportedLocales,
   unbalancedTagsError,
   variableNames,
+  variantKeys,
   untranslatable,
   unused,
   validate,
