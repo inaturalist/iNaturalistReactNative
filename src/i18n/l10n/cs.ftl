@@ -757,7 +757,7 @@ Please-try-again-when-you-are-connected-to-the-internet = Zkuste to prosím znov
 Please-try-again-when-you-are-online = Zkuste to prosím znovu, až budete online!
 Point-the-camera-at-an-animal-plant-or-fungus = Namiřte fotoaparát na zvíře, rostlinu nebo houbu
 POTENTIAL-DISAGREEMENT = POTENCIÁLNÍ NESHODY
-Potential-disagreement-description = <0>Stačí důkazy k potvrzení, že je to </0><1></1><0>?<0>
+Potential-disagreement-description = <0>Stačí důkazy k potvrzení, že je to </0><1></1><0>?</0>
 Potential-disagreement-disagree = <0>Ne, ale toto je členem </0><1></1>
 Potential-disagreement-unsure = <0>Nevím, ale jsem si jistý, že to je </0><1></1>
 Press-and-hold-to-view-more-options = Press and hold to view more options
@@ -997,7 +997,7 @@ Species-with-the-least-observations-appear-first = Species with the least observ
 Species-with-the-most-observations-appear-first = Species with the most observations appear first
 SPECIES-WITHOUT-NUMBER =
     { $count ->
-        [jeden] DRUH
+        [one] DRUH
        *[other] DRUHY
     }
 Specific-identification--project-rule = Specific identification
@@ -1129,7 +1129,7 @@ Uploaded-via-application = Nahráno pomocí: { $application }
 Uploading-x-of-y = Nahrávání { $currentUploadCount } z { $total }
 Uploading-x-of-y-observations =
     { $total ->
-        [jeden] Nahrávání { $currentUploadCount } pozorování
+        [one] Nahrávání { $currentUploadCount } pozorování
        *[other] Nahrávání { $currentUploadCount } z { $total } pozorování
     }
 Use-iNaturalist-to-identify-any-living-thing = Použijte iNaturalist k identifikaci jakékoliv živé věci
@@ -1309,7 +1309,7 @@ X-SOUNDS =
     }
 X-SPECIES--below-number =
     { $count ->
-        [jeden] DRUH
+        [one] DRUH
        *[other] DRUHY
     }
 x-uploaded =
@@ -1337,6 +1337,7 @@ You-are-offline-Tap-to-try-again = Jste offline. Klepnutím to zkuste znovu.
 You-can-add-up-to-20-media = Můžete přidat až 20 fotografií a 20 zvuků na pozorování.
 You-can-adjust-your-location-privacy-on-every-observation = You can adjust your location privacy on every observation
 You-can-also-check-out-merchandise = Můžete se také podívat na zboží pro iNaturalist a Seek v našem obchodě níže!
+YOU-CAN-ALSO-UPLOAD-PHOTOS = YOU CAN ALSO UPLOAD PHOTOS
 You-can-always-revisit-this-later-in-settings = You can always revisit this later in settings.
 You-can-click-join-on-the-project-page = Můžete kliknout na "připojit se" na stránce projektu.
 You-can-find-answers-on-our-help-page = Odpovědi můžete najít na naší stránce nápovědy.

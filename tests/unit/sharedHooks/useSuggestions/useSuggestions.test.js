@@ -1,7 +1,7 @@
 import ImageResizer from "@bam.tech/react-native-image-resizer";
 import { exists } from "@dr.pogodin/react-native-fs";
 import { useNetInfo } from "@react-native-community/netinfo";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 import scoreImage from "api/computerVision";
 import i18n from "i18next";
@@ -12,8 +12,8 @@ import useCurrentUser from "sharedHooks/useCurrentUser";
 import {
   INITIAL_SCORE_IMAGE_TIMEOUT,
   RETRY_SCORE_IMAGE_TIMEOUT,
-} from "sharedHooks/useSuggestions/useOnlineSuggestions";
-import useSuggestionsV2 from "sharedHooks/useSuggestions/useSuggestionsV2";
+} from "sharedHooks/useSuggestions/onlineSuggestions";
+import useSuggestions from "sharedHooks/useSuggestions/useSuggestions";
 import factory from "tests/factory";
 import setupUniqueRealm from "tests/helpers/uniqueRealm";
 
@@ -58,6 +58,7 @@ afterAll( uniqueRealmAfterAll );
 // /UNIQUE REALM SETUP
 
 const localPhotoUri = "file:///tmp/photo.jpg";
+const otherLocalPhotoUri = "file:///tmp/other-photo.jpg";
 const remotePhotoUri = "https://static.inaturalist.org/photos/1/medium.jpg";
 const location = { latitude: 41.88, longitude: -87.63 };
 
@@ -100,7 +101,7 @@ const renderSuggestionsHook = ( initialProps, queryClient = new QueryClient( {
   );
   const renderedStatuses = [];
   const utils = renderHook( props => {
-    const hookResult = useSuggestionsV2( props );
+    const hookResult = useSuggestions( props );
     renderedStatuses.push( hookResult.onlineStatus );
     return hookResult;
   }, { initialProps, wrapper } );
@@ -118,7 +119,7 @@ beforeEach( ( ) => {
   predictImage.mockResolvedValue( { predictions: [offlinePrediction] } );
 } );
 
-describe( "useSuggestionsV2", ( ) => {
+describe( "useSuggestions", ( ) => {
   it( "reports loading from the very first render", async ( ) => {
     scoreImage.mockImplementation( neverResolves );
     const { result, renderedStatuses } = renderSuggestionsHook( { photoUri: localPhotoUri } );
@@ -229,6 +230,46 @@ describe( "useSuggestionsV2", ( ) => {
     expect( result.current.onlineStatus ).toBe( "offline" );
   } );
 
+  it( "stays on the offline model when the connection comes back", async ( ) => {
+    scoreImage.mockImplementation( neverResolves );
+    const props = { photoUri: localPhotoUri };
+    const { result, rerender } = renderSuggestionsHook( props );
+    await waitFor( ( ) => expect( scoreImage ).toHaveBeenCalledTimes( 1 ) );
+    useNetInfo.mockReturnValue( { isConnected: false } );
+    rerender( props );
+    await waitFor( ( ) => expect( result.current.offlineStatus ).toBe( "fetched" ) );
+    scoreImage.mockResolvedValue( onlineResponse( cupPlant ) );
+    useNetInfo.mockReturnValue( { isConnected: true } );
+    rerender( props );
+    await act( async ( ) => { await new Promise( resolve => { setTimeout( resolve, 50 ); } ); } );
+    expect( result.current.onlineStatus ).toBe( "offline" );
+    expect( topSuggestionId( result ) ).toBe( 750 );
+    expect( scoreImage ).toHaveBeenCalledTimes( 1 );
+  } );
+
+  describe( "when react-query also thinks the device is offline", ( ) => {
+    // the app sets react-query's online state from NetInfo
+    beforeEach( ( ) => onlineManager.setOnline( false ) );
+    afterEach( ( ) => onlineManager.setOnline( true ) );
+
+    it( "runs the offline model", async ( ) => {
+      useNetInfo.mockReturnValue( { isConnected: false } );
+      const { result } = renderSuggestionsHook( { photoUri: localPhotoUri } );
+      await waitFor( ( ) => expect( result.current.offlineStatus ).toBe( "fetched" ) );
+      expect( result.current.isLoading ).toBe( false );
+      expect( topSuggestionId( result ) ).toBe( 750 );
+    } );
+
+    it( "falls back to the offline model when NetInfo hasn't decided yet", async ( ) => {
+      useNetInfo.mockReturnValue( { isConnected: null } );
+      scoreImage.mockImplementation( neverResolves );
+      const { result } = renderSuggestionsHook( { photoUri: localPhotoUri, onlineTimeoutMs: 50 } );
+      await waitFor( ( ) => expect( result.current.offlineStatus ).toBe( "fetched" ) );
+      expect( result.current.onlineStatus ).toBe( "timed-out" );
+      expect( topSuggestionId( result ) ).toBe( 750 );
+    } );
+  } );
+
   it( "skips the offline model for a remote photo while offline", async ( ) => {
     useNetInfo.mockReturnValue( { isConnected: false } );
     const { result } = renderSuggestionsHook( { photoUri: remotePhotoUri } );
@@ -266,7 +307,7 @@ describe( "useSuggestionsV2", ( ) => {
     await waitFor( ( ) => expect( result.current.onlineStatus ).toBe( "fetched" ) );
   } );
 
-  it( "doesn't show the earlier result when re-enabled with the same inputs", async ( ) => {
+  it( "shows the cached result at once when re-enabled with the same inputs", async ( ) => {
     const {
       result, rerender, renderedStatuses,
     } = renderSuggestionsHook( { photoUri: localPhotoUri } );
@@ -277,7 +318,25 @@ describe( "useSuggestionsV2", ( ) => {
     const reenabledAt = renderedStatuses.length;
     rerender( { photoUri: localPhotoUri, enabled: true } );
     await waitFor( ( ) => expect( result.current.onlineStatus ).toBe( "fetched" ) );
-    expect( renderedStatuses[reenabledAt] ).toBe( "loading" );
+    expect( renderedStatuses[reenabledAt] ).toBe( "fetched" );
+    expect( scoreImage ).toHaveBeenCalledTimes( 1 );
+  } );
+
+  it( "shows a photo's cached result at once when switching back to it", async ( ) => {
+    const {
+      result, rerender, renderedStatuses,
+    } = renderSuggestionsHook( { photoUri: localPhotoUri } );
+    await waitFor( ( ) => expect( result.current.onlineStatus ).toBe( "fetched" ) );
+    scoreImage.mockResolvedValue( onlineResponse( compassPlant ) );
+    rerender( { photoUri: otherLocalPhotoUri } );
+    await waitFor( ( ) => expect( topSuggestionId( result ) ).toBe( 746 ) );
+
+    const switchedBackAt = renderedStatuses.length;
+    rerender( { photoUri: localPhotoUri } );
+    expect( renderedStatuses[switchedBackAt] ).toBe( "fetched" );
+    expect( result.current.isLoading ).toBe( false );
+    expect( topSuggestionId( result ) ).toBe( 745 );
+    expect( scoreImage ).toHaveBeenCalledTimes( 2 );
   } );
 
   it( "starts over when the location changes and ignores the earlier response", async ( ) => {
@@ -382,6 +441,24 @@ describe( "useSuggestionsV2", ( ) => {
     await waitFor( ( ) => expect( scoreImage ).toHaveBeenCalledTimes( 2 ) );
     await waitFor( ( ) => expect( result.current.onlineStatus ).toBe( "fetched" ) );
     expect( ImageResizer.createResizedImage ).toHaveBeenCalledTimes( 2 );
+  } );
+
+  it( "keeps the resized photo past react-query's default gcTime", async ( ) => {
+    jest.useFakeTimers( );
+    try {
+      const { result } = renderSuggestionsHook(
+        { photoUri: localPhotoUri },
+        new QueryClient( { defaultOptions: { queries: { retry: false } } } ),
+      );
+      await waitFor( ( ) => expect( result.current.onlineStatus ).toBe( "fetched" ) );
+      await act( async ( ) => { await jest.advanceTimersByTimeAsync( 10 * 60 * 1000 ); } );
+      act( ( ) => result.current.retry( ) );
+      await waitFor( ( ) => expect( scoreImage ).toHaveBeenCalledTimes( 2 ) );
+      await waitFor( ( ) => expect( result.current.onlineStatus ).toBe( "fetched" ) );
+      expect( ImageResizer.createResizedImage ).toHaveBeenCalledTimes( 1 );
+    } finally {
+      jest.useRealTimers( );
+    }
   } );
 
   describe( "online timeout", ( ) => {

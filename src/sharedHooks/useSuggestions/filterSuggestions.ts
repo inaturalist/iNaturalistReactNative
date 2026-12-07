@@ -12,12 +12,6 @@ const initialSuggestions = {
   topSuggestion: undefined,
 };
 
-// TODO: MOB-1081 remove internals / consumer coupling & delete this export
-// consumers are doing "math" with this to figure out what state we're in,
-// `useSuggestions` should return state/status context if they need it
-// namespaced to call out dependence on internal logic
-export const internalUseSuggestionsInitialSuggestions = initialSuggestions;
-
 const TOP_RESULT_SCORE_THRESHOLD = 78;
 
 // this function does a few things:

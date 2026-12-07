@@ -1,7 +1,7 @@
 import { useNavigation } from "@react-navigation/native";
 import type { ApiTaxon } from "api/types";
 import type { TabStackScreenProps } from "navigation/types";
-import type { RealmObservation, RealmTaxon } from "realmModels/types";
+import type { RealmObservationPojo, RealmTaxon } from "realmModels/types";
 import { backupObservationPhotos } from "sharedHelpers/rollbackPhotos";
 import useStore from "stores/useStore";
 
@@ -21,7 +21,7 @@ function useNavigateToObsEdit() {
   const setBackupMappings = useStore( state => state.setBackupMappings );
 
   function navigateToObsEdit(
-    localObservation: RealmObservation,
+    localObservation: RealmObservationPojo,
     lastScreen?: "Match",
     taxon?: ApiTaxon | RealmTaxon,
   ) {

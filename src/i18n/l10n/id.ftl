@@ -40,8 +40,8 @@ ADD-TO-PROJECTS = TAMBAHKAN KE PROYEK
 Added-to-Saved-Searches = Ditambahkan ke Pencarian yang Disimpan
 Added-to-X-Projects =
     Ditambahkan ke { $count } { $count ->
-        [satu] Proyek
-       *[lainnya] Proyek
+        [one] Proyek
+       *[other] Proyek
     }
 Adds-ID = Menambahkan ID
 Adds-your-vote-of-agreement = Menambahkan suara setuju dari Anda
@@ -757,7 +757,7 @@ Please-try-again-when-you-are-connected-to-the-internet = Silakan mencoba lagi s
 Please-try-again-when-you-are-online = Silakan mencoba lagi saat Anda sudah terhubung!
 Point-the-camera-at-an-animal-plant-or-fungus = Arahkan kamera ke hewan, tumbuhan, atau jamur
 POTENTIAL-DISAGREEMENT = POTENSI KETIDAKSETUJUAN
-Potential-disagreement-description = <0>Apakah buktinya cukup untuk mengonfirmasi bahwa ini </0><1></1><0>?<0>
+Potential-disagreement-description = <0>Apakah buktinya cukup untuk mengonfirmasi bahwa ini </0><1></1><0>?</0>
 Potential-disagreement-disagree = <0>Tidak, tapi itu adalah anggota dari </0><1></1>
 Potential-disagreement-unsure = <0>Saya kurang yakin tapi saya yakin ini </0><1></1>
 Press-and-hold-to-view-more-options = Tekan dan tahan untuk melihat pilihan lainnya
@@ -1337,6 +1337,7 @@ You-are-offline-Tap-to-try-again = Anda sedang tidak terhubung. Sentuh untuk men
 You-can-add-up-to-20-media = Anda bisa menambahkan 20 gambar dan 20 suara per pengamatan.
 You-can-adjust-your-location-privacy-on-every-observation = Anda dapat menyesuaikan privasi lokasi untuk setiap pengamatan
 You-can-also-check-out-merchandise = Anda juga bisa belanja souvenir iNaturalist dan Seek di toko kami di bawah ini!
+YOU-CAN-ALSO-UPLOAD-PHOTOS = ANDA JUGA DAPAT MENGUNGGAH GAMBAR
 You-can-always-revisit-this-later-in-settings = Anda selalu bisa meninjaunya lagi nanti di pengaturan.
 You-can-click-join-on-the-project-page = Anda bisa mengeklik "gabung" di halaman proyek.
 You-can-find-answers-on-our-help-page = Anda bisa menemukan jawaban di halaman bantuan kami.
