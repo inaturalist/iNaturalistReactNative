@@ -29,8 +29,8 @@ describe( "parseInatUrl", ( ) => {
       id: "city-nature",
     } );
   } );
-  
-    it( "parses a people login URL as a user target", ( ) => {
+
+  it( "parses a people login URL as a user target", ( ) => {
     expect( parseInatUrl( "https://www.inaturalist.org/people/example" ) ).toEqual( {
       type: "user",
       id: "example",
@@ -93,7 +93,7 @@ describe( "openInatUrl", ( ) => {
       StackActions.push( "UserProfile", { userId: 123 } ),
     );
   } );
-  
+
   it( "pushes PostDetails with the numeric id", async ( ) => {
     const dispatch = jest.fn( );
     const navigation = { dispatch };
