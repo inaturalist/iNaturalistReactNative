@@ -3448,7 +3448,7 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/yoga"
 
 SPEC CHECKSUMS:
-  AppAuth: 58e37c546bb9bf2073c1392ccba8cef35ff283cb
+  AppAuth: d4f13a8fe0baf391b2108511793e4b479691fb73
   BVLinearGradient: cb006ba232a1f3e4f341bb62c42d1098c284da70
   Exify: 8bccc210ce618462b915dc6a2238e373079f1057
   FasterImage: 53f852ce44374453dc6395e556663edf220a5e60
@@ -3467,9 +3467,9 @@ SPEC CHECKSUMS:
   FirebaseSharedSwift: c91f36aeaa566e12b682caacc40d34c8303c3124
   GoogleAppMeasurement: f2f676480e4c97936df934aa181bc29caea46975
   GoogleDataTransport: a24e58982ab3ba2f64d79613e027fe7f57e88539
-  GoogleSignIn: 4ac041cf807e78942e3c0863775a98ee8c8e0f7c
+  GoogleSignIn: d4281ab6cf21542b1cfaff85c191f230b399d2db
   GoogleUtilities: 7dc09b3fa9ecb5c2298b952313d14628b61b9da3
-  GTMAppAuth: 4a3fbbb34098b327feaa51cfbf98b0b12f6892e7
+  GTMAppAuth: f69bd07d68cd3b766125f7e072c45d7340dea0de
   GTMSessionFetcher: 5aea5ba6bd522a239e236100971f10cb71b96ab6
   hermes-engine: 9074b9b647623895e296e92e20c954866681cc82
   LicensePlist: 91465ee0724beab897ed5482775c5d3932a3f379
