@@ -62,7 +62,6 @@ export const useFeatureFlagForDebug = ( featureFlagKey: FeatureFlag ) => {
 const sourceLabels: Record<FeatureFlagSource, string> = {
   override: "OVERRIDE",
   api: "API",
-  adminTestFlight: "ADMIN TESTFLIGHT",
   hardcoded: "DEFAULT",
 };
 
@@ -143,12 +142,6 @@ const FeatureFlagRow = ( { featureFlagKey }: { featureFlagKey: FeatureFlag } ) =
           <CODE optionalClassName="mb-2">{`client_${featureFlagKey}`}</CODE>
           <DetailRow label="Hard-coded default" value={onOff( layers.hardcoded )} />
           <DetailRow label="API" value={apiValueText( layers.apiValue, apiStatus )} />
-          <DetailRow
-            label="Admin TestFlight"
-            value={layers.adminTestFlight
-              ? "ON"
-              : "—"}
-          />
           <DetailRow
             label="Local override"
             value={layers.override === null
