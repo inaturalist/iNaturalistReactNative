@@ -40,8 +40,8 @@ ADD-TO-PROJECTS = AJOUTER AUX PROJETS
 Added-to-Saved-Searches = Ajouté aux recherches sauvegardées
 Added-to-X-Projects =
     Ajouté à { $count } { $count ->
-        [un] projet
-       *[autres] projets
+        [one] projet
+       *[other] projets
     }
 Adds-ID = Ajoute l’ID
 Adds-your-vote-of-agreement = Ajoute votre vote d'accord
@@ -284,8 +284,8 @@ DISCARD-RECORDING = IGNORER L'ENREGISTREMENT
 DISCARD-SOUND--question = IGNORER LE SON ?
 DISCARD-X-OBSERVATIONS =
     { $count ->
-        [une] IGNORER UNE OBSERVATION
-       *[autres] IGNORER { $count } OBSERVATIONS
+        [one] IGNORER UNE OBSERVATION
+       *[other] IGNORER { $count } OBSERVATIONS
     }
 DISCOVER-NATURE-AROUND-YOU = DÉCOUVREZ LA NATURE QUI VOUS ENTOURE
 Dismiss-announcement = Masquer l’annonce
@@ -757,7 +757,7 @@ Please-try-again-when-you-are-connected-to-the-internet = Veuillez réessayer lo
 Please-try-again-when-you-are-online = Veuillez réessayer quand vous serez connecté !
 Point-the-camera-at-an-animal-plant-or-fungus = Pointez l’appareil photo sur un animal, une plante ou un champignon
 POTENTIAL-DISAGREEMENT = DÉSACCORD POTENTIEL
-Potential-disagreement-description = <0>La preuve est-elle suffisante pour confirmer qu'il s'agit de </0><1></1><0> ?<0>
+Potential-disagreement-description = <0>La preuve est-elle suffisante pour confirmer qu'il s'agit de </0><1></1><0> ?</0>
 Potential-disagreement-disagree = <0>Non, mais c'est un membre de :</0><1></1>
 Potential-disagreement-unsure = <0>Je ne sais pas, mais je suis sûr qu'il s'agit de </0><1></1>
 Press-and-hold-to-view-more-options = Appuyez et maintenez pour afficher plus d’options
@@ -1207,8 +1207,8 @@ x-failed =
     }
 X-filters =
     { $count ->
-        [un] { $count } filtre
-       *[autres] { $count } filtres
+        [one] { $count } filtre
+       *[other] { $count } filtres
     }
 X-FOLLOWERS =
     { $count ->
@@ -1227,18 +1227,18 @@ x-identifications =
     }
 X-IDENTIFIERS--below-number =
     { $count ->
-        [un] IDENTIFICATEUR
-       *[autres] IDENTIFICATEURS
+        [one] IDENTIFICATEUR
+       *[other] IDENTIFICATEURS
     }
 X-JOURNAL_POSTS =
     { $count ->
-        [un] { $count } POST DANS LE JOURNAL
-       *[autres] { $count } POSTS DANS LE JOURNAL
+        [one] { $count } POST DANS LE JOURNAL
+       *[other] { $count } POSTS DANS LE JOURNAL
     }
 X-MEMBERS =
     { $count ->
-        [un] { $count } MEMBRE
-       *[autres] { $count } MEMBRES
+        [one] { $count } MEMBRE
+       *[other] { $count } MEMBRES
     }
 X-Observations =
     { $count ->
@@ -1262,8 +1262,8 @@ X-observations-uploaded =
     }
 X-OBSERVERS--below-number =
     { $count ->
-        [un] OBSERVATEUR
-       *[autres] OBSERVATEURS
+        [one] OBSERVATEUR
+       *[other] OBSERVATEURS
     }
 X-of-Y =
     { $x ->

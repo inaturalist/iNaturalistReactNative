@@ -705,7 +705,7 @@
   "Please-try-again-when-you-are-online": "Bitte versuche es erneut, wenn du online bist!",
   "Point-the-camera-at-an-animal-plant-or-fungus": "Richte die Kamera auf ein Tier, eine Pflanze oder einen Pilz",
   "POTENTIAL-DISAGREEMENT": "BESTEHT EINWAND GEGEN DIE AKTUELLE BESTIMMUNG?",
-  "Potential-disagreement-description": "<0>Soll der Bestimmung </0><1></1><0>widersprochen werden?<0>",
+  "Potential-disagreement-description": "<0>Soll der Bestimmung </0><1></1><0>widersprochen werden?</0>",
   "Potential-disagreement-disagree": "<0>Widerspruch (</0><1></1> <0>ist als ID aber möglich)</0>",
   "Potential-disagreement-unsure": "<0>kein Veto, aber</0> <1></1> <0>traue ich mir als Bestimmung zu</0>",
   "Press-and-hold-to-view-more-options": "Antippen und gedrückt halten, um weitere Optionen anzuzeigen",
