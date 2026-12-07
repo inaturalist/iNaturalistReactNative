@@ -71,6 +71,7 @@ const API_HOST: string = EnvConfig.OAUTH_API_URL
 // (safe margin). Actually they expire in 24 hours, but ideally they would
 // expire every 30 mins, so might as well be futureproof.
 const JWT_EXPIRATION_MINS = 25;
+const REGISTER_USER_TIMEOUT_MS = 40_000;
 
 interface AuthCache {
   isLoggedIn: boolean | null;
@@ -758,18 +759,25 @@ interface CreateUserResponse {
   errors?: string[];
 }
 
+export interface NewUser {
+  password: string;
+  email: string;
+  login: string;
+  pi_consent?: boolean;
+  data_transfer_consent?: boolean;
+  preferred_observation_license?: string;
+  preferred_photo_license?: string;
+  preferred_sound_license?: string;
+}
+
 /**
  * Registers a new user
  *
- * @param email
- * @param username
- * @param password
- * @param license (optional)
- * @param time_zone (optional)
- *
- * @returns null if successful, otherwise an error string
+ * @returns null if successful, otherwise the server's first error message,
+ * or undefined if the failed request carried none (e.g. when offline or
+ * timed out)
  */
-const registerUser = async ( user: { password: string } ) => {
+const registerUser = async ( user: NewUser ) => {
   const locales = RNLocalize.getLocales();
   const formData = {
     user: {
@@ -780,15 +788,24 @@ const registerUser = async ( user: { password: string } ) => {
   };
 
   const api = createAPI();
-  const response = await api.post<CreateUserResponse>( "/users.json", formData );
+  const response = await api.post<CreateUserResponse>(
+    "/users.json",
+    formData,
+    { timeout: REGISTER_USER_TIMEOUT_MS },
+  );
 
   if ( !response.ok ) {
-    console.error(
-      "registerUser failed when calling /users.json - ",
-      response.problem,
-      response.status,
-    );
-    return response.data?.errors?.[0];
+    const serverError = response.data?.errors?.[0];
+    if ( response.status === 422 && serverError ) {
+      logger.info( "registerUser rejected by server:", serverError );
+    } else {
+      logger.warn(
+        "registerUser failed when calling /users.json:",
+        response.problem,
+        response.status,
+      );
+    }
+    return serverError;
   }
 
   return null;
