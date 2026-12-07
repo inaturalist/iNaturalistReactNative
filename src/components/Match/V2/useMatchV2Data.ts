@@ -44,9 +44,15 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
   const taxonEnabled = online && !!taxonId;
   const taxonQuery = useAuthenticatedQuery(
     ["fetchMatchTaxon", taxonId],
-    optsWithAuth => ( taxonId
-      ? fetchMatchTaxon( taxonId, localeParams, optsWithAuth )
-      : Promise.resolve( null ) ),
+    async optsWithAuth => {
+      // Never runs without a taxon: `enabled` and the retry below both need
+      // one. The check is for TypeScript
+      if ( !taxonId ) return null;
+      const response = await fetchMatchTaxon( taxonId, localeParams, optsWithAuth );
+      return response && "results" in response
+        ? response.results[0] ?? null
+        : null;
+    },
     { ...MATCH_QUERY_OPTIONS, enabled: taxonEnabled },
   );
 

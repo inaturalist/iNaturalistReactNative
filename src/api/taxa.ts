@@ -1,10 +1,10 @@
 import { MATCH_TAXON_FIELDS, PHOTO_FIELDS } from "api/fields";
 import inatjs from "inaturalistjs";
 
-import type { ErrorWithResponse } from "./error";
+import type { ErrorWithResponse, INatApiError } from "./error";
 import handleError from "./error";
 import type {
-  ApiMatchTaxon, ApiOpts, ApiPhotoWithLicense, ApiUntypedParams,
+  ApiMatchTaxon, ApiOpts, ApiPhotoWithLicense, ApiResponse, ApiUntypedParams,
 } from "./types";
 
 const ANCESTOR_FIELDS = {
@@ -48,7 +48,7 @@ function mapToLocalSchema<T extends RemoteTaxonWithPhotos>( taxon: T ): T {
   return taxon;
 }
 
-// TODO: replaces any `fields` the caller passes; consolidate with fetchTaxonWithFields
+// TODO: let callers pass their own `fields`; this replaces them
 async function fetchTaxon(
   id: number | number[],
   params: ApiUntypedParams = {},
@@ -102,35 +102,30 @@ async function fetchTaxon(
   }
 }
 
-// Sends `fields` unmodified, working around fetchTaxon replacing them
-async function fetchTaxonWithFields<T extends RemoteTaxonWithPhotos>(
-  functionName: string,
-  id: number,
-  fields: object,
-  params: ApiUntypedParams,
-  opts: ApiOpts,
-): Promise<T | null> {
-  try {
-    const response = await inatjs.taxa.fetch( id, { ...params, fields }, opts );
-    const result: T | undefined = response?.results?.[0];
-    return result
-      ? mapToLocalSchema( result )
-      : null;
-  } catch ( e ) {
-    await handleError(
-      e as ErrorWithResponse,
-      { context: { functionName, id, opts } },
-    );
-    return null;
-  }
+interface MatchTaxonParams {
+  locale?: string;
 }
 
-// What Match V2 shows about the taxon it's about
-const fetchMatchTaxon = (
+const fetchMatchTaxon = async (
   id: number,
-  params: ApiUntypedParams = {},
+  params: MatchTaxonParams = {},
   opts: ApiOpts = {},
-) => fetchTaxonWithFields<ApiMatchTaxon>( "fetchMatchTaxon", id, MATCH_TAXON_FIELDS, params, opts );
+): Promise<ApiResponse<ApiMatchTaxon> | null | ErrorWithResponse | INatApiError> => {
+  try {
+    const response = await inatjs.taxa.fetch(
+      id,
+      { ...params, fields: MATCH_TAXON_FIELDS },
+      opts,
+    );
+    if ( !response ) { return null; }
+    return response;
+  } catch ( e ) {
+    return handleError(
+      e as ErrorWithResponse,
+      { context: { functionName: "fetchMatchTaxon", id, opts } },
+    );
+  }
+};
 
 async function searchTaxa( params: ApiUntypedParams = {}, opts: ApiOpts = {} ) {
   try {

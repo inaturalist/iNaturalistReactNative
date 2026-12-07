@@ -24,11 +24,6 @@ export const TAXON_SUMMARY_FIELDS = {
   is_active: true,
 };
 
-const MATCH_PHOTO_FIELDS = {
-  id: true,
-  url: true,
-} as const;
-
 export const MATCH_TAXON_FIELDS = {
   ...TAXON_PERSISTABLE_FIELDS,
   conservation_status: {
@@ -36,9 +31,12 @@ export const MATCH_TAXON_FIELDS = {
     iucn: true,
     status: true,
   },
-  default_photo: MATCH_PHOTO_FIELDS,
   taxon_photos: {
-    photo: MATCH_PHOTO_FIELDS,
+    photo: {
+      hidden: true,
+      id: true,
+      url: true,
+    },
   },
   wikipedia_summary: true,
   wikipedia_url: true,

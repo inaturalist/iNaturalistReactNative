@@ -155,18 +155,6 @@ export interface ApiTaxon {
   defaultPhoto?: ApiPhoto;
 }
 
-// A taxon as fetchMatchTaxon returns it (MATCH_TAXON_FIELDS)
-export interface ApiMatchTaxon extends ApiTaxon {
-  conservation_status?: {
-    authority?: string;
-    iucn?: number;
-    status?: string;
-  };
-  taxon_photos?: { photo: ApiPhoto }[];
-  wikipedia_summary?: string;
-  wikipedia_url?: string;
-}
-
 export interface ApiRecord {
   created_at?: string;
   id?: number;
@@ -231,6 +219,23 @@ export interface ApiTaxonPersistable {
   preferred_common_name: string | null;
   rank: string;
   rank_level: number;
+}
+
+export interface ApiMatchTaxon extends ApiTaxonPersistable {
+  conservation_status: {
+    authority: string | null;
+    iucn: number;
+    status: string;
+  } | null;
+  taxon_photos: {
+    photo: {
+      hidden: boolean;
+      id: number;
+      url: string | null;
+    } | null;
+  }[];
+  wikipedia_summary: string | null;
+  wikipedia_url: string | null;
 }
 
 // users/me when using REMOTE_USER_FIELDS. Nullability follows iNaturalistAPI's
