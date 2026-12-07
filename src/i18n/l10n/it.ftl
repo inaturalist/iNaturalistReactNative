@@ -424,8 +424,8 @@ Identification--project-rule = Identificazione
 Identification-options = Opzioni di identificazione
 IDENTIFICATIONS-WITHOUT-NUMBER =
     { $count ->
-        [uno] IDENTIFICAZIONE
-       *[altro] IDENTIFICAZIONI
+        [one] IDENTIFICAZIONE
+       *[other] IDENTIFICAZIONI
     }
 Identifiers = Identificatori
 Identifiers-sometimes-count-toes-so-try-to-show-the-feet-If-that-would-disturb-the-animal-skip-it = Gli identificatori a volte contano le dita dei piedi, quindi prova a mostrare i piedi. Se questo disturbasse l'animale, saltalo!
@@ -447,8 +447,8 @@ Ignoring-location = Ignorare la posizione
 Import-Photos-From = Importa foto da
 IMPORT-X-OBSERVATIONS =
     IMPORTAZIONE { $count ->
-        [uno] 1 OSSERVAZIONE
-       *[altro] { $count } OSSERVAZIONI
+        [one] 1 OSSERVAZIONE
+       *[other] { $count } OSSERVAZIONI
     }
 Improve-suggestions-by-using-your-location = Migliora i suggerimenti utilizzando la tua posizione
 IMPROVE-THESE-SUGGESTIONS-BY-USING-YOUR-LOCATION = MIGLIORA QUESTI SUGGERIMENTI UTILIZZANDO LA TUA POSIZIONE
@@ -501,14 +501,14 @@ JOINED = ISCRITTO
 Joined-date = Unito: { $date }
 JOINED-X-PROJECTS =
     { $count ->
-        [uno] UNITO { $count } PROGETTO
-       *[altro] UNITO { $count } PROGETTI
+        [one] UNITO { $count } PROGETTO
+       *[other] UNITO { $count } PROGETTI
     }
 JOURNAL-POST = POST DEL DIARIO
 JOURNAL-POSTS-WITHOUT-NUMBER =
     { $count ->
-        [uno] POST DEL DIARIO
-       *[altri] POST DEL DIARIO
+        [one] POST DEL DIARIO
+       *[other] POST DEL DIARIO
     }
 July = Luglio
 June = Giugno
@@ -575,8 +575,8 @@ Media--project-rule = Multimedia
 Media-Type = Tipo di supporto
 MEMBERS-WITHOUT-NUMBER =
     { $count ->
-        [uno] MEMBRO
-       *[altri] MEMBRI
+        [one] MEMBRO
+       *[other] MEMBRI
     }
 Membership-in-this-project-is-by-invitation-only = L'appartenenza a questo progetto è solo su invito. Se si desidera partecipare, si prega di contattare uno dei curatori qui sotto e richiedere un invito.
 Menu = Menu
@@ -689,8 +689,8 @@ Observations-with-the-most-recent-date-appear-first = Le osservazioni con la dat
 Observations-with-the-oldest-date-appear-first = Le osservazioni con la data più antica appaiono prima
 OBSERVATIONS-WITHOUT-NUMBER =
     { $count ->
-        [uno] OSSERVAZIONE
-       *[altro] OSSERVAZIONI
+        [one] OSSERVAZIONE
+       *[other] OSSERVAZIONI
     }
 OBSERVE-ORGANISMS = OSSERVARE GLI ORGANISMI
 OBSERVED-AT--label = OSSERVATO ALLE
@@ -757,7 +757,7 @@ Please-try-again-when-you-are-connected-to-the-internet = Riprova quando sei con
 Please-try-again-when-you-are-online = Riprova quando sei online!
 Point-the-camera-at-an-animal-plant-or-fungus = Punta la fotocamera su un animale, una pianta o un fungo
 POTENTIAL-DISAGREEMENT = POTENZIALE DISACCORDO
-Potential-disagreement-description = <0>Le prove sono sufficienti per confermare che ciò è </0><1></1><0>?<0></0>
+Potential-disagreement-description = <0>Le prove sono sufficienti per confermare che ciò è </0><1></1><0>?</0>
 Potential-disagreement-disagree = <0>No, ma questo è un membro di </0><1></1>
 Potential-disagreement-unsure = <0>Non lo so ma sono sicuro che questo è </0><1></1>
 Press-and-hold-to-view-more-options = Tieni premuto per visualizzare più opzioni
@@ -997,8 +997,8 @@ Species-with-the-least-observations-appear-first = Le specie con meno osservazio
 Species-with-the-most-observations-appear-first = Le specie con più osservazioni appaiono per prime
 SPECIES-WITHOUT-NUMBER =
     { $count ->
-        [uno] SPECIE
-       *[altre] SPECIE
+        [one] SPECIE
+       *[other] SPECIE
     }
 Specific-identification--project-rule = Identificazione specifica
 Specific-location--project-rule = Posizione specifica
@@ -1121,16 +1121,16 @@ Upload-Progress = Caricare { $uploadProgress } percentuale di completamento
 UPLOAD-TO-INATURALIST = CARICA SU INATURALIST
 Upload-x-observations =
     Carica { $count ->
-        [una] 1 osservazione
-       *[altro] { $count } Osservazioni
+        [one] 1 osservazione
+       *[other] { $count } Osservazioni
     }
 Upload-your-observations-to-contribute-data-to-help-save-species = Carica le tue osservazioni per contribuire con i dati che aiutano a salvare le specie.
 Uploaded-via-application = Caricato tramite: { $application }
 Uploading-x-of-y = Caricamento { $currentUploadCount } di { $total }
 Uploading-x-of-y-observations =
     { $total ->
-        [uno] Caricamento { $currentUploadCount } osservazione
-       *[altro] Caricamento { $currentUploadCount } di { $total } Osservazioni
+        [one] Caricamento { $currentUploadCount } osservazione
+       *[other] Caricamento { $currentUploadCount } di { $total } Osservazioni
     }
 Use-iNaturalist-to-identify-any-living-thing = Usa iNaturalist per identificare qualsiasi essere vivente
 USE-LOCATION = LUOGO D'USO
@@ -1197,13 +1197,13 @@ Would-you-like-to-exit-the-demo = Vuoi uscire dalla demo?
 Would-you-like-to-suggest-the-following-identification = Desidera suggerire la seguente identificazione?
 x-comments =
     { $count ->
-        [uno] { $count } commento
-       *[altro] { $count } Commenti
+        [one] { $count } commento
+       *[other] { $count } Commenti
     }
 x-failed =
     { $count ->
-        [uno] { $count } fallito
-       *[altro] { $count } fallito
+        [one] { $count } fallito
+       *[other] { $count } fallito
     }
 X-filters =
     { $count ->
@@ -1212,18 +1212,18 @@ X-filters =
     }
 X-FOLLOWERS =
     { $count ->
-        [uno] { $count } SEGUACE
-       *[altro] { $count } SEGUACI
+        [one] { $count } SEGUACE
+       *[other] { $count } SEGUACI
     }
 X-Identifications =
     { $count ->
-        [uno] { $count } Identificazione
-       *[altro] { $count } Identificazioni
+        [one] { $count } Identificazione
+       *[other] { $count } Identificazioni
     }
 x-identifications =
     { $count ->
-        [uno] { $count } identificazione
-       *[altro] { $count } Identificazioni
+        [one] { $count } identificazione
+       *[other] { $count } Identificazioni
     }
 X-IDENTIFIERS--below-number =
     { $count ->
@@ -1237,28 +1237,28 @@ X-JOURNAL_POSTS =
     }
 X-MEMBERS =
     { $count ->
-        [uno] { $count } MEMBRO
-       *[altri] { $count } MEMBRI
+        [one] { $count } MEMBRO
+       *[other] { $count } MEMBRI
     }
 X-Observations =
     { $count ->
-        [uno] 1 Osservazione
-       *[altro] { $count } Osservazioni
+        [one] 1 Osservazione
+       *[other] { $count } Osservazioni
     }
 X-OBSERVATIONS--below-number =
     { $count ->
-        [uno] OSSERVAZIONE
-       *[altro] OSSERVAZIONI
+        [one] OSSERVAZIONE
+       *[other] OSSERVAZIONI
     }
 X-observations-deleted =
     { $count ->
-        [una] 1 osservazione cancellata
-       *[altro] { $count } osservazioni cancellate
+        [one] 1 osservazione cancellata
+       *[other] { $count } osservazioni cancellate
     }
 X-observations-uploaded =
     { $count ->
-        [una] 1 osservazione caricata
-       *[altro] { $count } Osservazioni caricate
+        [one] 1 osservazione caricata
+       *[other] { $count } Osservazioni caricate
     }
 X-OBSERVERS--below-number =
     { $count ->
@@ -1267,65 +1267,65 @@ X-OBSERVERS--below-number =
     }
 X-of-Y =
     { $x ->
-        [uno] 1
-       *[altro] { $x }
+        [one] 1
+       *[other] { $x }
     } { $y ->
-        [uno] di { $y }
-       *[altro] di { $y }
+        [one] di { $y }
+       *[other] di { $y }
     }
 X-percent = { $count }%
 X-percent-confidence = { $count }% di confidenza
 X-PHOTOS =
     { $photoCount ->
-        [uno] 1 FOTO
-       *[altro] { $photoCount } FOTO
+        [one] 1 FOTO
+       *[other] { $photoCount } FOTO
     }
 X-PHOTOS-X-OBSERVATIONS =
     { $photoCount ->
-        [uno] 1 FOTO
-       *[altro] { $photoCount } FOTO
+        [one] 1 FOTO
+       *[other] { $photoCount } FOTO
     }, { $observationCount ->
-        [uno] 1 OSSERVAZIONE
-       *[altro] { $observationCount } OSSERVAZIONI
+        [one] 1 OSSERVAZIONE
+       *[other] { $observationCount } OSSERVAZIONI
     }
 X-PHOTOS-Y-SOUNDS =
     { $photoCount ->
-        [uno] 1 FOTO
-       *[altro] { $photoCount } FOTO
+        [one] 1 FOTO
+       *[other] { $photoCount } FOTO
     }, { $soundCount ->
-        [uno] 1 SUONO
-       *[altro] { $soundCount } SUONI
+        [one] 1 SUONO
+       *[other] { $soundCount } SUONI
     }
 X-PROJECTS = { $projectCount } PROGETTI
 x-saved =
     { $count ->
-        [uno] { $count } salvato
-       *[altro] { $count } salvato
+        [one] { $count } salvato
+       *[other] { $count } salvato
     }
 X-SOUNDS =
     { $count ->
-        [uno] 1 SUONO
-       *[altro] { $count } SUONI
+        [one] 1 SUONO
+       *[other] { $count } SUONI
     }
 X-SPECIES--below-number =
     { $count ->
-        [uno] SPECIE
-       *[altre] SPECIE
+        [one] SPECIE
+       *[other] SPECIE
     }
 x-uploaded =
     { $count ->
-        [uno] { $count } Caricato
-       *[altro] { $count } Caricato
+        [one] { $count } Caricato
+       *[other] { $count } Caricato
     }
 x-uploading =
     { $count ->
-        [uno] { $count } Caricamento
-       *[altro] { $count } Caricamento
+        [one] { $count } Caricamento
+       *[other] { $count } Caricamento
     }
 x-uploads-failed =
     { $count ->
-        [uno] { $count } Caricamento non riuscito
-       *[altro] { $count } Caricamenti non riusciti
+        [one] { $count } Caricamento non riuscito
+       *[other] { $count } Caricamenti non riusciti
     }
 Yes-but-only-if-I-add-the-observation-to-the-project-myself = Sì, ma solo se ho aggiunto io stesso l'osservazione al progetto.
 YES-EXIT = SÌ, ESCI
