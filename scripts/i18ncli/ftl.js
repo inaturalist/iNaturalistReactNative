@@ -471,9 +471,9 @@ export {
   numericTags,
   supportedLocales,
   unbalancedTagsError,
-  variableNames,
-  variantKeys,
   untranslatable,
   unused,
   validate,
+  variableNames,
+  variantKeys,
 };

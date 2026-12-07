@@ -83,7 +83,8 @@ describe( "variantKeys", ( ) => {
   } );
 
   it( "includes keys of nested selects and skips numeric keys", ( ) => {
-    const ftl = "a = { $x ->\n    [0] none\n   *[other] { $y ->\n        [few] f\n       *[many] m\n    }\n}";
+    const ftl = "a = { $x ->\n    [0] none\n"
+      + "   *[other] { $y ->\n        [few] f\n       *[many] m\n    }\n}";
     expect( variantKeys( messageValue( ftl ) ) ).toEqual( ["few", "many", "other"] );
   } );
 } );
