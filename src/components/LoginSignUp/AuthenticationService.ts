@@ -731,7 +731,7 @@ interface CreateUserResponse {
   errors?: string[];
 }
 
-interface NewUser {
+export interface NewUser {
   password: string;
   email: string;
   login: string;
