@@ -219,8 +219,6 @@ const SoundRecorder = ( ) => {
     if ( params.addEvidence ) {
       navigation.navigate( "ObsEdit" );
     } else {
-      // TS2322: BottomTabParamList requires initialRouteName on tab params.
-      // Fix when that shared type is loosened (same error in LoginForm).
       navigation.navigate( "TabNavigator", {
         screen: "ObservationsTab",
         params: {
