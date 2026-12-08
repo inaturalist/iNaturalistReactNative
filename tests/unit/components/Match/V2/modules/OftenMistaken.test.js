@@ -133,7 +133,6 @@ describe( "Often mistaken for", ( ) => {
     expect( screen.getByText( "Bride's Bonnet" ) ).toBeVisible( );
     expect( screen.getByText( "35" ) ).toBeVisible( );
     expect( screen.getByText( "9" ) ).toBeVisible( );
-    expect( screen.getByLabelText( /Mistaken for each other 35 times/ ) ).toBeVisible( );
   } );
 
   it( "opens taxon details for a tapped look-alike", async ( ) => {

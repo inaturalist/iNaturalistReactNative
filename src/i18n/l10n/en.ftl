@@ -1379,14 +1379,6 @@ MISSING-EVIDENCE = MISSING EVIDENCE
 # Title of the warning sheet on the add-to-projects screen when some projects
 # still need required info
 MISSING-INFO = MISSING INFO
-# Accessibility label for the count badge on an Often mistaken for card on the
-# Match screen: how often this species and the suggested one were confused in
-# identifications
-Mistaken-for-each-other-count =
-    { $count ->
-        [one] Mistaken for each other once
-       *[other] Mistaken for each other { $count } times
-    }
 # Display name for the iconic taxa category for mollusca
 Mollusks = Mollusks
 # Badge text on a user profile indicating the user is a monthly donor (currently

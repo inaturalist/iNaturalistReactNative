@@ -9,7 +9,6 @@ import {
 import { Pressable, View } from "components/styledComponents";
 import React from "react";
 import Photo from "realmModels/Photo";
-import { accessibleTaxonName } from "sharedHelpers/taxon";
 import { useCurrentUser, useTranslation } from "sharedHooks";
 
 const CARD_WIDTH = 116;
@@ -27,10 +26,6 @@ const SimilarSpeciesCard = ( { similarSpecies, onPress }: CardProps ) => {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[
-        accessibleTaxonName( taxon, currentUser, t ),
-        t( "Mistaken-for-each-other-count", { count } ),
-      ].join( ", " )}
       accessibilityHint={t( "Navigates-to-taxon-details" )}
       testID={`MatchV2.oftenMistaken.${taxon.id}`}
       onPress={( ) => onPress( taxon.id )}
