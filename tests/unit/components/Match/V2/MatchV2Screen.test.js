@@ -65,6 +65,15 @@ beforeAll( async ( ) => {
   await initI18next( );
 } );
 
+// TODO(MOB-2079): delete with useSimilarSpeciesData once #4327 lands; the
+// screen then gets NO_MATCH_V2_DATA, where every field is idle
+jest.mock( "components/Match/V2/useSimilarSpeciesData", ( ) => ( {
+  __esModule: true,
+  default: ( ) => ( {
+    data: { similarSpecies: { status: "idle" }, failed: false },
+  } ),
+} ) );
+
 describe( "MatchV2Screen", ( ) => {
   it( "asks for the group in no ID, without listing the unconfident matches", ( ) => {
     showScreen( stateWith( { } ) );
