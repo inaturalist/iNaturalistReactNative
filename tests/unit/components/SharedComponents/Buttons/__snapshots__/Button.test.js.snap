@@ -171,6 +171,7 @@ exports[`Button neutral should render correctly 1`] = `
   style={
     {
       "alignItems": "center",
+      "backgroundColor": "rgba(255, 255, 255, 1)",
       "borderColor": "rgba(69, 69, 69, 1)",
       "borderRadius": 8,
       "borderWidth": 3,
@@ -309,6 +310,7 @@ exports[`Button neutral-light should render correctly 1`] = `
   style={
     {
       "alignItems": "center",
+      "backgroundColor": "rgba(255, 255, 255, 1)",
       "borderColor": "rgba(191, 191, 191, 1)",
       "borderRadius": 8,
       "borderWidth": 1,
@@ -378,6 +380,7 @@ exports[`Button neutral-light when disabled should render correctly 1`] = `
   style={
     {
       "alignItems": "center",
+      "backgroundColor": "rgba(255, 255, 255, 1)",
       "borderColor": "rgba(232, 232, 232, 1)",
       "borderRadius": 8,
       "borderWidth": 1,

@@ -92,19 +92,19 @@ const setStyles = ( {
         ? "bg-inatGreenDisabled"
         : "bg-inatGreen" );
     }
+  } else if ( isNeutralLight ) {
+    buttonClasses.push( "border bg-white" );
+    buttonClasses.push( disabled
+      ? "border-lightGray"
+      : "border-mediumGray" );
+    textClasses.push( disabled
+      ? "text-darkGrayDisabled"
+      : "text-darkGray" );
   } else {
-    // Neutral levels are outlines with no fill; neutral-light only has a thinner, lighter border
-    if ( isNeutralLight ) {
-      buttonClasses.push( "border" );
-      buttonClasses.push( disabled
-        ? "border-lightGray"
-        : "border-mediumGray" );
-    } else {
-      buttonClasses.push( "border border-[3px]" );
-      buttonClasses.push( disabled
-        ? "border-darkGrayDisabled"
-        : "border-darkGray" );
-    }
+    buttonClasses.push( "border border-[3px]" );
+    buttonClasses.push( disabled
+      ? "border-darkGrayDisabled"
+      : "border-darkGray bg-white" );
     textClasses.push( disabled
       ? "text-darkGrayDisabled"
       : "text-darkGray" );
@@ -171,7 +171,7 @@ const Button = ( {
   const isWarning = level === "warning";
   const isFocus = level === "focus";
   const isNeutralLight = level === "neutral-light";
-  const isNeutral = !isPrimary && !isWarning && !isFocus;
+  const isNeutral = !isPrimary && !isWarning && !isFocus && !isNeutralLight;
   const { buttonClasses, textClasses } = setStyles( {
     className,
     disabled,
