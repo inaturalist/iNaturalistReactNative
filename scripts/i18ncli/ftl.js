@@ -170,6 +170,84 @@ function isTranslationContainingDateFormat( item ) {
   return item.id.name.startsWith( "datetime-format" );
 }
 
+// All text in a Fluent pattern, including text inside select expression variants.
+// shortcut: variants are joined, so tag checks don't catch a tag present in only one
+// variant or split across variants; check per variant if tags ever appear in selectors
+function patternText( pattern ) {
+  if ( !pattern ) return "";
+  return pattern.elements.map( element => {
+    if ( element.type === "TextElement" ) return element.value;
+    if ( element.expression?.type === "SelectExpression" ) {
+      return element.expression.variants.map( variant => patternText( variant.value ) ).join( "" );
+    }
+    return "";
+  } ).join( "" );
+}
+
+// Numeric tags used by Trans components: <0>, </0>, <0/>. Groups: closing slash, tag number,
+// self-closing slash
+const NUMERIC_TAG_REGEX = /<(\/?)(\d+)\s*(\/?)>/g;
+
+// Sorted unique numeric tag numbers, e.g. "<0>a</0><1/>" => ["0", "1"]
+function numericTags( text ) {
+  return sortBy( uniq( [...text.matchAll( NUMERIC_TAG_REGEX )].map( match => match[2] ) ) );
+}
+
+// Returns an error message if numeric tags are not properly opened and closed
+function unbalancedTagsError( text ) {
+  const openTagNumbers = [];
+  const unexpectedTag = [...text.matchAll( NUMERIC_TAG_REGEX )].find(
+    ( [, closing, tagNumber, selfClosing] ) => {
+      if ( selfClosing ) return false;
+      if ( !closing ) {
+        openTagNumbers.push( tagNumber );
+        return false;
+      }
+      return openTagNumbers.pop( ) !== tagNumber;
+    },
+  );
+  if ( unexpectedTag ) return `unexpected ${unexpectedTag[0]}`;
+  return openTagNumbers.length > 0
+    ? `unclosed <${openTagNumbers[openTagNumbers.length - 1]}>`
+    : null;
+}
+
+// Sorted unique variable names referenced anywhere in a Fluent AST node, including select
+// expression selectors and function arguments, e.g. "{ $count -> ... }" => ["count"]
+function variableNames( node ) {
+  if ( !node || typeof node !== "object" ) return [];
+  if ( node.type === "VariableReference" ) return [node.id.name];
+  return sortBy( uniq( flatten( Object.values( node ).map( variableNames ) ) ) );
+}
+
+// Sorted unique identifier keys of select expression variants, e.g. "[one]" => ["one"].
+// Numeric keys like [0] are left out because they are never translated
+function variantKeys( node ) {
+  if ( !node || typeof node !== "object" ) return [];
+  if ( node.type === "Variant" && node.key.type === "Identifier" ) {
+    return sortBy( uniq( [node.key.name, ...variantKeys( node.value )] ) );
+  }
+  return sortBy( uniq( flatten( Object.values( node ).map( variantKeys ) ) ) );
+}
+
+// CLDR plural categories, the only keys Fluent matches numbers against
+const PLURAL_CATEGORIES = ["zero", "one", "two", "few", "many", "other"];
+
+// Map of message key to the numeric tags and variables in the source strings
+async function readSourceMessages( ) {
+  const ftlTxt = await fsp.readFile( path.join( I18N_BASE_PATH, "strings.ftl" ) );
+  return parseFtl( ftlTxt.toString( ) ).body.reduce( ( memo, item ) => {
+    if ( item.type === "Message" ) {
+      memo[item.id.name] = {
+        tags: numericTags( patternText( item.value ) ),
+        variables: variableNames( item.value ),
+        variantKeys: variantKeys( item.value ),
+      };
+    }
+    return memo;
+  }, {} );
+}
+
 async function validateFtlFile( ftlPath, options = {} ) {
   const ftlTxt = await fsp.readFile( ftlPath );
   const ftl = parseFtl( ftlTxt.toString( ) );
@@ -195,6 +273,37 @@ async function validateFtlFile( ftlPath, options = {} ) {
         errors.push( `Duplicate key: ${item.id.name}` );
       } else {
         keys[item.id.name] = true;
+      }
+      const text = patternText( item.value );
+      const tagError = unbalancedTagsError( text );
+      if ( tagError ) {
+        errors.push( `Unbalanced tags in ${item.id.name}: ${tagError}` );
+      }
+      const source = options.sourceMessages?.[item.id.name];
+      if ( source ) {
+        const tags = numericTags( text );
+        if ( source.tags.join( ) !== tags.join( ) ) {
+          errors.push(
+            `Tags in ${item.id.name} do not match source: expected [${source.tags}], got [${tags}]`,
+          );
+        }
+        const variables = variableNames( item.value );
+        if ( source.variables.join( ) !== variables.join( ) ) {
+          errors.push(
+            `Variables in ${item.id.name} do not match source: `
+            + `expected [${source.variables}], got [${variables}]`,
+          );
+        }
+        const unknownKeys = difference(
+          variantKeys( item.value ),
+          [...PLURAL_CATEGORIES, ...source.variantKeys],
+        );
+        if ( unknownKeys.length > 0 ) {
+          errors.push(
+            `Variant keys in ${item.id.name} are not plural categories or source keys: `
+            + `[${unknownKeys}]`,
+          );
+        }
       }
     }
     if ( isTranslationContainingDateFormat( item ) ) {
@@ -228,10 +337,12 @@ async function validateFtlFile( ftlPath, options = {} ) {
 async function validate() {
   // Validate source strings
   await validateFtlFile( path.join( I18N_BASE_PATH, "strings.ftl" ) );
-  // Validate translations
-  const l10nPaths = await l10nFtlPaths( );
+  // Validate translations. Skip en.ftl: it's a copy of strings.ftl that build only refreshes
+  // after validating, so a stale copy would block the fix it's about to receive
+  const l10nPaths = ( await l10nFtlPaths( ) ).filter( p => path.basename( p ) !== "en.ftl" );
+  const sourceMessages = await readSourceMessages( );
   const results = await Promise.allSettled( l10nPaths.map(
-    ftlPath => validateFtlFile( ftlPath, { quiet: true, noExit: true } ),
+    ftlPath => validateFtlFile( ftlPath, { quiet: true, noExit: true, sourceMessages } ),
   ) );
   if ( results.find( r => r.value === false ) ) {
     process.exit( 1 );
@@ -358,8 +469,12 @@ export {
   jsonifyLocalizations,
   normalize,
   normalizeFileNames,
+  numericTags,
   supportedLocales,
+  unbalancedTagsError,
   untranslatable,
   unused,
   validate,
+  variableNames,
+  variantKeys,
 };

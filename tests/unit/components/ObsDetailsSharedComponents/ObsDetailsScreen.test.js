@@ -4,9 +4,11 @@ import ObsDetailsScreen from "components/ObsDetailsSharedComponents/ObsDetailsSc
 import inatjs from "inaturalistjs";
 import React from "react";
 import * as useLocalObservation from "sharedHooks/useLocalObservation";
+import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import factory from "tests/factory";
 import faker from "tests/helpers/faker";
 import { renderComponent } from "tests/helpers/render";
+import setStoreStateFeatureFlags from "tests/helpers/setStoreStateFeatureFlags";
 
 const mockUuid = "test-123";
 
@@ -99,6 +101,10 @@ describe( "ObsDetailsScreen", ( ) => {
   } );
 
   describe( "when showSavedMatch is true", ( ) => {
+    beforeEach( ( ) => {
+      setStoreStateFeatureFlags( { [FeatureFlag.MatchV2Enabled]: false } );
+    } );
+
     it(
       "renders SavedMatchContainer when observation belongs to current user and is not synced",
       ( ) => {
@@ -155,6 +161,31 @@ describe( "ObsDetailsScreen", ( ) => {
 
       expect( screen.getByTestId( "SavedMatch.container" ) ).toBeTruthy( );
       expect( inatjs.observations.viewedUpdates ).not.toHaveBeenCalled( );
+    } );
+  } );
+
+  describe( "with Match V2 on", ( ) => {
+    beforeEach( ( ) => {
+      setStoreStateFeatureFlags( { [FeatureFlag.MatchV2Enabled]: true } );
+    } );
+
+    it( "renders ObsDetailsContainer, not SavedMatch, for an observation that was never "
+      + "uploaded", ( ) => {
+      const unsyncedLocalObservation = {
+        ...mockLocalObservation,
+        wasSynced: jest.fn( () => false ),
+      };
+
+      jest.spyOn( useLocalObservation, "default" ).mockImplementation( () => ( {
+        localObservation: unsyncedLocalObservation,
+        markDeletedLocally: jest.fn( ),
+        markViewedLocally: jest.fn( ),
+      } ) );
+
+      renderComponent( <ObsDetailsScreen /> );
+
+      expect( screen.getByTestId( "ObsDetails.container" ) ).toBeVisible( );
+      expect( screen.queryByTestId( "SavedMatch.container" ) ).toBeNull( );
     } );
   } );
 

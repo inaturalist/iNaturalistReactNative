@@ -23,17 +23,12 @@ export const featureFlagsLogExtra = ( ) => {
   const flagsBySource: Record<FeatureFlagSource, FeatureFlag[]> = {
     override: [],
     api: [],
-    // adminTestFlight needs Realm & User which is not worth
-    // pulling in here since it'll be removed soon.
-    // added here to satisfy FeatureFlagSource type
-    adminTestFlight: [],
     hardcoded: [],
   };
   Object.values( FeatureFlag ).forEach( featureFlag => {
     const { enabled, source } = resolveFeatureFlag( {
       override: featureFlagDebugOverrides[featureFlag],
       apiValue: featureFlagApiValues[featureFlag],
-      adminTestFlight: false,
       hardcoded: hardcodedFeatureFlagDefaults[featureFlag],
     } );
     values[featureFlag] = enabled;
