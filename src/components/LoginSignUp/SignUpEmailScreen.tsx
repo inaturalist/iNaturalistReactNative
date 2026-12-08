@@ -8,8 +8,7 @@ import SignUpStepLayout from "./SignUpStepLayout";
 const TEST_ID = "SignUpEmailScreen";
 
 // Sign-up's email screen in the Login stack, outside onboarding. Login is one
-// back tap away, so there's no close button, log-in link, or Apple and Google
-// buttons (Login has its own).
+// back tap away, so there's no close button or log-in link.
 const SignUpEmailScreen = ( ) => {
   const navigation = useNavigation<LoginStackScreenProps<"SignUp">["navigation"]>( );
 
@@ -20,6 +19,12 @@ const SignUpEmailScreen = ( ) => {
     >
       <SignUpEmailForm
         onAvailable={email => navigation.navigate( "SignUpConfirmation", { user: { email } } )}
+        // To My Observations, wherever Login was opened from, closing the Login stack
+        onSignedIn={( ) => navigation.navigate(
+          "TabNavigator",
+          { screen: "ObservationsTab", params: { screen: "ObsList" } },
+          { pop: true },
+        )}
         testID={TEST_ID}
       />
     </SignUpStepLayout>

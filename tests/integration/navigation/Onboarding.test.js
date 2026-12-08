@@ -636,15 +636,35 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       mockOnboarding.shown = true;
     } );
 
-    it( "opens a sign-up email screen without onboarding's exits, Apple or Google", async ( ) => {
+    it( "opens a sign-up email screen without onboarding's exits", async ( ) => {
       renderApp( );
       expect( await openSignUpFromMyObservations( ) ).toBeVisible( );
       expect( queryMounted( "Signup.email" ) ).toBeNull( );
       expect( queryMounted( "Onboarding.signup_email" ) ).toBeNull( );
       expect( screen.queryByTestId( "SignUpEmailScreen.close" ) ).toBeNull( );
-      expect( screen.queryByTestId( "ThirdPartySignIn.apple" ) ).toBeNull( );
-      expect( screen.queryByTestId( "ThirdPartySignIn.google" ) ).toBeNull( );
       expect( screen.queryByText( /Already have an account/ ) ).toBeNull( );
+    } );
+
+    describe( "signing in with Google from the email screen", ( ) => {
+      beforeEach( ( ) => {
+        signInWithGoogle.mockImplementationOnce( async ( ) => {
+          await signIn( factory( "LocalUser" ) );
+          return { success: true };
+        } );
+      } );
+
+      afterEach( async ( ) => {
+        await signOut( );
+      } );
+
+      it( "shows my observations and closes Login", async ( ) => {
+        const { navigationContainer } = renderAppWithNavigationContainer( );
+        await openSignUpFromMyObservations( );
+        await actor.press( screen.getByTestId( "ThirdPartySignIn.google" ) );
+        expect( await findMyObservations( ) ).toBeVisible( );
+        expect( navigationContainer.current.getRootState( ).routes.map( route => route.name ) )
+          .toEqual( ["TabNavigator"] );
+      } );
     } );
 
     describe( "signing in to the new account", ( ) => {
@@ -724,6 +744,45 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         .toHaveLength( 1 );
       expect( queryMounted( "SignUpEmailScreen" ) ).toBeNull( );
       expect( queryMounted( "SignUpCredentialsScreen" ) ).toBeNull( );
+    } );
+
+    describe( "when the user goes back while signing in", ( ) => {
+      let finishSignIn;
+
+      const goBackWhileSigningIn = async ( ) => {
+        await waitFor( ( ) => expect( backButton( ) ).toBeEnabled( ) );
+        await actor.press( backButton( ) );
+        return screen.findByTestId( "SignUpEmailScreen" );
+      };
+
+      beforeEach( ( ) => {
+        authenticateUser.mockReturnValueOnce(
+          new Promise( resolve => { finishSignIn = resolve; } ),
+        );
+      } );
+
+      afterEach( async ( ) => {
+        await signOut( );
+      } );
+
+      it( "shows my observations once the account is signed in", async ( ) => {
+        renderApp( );
+        await submitCredentials( );
+        expect( await goBackWhileSigningIn( ) ).toBeVisible( );
+        await act( async ( ) => {
+          await signIn( factory( "LocalUser" ) );
+          finishSignIn( { success: true } );
+        } );
+        expect( await findMyObservations( ) ).toBeVisible( );
+      } );
+
+      it( "stays on the email screen when signing in fails", async ( ) => {
+        renderApp( );
+        await submitCredentials( );
+        expect( await goBackWhileSigningIn( ) ).toBeVisible( );
+        await act( async ( ) => finishSignIn( { success: false } ) );
+        expect( screen.getByTestId( "SignUpEmailScreen" ) ).toBeVisible( );
+      } );
     } );
   } );
 
