@@ -5,6 +5,9 @@
 // - copy the `similarSpecies` field of SimilarSpeciesData below into
 //   MatchV2Data in types.ts, and add it to NO_MATCH_V2_DATA as idle
 // - add `similarSpeciesQuery` to `failed` and to the refetch effect
+// - in the taxon query, save the taxon too: `if ( taxon ) saveMatchTaxa(
+//   realm, [taxon] )` before returning it. ApiMatchTaxon extends
+//   ApiTaxonPersistable, so it fits saveMatchTaxa as is
 // - in OftenMistaken, read `data` from useMatchV2( ) instead of this hook
 // - delete this file, moving its test into useMatchV2Data.test.js
 import type { UseQueryResult } from "@tanstack/react-query";
@@ -15,7 +18,7 @@ import { RealmContext } from "providers/contexts";
 import useAuthenticatedQuery from "sharedHooks/useAuthenticatedQuery";
 import useCurrentUser from "sharedHooks/useCurrentUser";
 
-import saveSimilarSpeciesTaxa from "./saveSimilarSpeciesTaxa";
+import saveMatchTaxa from "./saveMatchTaxa";
 import type { MatchV2State } from "./types";
 
 const { useRealm } = RealmContext;
@@ -78,7 +81,7 @@ const useSimilarSpeciesData = ( state: MatchV2State | undefined ) => {
         optsWithAuth,
       );
       if ( !response || !( "results" in response ) ) return null;
-      saveSimilarSpeciesTaxa( realm, response.results );
+      saveMatchTaxa( realm, response.results.map( ( { taxon } ) => taxon ) );
       return response.results;
     },
     { ...MATCH_QUERY_OPTIONS, enabled: similarSpeciesEnabled },
