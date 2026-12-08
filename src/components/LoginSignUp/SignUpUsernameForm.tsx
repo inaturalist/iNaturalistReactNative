@@ -75,8 +75,9 @@ const SignUpUsernameForm = ( { onLearnMore, onSaved, testID }: Props ) => {
     const renamed = trimmedUsername !== currentUser?.login;
     setError( null );
     setSubmitting( true );
+    let savedLogin = trimmedUsername;
     try {
-      await updateUsers( {
+      const updatedUser = await updateUsers( {
         id: userId,
         user: {
           // Agreeing to the terms covers both consents
@@ -85,6 +86,7 @@ const SignUpUsernameForm = ( { onLearnMore, onSaved, testID }: Props ) => {
           ...( renamed && { login: trimmedUsername } ),
         },
       }, { api_token: await getJWT( ) } );
+      if ( typeof updatedUser?.login === "string" ) savedLogin = updatedUser.login;
     } catch ( updateError ) {
       const loginError = loginErrorFrom( updateError );
       if ( loginError === USERNAME_TAKEN_SERVER_ERROR ) {
@@ -103,14 +105,14 @@ const SignUpUsernameForm = ( { onLearnMore, onSaved, testID }: Props ) => {
         const localUser = User.currentUser( realm );
         if ( localUser ) {
           safeRealmWrite( realm, ( ) => {
-            localUser.login = trimmedUsername;
+            localUser.login = savedLogin;
           }, "saving the new username in SignUpUsernameForm" );
         }
       } catch ( realmWriteError ) {
         logger.error( "Saving the new username to Realm failed", realmWriteError );
       }
       try {
-        await saveUsername( trimmedUsername );
+        await saveUsername( savedLogin );
       } catch ( saveUsernameError ) {
         logger.error( "Storing the new username failed", saveUsernameError );
       }

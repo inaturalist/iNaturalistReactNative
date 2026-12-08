@@ -1247,6 +1247,18 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       expect( await isCurrentUser( "my-own-name" ) ).toBe( true );
     } );
 
+    it( "keeps the name as the server saved it, which is lowercase", async ( ) => {
+      inatjs.users.update.mockResolvedValue( { id: 1, login: "my-own-name" } );
+      renderApp( );
+      await signInWithGoogleFrom( await continueTo( "signup_email" ) );
+      await finishUsernameStep( "Onboarding.signup_username", "My-Own-Name" );
+      expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
+      expect( userUpdates( )[0].user.login ).toEqual( "My-Own-Name" );
+      expect( global.realm.objects( "User" ).filtered( "signedIn == true" )[0].login )
+        .toEqual( "my-own-name" );
+      expect( await isCurrentUser( "my-own-name" ) ).toBe( true );
+    } );
+
     it( "says a taken name is unavailable and stays, leaving the account's name", async ( ) => {
       inatjs.users.update.mockRejectedValue( TAKEN_ERROR );
       renderApp( );
