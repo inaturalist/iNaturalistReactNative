@@ -225,7 +225,7 @@ const Button = ( {
         />
       )}
       {( icon && iconPosition === "left" ) && (
-        <View className="mr-[14px]">
+        <View className="mr-2">
           {icon}
         </View>
       )}
@@ -238,7 +238,7 @@ const Button = ( {
         {text}
       </Heading4>
       {( icon && iconPosition === "right" ) && (
-        <View className="ml-[14px]">
+        <View className="ml-4">
           {icon}
         </View>
       )}
