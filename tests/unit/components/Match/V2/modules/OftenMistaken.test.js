@@ -2,19 +2,9 @@ import { render, screen, userEvent } from "@testing-library/react-native";
 import deriveMatchState from "components/Match/V2/deriveMatchState";
 import { MatchV2Provider } from "components/Match/V2/MatchV2Context";
 import oftenMistakenModule from "components/Match/V2/modules/OftenMistaken";
+import { NO_MATCH_V2_DATA } from "components/Match/V2/useMatchV2Data";
 import initI18next from "i18n/initI18next";
 import React from "react";
-
-// TODO(MOB-2079): once #4327 lands, delete this mock and pass
-// `data={{ ...NO_MATCH_V2_DATA, similarSpecies }}` to MatchV2Provider in
-// showModule instead
-let mockSimilarSpecies;
-jest.mock( "components/Match/V2/useSimilarSpeciesData", ( ) => ( {
-  __esModule: true,
-  default: ( ) => ( {
-    data: { similarSpecies: mockSimilarSpecies, failed: false },
-  } ),
-} ) );
 
 const { Component: OftenMistaken, isVisible } = oftenMistakenModule;
 
@@ -77,9 +67,13 @@ const stateWith = overrides => deriveMatchState( {
 // `similarSpecies` is the Loadable the module reads from the screen's data
 const showModule = ( similarSpecies, state = stateWith( { match: SPECIES } ) ) => {
   const actions = { openTaxonDetails: jest.fn( ) };
-  mockSimilarSpecies = similarSpecies;
   render(
-    <MatchV2Provider state={state} observation={observation} actions={actions}>
+    <MatchV2Provider
+      state={state}
+      data={{ ...NO_MATCH_V2_DATA, similarSpecies }}
+      observation={observation}
+      actions={actions}
+    >
       <OftenMistaken />
     </MatchV2Provider>,
   );

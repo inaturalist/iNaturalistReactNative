@@ -1,15 +1,21 @@
 import type { UseQueryResult } from "@tanstack/react-query";
+import { fetchSimilarSpecies } from "api/identifications";
 import { fetchMatchTaxon } from "api/taxa";
 import i18n from "i18next";
+import { RealmContext } from "providers/contexts";
 import { useEffect, useRef, useState } from "react";
 import useAuthenticatedQuery from "sharedHooks/useAuthenticatedQuery";
 import useCurrentUser from "sharedHooks/useCurrentUser";
 
+import saveMatchTaxa from "./saveMatchTaxa";
 import type { Loadable, MatchV2Data, MatchV2State } from "./types";
+
+const { useRealm } = RealmContext;
 
 // What the modules see with no data, in tests and before anything's fetched
 export const NO_MATCH_V2_DATA: MatchV2Data = {
   taxon: { status: "idle" },
+  similarSpecies: { status: "idle" },
   failed: false,
 };
 
@@ -32,6 +38,7 @@ const toLoadable = <T>( enabled: boolean, query: UseQueryResult<T> ): Loadable<T
 // Every query the modules need, so retry can refetch all of them. Nothing is
 // fetched while the screen is offline, or without a state (V1)
 const useMatchV2Data = ( state: MatchV2State | undefined ) => {
+  const realm = useRealm( );
   const currentUser = useCurrentUser( );
   const online = !!state && !state.isOffline;
   // Signed out, ask for the app's language. Signed in, leave locale out so the
@@ -49,16 +56,43 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
       // one. The check is for TypeScript
       if ( !taxonId ) return null;
       const response = await fetchMatchTaxon( taxonId, localeParams, optsWithAuth );
-      return response && "results" in response
+      const taxon = response && "results" in response
         ? response.results[0] ?? null
         : null;
+      if ( taxon ) saveMatchTaxa( realm, [taxon] );
+      return taxon;
     },
     { ...MATCH_QUERY_OPTIONS, enabled: taxonEnabled },
   );
 
+  // Look-alikes for Often mistaken for (MOB-2028), which only shows for species
+  const similarSpeciesTaxonId = state?.taxon?.id;
+  const similarSpeciesEnabled = online
+    && state?.kind === "species"
+    && !!similarSpeciesTaxonId;
+  const similarSpeciesQuery = useAuthenticatedQuery(
+    ["fetchSimilarSpecies", similarSpeciesTaxonId],
+    async optsWithAuth => {
+      // Never runs without a taxon: `enabled` needs one. The check is for
+      // TypeScript
+      if ( !similarSpeciesTaxonId ) return null;
+      const response = await fetchSimilarSpecies(
+        similarSpeciesTaxonId,
+        localeParams,
+        optsWithAuth,
+      );
+      if ( !response || !( "results" in response ) ) return null;
+      saveMatchTaxa( realm, response.results.map( ( { taxon } ) => taxon ) );
+      return response.results;
+    },
+    { ...MATCH_QUERY_OPTIONS, enabled: similarSpeciesEnabled },
+  );
+
   const data: MatchV2Data = {
     taxon: toLoadable( taxonEnabled, taxonQuery ),
-    failed: taxonEnabled && taxonQuery.isError,
+    similarSpecies: toLoadable( similarSpeciesEnabled, similarSpeciesQuery ),
+    failed: ( taxonEnabled && taxonQuery.isError )
+      || ( similarSpeciesEnabled && similarSpeciesQuery.isError ),
   };
 
   // Retry reruns the AI too, so the refetch waits for its answer: fetching at
@@ -67,12 +101,21 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
   const [refetchRequests, setRefetchRequests] = useState( 0 );
   const refetchesDone = useRef( 0 );
   const { refetch: refetchTaxon } = taxonQuery;
+  const { refetch: refetchSimilarSpecies } = similarSpeciesQuery;
   const aiAnswering = !!state?.isLoading;
   useEffect( ( ) => {
     if ( refetchesDone.current === refetchRequests || aiAnswering ) return;
     refetchesDone.current = refetchRequests;
     if ( taxonEnabled ) refetchTaxon( { cancelRefetch: false } );
-  }, [refetchRequests, aiAnswering, taxonEnabled, refetchTaxon] );
+    if ( similarSpeciesEnabled ) refetchSimilarSpecies( { cancelRefetch: false } );
+  }, [
+    refetchRequests,
+    aiAnswering,
+    taxonEnabled,
+    refetchTaxon,
+    similarSpeciesEnabled,
+    refetchSimilarSpecies,
+  ] );
 
   // Refetches everything, loaded or not: retry refreshes the whole screen
   const refetch = ( ) => {

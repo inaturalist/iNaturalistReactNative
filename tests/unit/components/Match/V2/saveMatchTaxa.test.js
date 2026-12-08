@@ -35,7 +35,7 @@ const persistable = ( id, overrides = {} ) => ( {
 const LOOK_ALIKE_TAXON = persistable( 58586 );
 
 // The taxon the screen is about, with the extra fields fetchMatchTaxon asks
-// for (ApiMatchTaxon in #4327)
+// for (ApiMatchTaxon)
 const MATCH_TAXON = persistable( 48662, {
   conservation_status: { authority: "IUCN", iucn: 30, status: "VU" },
   taxon_photos: [{ photo: { hidden: false, id: 1, url: "https://example.com/1.jpg" } }],

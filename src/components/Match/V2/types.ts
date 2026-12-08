@@ -1,5 +1,5 @@
 import type {
-  ApiMatchTaxon, ApiPhoto, ApiSuggestion, ApiTaxon,
+  ApiMatchTaxon, ApiPhoto, ApiSimilarSpecies, ApiSuggestion, ApiTaxon,
 } from "api/types";
 import type { RealmPhoto, RealmTaxon } from "realmModels/types";
 
@@ -72,6 +72,9 @@ export interface MatchV2Data {
   // The taxon the screen is about, for photos (MOB-2016), the status chip
   // (MOB-1546) and About (MOB-2023). Null when the API has no such taxon
   taxon: Loadable<ApiMatchTaxon | null>;
+  // Look-alikes of the taxon the screen is about, for Often mistaken for
+  // (MOB-2028). Null when the response had no results
+  similarSpecies: Loadable<ApiSimilarSpecies[] | null>;
   // Some of it didn't load, so the retry banner shows (MOB-2043)
   failed: boolean;
 }

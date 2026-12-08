@@ -2,7 +2,6 @@
 import type { ApiSimilarSpecies } from "api/types";
 import { useMatchV2 } from "components/Match/V2/MatchV2Context";
 import type { MatchV2Module } from "components/Match/V2/modules";
-import useSimilarSpeciesData from "components/Match/V2/useSimilarSpeciesData";
 import { ActivityIndicator, Heading3 } from "components/SharedComponents";
 import { View } from "components/styledComponents";
 import React, { useCallback } from "react";
@@ -18,9 +17,7 @@ const ItemSeparator = ( ) => <View style={{ width: CARD_GAP }} />;
 
 const OftenMistaken = ( ) => {
   const { t } = useTranslation( );
-  const { state, actions } = useMatchV2( );
-  // TODO(MOB-2079): `const { data } = useMatchV2( );` once useMatchV2Data lands
-  const { data } = useSimilarSpeciesData( state );
+  const { data, actions } = useMatchV2( );
   const { similarSpecies } = data;
 
   const openTaxonDetails = useCallback( ( id: number ) => {
