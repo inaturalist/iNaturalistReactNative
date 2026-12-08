@@ -2,6 +2,7 @@ import { render, screen, userEvent } from "@testing-library/react-native";
 import deriveMatchState from "components/Match/V2/deriveMatchState";
 import { MatchV2Provider } from "components/Match/V2/MatchV2Context";
 import MatchV2Screen from "components/Match/V2/MatchV2Screen";
+import { NO_MATCH_V2_DATA } from "components/Match/V2/useMatchV2Data";
 import initI18next from "i18n/initI18next";
 import React from "react";
 
@@ -38,11 +39,18 @@ const stateWith = overrides => deriveMatchState( {
 const makeActions = ( ) => ( {
   save: jest.fn( ),
   discard: jest.fn( ),
+  goBack: jest.fn( ),
+  editObservation: jest.fn( ),
 } );
 
 const showScreen = ( state, actions = makeActions( ) ) => {
   render(
-    <MatchV2Provider state={state} observation={observation} actions={actions}>
+    <MatchV2Provider
+      state={state}
+      data={NO_MATCH_V2_DATA}
+      observation={observation}
+      actions={actions}
+    >
       <MatchV2Screen />
     </MatchV2Provider>,
   );
@@ -91,10 +99,11 @@ describe( "MatchV2Screen", ( ) => {
       .toEqual( ["photos", "header", "otherMatches", "yourObservation"] );
   } );
 
-  it( "keeps the top bar and footer outside the scrolling list", ( ) => {
+  it( "keeps the top buttons and footer outside the scrolling list", ( ) => {
     showScreen( stateWith( { match: SPECIES } ) );
     const scroll = screen.getByTestId( "MatchV2.scroll" );
-    expect( scroll ).not.toContainElement( screen.getByTestId( "MatchV2.topBar" ) );
+    expect( scroll ).not.toContainElement( screen.getByTestId( "MatchV2.back" ) );
+    expect( scroll ).not.toContainElement( screen.getByTestId( "MatchV2.edit" ) );
     expect( scroll ).not.toContainElement( screen.getByText( "SAVE" ) );
   } );
 
@@ -105,5 +114,14 @@ describe( "MatchV2Screen", ( ) => {
     expect( actions.save ).toHaveBeenCalled( );
     await user.press( screen.getByText( "DISCARD" ) );
     expect( actions.discard ).toHaveBeenCalled( );
+  } );
+
+  it( "goes back and edits through the top bar", async ( ) => {
+    const user = userEvent.setup( );
+    const actions = showScreen( stateWith( { match: SPECIES } ) );
+    await user.press( screen.getByLabelText( "Go back" ) );
+    expect( actions.goBack ).toHaveBeenCalled( );
+    await user.press( screen.getByLabelText( "Edit" ) );
+    expect( actions.editObservation ).toHaveBeenCalled( );
   } );
 } );

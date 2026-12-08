@@ -32,7 +32,10 @@ const SignUpCredentialsScreen = ( ) => {
         )}
         // The account exists, so drop the sign-up screens rather than
         // leaving them under a second Login
-        onSignInFailed={( ) => navigation.popTo( "Login" )}
+        onSignInFailed={( ) => {
+          if ( !navigation.isFocused( ) ) return;
+          navigation.popTo( "Login" );
+        }}
         onCreatingAccountChange={setCreatingAccount}
         testID={TEST_ID}
       />
