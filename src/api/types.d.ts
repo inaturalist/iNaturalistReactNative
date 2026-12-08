@@ -433,7 +433,7 @@ export interface ApiSuggestion {
 // confused in identifications, not a similarity score
 export interface ApiSimilarSpecies {
   count: number;
-  taxon: ApiTaxon;
+  taxon: ApiTaxonPersistable;
 }
 
 export interface ApiTotalBounds {

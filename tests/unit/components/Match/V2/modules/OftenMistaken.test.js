@@ -8,6 +8,30 @@ import oftenMistakenModule from "components/Match/V2/modules/OftenMistaken";
 import initI18next from "i18n/initI18next";
 import inatjs from "inaturalistjs";
 import React from "react";
+import setupUniqueRealm from "tests/helpers/uniqueRealm";
+
+// UNIQUE REALM SETUP
+const mockRealmIdentifier = __filename;
+const { mockRealmModelsIndex, uniqueRealmBeforeAll, uniqueRealmAfterAll } = setupUniqueRealm(
+  mockRealmIdentifier,
+);
+jest.mock( "realmModels/index", ( ) => mockRealmModelsIndex );
+jest.mock( "providers/contexts", ( ) => {
+  const originalModule = jest.requireActual( "providers/contexts" );
+  return {
+    __esModule: true,
+    ...originalModule,
+    RealmContext: {
+      ...originalModule.RealmContext,
+      useRealm: ( ) => global.mockRealms[mockRealmIdentifier],
+    },
+  };
+} );
+beforeAll( uniqueRealmBeforeAll );
+afterAll( uniqueRealmAfterAll );
+// /UNIQUE REALM SETUP
+
+const realm = ( ) => global.mockRealms[mockRealmIdentifier];
 
 const { Component: OftenMistaken, isVisible } = oftenMistakenModule;
 
@@ -29,6 +53,7 @@ const LOOK_ALIKES = [
       rank: "species",
       rank_level: 10,
       iconic_taxon_name: "Plantae",
+      ancestor_ids: [48460, 47126],
       default_photo: { url: "https://example.com/photos/11/square.jpg" },
     },
   },
@@ -41,6 +66,7 @@ const LOOK_ALIKES = [
       rank: "species",
       rank_level: 10,
       iconic_taxon_name: "Plantae",
+      ancestor_ids: [48460, 47126],
     },
   },
 ];
@@ -133,6 +159,17 @@ describe( "Often mistaken for", ( ) => {
     expect( screen.getByText( "Bride's Bonnet" ) ).toBeVisible( );
     expect( screen.getByText( "35" ) ).toBeVisible( );
     expect( screen.getByText( "9" ) ).toBeVisible( );
+  } );
+
+  it( "saves the look-alike taxa to realm", async ( ) => {
+    inatjs.identifications.similar_species.mockResolvedValue( { results: LOOK_ALIKES } );
+    showModule( );
+    await screen.findByText( "Bluebead Lily" );
+    const saved = realm( ).objectForPrimaryKey( "Taxon", 11 );
+    expect( saved.name ).toEqual( "Clintonia borealis" );
+    expect( saved.preferred_common_name ).toEqual( "Bluebead Lily" );
+    expect( saved.default_photo.url ).toEqual( "https://example.com/photos/11/square.jpg" );
+    expect( realm( ).objectForPrimaryKey( "Taxon", 12 ).name ).toEqual( "Clintonia uniflora" );
   } );
 
   it( "opens taxon details for a tapped look-alike", async ( ) => {
