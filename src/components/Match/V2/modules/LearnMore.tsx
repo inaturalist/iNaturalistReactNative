@@ -1,24 +1,28 @@
-/* eslint-disable i18next/no-literal-string */
 import { useMatchV2 } from "components/Match/V2/MatchV2Context";
 import type { MatchV2Module } from "components/Match/V2/modules";
 import { Button } from "components/SharedComponents";
+import { View } from "components/styledComponents";
 import React from "react";
+import { useTranslation } from "sharedHooks";
 
-import ModuleStub from "./ModuleStub";
 import { isIdentified } from "./visibility";
 
-// A bare button the requirement tests press until MOB-2025 replaces it
-const LearnMoreStub = ( ) => {
-  const { actions } = useMatchV2( );
+// Opens Taxon Details for the match
+const LearnMore = ( ) => {
+  const { t } = useTranslation( );
+  const { state, actions } = useMatchV2( );
   return (
-    <ModuleStub moduleKey="learnMore">
+    <View testID="MatchV2.module.learnMore" className="px-[15px]">
       <Button
-        level="primary"
+        level="neutral-light"
         testID="MatchV2.learnMore"
-        text="Learn more"
+        text={state.kind === "species"
+          ? t( "LEARN-MORE-ABOUT-THIS-SPECIES" )
+          : t( "LEARN-MORE-ABOUT-THIS-GROUP" )}
         onPress={( ) => actions.openTaxonDetails( )}
+        accessibilityHint={t( "Navigates-to-taxon-details" )}
       />
-    </ModuleStub>
+    </View>
   );
 };
 
@@ -26,7 +30,7 @@ const LearnMoreStub = ( ) => {
 const learnMoreModule: MatchV2Module = {
   key: "learnMore",
   isVisible: state => isIdentified( state ) && !state.isOffline,
-  Component: LearnMoreStub,
+  Component: LearnMore,
 };
 
 export default learnMoreModule;

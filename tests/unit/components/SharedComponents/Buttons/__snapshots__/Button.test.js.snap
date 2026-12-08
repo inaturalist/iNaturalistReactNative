@@ -275,6 +275,146 @@ exports[`Button neutral when disabled should render correctly 1`] = `
 </View>
 `;
 
+exports[`Button neutral-light should render correctly 1`] = `
+<View
+  accessibilityRole="button"
+  accessibilityState={
+    {
+      "busy": undefined,
+      "checked": undefined,
+      "disabled": false,
+      "expanded": undefined,
+      "selected": undefined,
+    }
+  }
+  accessibilityValue={
+    {
+      "max": undefined,
+      "min": undefined,
+      "now": undefined,
+      "text": undefined,
+    }
+  }
+  accessible={true}
+  collapsable={false}
+  focusable={true}
+  onBlur={[Function]}
+  onClick={[Function]}
+  onFocus={[Function]}
+  onResponderGrant={[Function]}
+  onResponderMove={[Function]}
+  onResponderRelease={[Function]}
+  onResponderTerminate={[Function]}
+  onResponderTerminationRequest={[Function]}
+  onStartShouldSetResponder={[Function]}
+  style={
+    {
+      "alignItems": "center",
+      "backgroundColor": "rgba(255, 255, 255, 1)",
+      "borderColor": "rgba(191, 191, 191, 1)",
+      "borderRadius": 8,
+      "borderWidth": 1,
+      "flexDirection": "row",
+      "fontFamily": "Lato-Bold",
+      "justifyContent": "center",
+      "maxWidth": 500,
+      "paddingBottom": 13,
+      "paddingLeft": 10,
+      "paddingRight": 10,
+      "paddingTop": 13,
+    }
+  }
+>
+  <Text
+    maxFontSizeMultiplier={1.5}
+    numberOfLines={3}
+    style={
+      {
+        "color": "rgba(69, 69, 69, 1)",
+        "fontFamily": "Lato-Bold",
+        "fontSize": 15,
+        "letterSpacing": 2,
+        "lineHeight": 18,
+        "textAlign": "center",
+      }
+    }
+    testID="RNButton.text"
+  >
+    NEUTRAL-LIGHT BUTTON
+  </Text>
+</View>
+`;
+
+exports[`Button neutral-light when disabled should render correctly 1`] = `
+<View
+  accessibilityRole="button"
+  accessibilityState={
+    {
+      "busy": undefined,
+      "checked": undefined,
+      "disabled": true,
+      "expanded": undefined,
+      "selected": undefined,
+    }
+  }
+  accessibilityValue={
+    {
+      "max": undefined,
+      "min": undefined,
+      "now": undefined,
+      "text": undefined,
+    }
+  }
+  accessible={true}
+  collapsable={false}
+  focusable={true}
+  onBlur={[Function]}
+  onClick={[Function]}
+  onFocus={[Function]}
+  onResponderGrant={[Function]}
+  onResponderMove={[Function]}
+  onResponderRelease={[Function]}
+  onResponderTerminate={[Function]}
+  onResponderTerminationRequest={[Function]}
+  onStartShouldSetResponder={[Function]}
+  style={
+    {
+      "alignItems": "center",
+      "backgroundColor": "rgba(255, 255, 255, 1)",
+      "borderColor": "rgba(232, 232, 232, 1)",
+      "borderRadius": 8,
+      "borderWidth": 1,
+      "flexDirection": "row",
+      "fontFamily": "Lato-Bold",
+      "justifyContent": "center",
+      "maxWidth": 500,
+      "paddingBottom": 13,
+      "paddingLeft": 10,
+      "paddingRight": 10,
+      "paddingTop": 13,
+    }
+  }
+>
+  <Text
+    maxFontSizeMultiplier={1.5}
+    numberOfLines={3}
+    style={
+      {
+        "color": "rgba(130, 129, 129, 1)",
+        "fontFamily": "Lato-Bold",
+        "fontSize": 15,
+        "letterSpacing": 2,
+        "lineHeight": 18,
+        "textAlign": "center",
+      }
+    }
+    testID="RNButton.text"
+  >
+    NEUTRAL-LIGHT DISABLED
+  </Text>
+</View>
+`;
+
 exports[`Button primary should render correctly 1`] = `
 <View
   accessibilityRole="button"
@@ -407,6 +547,409 @@ exports[`Button primary when disabled should render correctly 1`] = `
     testID="RNButton.text"
   >
     PRIMARY DISABLED
+  </Text>
+</View>
+`;
+
+exports[`Button primary with forceDark should render correctly 1`] = `
+<View
+  accessibilityRole="button"
+  accessibilityState={
+    {
+      "busy": undefined,
+      "checked": undefined,
+      "disabled": false,
+      "expanded": undefined,
+      "selected": undefined,
+    }
+  }
+  accessibilityValue={
+    {
+      "max": undefined,
+      "min": undefined,
+      "now": undefined,
+      "text": undefined,
+    }
+  }
+  accessible={true}
+  collapsable={false}
+  focusable={true}
+  onBlur={[Function]}
+  onClick={[Function]}
+  onFocus={[Function]}
+  onResponderGrant={[Function]}
+  onResponderMove={[Function]}
+  onResponderRelease={[Function]}
+  onResponderTerminate={[Function]}
+  onResponderTerminationRequest={[Function]}
+  onStartShouldSetResponder={[Function]}
+  style={
+    {
+      "alignItems": "center",
+      "backgroundColor": "rgba(255, 255, 255, 1)",
+      "borderRadius": 8,
+      "flexDirection": "row",
+      "fontFamily": "Lato-Bold",
+      "justifyContent": "center",
+      "maxWidth": 500,
+      "paddingBottom": 13,
+      "paddingLeft": 10,
+      "paddingRight": 10,
+      "paddingTop": 13,
+    }
+  }
+>
+  <Text
+    maxFontSizeMultiplier={1.5}
+    numberOfLines={3}
+    style={
+      {
+        "color": "rgba(69, 69, 69, 1)",
+        "fontFamily": "Lato-Bold",
+        "fontSize": 15,
+        "letterSpacing": 2,
+        "lineHeight": 18,
+        "textAlign": "center",
+      }
+    }
+    testID="RNButton.text"
+  >
+    PRIMARY FORCEDARK
+  </Text>
+</View>
+`;
+
+exports[`Button primary with forceDark should render correctly when disabled 1`] = `
+<View
+  accessibilityRole="button"
+  accessibilityState={
+    {
+      "busy": undefined,
+      "checked": undefined,
+      "disabled": true,
+      "expanded": undefined,
+      "selected": undefined,
+    }
+  }
+  accessibilityValue={
+    {
+      "max": undefined,
+      "min": undefined,
+      "now": undefined,
+      "text": undefined,
+    }
+  }
+  accessible={true}
+  collapsable={false}
+  focusable={true}
+  onBlur={[Function]}
+  onClick={[Function]}
+  onFocus={[Function]}
+  onResponderGrant={[Function]}
+  onResponderMove={[Function]}
+  onResponderRelease={[Function]}
+  onResponderTerminate={[Function]}
+  onResponderTerminationRequest={[Function]}
+  onStartShouldSetResponder={[Function]}
+  style={
+    {
+      "alignItems": "center",
+      "backgroundColor": "rgba(191, 191, 191, 1)",
+      "borderRadius": 8,
+      "flexDirection": "row",
+      "fontFamily": "Lato-Bold",
+      "justifyContent": "center",
+      "maxWidth": 500,
+      "paddingBottom": 13,
+      "paddingLeft": 10,
+      "paddingRight": 10,
+      "paddingTop": 13,
+    }
+  }
+>
+  <Text
+    maxFontSizeMultiplier={1.5}
+    numberOfLines={3}
+    style={
+      {
+        "color": "#45454580",
+        "fontFamily": "Lato-Bold",
+        "fontSize": 15,
+        "letterSpacing": 2,
+        "lineHeight": 18,
+        "textAlign": "center",
+      }
+    }
+    testID="RNButton.text"
+  >
+    PRIMARY FORCEDARK DISABLED
+  </Text>
+</View>
+`;
+
+exports[`Button primary with forceDark should render correctly when loading 1`] = `
+<View
+  accessibilityRole="button"
+  accessibilityState={
+    {
+      "busy": undefined,
+      "checked": undefined,
+      "disabled": false,
+      "expanded": undefined,
+      "selected": undefined,
+    }
+  }
+  accessibilityValue={
+    {
+      "max": undefined,
+      "min": undefined,
+      "now": undefined,
+      "text": undefined,
+    }
+  }
+  accessible={true}
+  collapsable={false}
+  focusable={true}
+  onBlur={[Function]}
+  onClick={[Function]}
+  onFocus={[Function]}
+  onResponderGrant={[Function]}
+  onResponderMove={[Function]}
+  onResponderRelease={[Function]}
+  onResponderTerminate={[Function]}
+  onResponderTerminationRequest={[Function]}
+  onStartShouldSetResponder={[Function]}
+  style={
+    {
+      "alignItems": "center",
+      "backgroundColor": "rgba(255, 255, 255, 1)",
+      "borderRadius": 8,
+      "flexDirection": "row",
+      "fontFamily": "Lato-Bold",
+      "justifyContent": "center",
+      "maxWidth": 500,
+      "paddingBottom": 13,
+      "paddingLeft": 10,
+      "paddingRight": 10,
+      "paddingTop": 13,
+    }
+  }
+>
+  <View
+    accessibilityRole="progressbar"
+    accessibilityState={
+      {
+        "busy": true,
+      }
+    }
+    accessible={true}
+    style={
+      [
+        {
+          "alignItems": "center",
+          "justifyContent": "center",
+        },
+        {
+          "marginRight": 12,
+          "position": "absolute",
+          "right": 0,
+        },
+      ]
+    }
+  >
+    <View
+      collapsable={false}
+      style={
+        {
+          "height": 18,
+          "opacity": 1,
+          "width": 18,
+        }
+      }
+    >
+      <View
+        collapsable={false}
+        style={
+          {
+            "alignItems": "center",
+            "bottom": 0,
+            "justifyContent": "center",
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          }
+        }
+      >
+        <View
+          collapsable={false}
+          style={
+            {
+              "height": 18,
+              "transform": [
+                {
+                  "rotate": "45deg",
+                },
+              ],
+              "width": 18,
+            }
+          }
+        >
+          <View
+            collapsable={false}
+            style={
+              {
+                "height": 9,
+                "overflow": "hidden",
+                "width": 18,
+              }
+            }
+          >
+            <View
+              collapsable={false}
+              style={
+                {
+                  "height": 18,
+                  "transform": [
+                    {
+                      "translateY": 0,
+                    },
+                    {
+                      "rotate": "-165deg",
+                    },
+                  ],
+                  "width": 18,
+                }
+              }
+            >
+              <View
+                collapsable={false}
+                style={
+                  {
+                    "height": 9,
+                    "overflow": "hidden",
+                    "width": 18,
+                  }
+                }
+              >
+                <View
+                  collapsable={false}
+                  style={
+                    {
+                      "borderColor": "#454545",
+                      "borderRadius": 9,
+                      "borderWidth": 1.8,
+                      "height": 18,
+                      "width": 18,
+                    }
+                  }
+                />
+              </View>
+            </View>
+          </View>
+        </View>
+      </View>
+      <View
+        collapsable={false}
+        style={
+          {
+            "alignItems": "center",
+            "bottom": 0,
+            "justifyContent": "center",
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          }
+        }
+      >
+        <View
+          collapsable={false}
+          style={
+            {
+              "height": 18,
+              "transform": [
+                {
+                  "rotate": "45deg",
+                },
+              ],
+              "width": 18,
+            }
+          }
+        >
+          <View
+            collapsable={false}
+            style={
+              {
+                "height": 9,
+                "overflow": "hidden",
+                "top": 9,
+                "width": 18,
+              }
+            }
+          >
+            <View
+              collapsable={false}
+              style={
+                {
+                  "height": 18,
+                  "transform": [
+                    {
+                      "translateY": -9,
+                    },
+                    {
+                      "rotate": "345deg",
+                    },
+                  ],
+                  "width": 18,
+                }
+              }
+            >
+              <View
+                collapsable={false}
+                style={
+                  {
+                    "height": 9,
+                    "overflow": "hidden",
+                    "width": 18,
+                  }
+                }
+              >
+                <View
+                  collapsable={false}
+                  style={
+                    {
+                      "borderColor": "#454545",
+                      "borderRadius": 9,
+                      "borderWidth": 1.8,
+                      "height": 18,
+                      "width": 18,
+                    }
+                  }
+                />
+              </View>
+            </View>
+          </View>
+        </View>
+      </View>
+    </View>
+  </View>
+  <Text
+    maxFontSizeMultiplier={1.5}
+    numberOfLines={3}
+    style={
+      {
+        "color": "rgba(69, 69, 69, 1)",
+        "fontFamily": "Lato-Bold",
+        "fontSize": 15,
+        "letterSpacing": 2,
+        "lineHeight": 18,
+        "textAlign": "center",
+      }
+    }
+    testID="RNButton.text"
+  >
+    PRIMARY FORCEDARK LOADING
   </Text>
 </View>
 `;
