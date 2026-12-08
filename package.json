@@ -144,7 +144,7 @@
     "react-native-sensitive-info": "^6.1.5",
     "react-native-share-menu": "github:inaturalist/react-native-share-menu#892d4ffcad6e48607679c519be2448a3a878834a",
     "react-native-store-review": "^0.4.3",
-    "react-native-svg": "^15.15.0",
+    "react-native-svg": "^15.16.2",
     "react-native-svg-transformer": "^1.5.2",
     "react-native-url-polyfill": "^3.0.0",
     "react-native-vision-camera": "5.2.2",
