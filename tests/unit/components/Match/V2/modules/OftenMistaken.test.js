@@ -4,6 +4,16 @@ import { MatchV2Provider } from "components/Match/V2/MatchV2Context";
 import oftenMistakenModule from "components/Match/V2/modules/OftenMistaken";
 import initI18next from "i18n/initI18next";
 import React from "react";
+import { logFirebaseEvent } from "sharedHelpers/tracking";
+
+jest.mock( "sharedHelpers/tracking", ( ) => ( {
+  logFirebaseEvent: jest.fn( ),
+} ) );
+
+jest.mock( "sharedHooks/useCurrentUser", ( ) => ( {
+  __esModule: true,
+  default: ( ) => ( { id: 7 } ),
+} ) );
 
 // TODO(MOB-2079): once #4327 lands, delete this mock and pass
 // `data={{ ...NO_MATCH_V2_DATA, similarSpecies }}` to MatchV2Provider in
@@ -90,6 +100,10 @@ beforeAll( async ( ) => {
   await initI18next( );
 } );
 
+beforeEach( ( ) => {
+  jest.mocked( logFirebaseEvent ).mockClear( );
+} );
+
 describe( "Often mistaken for", ( ) => {
   describe( "visibility", ( ) => {
     it( "shows for a species match online", ( ) => {
@@ -130,6 +144,30 @@ describe( "Often mistaken for", ( ) => {
     const actions = showModule( { status: "success", data: LOOK_ALIKES } );
     await user.press( screen.getByTestId( "MatchV2.oftenMistaken.12" ) );
     expect( actions.openTaxonDetails ).toHaveBeenCalledWith( { taxonId: 12 } );
+  } );
+
+  it( "logs which look-alike was tapped, by position, with the screen's params", async ( ) => {
+    const user = userEvent.setup( );
+    showModule( { status: "success", data: LOOK_ALIKES } );
+    await user.press( screen.getByTestId( "MatchV2.oftenMistaken.12" ) );
+    expect( logFirebaseEvent ).toHaveBeenCalledTimes( 1 );
+    expect( logFirebaseEvent ).toHaveBeenCalledWith( "match_action", {
+      action: "open_lookalike",
+      position: 2,
+      optimisticObservationUuid: "obs-1",
+      match_version: "match_v2",
+      match_state: "species",
+      is_offline: 0,
+      signed_in: 1,
+      has_media: 1,
+      has_location: 1,
+      has_date: 1,
+    } );
+  } );
+
+  it( "doesn't log anything until a look-alike is tapped", ( ) => {
+    showModule( { status: "success", data: LOOK_ALIKES } );
+    expect( logFirebaseEvent ).not.toHaveBeenCalled( );
   } );
 
   it( "shows its title while the look-alikes load", ( ) => {

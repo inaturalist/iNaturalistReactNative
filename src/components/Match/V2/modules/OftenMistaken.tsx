@@ -2,6 +2,7 @@
 import type { ApiSimilarSpecies } from "api/types";
 import { useMatchV2 } from "components/Match/V2/MatchV2Context";
 import type { MatchV2Module } from "components/Match/V2/modules";
+import { useLogMatchAction } from "components/Match/V2/tracking";
 import useSimilarSpeciesData from "components/Match/V2/useSimilarSpeciesData";
 import { ActivityIndicator, Heading3 } from "components/SharedComponents";
 import { View } from "components/styledComponents";
@@ -23,14 +24,20 @@ const OftenMistaken = ( ) => {
   const { data } = useSimilarSpeciesData( state );
   const { similarSpecies } = data;
 
-  const openTaxonDetails = useCallback(
-    ( id: number ) => actions.openTaxonDetails( { taxonId: id } ),
-    [actions],
-  );
+  const logMatchAction = useLogMatchAction( );
 
-  const renderItem: ListRenderItem<ApiSimilarSpecies> = useCallback( ( { item } ) => (
-    <SimilarSpeciesCard similarSpecies={item} onPress={openTaxonDetails} />
-  ), [openTaxonDetails] );
+  // `position` is the card's place in the list, starting at 1
+  const openLookalike = useCallback( ( taxonId: number, position: number ) => {
+    logMatchAction( "open_lookalike", { position } );
+    actions.openTaxonDetails( { taxonId } );
+  }, [actions, logMatchAction] );
+
+  const renderItem: ListRenderItem<ApiSimilarSpecies> = useCallback( ( { item, index } ) => (
+    <SimilarSpeciesCard
+      similarSpecies={item}
+      onPress={taxonId => openLookalike( taxonId, index + 1 )}
+    />
+  ), [openLookalike] );
 
   const isLoading = similarSpecies.status === "loading";
   const results = similarSpecies.data ?? [];
