@@ -221,6 +221,23 @@ export interface ApiTaxonPersistable {
   rank_level: number;
 }
 
+export interface ApiMatchTaxon extends ApiTaxonPersistable {
+  conservation_status: {
+    authority: string | null;
+    iucn: number;
+    status: string;
+  } | null;
+  taxon_photos: {
+    photo: {
+      hidden: boolean;
+      id: number;
+      url: string | null;
+    } | null;
+  }[];
+  wikipedia_summary: string | null;
+  wikipedia_url: string | null;
+}
+
 // users/me when using REMOTE_USER_FIELDS. Nullability follows iNaturalistAPI's
 // lib/models/user.js as of 9f9738d6 (2026-10-28), not its OpenAPI schema
 export interface ApiUserMe {

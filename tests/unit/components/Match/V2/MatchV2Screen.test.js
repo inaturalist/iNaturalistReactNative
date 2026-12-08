@@ -2,6 +2,7 @@ import { render, screen, userEvent } from "@testing-library/react-native";
 import deriveMatchState from "components/Match/V2/deriveMatchState";
 import { MatchV2Provider } from "components/Match/V2/MatchV2Context";
 import MatchV2Screen from "components/Match/V2/MatchV2Screen";
+import { NO_MATCH_V2_DATA } from "components/Match/V2/useMatchV2Data";
 import initI18next from "i18n/initI18next";
 import React from "react";
 
@@ -44,7 +45,12 @@ const makeActions = ( ) => ( {
 
 const showScreen = ( state, actions = makeActions( ) ) => {
   render(
-    <MatchV2Provider state={state} observation={observation} actions={actions}>
+    <MatchV2Provider
+      state={state}
+      data={NO_MATCH_V2_DATA}
+      observation={observation}
+      actions={actions}
+    >
       <MatchV2Screen />
     </MatchV2Provider>,
   );
