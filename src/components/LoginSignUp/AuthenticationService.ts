@@ -835,6 +835,10 @@ const isCurrentUser = async ( username: string ): Promise<boolean> => {
   return username === currentUsername;
 };
 
+const saveUsername = async ( username: string ): Promise<void> => {
+  await setSensitiveItem( USERNAME_KEY, username );
+};
+
 interface ChangePasswordResponse {
   error?: string;
 }
@@ -897,5 +901,6 @@ export {
   isLoggedIn,
   registerUser,
   resetPassword,
+  saveUsername,
   signOut,
 };
