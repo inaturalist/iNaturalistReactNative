@@ -1,5 +1,5 @@
 // One look-alike in Often mistaken for (MOB-2028)
-import type { ApiSimilarSpecies } from "api/identifications";
+import type { ApiSimilarSpecies } from "api/types";
 import ObsImage from "components/ObservationsFlashList/ObsImage";
 import {
   Body1,

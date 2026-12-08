@@ -1,10 +1,11 @@
+import { SIMILAR_SPECIES_FIELDS } from "api/fields";
 import inatjs from "inaturalistjs";
 import Identification from "realmModels/Identification";
 
 import type { ErrorWithResponse } from "./error";
 import handleError from "./error";
 import type {
-  ApiOpts, ApiResponse, ApiTaxon, ApiUntypedParams,
+  ApiOpts, ApiResponse, ApiSimilarSpecies, ApiUntypedParams,
 } from "./types";
 
 const PARAMS = {
@@ -41,31 +42,12 @@ const updateIdentification = async (
   }
 };
 
-// Taxa people confused with a given taxon. `count` is how often the two were
-// confused in identifications, not a similarity score
-export interface ApiSimilarSpecies {
-  count: number;
-  taxon: ApiTaxon;
-}
-
 // Humans aren't a useful look-alike
 const HUMAN_TAXON_ID = 43584;
 
 const SIMILAR_SPECIES_PARAMS = {
   without_taxon_id: HUMAN_TAXON_ID,
-  fields: {
-    count: true,
-    taxon: {
-      default_photo: {
-        url: true,
-      },
-      iconic_taxon_name: true,
-      name: true,
-      preferred_common_name: true,
-      rank: true,
-      rank_level: true,
-    },
-  },
+  fields: SIMILAR_SPECIES_FIELDS,
 };
 
 const fetchSimilarSpecies = async (

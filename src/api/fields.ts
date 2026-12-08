@@ -168,6 +168,20 @@ export const ICONIC_TAXA_COUNTS_FIELDS = {
   },
 };
 
+export const SIMILAR_SPECIES_FIELDS = {
+  count: true,
+  taxon: {
+    default_photo: {
+      url: true,
+    },
+    iconic_taxon_name: true,
+    name: true,
+    preferred_common_name: true,
+    rank: true,
+    rank_level: true,
+  },
+};
+
 export const SPECIES_COUNTS_SUMMARY_FIELDS = {
   taxon: {
     id: true,

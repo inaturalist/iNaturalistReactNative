@@ -1,6 +1,6 @@
 // Look-alike species cards (MOB-2028), ported from Seek's SimilarSpecies card
-import type { ApiSimilarSpecies } from "api/identifications";
 import { fetchSimilarSpecies } from "api/identifications";
+import type { ApiSimilarSpecies } from "api/types";
 import { useMatchV2 } from "components/Match/V2/MatchV2Context";
 import type { MatchV2Module } from "components/Match/V2/modules";
 import { ActivityIndicator, Heading3 } from "components/SharedComponents";
