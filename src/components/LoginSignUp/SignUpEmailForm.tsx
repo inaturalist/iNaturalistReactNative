@@ -20,7 +20,7 @@ interface Props {
   // a new account, if the screen is still focused
   onAvailable: ( email: string ) => void;
   // Shows the third-party sign-in buttons, called once one of them signs in
-  onSignedIn?: ( ) => void;
+  onSignedIn?: ( isNewAccount: boolean ) => void;
   // Prefixes the email field's and Continue button's testIDs
   testID: string;
 }

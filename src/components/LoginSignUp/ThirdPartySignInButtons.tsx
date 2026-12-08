@@ -19,7 +19,7 @@ interface Props {
   // Called with true when a sign-in starts and false when it ends. The screen
   // owns the busy state: it disables these buttons and its own submit with it.
   onBusyChange: ( busy: boolean ) => void;
-  onSignedIn: ( ) => void;
+  onSignedIn: ( isNewAccount: boolean ) => void;
 }
 
 // Sign in with Apple (iOS only) and Google. An unsuccessful sign-in does
@@ -35,7 +35,7 @@ const ThirdPartySignInButtons = ( { disabled, onBusyChange, onSignedIn }: Props 
     const result = await signInWithProvider( ).finally( ( ) => onBusyChange( false ) );
     if ( !result.success ) return;
     applySignInPrefs( result.observationsCount );
-    onSignedIn( );
+    onSignedIn( !!result.isNewAccount );
   };
 
   return (

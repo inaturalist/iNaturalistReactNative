@@ -38,6 +38,8 @@ import { setFirebaseDataCollectionEnabled } from "sharedHelpers/tracking";
 import useStore from "stores/useStore";
 import zustandMMKVBackingStorage from "stores/zustandMMKVBackingStorage";
 
+import isNewAccount from "./isNewAccount";
+
 // Keys for login data in sensitive storage
 const JWT_TOKEN_KEY = "jwtToken";
 const JWT_GENERATED_AT_KEY = "jwtGeneratedAt";
@@ -554,12 +556,16 @@ interface UsersEditResponse extends RailsApiResponse {
   id: number;
   login: string;
   name?: string;
+  created_at?: string;
 }
 
 interface UserDetails {
   accessToken: string;
   username: string;
   userId: number;
+  createdAt?: string;
+  // The Date header of the response that carried createdAt
+  serverDate?: string;
 }
 
 async function afterVerifyCredentials(
@@ -610,6 +616,8 @@ async function afterVerifyCredentials(
     accessToken,
     username: iNatUsername,
     userId: iNatID,
+    createdAt: usersEditResponse.data?.created_at,
+    serverDate: usersEditResponse.headers?.date,
   };
 }
 
@@ -654,7 +662,13 @@ async function verifyCredentials(
 }
 
 export type AuthenticateUserResult =
-| { success: true; observationsCount?: number }
+| {
+  success: true;
+  observationsCount?: number;
+  // Apple/Google sign-in just created the account; never set for password
+  // sign-in
+  isNewAccount?: boolean;
+}
 | { success: false };
 
 async function afterAuthenticateUser(
@@ -752,7 +766,12 @@ async function authenticateUserByAssertion(
     formData,
   );
   const userDetails = await afterVerifyCredentials( tokenResponse, apiClient );
-  return afterAuthenticateUser( userDetails, realm );
+  const result = await afterAuthenticateUser( userDetails, realm );
+  if ( !result.success ) return result;
+  return {
+    ...result,
+    isNewAccount: isNewAccount( userDetails?.createdAt, userDetails?.serverDate ),
+  };
 }
 
 interface CreateUserResponse {

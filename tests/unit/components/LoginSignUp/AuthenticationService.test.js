@@ -1,6 +1,7 @@
 import {
   API_HOST,
   authenticateUser,
+  authenticateUserByAssertion,
   clearAuthCache,
   getJWT,
   isCurrentUser,
@@ -161,6 +162,37 @@ test( "registers user", async ( ) => {
 
   scope.done();
 } );
+
+test.each( [
+  ["new", "2026-12-07T22:03:10.000Z", true],
+  ["not new", "2023-01-12T20:32:54.000Z", false],
+] )(
+  "reports whether Apple or Google sign-in just created the account: %s",
+  async ( _description, createdAt, expected ) => {
+    inatjs.users.me.mockResolvedValue( makeResponse( [mockUserWithoutUploadedObs] ) );
+
+    const scope = nock( API_HOST )
+      .post( "/oauth/assertion_token" )
+      .reply( 200, { access_token: ACCESS_TOKEN } )
+      .get( "/users/edit.json" )
+      .reply(
+        200,
+        { login: USERNAME, id: USERID, created_at: createdAt },
+        { Date: "Mon, 07 Dec 2026 22:04:00 GMT" },
+      );
+
+    await expect(
+      authenticateUserByAssertion( "google", "google-access-token", global.realm ),
+    ).resolves.toEqual( {
+      success: true,
+      observationsCount: 0,
+      isNewAccount: expected,
+    } );
+
+    await signOut();
+    scope.done();
+  },
+);
 
 describe( "getJWT 401 handling", ( ) => {
   beforeEach( ( ) => {

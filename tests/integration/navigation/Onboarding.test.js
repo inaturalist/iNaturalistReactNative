@@ -301,7 +301,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     registerUser.mockClear( );
     authenticateUser.mockClear( );
     signInWithGoogle.mockReset( );
-    signInWithGoogle.mockResolvedValue( { success: true } );
+    signInWithGoogle.mockResolvedValue( { success: true, isNewAccount: false } );
   } );
 
   afterEach( ( ) => {
@@ -884,7 +884,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       beforeEach( ( ) => {
         signInWithGoogle.mockImplementation( async ( ) => {
           await signIn( factory( "LocalUser" ) );
-          return { success: true };
+          return { success: true, isNewAccount: false };
         } );
       } );
 
@@ -905,7 +905,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         signInWithGoogle.mockImplementationOnce( async ( ) => {
           await signIn( factory( "LocalUser" ) );
           setStoreStateFeatureFlags( { } );
-          return { success: true };
+          return { success: true, isNewAccount: false };
         } );
         renderApp( );
         await continueTo( "signup_email" );
