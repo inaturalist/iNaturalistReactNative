@@ -4,6 +4,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 import { SIMILAR_SPECIES_FIELDS } from "api/fields";
+import { HUMAN_TAXON_ID } from "appConstants/taxa";
 import useSimilarSpeciesData from "components/Match/V2/useSimilarSpeciesData";
 import inatjs from "inaturalistjs";
 import React from "react";
@@ -103,7 +104,7 @@ describe( "useSimilarSpeciesData", ( ) => {
       expect( inatjs.identifications.similar_species ).toHaveBeenCalledWith(
         {
           taxon_id: TAXON.id,
-          without_taxon_id: 43584,
+          without_taxon_id: HUMAN_TAXON_ID,
           fields: SIMILAR_SPECIES_FIELDS,
         },
         expect.objectContaining( { api_token: "test-jwt" } ),

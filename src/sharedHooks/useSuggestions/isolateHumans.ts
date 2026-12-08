@@ -1,9 +1,9 @@
+import { HUMAN_TAXON_ID } from "appConstants/taxa";
+
 import type { UseSuggestionsSuggestion } from "./types";
 
-const PROD_HUMAN_ID = 43584;
-
 export const isHumanTaxon = ( taxon: { id?: number; name?: string } ) => (
-  taxon.id === PROD_HUMAN_ID
+  taxon.id === HUMAN_TAXON_ID
   || taxon.name === "Homo"
   || taxon.name === "Homo sapiens"
 );
