@@ -1318,12 +1318,12 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       expect( await isCurrentUser( "my-own-name" ) ).toBe( true );
     } );
 
-    it( "says a taken name is unavailable and stays, leaving the account's name", async ( ) => {
+    it( "shows the server's message for a taken name and keeps the account's name", async ( ) => {
       inatjs.users.update.mockRejectedValue( TAKEN_ERROR );
       renderApp( );
       await signInWithGoogleFrom( await continueTo( "signup_email" ) );
       await finishUsernameStep( "Onboarding.signup_username", "taken" );
-      expect( await screen.findByText( "That username is unavailable" ) ).toBeVisible( );
+      expect( await screen.findByText( "has already been taken" ) ).toBeVisible( );
       expect( screen.getByTestId( "Onboarding.signup_username" ) ).toBeVisible( );
       expect( global.realm.objects( "User" ).filtered( "signedIn == true" )[0].login )
         .toEqual( GENERATED_LOGIN );
