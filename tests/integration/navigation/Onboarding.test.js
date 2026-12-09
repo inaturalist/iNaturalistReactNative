@@ -1377,5 +1377,30 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
           .toEqual( ["TabNavigator"] );
       },
     );
+
+    it(
+      "shows Login's username screen from Login's sign-up screen once onboarding is done, "
+      + "then my observations",
+      async ( ) => {
+        mockOnboarding.shown = true;
+        const { navigationContainer } = renderAppWithNavigationContainer( );
+        await findMyObservations( );
+        await actor.press( screen.getByText( i18next.t( "Already-have-an-iNaturalist-account" ) ) );
+        await signUpFromLogin( );
+        await signInWithGoogleFrom( await screen.findByTestId( "SignUpEmailScreen" ) );
+        const testID = "SignUpUsernameScreen";
+        expect( await screen.findByTestId( testID ) ).toBeVisible( );
+        expect( usernameField( testID ) ).toHaveDisplayValue( GENERATED_LOGIN );
+
+        await finishUsernameStep( testID );
+        expect( await findMyObservations( ) ).toBeVisible( );
+        expect( userUpdates( ) ).toEqual( [
+          { id: expect.any( Number ), user: { pi_consent: true, data_transfer_consent: true } },
+        ] );
+        expect( useStore.getState( ).layout.justFinishedSignup ).toBe( true );
+        expect( navigationContainer.current.getRootState( ).routes.map( route => route.name ) )
+          .toEqual( ["TabNavigator"] );
+      },
+    );
   } );
 } );

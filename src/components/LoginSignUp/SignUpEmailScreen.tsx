@@ -19,11 +19,16 @@ const SignUpEmailScreen = ( ) => {
     >
       <SignUpEmailForm
         onAvailable={email => navigation.navigate( "SignUpConfirmation", { user: { email } } )}
-        // To My Observations, wherever Login was opened from, closing the Login stack
-        onSignedIn={( ) => navigation.navigate(
-          "TabNavigator",
-          { screen: "ObservationsTab", params: { screen: "ObsList" } },
-          { pop: true },
+        // A new account picks its username first. Otherwise to My Observations,
+        // wherever Login was opened from, closing the Login stack
+        onSignedIn={isNewAccount => (
+          isNewAccount
+            ? navigation.navigate( "SignUpUsername" )
+            : navigation.navigate(
+              "TabNavigator",
+              { screen: "ObservationsTab", params: { screen: "ObsList" } },
+              { pop: true },
+            )
         )}
         testID={TEST_ID}
       />
