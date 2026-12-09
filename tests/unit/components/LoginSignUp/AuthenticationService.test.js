@@ -164,11 +164,17 @@ test( "registers user", async ( ) => {
 } );
 
 test.each( [
-  ["new", "2026-12-07T22:03:10.000Z", true],
-  ["not new", "2023-01-12T20:32:54.000Z", false],
+  ["new", "2026-12-07T22:03:10.000Z", null, true],
+  [
+    "new but already agreed to the terms",
+    "2026-12-07T22:03:10.000Z",
+    "2026-12-07T22:03:10.000Z",
+    false,
+  ],
+  ["not new", "2023-01-12T20:32:54.000Z", null, false],
 ] )(
   "reports whether Apple or Google sign-in just created the account: %s",
-  async ( _description, createdAt, expected ) => {
+  async ( _description, createdAt, piConsentAt, expected ) => {
     inatjs.users.me.mockResolvedValue( makeResponse( [mockUserWithoutUploadedObs] ) );
 
     const scope = nock( API_HOST )
@@ -177,7 +183,12 @@ test.each( [
       .get( "/users/edit.json" )
       .reply(
         200,
-        { login: USERNAME, id: USERID, created_at: createdAt },
+        {
+          login: USERNAME,
+          id: USERID,
+          created_at: createdAt,
+          pi_consent_at: piConsentAt,
+        },
         { Date: "Mon, 07 Dec 2026 22:04:00 GMT" },
       );
 

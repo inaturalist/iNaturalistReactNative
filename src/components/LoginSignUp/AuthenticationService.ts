@@ -557,6 +557,8 @@ interface UsersEditResponse extends RailsApiResponse {
   login: string;
   name?: string;
   created_at?: string;
+  // When the user agreed to the terms; null until they do
+  pi_consent_at?: string | null;
 }
 
 interface UserDetails {
@@ -564,6 +566,7 @@ interface UserDetails {
   username: string;
   userId: number;
   createdAt?: string;
+  piConsentAt?: string | null;
   // The Date header of the response that carried createdAt
   serverDate?: string;
 }
@@ -617,6 +620,7 @@ async function afterVerifyCredentials(
     username: iNatUsername,
     userId: iNatID,
     createdAt: usersEditResponse.data?.created_at,
+    piConsentAt: usersEditResponse.data?.pi_consent_at,
     serverDate: usersEditResponse.headers?.date,
   };
 }
@@ -770,7 +774,11 @@ async function authenticateUserByAssertion(
   if ( !result.success ) return result;
   return {
     ...result,
-    isNewAccount: isNewAccount( userDetails?.createdAt, userDetails?.serverDate ),
+    isNewAccount: isNewAccount(
+      userDetails?.createdAt,
+      userDetails?.serverDate,
+      userDetails?.piConsentAt,
+    ),
   };
 }
 

@@ -18,6 +18,15 @@ describe( "isNewAccount", ( ) => {
       .toBe( false );
   } );
 
+  it( "is false for a young account that has already agreed to the terms", ( ) => {
+    expect( isNewAccount( CREATED_AT, "Mon, 07 Dec 2026 22:01:00 GMT", CREATED_AT ) )
+      .toBe( false );
+  } );
+
+  it( "is true for a young account that has not agreed to the terms", ( ) => {
+    expect( isNewAccount( CREATED_AT, "Mon, 07 Dec 2026 22:01:00 GMT", null ) ).toBe( true );
+  } );
+
   it.each( [
     ["the Date header is missing", CREATED_AT, undefined],
     ["the Date header can't be read", CREATED_AT, "not a date"],
