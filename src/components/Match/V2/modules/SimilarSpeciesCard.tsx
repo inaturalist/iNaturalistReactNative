@@ -22,7 +22,7 @@ const SimilarSpeciesCard = ( { similarSpecies, onPress }: CardProps ) => {
   const { t } = useTranslation( );
   const currentUser = useCurrentUser( );
   const { taxon, count } = similarSpecies;
-  const photoUri = Photo.displayMediumPhoto( taxon.default_photo?.url );
+  const photoUri = Photo.displayMediumPhoto( taxon.default_photo?.url ?? undefined );
   return (
     <Pressable
       accessibilityRole="button"
