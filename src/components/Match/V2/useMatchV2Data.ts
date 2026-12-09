@@ -66,18 +66,17 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
   );
 
   // Look-alikes for Often mistaken for (MOB-2028), which only shows for species
-  const similarSpeciesTaxonId = state?.taxon?.id;
   const similarSpeciesEnabled = online
     && state?.kind === "species"
-    && !!similarSpeciesTaxonId;
+    && !!taxonId;
   const similarSpeciesQuery = useAuthenticatedQuery(
-    ["fetchSimilarSpecies", similarSpeciesTaxonId],
+    ["fetchSimilarSpecies", taxonId],
     async optsWithAuth => {
       // Never runs without a taxon: `enabled` needs one. The check is for
       // TypeScript
-      if ( !similarSpeciesTaxonId ) return null;
+      if ( !taxonId ) return null;
       const response = await fetchSimilarSpecies(
-        similarSpeciesTaxonId,
+        taxonId,
         localeParams,
         optsWithAuth,
       );
