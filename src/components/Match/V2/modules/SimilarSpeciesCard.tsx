@@ -1,4 +1,3 @@
-// One look-alike in Often mistaken for (MOB-2028)
 import type { ApiSimilarSpecies } from "api/types";
 import { tailwindFontBold } from "appConstants/fontFamilies";
 import {
@@ -19,9 +18,6 @@ interface CardProps {
   onPress: ( taxonId: number ) => void;
 }
 
-// The width is fixed and the height follows the names, which wrap (the common
-// name up to DisplayTaxonName's 3 lines), so a card with a long name is taller
-// than its neighbours
 const SimilarSpeciesCard = ( { similarSpecies, onPress }: CardProps ) => {
   const { t } = useTranslation( );
   const currentUser = useCurrentUser( );

@@ -65,7 +65,7 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
     { ...MATCH_QUERY_OPTIONS, enabled: taxonEnabled },
   );
 
-  // Look-alikes for Often mistaken for (MOB-2028), which only shows for species
+  // Look-alikes for Often mistaken for, which only shows for species
   const similarSpeciesEnabled = online
     && state?.kind === "species"
     && !!taxonId;

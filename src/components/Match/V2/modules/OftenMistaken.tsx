@@ -1,4 +1,4 @@
-// Look-alike species cards (MOB-2028), ported from Seek's SimilarSpecies card
+// Look-alike species cards, ported from Seek's SimilarSpecies card
 import type { ApiSimilarSpecies } from "api/types";
 import { useMatchV2 } from "components/Match/V2/MatchV2Context";
 import type { MatchV2Module } from "components/Match/V2/modules";
@@ -59,7 +59,6 @@ const OftenMistaken = ( ) => {
   );
 };
 
-// MOB-2028: species only, online only
 const oftenMistakenModule: MatchV2Module = {
   key: "oftenMistaken",
   isVisible: state => state.kind === "species" && !state.isOffline,

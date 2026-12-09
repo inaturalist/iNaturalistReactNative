@@ -429,8 +429,6 @@ export interface ApiSuggestion {
   combined_score: number;
 }
 
-// Taxa people confused with a given taxon. `count` is how often the two were
-// confused in identifications, not a similarity score
 export interface ApiSimilarSpecies {
   count: number;
   taxon: ApiTaxonPersistable;
