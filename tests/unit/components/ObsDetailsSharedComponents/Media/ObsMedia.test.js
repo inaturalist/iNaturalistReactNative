@@ -61,6 +61,12 @@ describe( "ObsMedia", () => {
     } );
   } );
 
+  it( "should not show a sound player for a sound without a file", ( ) => {
+    const sound = factory( "RemoteSound", { file_url: null, hidden: false } );
+    render( <ObsMedia photos={[]} sounds={[sound]} tablet={false} /> );
+    expect( screen.queryByLabelText( "Play" ) ).toBeNull( );
+  } );
+
   it( "should show photo with given url on tablet", async () => {
     render( <ObsMedia photos={mockPhotos} tablet /> );
     const photo = await screen.findByTestId( "ObsMedia.photo" );
