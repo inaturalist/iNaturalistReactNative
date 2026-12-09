@@ -1,10 +1,11 @@
-import { HUMAN_TAXON_ID } from "appConstants/taxa";
 import isolateHumans from "sharedHooks/useSuggestions/isolateHumans";
+
+const PROD_HUMAN_ID = 43584;
 
 describe( "useSuggestions/isolateHumans", () => {
   test.each( [
     [
-      [{ _isHuman: false, taxon: {} }, { _isHuman: true, taxon: { id: HUMAN_TAXON_ID } }],
+      [{ _isHuman: false, taxon: {} }, { _isHuman: true, taxon: { id: PROD_HUMAN_ID } }],
     ],
     [
       [{ _isHuman: false, taxon: {} }, { _isHuman: true, taxon: { name: "Homo" } }],

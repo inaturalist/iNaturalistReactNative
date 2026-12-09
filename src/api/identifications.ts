@@ -1,5 +1,4 @@
 import { SIMILAR_SPECIES_FIELDS } from "api/fields";
-import { HUMAN_TAXON_ID } from "appConstants/taxa";
 import inatjs from "inaturalistjs";
 import Identification from "realmModels/Identification";
 
@@ -57,8 +56,6 @@ const fetchSimilarSpecies = async (
       {
         ...params,
         taxon_id: taxonId,
-        // Humans aren't a useful look-alike
-        without_taxon_id: HUMAN_TAXON_ID,
         fields: SIMILAR_SPECIES_FIELDS,
       },
       opts,

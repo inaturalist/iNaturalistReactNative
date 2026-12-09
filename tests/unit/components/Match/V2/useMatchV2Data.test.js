@@ -1,7 +1,6 @@
 import { onlineManager, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 import { MATCH_TAXON_FIELDS, SIMILAR_SPECIES_FIELDS } from "api/fields";
-import { HUMAN_TAXON_ID } from "appConstants/taxa";
 import useMatchV2Data from "components/Match/V2/useMatchV2Data";
 import inatjs from "inaturalistjs";
 import React from "react";
@@ -236,7 +235,7 @@ describe( "useMatchV2Data", ( ) => {
     // Often mistaken for only shows for species
     const SPECIES = { kind: "species" };
 
-    it( "fetches look-alikes of the taxon shown, without humans, and the token", async ( ) => {
+    it( "fetches look-alikes of the taxon shown with the token", async ( ) => {
       inatjs.identifications.similar_species.mockResolvedValue( makeResponse( [LOOK_ALIKE] ) );
       const { result } = renderData( SPECIES );
       await waitFor( ( ) => expect( result.current.data.similarSpecies.status ).toBe( "success" ) );
@@ -244,7 +243,6 @@ describe( "useMatchV2Data", ( ) => {
       expect( inatjs.identifications.similar_species ).toHaveBeenCalledWith(
         {
           taxon_id: TAXON.id,
-          without_taxon_id: HUMAN_TAXON_ID,
           fields: SIMILAR_SPECIES_FIELDS,
         },
         expect.objectContaining( { api_token: "test-jwt" } ),
