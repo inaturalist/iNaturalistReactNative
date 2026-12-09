@@ -42,7 +42,9 @@ const Header = ( ) => {
             />
           )}
           {kind !== "userSelected" && match && (
-            <View className="w-[59px] items-center gap-[3px]">
+            // Figma's width, but free to grow for scores like 99.5% and longer
+            // translations of "Match"
+            <View className="min-w-[59px] items-center gap-[3px]">
               <Subheading1 testID="MatchV2.confidence">
                 {t( "X-percent", { count: calculateConfidence( match ) } )}
               </Subheading1>
