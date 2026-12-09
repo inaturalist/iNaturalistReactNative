@@ -11,7 +11,9 @@ import type { ListRenderItem } from "react-native";
 
 type ObsMediaItem = MediaPhotoItem | MediaSoundItem;
 
-const isSound = ( item: ObsMediaItem ): item is MediaSoundItem => "file_url" in item;
+const isSound = ( item: ObsMediaItem ): item is MediaSoundItem => (
+  "file_url" in item && !!item.file_url
+);
 
 interface Props {
   loading: boolean;
