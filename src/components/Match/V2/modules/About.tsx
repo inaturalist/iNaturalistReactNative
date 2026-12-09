@@ -4,7 +4,6 @@ import { Body2, Heading3, UnderlinedLink } from "components/SharedComponents";
 import { View } from "components/styledComponents";
 import React from "react";
 import htmlToPlainText from "sharedHelpers/htmlToPlainText";
-import { logFirebaseEvent } from "sharedHelpers/tracking";
 import { openExternalWebBrowser } from "sharedHelpers/util";
 import { useTranslation } from "sharedHooks";
 
@@ -24,7 +23,6 @@ const About = ( ) => {
 
   const openWikipedia = ( ) => {
     if ( !wikipediaUrl ) return;
-    logFirebaseEvent( "open_wikipedia" );
     openExternalWebBrowser( wikipediaUrl );
   };
 

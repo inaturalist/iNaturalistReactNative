@@ -5,13 +5,7 @@ import about from "components/Match/V2/modules/About";
 import { NO_MATCH_V2_DATA } from "components/Match/V2/useMatchV2Data";
 import initI18next from "i18n/initI18next";
 import React from "react";
-import { logFirebaseEvent } from "sharedHelpers/tracking";
 import { openExternalWebBrowser } from "sharedHelpers/util";
-
-jest.mock( "sharedHelpers/tracking", ( ) => ( {
-  ...jest.requireActual( "sharedHelpers/tracking" ),
-  logFirebaseEvent: jest.fn( ),
-} ) );
 
 jest.mock( "sharedHelpers/util", ( ) => ( {
   ...jest.requireActual( "sharedHelpers/util" ),
@@ -85,11 +79,9 @@ describe( "About", ( ) => {
     expect( summary ).toHaveProp( "numberOfLines", 4 );
   } );
 
-  it( "logs open_wikipedia and opens the article from the link", async ( ) => {
+  it( "opens the article from the link", async ( ) => {
     showModule( taxonData( "success", wikipediaTaxon( ) ) );
     await userEvent.setup( ).press( screen.getByTestId( "MatchV2.about.wikipedia" ) );
-    expect( logFirebaseEvent ).toHaveBeenCalledTimes( 1 );
-    expect( logFirebaseEvent ).toHaveBeenCalledWith( "open_wikipedia" );
     expect( openExternalWebBrowser ).toHaveBeenCalledWith( WIKIPEDIA_URL );
   } );
 
