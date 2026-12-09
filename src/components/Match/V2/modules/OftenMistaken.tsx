@@ -45,7 +45,6 @@ const OftenMistaken = ( ) => {
         : (
           <FlatList
             horizontal
-            showsHorizontalScrollIndicator={false}
             data={results}
             keyExtractor={item => `similar-${item.taxon.id}`}
             renderItem={renderItem}
