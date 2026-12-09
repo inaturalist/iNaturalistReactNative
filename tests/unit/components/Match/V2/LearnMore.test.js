@@ -53,12 +53,24 @@ const showModule = state => {
   return actions;
 };
 
+// A loaded taxon with a Wikipedia summary
+const DATA_WITH_SUMMARY = {
+  ...NO_MATCH_V2_DATA,
+  taxon: {
+    status: "success",
+    data: {
+      wikipedia_summary: "A wildflower.",
+      wikipedia_url: "https://en.wikipedia.org/wiki/Wildflower",
+    },
+  },
+};
+
 // The modules shown, top to bottom
 const shownModules = state => {
   render(
     <MatchV2Provider
       state={state}
-      data={NO_MATCH_V2_DATA}
+      data={DATA_WITH_SUMMARY}
       observation={observation}
       actions={{}}
     >
