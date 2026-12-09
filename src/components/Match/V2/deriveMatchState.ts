@@ -41,13 +41,17 @@ export const toMatchV2Observation = (
   };
 };
 
-export const getMissingData = ( observation: MatchV2Observation ): MissingData => ( {
-  location: observation.location === null,
+export const getMissingData = (
+  observation: MatchV2Observation,
+  isFetchingLocation = false,
+): MissingData => ( {
+  photoOrSound: observation.mediaCount === 0,
+  location: observation.location === null && !isFetchingLocation,
   date: observation.observedOn === null,
 } );
 
 export const hasMissingData = ( missing: MissingData ) => (
-  missing.location || missing.date
+  missing.photoOrSound || missing.location || missing.date
 );
 
 export interface DeriveMatchStateInput {
@@ -101,7 +105,7 @@ const deriveMatchState = ( input: DeriveMatchStateInput ): MatchV2State => {
       : "higherRank";
   }
 
-  const missing = getMissingData( observation );
+  const missing = getMissingData( observation, input.isFetchingLocation );
 
   // Once the person picks their own ID, the AI's match goes back in the list
   // so they can switch to it again (MOB-2019)
