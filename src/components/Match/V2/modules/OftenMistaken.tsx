@@ -11,7 +11,7 @@ import { useTranslation } from "sharedHooks";
 
 import SimilarSpeciesCard from "./SimilarSpeciesCard";
 
-const CARD_GAP = 12;
+const CARD_GAP = 8;
 
 const ItemSeparator = ( ) => <View style={{ width: CARD_GAP }} />;
 
@@ -39,7 +39,7 @@ const OftenMistaken = ( ) => {
 
   return (
     <View testID="MatchV2.module.oftenMistaken">
-      <Heading3 className="mx-5 mb-3">{t( "Often-mistaken-for" )}</Heading3>
+      <Heading3 className="mx-[15px] mb-2.5">{t( "Often-mistaken-for" )}</Heading3>
       {isLoading
         ? <ActivityIndicator size={40} />
         : (
@@ -50,7 +50,9 @@ const OftenMistaken = ( ) => {
             keyExtractor={item => `similar-${item.taxon.id}`}
             renderItem={renderItem}
             ItemSeparatorComponent={ItemSeparator}
-            contentContainerClassName="px-5"
+            // items-start keeps each card at its own height: a long name
+            // makes its card taller without stretching the others
+            contentContainerClassName="px-[15px] items-start"
             initialNumToRender={3}
           />
         )}

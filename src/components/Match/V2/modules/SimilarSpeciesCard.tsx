@@ -1,8 +1,8 @@
 // One look-alike in Often mistaken for (MOB-2028)
 import type { ApiSimilarSpecies } from "api/types";
+import { tailwindFontBold } from "appConstants/fontFamilies";
 import ObsImage from "components/ObservationsFlashList/ObsImage";
 import {
-  Body1,
   Body4,
   DisplayTaxonName,
 } from "components/SharedComponents";
@@ -11,13 +11,18 @@ import React from "react";
 import Photo from "realmModels/Photo";
 import { useCurrentUser, useTranslation } from "sharedHooks";
 
-const CARD_WIDTH = 116;
+const PHOTO_SIZE = 90;
+// The photo, the card's 10px padding on each side and its 1px border
+const CARD_WIDTH = PHOTO_SIZE + 2 * 10 + 2 * 1;
 
 interface CardProps {
   similarSpecies: ApiSimilarSpecies;
   onPress: ( taxonId: number ) => void;
 }
 
+// The width is fixed and the height follows the names, which wrap (the common
+// name up to DisplayTaxonName's 3 lines), so a card with a long name is taller
+// than its neighbours
 const SimilarSpeciesCard = ( { similarSpecies, onPress }: CardProps ) => {
   const { t } = useTranslation( );
   const currentUser = useCurrentUser( );
@@ -29,10 +34,13 @@ const SimilarSpeciesCard = ( { similarSpecies, onPress }: CardProps ) => {
       accessibilityHint={t( "Navigates-to-taxon-details" )}
       testID={`MatchV2.oftenMistaken.${taxon.id}`}
       onPress={( ) => onPress( taxon.id )}
-      className="p-3 bg-white rounded-2xl border border-lightGray"
-      style={{ width: CARD_WIDTH + 24 }}
+      className="p-2.5 gap-1.5 bg-white rounded-[12px] border border-lightGray"
+      style={{ width: CARD_WIDTH }}
     >
-      <View className="rounded-lg overflow-hidden" style={{ width: CARD_WIDTH }}>
+      <View
+        className="rounded-[12px] overflow-hidden"
+        style={{ width: PHOTO_SIZE, height: PHOTO_SIZE }}
+      >
         <ObsImage
           uri={photoUri
             ? { uri: photoUri }
@@ -41,23 +49,23 @@ const SimilarSpeciesCard = ( { similarSpecies, onPress }: CardProps ) => {
         />
         <View
           className={
-            "absolute top-2 right-2 min-w-[28px] h-7 px-2 rounded-full bg-darkGray"
+            "absolute top-[5px] right-[5px] min-w-[24px] h-6 px-1.5 rounded-full bg-darkGray"
             + " items-center justify-center"
           }
         >
-          <Body4 className="text-white">{t( "Intl-number", { val: count } )}</Body4>
+          <Body4 className={`text-white ${tailwindFontBold}`}>
+            {t( "Intl-number", { val: count } )}
+          </Body4>
         </View>
       </View>
-      <View className="mt-3">
-        <DisplayTaxonName
-          keyBase={`MatchV2.oftenMistaken.${taxon.id}`}
-          taxon={taxon}
-          scientificNameFirst={currentUser?.prefers_scientific_name_first}
-          prefersCommonNames={currentUser?.prefers_common_names}
-          layout="vertical"
-          topTextComponent={Body1}
-        />
-      </View>
+      <DisplayTaxonName
+        keyBase={`MatchV2.oftenMistaken.${taxon.id}`}
+        taxon={taxon}
+        scientificNameFirst={currentUser?.prefers_scientific_name_first}
+        prefersCommonNames={currentUser?.prefers_common_names}
+        layout="vertical"
+        small
+      />
     </Pressable>
   );
 };
