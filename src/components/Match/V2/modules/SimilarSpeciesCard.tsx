@@ -1,12 +1,11 @@
 // One look-alike in Often mistaken for (MOB-2028)
 import type { ApiSimilarSpecies } from "api/types";
 import { tailwindFontBold } from "appConstants/fontFamilies";
-import ObsImage from "components/ObservationsFlashList/ObsImage";
 import {
   Body4,
   DisplayTaxonName,
 } from "components/SharedComponents";
-import { Pressable, View } from "components/styledComponents";
+import { Image, Pressable, View } from "components/styledComponents";
 import React from "react";
 import Photo from "realmModels/Photo";
 import { useCurrentUser, useTranslation } from "sharedHooks";
@@ -37,19 +36,17 @@ const SimilarSpeciesCard = ( { similarSpecies, onPress }: CardProps ) => {
       className="p-2.5 gap-1.5 bg-white rounded-[12px] border border-lightGray"
       style={{ width: CARD_WIDTH }}
     >
-      <View
-        className="rounded-[12px] overflow-hidden"
-        style={{ width: PHOTO_SIZE, height: PHOTO_SIZE }}
-      >
-        <ObsImage
-          uri={photoUri
+      <View>
+        <Image
+          source={photoUri
             ? { uri: photoUri }
             : undefined}
-          iconicTaxonName={taxon.iconic_taxon_name}
+          className="h-[90px] w-[90px] rounded-[12px]"
+          accessibilityIgnoresInvertColors
         />
         <View
           className={
-            "absolute top-[5px] right-[5px] min-w-[24px] h-6 px-1.5 rounded-full bg-darkGray"
+            "absolute top-[5px] right-[5px] h-6 px-1.5 rounded-full bg-darkGray"
             + " items-center justify-center"
           }
         >
