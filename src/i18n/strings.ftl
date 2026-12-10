@@ -449,6 +449,9 @@ Community-Guidelines = Community Guidelines
 # Button on the sign-up Learn More screen, and title of the web page that opens,
 # showing the community guidelines
 COMMUNITY-GUIDELINES = COMMUNITY GUIDELINES
+# Heading on the Match screen above notes identifiers have written about how
+# to identify the species
+Community-Notes = Community Notes
 # Label on match screen for how much confidence there is for a suggestion (i.e. 99% confidence)
 Confidence--label = Confidence
 # Button that confirms a choice the user has made

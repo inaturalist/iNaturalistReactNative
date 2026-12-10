@@ -65,12 +65,21 @@ const DATA_WITH_SUMMARY = {
   },
 };
 
+// Community notes only shows with something to show
+const DATA_WITH_SUMMARY_AND_NOTES = {
+  ...DATA_WITH_SUMMARY,
+  exemplarIdentifications: {
+    status: "success",
+    data: [{ id: 11, identification: { body: "Check the hindwing.", user: { login: "a" } } }],
+  },
+};
+
 // The modules shown, top to bottom
 const shownModules = state => {
   render(
     <MatchV2Provider
       state={state}
-      data={DATA_WITH_SUMMARY}
+      data={DATA_WITH_SUMMARY_AND_NOTES}
       observation={observation}
       actions={{}}
     >
@@ -114,6 +123,7 @@ describe( "Learn more", ( ) => {
 
   it( "sits right below Community Notes at species rank", ( ) => {
     const shown = shownModules( stateWith( { match: SPECIES } ) );
+    expect( shown ).toContain( "communityNotes" );
     expect( shown.indexOf( "learnMore" ) ).toBe( shown.indexOf( "communityNotes" ) + 1 );
   } );
 
