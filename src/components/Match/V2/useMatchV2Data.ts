@@ -1,0 +1,127 @@
+import type { UseQueryResult } from "@tanstack/react-query";
+import { fetchSimilarSpecies } from "api/identifications";
+import { fetchMatchTaxon } from "api/taxa";
+import i18n from "i18next";
+import { RealmContext } from "providers/contexts";
+import { useEffect, useRef, useState } from "react";
+import useAuthenticatedQuery from "sharedHooks/useAuthenticatedQuery";
+import useCurrentUser from "sharedHooks/useCurrentUser";
+
+import saveMatchTaxa from "./saveMatchTaxa";
+import type { Loadable, MatchV2Data, MatchV2State } from "./types";
+
+const { useRealm } = RealmContext;
+
+// What the modules see with no data, in tests and before anything's fetched
+export const NO_MATCH_V2_DATA: MatchV2Data = {
+  taxon: { status: "idle" },
+  similarSpecies: { status: "idle" },
+  failed: false,
+};
+
+// The screen only changes when the person retries (MOB-2043), so nothing
+// refetches on its own. Without networkMode "always", a request made after
+// the connection drops would wait and load by itself on reconnect
+const MATCH_QUERY_OPTIONS = {
+  networkMode: "always",
+  refetchOnReconnect: false,
+  refetchOnWindowFocus: false,
+} as const;
+
+const toLoadable = <T>( enabled: boolean, query: UseQueryResult<T> ): Loadable<T> => {
+  if ( !enabled ) return { status: "idle" };
+  if ( query.isError ) return { status: "error", data: query.data };
+  if ( query.isSuccess ) return { status: "success", data: query.data };
+  return { status: "loading" };
+};
+
+// Every query the modules need, so retry can refetch all of them. Nothing is
+// fetched while the screen is offline, or without a state (V1)
+const useMatchV2Data = ( state: MatchV2State | undefined ) => {
+  const realm = useRealm( );
+  const currentUser = useCurrentUser( );
+  const online = !!state && !state.isOffline;
+  // Signed out, ask for the app's language. Signed in, leave locale out so the
+  // API uses the account's language
+  const localeParams = currentUser
+    ? {}
+    : { locale: i18n?.language ?? "en" };
+
+  const taxonId = state?.taxon?.id;
+  const taxonEnabled = online && !!taxonId;
+  const taxonQuery = useAuthenticatedQuery(
+    ["fetchMatchTaxon", taxonId],
+    async optsWithAuth => {
+      // Never runs without a taxon: `enabled` and the retry below both need
+      // one. The check is for TypeScript
+      if ( !taxonId ) return null;
+      const response = await fetchMatchTaxon( taxonId, localeParams, optsWithAuth );
+      const taxon = response && "results" in response
+        ? response.results[0] ?? null
+        : null;
+      if ( taxon ) saveMatchTaxa( realm, [taxon] );
+      return taxon;
+    },
+    { ...MATCH_QUERY_OPTIONS, enabled: taxonEnabled },
+  );
+
+  // Look-alikes for Often mistaken for, which only shows for species
+  const similarSpeciesEnabled = online
+    && state?.kind === "species"
+    && !!taxonId;
+  const similarSpeciesQuery = useAuthenticatedQuery(
+    ["fetchSimilarSpecies", taxonId],
+    async optsWithAuth => {
+      // Never runs without a taxon: `enabled` needs one. The check is for
+      // TypeScript
+      if ( !taxonId ) return null;
+      const response = await fetchSimilarSpecies(
+        taxonId,
+        localeParams,
+        optsWithAuth,
+      );
+      if ( !response || !( "results" in response ) ) return null;
+      saveMatchTaxa( realm, response.results.map( ( { taxon } ) => taxon ) );
+      return response.results;
+    },
+    { ...MATCH_QUERY_OPTIONS, enabled: similarSpeciesEnabled },
+  );
+
+  const data: MatchV2Data = {
+    taxon: toLoadable( taxonEnabled, taxonQuery ),
+    similarSpecies: toLoadable( similarSpeciesEnabled, similarSpeciesQuery ),
+    failed: ( taxonEnabled && taxonQuery.isError )
+      || ( similarSpeciesEnabled && similarSpeciesQuery.isError ),
+  };
+
+  // Retry reruns the AI too, so the refetch waits for its answer: fetching at
+  // once would ask about a taxon the screen is about to drop. cancelRefetch
+  // false joins the fetch a query that just came back already started
+  const [refetchRequests, setRefetchRequests] = useState( 0 );
+  const refetchesDone = useRef( 0 );
+  const { refetch: refetchTaxon } = taxonQuery;
+  const { refetch: refetchSimilarSpecies } = similarSpeciesQuery;
+  const aiAnswering = !!state?.isLoading;
+  useEffect( ( ) => {
+    if ( refetchesDone.current === refetchRequests || aiAnswering ) return;
+    refetchesDone.current = refetchRequests;
+    if ( taxonEnabled ) refetchTaxon( { cancelRefetch: false } );
+    if ( similarSpeciesEnabled ) refetchSimilarSpecies( { cancelRefetch: false } );
+  }, [
+    refetchRequests,
+    aiAnswering,
+    taxonEnabled,
+    refetchTaxon,
+    similarSpeciesEnabled,
+    refetchSimilarSpecies,
+  ] );
+
+  // Refetches everything, loaded or not: retry refreshes the whole screen
+  const refetch = ( ) => {
+    if ( online ) setRefetchRequests( count => count + 1 );
+  };
+
+  return { data, refetch };
+};
+
+export default useMatchV2Data;

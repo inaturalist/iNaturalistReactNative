@@ -503,8 +503,8 @@ JOINED = DOŁĄCZONO
 Joined-date = Połączone: { $date }
 JOINED-X-PROJECTS =
     { $count ->
-        [jeden] POŁĄCZONE { $count } PROJEKT
-       *[inne] DOŁĄCZONE { $count } PROJEKTY
+        [one] POŁĄCZONE { $count } PROJEKT
+       *[other] DOŁĄCZONE { $count } PROJEKTY
     }
 JOURNAL-POST = JOURNAL POST
 JOURNAL-POSTS-WITHOUT-NUMBER =
@@ -762,7 +762,7 @@ Please-try-again-when-you-are-connected-to-the-internet = Spróbuj ponownie, gdy
 Please-try-again-when-you-are-online = Spróbuj ponownie, gdy będziesz w trybie online!
 Point-the-camera-at-an-animal-plant-or-fungus = Skieruj aparat na zwierzę, roślinę lub grzyba
 POTENTIAL-DISAGREEMENT = POTENCJALNA RÓŻNICA ZDAŃ
-Potential-disagreement-description = <0>Czy dowody są wystarczające, aby potwierdzić, że to </0><1></1><0>?<0>
+Potential-disagreement-description = <0>Czy dowody są wystarczające, aby potwierdzić, że to </0><1></1><0>?</0>
 Potential-disagreement-disagree = <0>Nie, ale należy do </0><1></1>
 Potential-disagreement-unsure = <0>Nie wiem, ale jestem pewien, że jest to </0><1></1>
 Press-and-hold-to-view-more-options = Naciśnij i przytrzymaj, aby wyświetlić więcej opcji
@@ -1253,23 +1253,23 @@ X-MEMBERS =
     }
 X-Observations =
     { $count ->
-        [jeden] 1 Obserwacja
-       *[inne] { $count } Obserwacje
+        [one] 1 Obserwacja
+       *[other] { $count } Obserwacje
     }
 X-OBSERVATIONS--below-number =
     { $count ->
-        [jeden] OBSERWACJA
-       *[inne] UWAGI
+        [one] OBSERWACJA
+       *[other] UWAGI
     }
 X-observations-deleted =
     { $count ->
-        [jedna] 1 uwaga usunięta
-       *[inne] { $count } Uwagi skreślone
+        [one] 1 uwaga usunięta
+       *[other] { $count } Uwagi skreślone
     }
 X-observations-uploaded =
     { $count ->
-        [jedna] 1 obserwacja przesłana
-       *[inne] { $count } Przesłane uwagi
+        [one] 1 obserwacja przesłana
+       *[other] { $count } Przesłane uwagi
     }
 X-OBSERVERS--below-number =
     { $count ->
@@ -1278,65 +1278,65 @@ X-OBSERVERS--below-number =
     }
 X-of-Y =
     { $x ->
-        [jeden] 1
-       *[inne] { $x }
+        [one] 1
+       *[other] { $x }
     } { $y ->
-        [jeden] z { $y }
-       *[inne] z { $y }
+        [one] z { $y }
+       *[other] z { $y }
     }
 X-percent = { $count }%
 X-percent-confidence = { $count }% ufności
 X-PHOTOS =
     { $photoCount ->
-        [jedno] 1 ZDJĘCIE
-       *[inne] { $photoCount } ZDJĘCIA
+        [one] 1 ZDJĘCIE
+       *[other] { $photoCount } ZDJĘCIA
     }
 X-PHOTOS-X-OBSERVATIONS =
     { $photoCount ->
-        [jedno] 1 ZDJĘCIE
-       *[inne] { $photoCount } ZDJĘCIA
+        [one] 1 ZDJĘCIE
+       *[other] { $photoCount } ZDJĘCIA
     }, { $observationCount ->
-        [jeden] 1 OBSERWACJA
-       *[inne] { $observationCount } OBSERWACJE
+        [one] 1 OBSERWACJA
+       *[other] { $observationCount } OBSERWACJE
     }
 X-PHOTOS-Y-SOUNDS =
     { $photoCount ->
-        [jedno] 1 ZDJĘCIE
-       *[inne] { $photoCount } ZDJĘCIA
+        [one] 1 ZDJĘCIE
+       *[other] { $photoCount } ZDJĘCIA
     }, { $soundCount ->
-        [jeden] 1 DŹWIĘK
-       *[inne] { $soundCount } DŹWIĘKI
+        [one] 1 DŹWIĘK
+       *[other] { $soundCount } DŹWIĘKI
     }
 X-PROJECTS = { $projectCount } PROJEKTY
 x-saved =
     { $count ->
-        [jeden] { $count } Zapisano
-       *[inne] { $count } Zapisano
+        [one] { $count } Zapisano
+       *[other] { $count } Zapisano
     }
 X-SOUNDS =
     { $count ->
-        [jeden] 1 DŹWIĘK
-       *[inne] { $count } DŹWIĘKI
+        [one] 1 DŹWIĘK
+       *[other] { $count } DŹWIĘKI
     }
 X-SPECIES--below-number =
     { $count ->
-        [jeden] GATUNEK
-       *[inne] GATUNKI
+        [one] GATUNEK
+       *[other] GATUNKI
     }
 x-uploaded =
     { $count ->
-        [jeden] { $count } Przesłane
-       *[inne] { $count } Przesłane
+        [one] { $count } Przesłane
+       *[other] { $count } Przesłane
     }
 x-uploading =
     { $count ->
-        [jeden] { $count } Przesyłanie
-       *[inne] { $count } Przesyłanie
+        [one] { $count } Przesyłanie
+       *[other] { $count } Przesyłanie
     }
 x-uploads-failed =
     { $count ->
-        [jeden] { $count } Przesyłanie nie powiodło się
-       *[inne] { $count } Przesyłanie nie powiodło się
+        [one] { $count } Przesyłanie nie powiodło się
+       *[other] { $count } Przesyłanie nie powiodło się
     }
 Yes-but-only-if-I-add-the-observation-to-the-project-myself = Yes, but only if I add the observation to the project myself
 YES-EXIT = YES, EXIT
@@ -1348,6 +1348,7 @@ You-are-offline-Tap-to-try-again = Jesteś offline. Stuknij, aby spróbować pon
 You-can-add-up-to-20-media = Do jednej obserwacji można dodać maksymalnie 20 zdjęć i 20 dźwięków.
 You-can-adjust-your-location-privacy-on-every-observation = You can adjust your location privacy on every observation
 You-can-also-check-out-merchandise = Możesz również sprawdzić towary dla iNaturalist i Seek w naszym sklepie poniżej!
+YOU-CAN-ALSO-UPLOAD-PHOTOS = YOU CAN ALSO UPLOAD PHOTOS
 You-can-always-revisit-this-later-in-settings = You can always revisit this later in settings.
 You-can-click-join-on-the-project-page = Możesz kliknąć "dołącz" na stronie projektu.
 You-can-find-answers-on-our-help-page = Odpowiedzi można znaleźć na naszej stronie pomocy.

@@ -162,10 +162,12 @@ jest.mock( "@react-native-firebase/analytics", () => ( {
 jest.mock( "@react-native-firebase/perf", () => ( {
   getPerformance: jest.fn( ( ) => ( {
     dataCollectionEnabled: true,
-    startTrace: jest.fn( async ( ) => ( {
-      stop: jest.fn( ),
-      putAttribute: jest.fn( ),
-    } ) ),
+  } ) ),
+  trace: jest.fn( ( ) => ( {
+    start: jest.fn( async ( ) => null ),
+    stop: jest.fn( async ( ) => null ),
+    putAttribute: jest.fn( ),
+    putMetric: jest.fn( ),
   } ) ),
 } ) );
 

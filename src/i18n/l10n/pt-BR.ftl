@@ -284,8 +284,8 @@ DISCARD-RECORDING = DESCARTAR GRAVAÇÃO
 DISCARD-SOUND--question = DESCARTAR SOM?
 DISCARD-X-OBSERVATIONS =
     { $count ->
-        [um] DESCARTAR OBSERVAÇÃO
-       *[outro] DESCARTAR { $count } OBSERVAÇÕES
+        [one] DESCARTAR OBSERVAÇÃO
+       *[other] DESCARTAR { $count } OBSERVAÇÕES
     }
 DISCOVER-NATURE-AROUND-YOU = DESCUBRA A NATUREZA AO SEU REDOR
 Dismiss-announcement = Dispensar anúncio
@@ -424,8 +424,8 @@ Identification--project-rule = Identification
 Identification-options = Opções de identificação
 IDENTIFICATIONS-WITHOUT-NUMBER =
     { $count ->
-        [um] IDENTIFICAÇÃO
-       *[outro] IDENTIFICAÇÕES
+        [one] IDENTIFICAÇÃO
+       *[other] IDENTIFICAÇÕES
     }
 Identifiers = Identificadores
 Identifiers-sometimes-count-toes-so-try-to-show-the-feet-If-that-would-disturb-the-animal-skip-it = Identifiers sometimes count toes, so try to show the feet. If that would disturb the animal, skip it!
@@ -447,8 +447,8 @@ Ignoring-location = Ignorando localização
 Import-Photos-From = Importar fotos de...
 IMPORT-X-OBSERVATIONS =
     IMPORTAR { $count ->
-        [uma] 1 OBSERVAÇÃO
-       *[outra] { $count } OBSERVAÇÕES
+        [one] 1 OBSERVAÇÃO
+       *[other] { $count } OBSERVAÇÕES
     }
 Improve-suggestions-by-using-your-location = Melhore as sugestões usando sua localização
 IMPROVE-THESE-SUGGESTIONS-BY-USING-YOUR-LOCATION = MELHORE ESTAS SUGESTÕES UTILIZANDO SUA LOCALIZAÇÃO
@@ -689,8 +689,8 @@ Observations-with-the-most-recent-date-appear-first = Observations with the most
 Observations-with-the-oldest-date-appear-first = Observations with the oldest date appear first
 OBSERVATIONS-WITHOUT-NUMBER =
     IMPORTAR { $count ->
-        [uma] 1 OBSERVAÇÃO
-       *[outra] { $count } OBSERVAÇÕES
+        [one] 1 OBSERVAÇÃO
+       *[other] { $count } OBSERVAÇÕES
     }
 OBSERVE-ORGANISMS = OBSERVAR ORGANISMOS
 OBSERVED-AT--label = OBSERVADO EM
@@ -757,7 +757,7 @@ Please-try-again-when-you-are-connected-to-the-internet = Por favor tente novame
 Please-try-again-when-you-are-online = Por favor tente novamente quando estiver online!
 Point-the-camera-at-an-animal-plant-or-fungus = Aponte a câmera para um animal, planta ou fungo
 POTENTIAL-DISAGREEMENT = POTENCIAL DESACORDO
-Potential-disagreement-description = <0>A evidência é suficiente para confirmar que esta é </0><1></1><0>?<0>
+Potential-disagreement-description = <0>A evidência é suficiente para confirmar que esta é </0><1></1><0>?</0>
 Potential-disagreement-disagree = <0>Não, mas este é um membro de </0><1></1>
 Potential-disagreement-unsure = <0>Eu não sei, mas tenho certeza que isto é </0><1></1>
 Press-and-hold-to-view-more-options = Pressione e segure para ver mais opções
@@ -1121,16 +1121,16 @@ Upload-Progress = Taxa de envio { $uploadProgress } completa
 UPLOAD-TO-INATURALIST = ENVIAR PARA INATURALISTA
 Upload-x-observations =
     Envie { $count ->
-        [uma] 1 observação
-       *[outras] { $count } observações
+        [one] 1 observação
+       *[other] { $count } observações
     }
 Upload-your-observations-to-contribute-data-to-help-save-species = Carregue suas observações para contribuir com dados para ajudar a salvar as espécies.
 Uploaded-via-application = Enviado via: { $application }
 Uploading-x-of-y = Enviando { $currentUploadCount } de { $total }
 Uploading-x-of-y-observations =
     { $total ->
-        [uma] Enviando { $currentUploadCount } observation
-       *[outra] Enviando { $currentUploadCount } de { $total } observações
+        [one] Enviando { $currentUploadCount } observation
+       *[other] Enviando { $currentUploadCount } de { $total } observações
     }
 Use-iNaturalist-to-identify-any-living-thing = Use o iNaturalist para identificar qualquer coisa viva
 USE-LOCATION = USAR LOCALIZAÇÃO
@@ -1337,6 +1337,7 @@ You-are-offline-Tap-to-try-again = Você está offline. Toque para tentar novame
 You-can-add-up-to-20-media = Você pode adicionar até 20 fotos e 20 sons por observação.
 You-can-adjust-your-location-privacy-on-every-observation = You can adjust your location privacy on every observation
 You-can-also-check-out-merchandise = Você também pode conferir os produtos da iNaturalist e procurar em nossa loja abaixo!
+YOU-CAN-ALSO-UPLOAD-PHOTOS = YOU CAN ALSO UPLOAD PHOTOS
 You-can-always-revisit-this-later-in-settings = You can always revisit this later in settings.
 You-can-click-join-on-the-project-page = Você pode clicar em "juntar-se" na página do projeto.
 You-can-find-answers-on-our-help-page = Você pode encontrar respostas na nossa página de ajuda.

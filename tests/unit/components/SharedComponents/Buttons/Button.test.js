@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react-native";
 import { Button } from "components/SharedComponents";
 import React from "react";
 
-describe.each( [["primary"], ["warning"], ["focus"], ["neutral"]] )(
+describe.each( [["primary"], ["warning"], ["focus"], ["neutral"], ["neutral-light"]] )(
   "Button %s",
   level => {
     it( "should render correctly", () => {
@@ -38,3 +38,23 @@ describe.each( [["primary"], ["warning"], ["focus"], ["neutral"]] )(
     } );
   },
 );
+
+describe( "Button primary with forceDark", () => {
+  it( "should render correctly", () => {
+    render( <Button level="primary" forceDark text="PRIMARY FORCEDARK" /> );
+
+    expect( screen ).toMatchSnapshot();
+  } );
+
+  it( "should render correctly when disabled", () => {
+    render( <Button level="primary" forceDark text="PRIMARY FORCEDARK DISABLED" disabled /> );
+
+    expect( screen ).toMatchSnapshot();
+  } );
+
+  it( "should render correctly when loading", () => {
+    render( <Button level="primary" forceDark text="PRIMARY FORCEDARK LOADING" loading /> );
+
+    expect( screen ).toMatchSnapshot();
+  } );
+} );

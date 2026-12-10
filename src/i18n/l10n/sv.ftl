@@ -46,8 +46,8 @@ ADD-TO-PROJECTS = LÄGG TILL I PROJEKT
 Added-to-Saved-Searches = Added to Saved Searches
 Added-to-X-Projects =
     Lades till i { $count } { $count ->
-        [ett] Projekt
-       *[andra] Projekt
+        [one] Projekt
+       *[other] Projekt
     }
 Adds-ID = Lägg till ID
 Adds-your-vote-of-agreement = Rösta på att hålla med
@@ -763,7 +763,7 @@ Please-try-again-when-you-are-connected-to-the-internet = Försök igen när du 
 Please-try-again-when-you-are-online = Försök igen när du är online!
 Point-the-camera-at-an-animal-plant-or-fungus = Rikta kameran mot ett djur, en växt eller en svamp
 POTENTIAL-DISAGREEMENT = MÖJLIG OENIGHET
-Potential-disagreement-description = <0>Är stödet tillräckligt för att bekräfta att detta är </0><1></1><0>?<0>
+Potential-disagreement-description = <0>Är stödet tillräckligt för att bekräfta att detta är </0><1></1><0>?</0>
 Potential-disagreement-disagree = <0>Nej, men detta är en medlem av </0><1></1>
 Potential-disagreement-unsure = <0>Jag vet inte men jag är säker på att detta är </0><1></1>
 Press-and-hold-to-view-more-options = Tryck och håll för att se fler alternativ
@@ -1343,6 +1343,7 @@ You-are-offline-Tap-to-try-again = Du är offline. Tryck för att försöka igen
 You-can-add-up-to-20-media = Du kan lägga till upp till 20 bilder och 20 ljud per fynd.
 You-can-adjust-your-location-privacy-on-every-observation = You can adjust your location privacy on every observation
 You-can-also-check-out-merchandise = Du kan också kolla in varor för iNaturalist och Seek i vår butik nedan!
+YOU-CAN-ALSO-UPLOAD-PHOTOS = YOU CAN ALSO UPLOAD PHOTOS
 You-can-always-revisit-this-later-in-settings = You can always revisit this later in settings.
 You-can-click-join-on-the-project-page = Du kan klicka på ”gå med” på projektsidan.
 You-can-find-answers-on-our-help-page = Du kan hitta svar på vår hjälpsida.
