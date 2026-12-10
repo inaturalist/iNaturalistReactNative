@@ -44,6 +44,10 @@ jest.mock( "sharedHooks/useCurrentUser", ( ) => ( {
   default: ( ) => mockCurrentUser,
 } ) );
 
+const EXEMPLAR_IDENTIFICATION = {
+  id: 11,
+  identification: { body: "Check the hindwing.", user: { login: "a" } },
+};
 const TAXON = { id: 1, name: "Danaus plexippus", wikipedia_summary: "The monarch" };
 const LOOK_ALIKE = {
   count: 2027,
@@ -71,7 +75,9 @@ const renderData = ( state = {} ) => {
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
   return renderHook(
-    ( ) => useMatchV2Data( { taxon: { id: TAXON.id }, isOffline: false, ...state } ),
+    ( ) => useMatchV2Data( {
+      kind: "species", taxon: { id: TAXON.id }, isOffline: false, ...state,
+    } ),
     { wrapper },
   );
 };
@@ -83,6 +89,10 @@ describe( "useMatchV2Data", ( ) => {
     queryClient.clear( );
     jest.mocked( inatjs.taxa.fetch ).mockReset( );
     jest.mocked( inatjs.identifications.similar_species ).mockReset( );
+    jest.mocked( inatjs.exemplar_identifications.search ).mockReset( );
+    inatjs.exemplar_identifications.search.mockResolvedValue(
+      makeResponse( [EXEMPLAR_IDENTIFICATION] ),
+    );
     mockCurrentUser = { id: 7 };
   } );
 
@@ -154,6 +164,59 @@ describe( "useMatchV2Data", ( ) => {
       await settle( );
       expect( result.current.data.taxon.status ).toBe( "idle" );
       expect( inatjs.taxa.fetch ).not.toHaveBeenCalled( );
+    } );
+  } );
+
+  describe( "exemplarIdentifications", ( ) => {
+    beforeEach( ( ) => {
+      inatjs.taxa.fetch.mockResolvedValue( makeResponse( [TAXON] ) );
+    } );
+
+    it( "fetches them for the species shown with the token", async ( ) => {
+      const { result } = renderData( );
+      await waitFor( ( ) => expect(
+        result.current.data.exemplarIdentifications.status,
+      ).toBe( "success" ) );
+      expect( result.current.data.exemplarIdentifications.data )
+        .toEqual( [EXEMPLAR_IDENTIFICATION] );
+      expect( inatjs.exemplar_identifications.search ).toHaveBeenCalledWith(
+        expect.objectContaining( { taxon_id: TAXON.id } ),
+        expect.objectContaining( { api_token: "test-jwt" } ),
+      );
+    } );
+
+    it.each( ["higherRank", "userSelected"] )( "isn't fetched for %s", async kind => {
+      const { result } = renderData( { kind } );
+      await waitFor( ( ) => expect( result.current.data.taxon.status ).toBe( "success" ) );
+      expect( result.current.data.exemplarIdentifications.status ).toBe( "idle" );
+      expect( inatjs.exemplar_identifications.search ).not.toHaveBeenCalled( );
+    } );
+
+    it( "isn't fetched while the screen is offline", async ( ) => {
+      const { result } = renderData( { isOffline: true } );
+      await settle( );
+      expect( result.current.data.exemplarIdentifications.status ).toBe( "idle" );
+      expect( inatjs.exemplar_identifications.search ).not.toHaveBeenCalled( );
+    } );
+
+    it( "marks the data failed when they don't load", async ( ) => {
+      inatjs.exemplar_identifications.search.mockRejectedValue( serverDown( ) );
+      const { result } = renderData( );
+      await waitFor( ( ) => expect(
+        result.current.data.exemplarIdentifications.status,
+      ).toBe( "error" ) );
+      expect( result.current.data.failed ).toBe( true );
+    } );
+
+    it( "is refetched on retry", async ( ) => {
+      const { result } = renderData( );
+      await waitFor( ( ) => expect(
+        result.current.data.exemplarIdentifications.status,
+      ).toBe( "success" ) );
+      act( ( ) => { result.current.refetch( ); } );
+      await waitFor( ( ) => (
+        expect( inatjs.exemplar_identifications.search ).toHaveBeenCalledTimes( 2 )
+      ) );
     } );
   } );
 

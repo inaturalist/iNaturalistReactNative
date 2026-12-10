@@ -1,5 +1,10 @@
 import type {
-  ApiMatchTaxon, ApiPhoto, ApiSimilarSpecies, ApiSuggestion, ApiTaxon,
+  ApiExemplarIdentification,
+  ApiMatchTaxon,
+  ApiPhoto,
+  ApiSimilarSpecies,
+  ApiSuggestion,
+  ApiTaxon,
 } from "api/types";
 import type { RealmPhoto, RealmTaxon } from "realmModels/types";
 
@@ -77,6 +82,8 @@ export interface MatchV2Data {
   // Look-alikes of the taxon the screen is about, for Often mistaken for
   // (MOB-2028). Null when the response had no results
   similarSpecies: Loadable<ApiSimilarSpecies[] | null>;
+  // Exemplar identifications of the species matched, for Community notes (MOB-2024)
+  exemplarIdentifications: Loadable<ApiExemplarIdentification[]>;
   // Some of it didn't load, so the retry banner shows (MOB-2043)
   failed: boolean;
 }
