@@ -87,6 +87,18 @@ export type OnboardingStepId = OnboardingStep["id"];
 
 const ONBOARDING_STEP_IDS: readonly string[] = ONBOARDING_STEPS.map( step => step.id );
 
+type DemoStep = Extract<OnboardingStep, { exitSheet: "demo" }>;
+export type DemoStepId = DemoStep["id"];
+
+// The education steps, which Settings can replay once onboarding is done
+export const DEMO_STEPS = ONBOARDING_STEPS.filter(
+  ( step ): step is DemoStep => "exitSheet" in step && step.exitSheet === "demo",
+);
+
+export const isLastDemoStep = ( id: OnboardingStepId ): boolean => (
+  DEMO_STEPS[DEMO_STEPS.length - 1].id === id
+);
+
 // The step each exit sheet leads to once the user confirms it
 export const EXIT_SHEET_DESTINATIONS = {
   demo: "signup_email",
@@ -123,8 +135,12 @@ const STEP_POSITIONS: readonly number[] = [
   ...new Set( ONBOARDING_STEPS.map( step => step.position ) ),
 ];
 
-// Fraction of the flow completed on arriving at this step
-export const getStepProgress = ( id: OnboardingStepId ): number | null => {
+// Fraction of the flow completed on arriving at this step. A replay counts
+// only its own steps, including the current one, so its last step fills the bar.
+export const getStepProgress = ( id: OnboardingStepId, isReplay = false ): number | null => {
+  if ( isReplay ) {
+    return ( DEMO_STEPS.findIndex( step => step.id === id ) + 1 ) / DEMO_STEPS.length;
+  }
   const step = ONBOARDING_STEPS[stepIndex( id )];
   if ( !step.showsProgress ) return null;
   return STEP_POSITIONS.indexOf( step.position ) / STEP_POSITIONS.length;
