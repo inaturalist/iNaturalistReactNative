@@ -468,6 +468,8 @@ export type LoginStackParamList = {
       email: string;
     };
   };
+  // After Apple or Google sign-in creates an account
+  SignUpUsername: undefined;
   FullPageWebView: undefined;
 };
 

@@ -8,6 +8,7 @@ import SignUp from "components/LoginSignUp/SignUp";
 import SignUpConfirmation from "components/LoginSignUp/SignUpConfirmation";
 import SignUpCredentialsScreen from "components/LoginSignUp/SignUpCredentialsScreen";
 import SignUpEmailScreen from "components/LoginSignUp/SignUpEmailScreen";
+import SignUpUsernameScreen from "components/LoginSignUp/SignUpUsernameScreen";
 import { BackButton, CloseButton } from "components/SharedComponents";
 import {
   hideHeaderLeft,
@@ -92,6 +93,11 @@ const LoginStackNavigator = ( ) => {
         options={onboardingV2Enabled
           ? SIGN_UP_SCREEN_OPTIONS
           : LOGIN_SCREEN_OPTIONS}
+      />
+      <Stack.Screen
+        name="SignUpUsername"
+        component={SignUpUsernameScreen}
+        options={SIGN_UP_SCREEN_OPTIONS}
       />
       <Stack.Screen
         name="FullPageWebView"

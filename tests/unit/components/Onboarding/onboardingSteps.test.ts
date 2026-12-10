@@ -5,6 +5,7 @@ describe( "getStepProgress", ( ) => {
     expect( getStepProgress( "welcome" ) ).toBeNull( );
     expect( getStepProgress( "signup_email" ) ).toBeNull( );
     expect( getStepProgress( "signup_credentials" ) ).toBeNull( );
+    expect( getStepProgress( "signup_username" ) ).toBeNull( );
   } );
 
   it( "returns the fraction of the eight steps completed before arriving", ( ) => {
