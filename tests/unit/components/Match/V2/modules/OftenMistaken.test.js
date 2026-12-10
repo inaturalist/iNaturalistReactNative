@@ -123,7 +123,10 @@ describe( "Often mistaken for", ( ) => {
     const user = userEvent.setup( );
     const actions = showModule( { status: "success", data: LOOK_ALIKES } );
     await user.press( screen.getByTestId( "MatchV2.oftenMistaken.12" ) );
-    expect( actions.openTaxonDetails ).toHaveBeenCalledWith( { taxonId: 12 } );
+    expect( actions.openTaxonDetails ).toHaveBeenCalledWith( {
+      taxonId: 12,
+      usesVision: false,
+    } );
   } );
 
   it( "shows its title while the look-alikes load", ( ) => {

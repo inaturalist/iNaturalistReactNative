@@ -84,6 +84,9 @@ export interface MatchV2Data {
 export interface OpenTaxonDetailsOptions {
   taxonId?: number;
   photo?: ApiPhoto | RealmPhoto;
+  // False for a taxon the person chose, such as a look-alike. Unset for the
+  // match itself, which TaxonDetails treats as a vision identification
+  usesVision?: boolean;
 }
 
 export interface MatchV2Actions {

@@ -23,7 +23,7 @@ const OftenMistaken = ( ) => {
   const openTaxonDetails = useCallback( ( id: number ) => {
     // TODO(MOB-2097): log match_action "open_lookalike" here with the card's
     // 1-based `position` (renderItem's index + 1), through useLogMatchAction
-    actions.openTaxonDetails( { taxonId: id } );
+    actions.openTaxonDetails( { taxonId: id, usesVision: false } );
   }, [actions] );
 
   const renderItem: ListRenderItem<ApiSimilarSpecies> = useCallback( ( { item } ) => (
