@@ -7,6 +7,7 @@ import {
   Button,
   ButtonBar,
   Checkbox,
+  Chip,
   CommentsCount,
   ConfidenceInterval,
   DateDisplay,
@@ -344,6 +345,12 @@ const Misc = ( ) => {
         />
         <Heading2 className="my-2">Confidence Interval</Heading2>
         <ConfidenceInterval confidence={3} activeColor="bg-inatGreen" />
+        <Heading2 className="my-2">Chip</Heading2>
+        <View className="flex-row flex-wrap gap-2">
+          <Chip variant="dark" icon="iconic-plantae" iconSize={13} text="PLANT" />
+          <Chip variant="warning" icon="triangle-exclamation" text="MISSING DATA" />
+          <Chip variant="neutral" text="THREATENED" />
+        </View>
         <Heading2 className="my-2">Iconic Taxon Chooser</Heading2>
         <IconicTaxonChooser
           chosen={["aves"]}
