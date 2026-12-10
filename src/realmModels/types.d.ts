@@ -175,6 +175,7 @@ interface RealmIdentification extends RealmObject {
 
 export interface RealmObservationPojo {
   _created_at?: Date;
+  _deleted_at?: Date | null;
   _synced_at?: Date;
   captive?: boolean | null;
   captive_flag: boolean | null;
