@@ -2570,7 +2570,7 @@ PODS:
     - ReactNativeDependencies
     - RNFBApp
     - Yoga
-  - RNGestureHandler (2.30.0):
+  - RNGestureHandler (2.33.1):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -3581,7 +3581,7 @@ SPEC CHECKSUMS:
   RNFBAnalytics: 385998b1fb392fd6578c10d7ee77feb179c485f2
   RNFBApp: aca4249602fa3986dae21a6022fdee2d954d7a51
   RNFBPerf: 23ec71c5ff777e2d7ab6f3290423a5ed70c10038
-  RNGestureHandler: d9e942967ed2a9a555c41591c4ee9dfeabee1f01
+  RNGestureHandler: 61f264dd7bd724cc8bbbb321a0bf626ab5e55b92
   RNGoogleSignin: 5a9ffebe28dfcee1f3479039a0f86760f444927d
   RNLocalize: ad66e1838d138aad6c8ec0faafbdd0422e8fa8a9
   RNPermissions: 75e520db4732047d0c42a208517703b456386fe9
