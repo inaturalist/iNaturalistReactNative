@@ -88,6 +88,7 @@ const DeleteObservationSheet = ( {
       secondButtonText={t( "CANCEL" )}
       confirm={addObservationToDeletionQueue}
       buttonText={t( "DELETE" )}
+      loading={false}
     />
   );
 };
