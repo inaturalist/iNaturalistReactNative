@@ -42,8 +42,8 @@ const SimilarSpeciesCard = ( { similarSpecies, onPress }: CardProps ) => {
         />
         <View
           className={
-            "absolute top-[5px] right-[5px] h-6 px-1.5 rounded-full bg-darkGray/50"
-            + " items-center justify-center"
+            "absolute top-[5px] right-[5px] h-6 min-w-6 px-1.5 rounded-full"
+            + " bg-darkGray/50 items-center justify-center"
           }
         >
           <Body4 className={`text-white ${tailwindFontBold}`}>
