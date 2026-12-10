@@ -2,10 +2,13 @@ import { onlineManager, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 import { MATCH_TAXON_FIELDS, SIMILAR_SPECIES_FIELDS } from "api/fields";
 import useMatchV2Data from "components/Match/V2/useMatchV2Data";
+import i18n from "i18next";
 import inatjs from "inaturalistjs";
 import React from "react";
+import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import { makeResponse } from "tests/factory";
 import { queryClient } from "tests/helpers/render";
+import setStoreStateFeatureFlags from "tests/helpers/setStoreStateFeatureFlags";
 import setupUniqueRealm from "tests/helpers/uniqueRealm";
 
 // UNIQUE REALM SETUP
@@ -94,10 +97,13 @@ describe( "useMatchV2Data", ( ) => {
       makeResponse( [EXEMPLAR_IDENTIFICATION] ),
     );
     mockCurrentUser = { id: 7 };
+    setStoreStateFeatureFlags( { [FeatureFlag.MatchCommunityNotesEnabled]: true } );
   } );
 
   afterEach( ( ) => {
     onlineManager.setOnline( true );
+    setStoreStateFeatureFlags( {} );
+    jest.restoreAllMocks( );
   } );
 
   describe( "taxon", ( ) => {
@@ -195,6 +201,54 @@ describe( "useMatchV2Data", ( ) => {
     it( "isn't fetched while the screen is offline", async ( ) => {
       const { result } = renderData( { isOffline: true } );
       await settle( );
+      expect( result.current.data.exemplarIdentifications.status ).toBe( "idle" );
+      expect( inatjs.exemplar_identifications.search ).not.toHaveBeenCalled( );
+    } );
+
+    it( "isn't fetched with the Community notes flag off", async ( ) => {
+      setStoreStateFeatureFlags( { [FeatureFlag.MatchCommunityNotesEnabled]: false } );
+      const { result } = renderData( );
+      await waitFor( ( ) => expect( result.current.data.taxon.status ).toBe( "success" ) );
+      expect( result.current.data.exemplarIdentifications.status ).toBe( "idle" );
+      expect( inatjs.exemplar_identifications.search ).not.toHaveBeenCalled( );
+      expect( result.current.data.failed ).toBe( false );
+    } );
+
+    it( "is fetched for a regional English", async ( ) => {
+      jest.replaceProperty( i18n, "language", "en-GB" );
+      const { result } = renderData( );
+      await waitFor( ( ) => expect(
+        result.current.data.exemplarIdentifications.status,
+      ).toBe( "success" ) );
+    } );
+
+    it( "isn't fetched when the app's language isn't English", async ( ) => {
+      jest.replaceProperty( i18n, "language", "fr" );
+      const { result } = renderData( );
+      await waitFor( ( ) => expect( result.current.data.taxon.status ).toBe( "success" ) );
+      expect( result.current.data.exemplarIdentifications.status ).toBe( "idle" );
+      expect( inatjs.exemplar_identifications.search ).not.toHaveBeenCalled( );
+    } );
+
+    it( "is fetched outside English with the non-English flag on too", async ( ) => {
+      jest.replaceProperty( i18n, "language", "fr" );
+      setStoreStateFeatureFlags( {
+        [FeatureFlag.MatchCommunityNotesEnabled]: true,
+        [FeatureFlag.MatchCommunityNotesNonEnglishEnabled]: true,
+      } );
+      const { result } = renderData( );
+      await waitFor( ( ) => expect(
+        result.current.data.exemplarIdentifications.status,
+      ).toBe( "success" ) );
+    } );
+
+    it( "isn't fetched with only the non-English flag on", async ( ) => {
+      setStoreStateFeatureFlags( {
+        [FeatureFlag.MatchCommunityNotesEnabled]: false,
+        [FeatureFlag.MatchCommunityNotesNonEnglishEnabled]: true,
+      } );
+      const { result } = renderData( );
+      await waitFor( ( ) => expect( result.current.data.taxon.status ).toBe( "success" ) );
       expect( result.current.data.exemplarIdentifications.status ).toBe( "idle" );
       expect( inatjs.exemplar_identifications.search ).not.toHaveBeenCalled( );
     } );

@@ -7,6 +7,8 @@ import { RealmContext } from "providers/contexts";
 import { useEffect, useRef, useState } from "react";
 import useAuthenticatedQuery from "sharedHooks/useAuthenticatedQuery";
 import useCurrentUser from "sharedHooks/useCurrentUser";
+import useFeatureFlag from "sharedHooks/useFeatureFlag";
+import { FeatureFlag } from "stores/createFeatureFlagSlice";
 
 import saveMatchTaxa from "./saveMatchTaxa";
 import type { Loadable, MatchV2Data, MatchV2State } from "./types";
@@ -89,8 +91,18 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
     { ...MATCH_QUERY_OPTIONS, enabled: similarSpeciesEnabled },
   );
 
+  // Community notes are behind a flag, and a second one outside English: the
+  // notes aren't translated (MOB-2024)
+  const communityNotesEnabled = useFeatureFlag( FeatureFlag.MatchCommunityNotesEnabled );
+  const communityNotesNonEnglishEnabled = useFeatureFlag(
+    FeatureFlag.MatchCommunityNotesNonEnglishEnabled,
+  );
+  const appLanguageIsEnglish = ( i18n?.language ?? "en" ).split( "-" )[0] === "en";
   // Only Community notes shows these, and only for a species
-  const exemplarIdentificationsEnabled = taxonEnabled && state?.kind === "species";
+  const exemplarIdentificationsEnabled = taxonEnabled
+    && state?.kind === "species"
+    && communityNotesEnabled
+    && ( appLanguageIsEnglish || communityNotesNonEnglishEnabled );
   const exemplarIdentificationsQuery = useAuthenticatedQuery(
     ["fetchExemplarIdentifications", taxonId],
     optsWithAuth => ( taxonId
