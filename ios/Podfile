@@ -94,6 +94,20 @@ target "iNaturalistReactNative" do
         build_config.build_settings["APPLICATION_EXTENSION_API_ONLY"] = "NO"
       end
     end
+
+    # react_native_post_install skips resource bundle targets (e.g. *_Privacy), which keep
+    # their podspec's old deployment target and fail on Xcode 27.
+    # TODO: remove on RN 0.89+, fixed upstream in facebook/react-native#58687
+    installer.target_installation_results.pod_target_installation_results.each_value do | result |
+      result.resource_bundle_targets.each do | bundle_target |
+        bundle_target.build_configurations.each do | build_config |
+          deployment_target = build_config.build_settings["IPHONEOS_DEPLOYMENT_TARGET"]
+          if deployment_target.nil? || deployment_target.to_f < min_ios_version_supported.to_f
+            build_config.build_settings["IPHONEOS_DEPLOYMENT_TARGET"] = min_ios_version_supported
+          end
+        end
+      end
+    end
   end
 end
 
