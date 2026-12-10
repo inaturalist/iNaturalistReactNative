@@ -11,6 +11,7 @@ import colors from "styles/tailwindColors";
 
 import { OnboardingCompactContext } from "./onboardingCompact";
 import OnboardingProgressBar from "./OnboardingProgressBar";
+import { useCloseOnboardingReplay } from "./onboardingReplay";
 import { getStepProgress, isOnboardingStepId } from "./onboardingSteps";
 import useCompactWhenOverflowing from "./useCompactWhenOverflowing";
 import useOnboardingExitSheet from "./useOnboardingExitSheet";
@@ -33,7 +34,8 @@ const OnboardingStepLayout = ( { children, footer, fitsToScreen = false }: Props
   if ( !isOnboardingStepId( name ) ) {
     throw new Error( `OnboardingStepLayout used outside an onboarding step: ${name}` );
   }
-  const progress = getStepProgress( name );
+  const isReplay = !!useCloseOnboardingReplay( );
+  const progress = getStepProgress( name, isReplay );
   const { exitSheet, exitSheetElement, openExitSheet } = useOnboardingExitSheet( name );
 
   const { compact, onLayout, onContentSizeChange } = useCompactWhenOverflowing( fitsToScreen );
