@@ -36,6 +36,9 @@ a-photo-or-sound-recording = <0>a </0><1>photo</1><0> or </0><1>sound recording<
 A-woman-walking-in-her-neighborhood-photographed-a-mantis = <0>A woman walking in her neighborhood photographed a mantis, and it turned out to be a species completely new to science — now named </0><1>Inimia nat</1><0>, or </0><1>I. nat</1><0> for short.</0>
 # Header for a general description, e.g. of a user, or of iNaturalist itself
 ABOUT = ABOUT
+# Heading on the match screen above a short Wikipedia summary of the identified
+# species or group
+About--taxon = About
 # Header on a project's details explaining what collection projects are, all
 # caps as a header style
 ABOUT-COLLECTION-PROJECTS = ABOUT COLLECTION PROJECTS
@@ -2124,8 +2127,8 @@ Ranks-ZOOSUBSECTION = ZOOSUBSECTION
 # Taxonomic rank "zoosubsection", shown before a scientific name (e.g. in the
 # taxonomy list on taxon details)
 Ranks-Zoosubsection = Zoosubsection
-# Link on the taxon details screen below the Wikipedia summary that opens the
-# full Wikipedia article
+# Link on the taxon details and match screens below the Wikipedia summary that
+# opens the full Wikipedia article
 Read-more-on-Wikipedia = Read more on Wikipedia
 # Onboarding community identification screen: headline. The word "identify" is
 # underlined for emphasis
