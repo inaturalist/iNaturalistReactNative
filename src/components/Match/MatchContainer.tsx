@@ -289,6 +289,9 @@ const MatchContainer = ( ) => {
   const openTaxonDetails = ( options?: OpenTaxonDetailsOptions ) => {
     const photo = options?.photo;
     const navParams: SharedStackParamList["TaxonDetails"] = { id: options?.taxonId ?? taxonId };
+    if ( options?.usesVision !== undefined ) {
+      navParams.usesVision = options.usesVision;
+    }
     if ( !photo?.isRepresentativeButOtherTaxon ) {
       navParams.firstPhotoID = photo?.id;
     } else {

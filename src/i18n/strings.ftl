@@ -1706,6 +1706,9 @@ Offline-DQA-description = The DQA may not be accurate. Check your internet conne
 # Explanation on the identification suggestions screen when offline suggestions
 # are shown
 Offline-suggestions-may-differ-from-online = Offline suggestions may differ from online suggestions, and taxon images and common names may not load.
+# Title of the Match screen section showing species that people often
+# confuse with the suggested species
+Often-mistaken-for = Often mistaken for
 # Generic confirmation, e.g. button on a warning alert
 OK = OK
 # Sort order, refers to newest or oldest date
