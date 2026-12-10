@@ -1,22 +1,31 @@
 // Helpers for working with Realm or API records
-import type { ApiObservation } from "api/types";
-import type { RealmObservation } from "realmModels/types";
+import type { ApiObservationPhoto } from "api/types";
+import type { RealmPhoto } from "realmModels/types";
 
-export function photoFromObservation( observation?: ApiObservation | RealmObservation ) {
-  return ( observation as RealmObservation )?.observationPhotos?.[0]?.photo
-    || ( observation as ApiObservation )?.observation_photos?.[0]?.photo
+// Fields read below. Callers pass Realm observations, API observations (Explore)
+// and the mapped objects from Observation.mapObservationForMyObs*Mode.
+export interface ObservationMedia {
+  observationPhotos?: { photo?: RealmPhoto | null }[];
+  observation_photos?: ApiObservationPhoto[];
+  observationSounds?: unknown[];
+  observation_sounds?: unknown[];
+}
+
+export function photoFromObservation( observation?: ObservationMedia ) {
+  return observation?.observationPhotos?.[0]?.photo
+    || observation?.observation_photos?.[0]?.photo
     || null;
 }
 
-export function photoCountFromObservation( observation: ApiObservation | RealmObservation ) {
-  return ( observation as RealmObservation )?.observationPhotos?.length
-    || ( observation as ApiObservation )?.observation_photos?.length
+export function photoCountFromObservation( observation: ObservationMedia ) {
+  return observation?.observationPhotos?.length
+    || observation?.observation_photos?.length
     || 0;
 }
 
-export function observationHasSound( observation: ApiObservation | RealmObservation ) {
+export function observationHasSound( observation: ObservationMedia ) {
   return !!(
-    ( observation as RealmObservation )?.observationSounds?.length
-    || ( observation as ApiObservation )?.observation_sounds?.length
+    observation?.observationSounds?.length
+    || observation?.observation_sounds?.length
   );
 }

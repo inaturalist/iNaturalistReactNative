@@ -1,3 +1,4 @@
+import type { ApiTaxon } from "api/types";
 import classNames from "classnames";
 import checkCamelAndSnakeCase from "components/ObsDetails/helpers/checkCamelAndSnakeCase";
 import {
@@ -7,11 +8,24 @@ import {
 } from "components/SharedComponents";
 import { View } from "components/styledComponents";
 import React, { useCallback } from "react";
-import type { RealmObservation } from "realmModels/types";
+import type { RealmTaxon } from "realmModels/types";
 import colors from "styles/tailwindColors";
 
+// Fields read here. Callers pass Realm observations, API observations (Explore)
+// and the mapped objects from Observation.mapObservationForMyObs*Mode.
+export interface ObsStatusObservation {
+  comments?: unknown[];
+  comments_viewed?: boolean | null;
+  identifications?: { current?: boolean }[];
+  identifications_viewed?: boolean | null;
+  // read through checkCamelAndSnakeCase
+  qualityGrade?: string | null;
+  quality_grade?: string | null;
+  taxon?: RealmTaxon | ApiTaxon | null;
+}
+
 interface Props {
-  observation: RealmObservation;
+  observation: ObsStatusObservation;
   layout?: "horizontal" | "vertical";
   white?: boolean;
   classNameMargin?: string;
