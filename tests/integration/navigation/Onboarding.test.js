@@ -538,6 +538,16 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         ] );
       },
     );
+
+    it( "doesn't finish the run when an exit sheet is cancelled", async ( ) => {
+      renderApp( );
+      await continueTo( "impact" );
+      const sheet = await openExitSheet( "impact" );
+      await actor.press( within( sheet ).getByText( i18next.t( "CANCEL" ) ) );
+      expect( eventsNamed( "onboarding_dialog_result", "onboarding_finish" ) ).toEqual( [
+        ["onboarding_dialog_result", { dialog: "demo", choice: "cancel" }],
+      ] );
+    } );
   } );
 
   it( "shows an impact story photo's attribution from its copyright button", async ( ) => {

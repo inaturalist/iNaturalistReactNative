@@ -2,7 +2,7 @@ import type { OnboardingCohort } from "sharedHelpers/installData";
 import { setOnboardingAnalyticsRun } from "sharedHelpers/installData";
 import { logFirebaseEvent, syncFirebaseUserProperties } from "sharedHelpers/tracking";
 
-import type { OnboardingStepId } from "./onboardingSteps";
+import type { OnboardingExitSheet, OnboardingStepId } from "./onboardingSteps";
 import { getStepPosition } from "./onboardingSteps";
 
 export type SignInMethod = "email" | "apple" | "google";
@@ -12,10 +12,12 @@ export type SignInMethod = "email" | "apple" | "google";
 // a new run.
 const run = {
   active: false,
+  finished: false,
 };
 
 export const startOnboardingRun = ( cohort: OnboardingCohort ) => {
   run.active = true;
+  run.finished = false;
   setOnboardingAnalyticsRun( "onboarding_v2", cohort );
   syncFirebaseUserProperties( );
 };
@@ -26,6 +28,23 @@ const logScreenView = ( screenId: OnboardingStepId, position: number ) => {
 
 export const logOnboardingStepView = ( stepId: OnboardingStepId ) => {
   logScreenView( stepId, getStepPosition( stepId ) );
+};
+
+const finishRun = ( outcome: "completed" | "dismissed", lastScreenId: OnboardingStepId ) => {
+  if ( run.finished ) return;
+  run.finished = true;
+  logFirebaseEvent( "onboarding_finish", { outcome, last_screen_id: lastScreenId } );
+};
+
+// Confirming either exit sheet ends the run as dismissed, even though the
+// flow carries on to sign-up or the location step
+export const logExitSheetAnswer = (
+  stepId: OnboardingStepId,
+  dialog: OnboardingExitSheet,
+  choice: "exit" | "cancel",
+) => {
+  logFirebaseEvent( "onboarding_dialog_result", { dialog, choice } );
+  if ( choice === "exit" ) finishRun( "dismissed", stepId );
 };
 
 // An existing account signed in partway through onboarding
