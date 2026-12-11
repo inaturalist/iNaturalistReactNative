@@ -1,3 +1,4 @@
+import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import {
   logEvent, setAnalyticsCollectionEnabled, setUserProperties,
 } from "@react-native-firebase/analytics";
@@ -224,6 +225,9 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     return screen.findByTestId( `Onboarding.${stepId}.exitSheet` );
   };
 
+  const presentedSheets = ( ) => BottomSheetModal.prototype.present.mock.contexts
+    .filter( sheet => sheet.presented );
+
   const confirmExit = async ( stepId, confirmText ) => {
     const sheet = await openExitSheet( stepId );
     await actor.press( within( sheet ).getByText( i18next.t( confirmText ) ) );
@@ -347,9 +351,22 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     authenticateUser.mockClear( );
     signInWithGoogle.mockReset( );
     signInWithGoogle.mockResolvedValue( { success: true, isNewAccount: false } );
+    // The mock renders every sheet and its dismiss is a no-op, but the real one
+    // calls onDismiss on a presented sheet, which BottomSheet routes to
+    // onPressClose, even when dismissed on unmount
+    jest.spyOn( BottomSheetModal.prototype, "present" ).mockImplementation( function present( ) {
+      this.presented = true;
+    } );
+    jest.spyOn( BottomSheetModal.prototype, "dismiss" ).mockImplementation( function dismiss( ) {
+      if ( !this.presented ) return;
+      this.presented = false;
+      this.props.onDismiss?.( );
+    } );
   } );
 
   afterEach( ( ) => {
+    BottomSheetModal.prototype.present.mockRestore( );
+    BottomSheetModal.prototype.dismiss.mockRestore( );
     jest.useRealTimers( );
     setStoreStateFeatureFlags( { } );
     addBackListener?.mockRestore( );
@@ -650,7 +667,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         within( sheet ).getByText( i18next.t( "You-can-always-revisit-this-later-in-settings" ) ),
       ).toBeVisible( );
       await actor.press( within( sheet ).getByText( i18next.t( "CANCEL" ) ) );
-      expect( screen.queryByTestId( "Onboarding.community_id.exitSheet" ) ).toBeNull( );
+      expect( presentedSheets( ) ).toEqual( [] );
       expect( screen.getByTestId( "Onboarding.community_id" ) ).toBeVisible( );
     } );
 
@@ -662,7 +679,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       act( ( ) => navigationContainer.current.goBack( ) );
       expect( screen.queryByTestId( "Onboarding.signup_email" ) ).toBeNull( );
       expect( screen.getByTestId( "Onboarding.community_id" ) ).toBeVisible( );
-      expect( screen.queryByTestId( "Onboarding.community_id.exitSheet" ) ).toBeNull( );
+      expect( presentedSheets( ) ).toEqual( [] );
     } );
 
     it( "exits sign-up to the location step", async ( ) => {
