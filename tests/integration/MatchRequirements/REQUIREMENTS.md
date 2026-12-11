@@ -57,6 +57,13 @@ In `Match.requirements.test.js`.
 | R-SAVE-09 |  | Discard while still analyzing: leaves, and the late answer is harmless |
 | R-SAVE-10 |  | With a stored copy of the taxon, Edit still gets the API's copy, readable after the re-save |
 | B-01 | **bug** | Saving a second observation rewrites the location of the first one's camera-roll photo |
+| R-SAVE-11 |  | Signed in and online: Save starts uploading the observation |
+| R-SAVE-12 |  | Signed in but the connection dropped: Save only saves |
+| R-SAVE-13 |  | Signed out: Save only saves |
+| R-SAVE-14 |  | Default mode, date or location missing: Save only saves, like sync |
+| R-SAVE-15 |  | Advanced mode with Match chosen, date or location missing: Save uploads, like sync |
+| R-SAVE-16 |  | With an upload already running: Save queues behind it without restarting it |
+| R-SAVE-17 |  | With an upload that finishes during the save: Save starts uploading the observation |
 
 ## Leaving for other screens
 

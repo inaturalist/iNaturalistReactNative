@@ -429,6 +429,11 @@ export interface ApiSuggestion {
   combined_score: number;
 }
 
+export interface ApiSimilarSpecies {
+  count: number;
+  taxon: ApiTaxonPersistable;
+}
+
 export interface ApiTotalBounds {
   swlat: number;
   swlng: number;

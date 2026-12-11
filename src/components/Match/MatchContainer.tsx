@@ -22,7 +22,11 @@ import fetchPlaceName from "sharedHelpers/fetchPlaceName";
 import saveObservation from "sharedHelpers/saveObservation";
 import shouldFetchObservationLocation from "sharedHelpers/shouldFetchObservationLocation";
 import {
-  useExitObservationFlow, useLocationPermission, useNavigateToObsEdit,
+  useCurrentUser,
+  useExitObservationFlow,
+  useLayoutPrefs,
+  useLocationPermission,
+  useNavigateToObsEdit,
 } from "sharedHooks";
 import useDebugMode from "sharedHooks/useDebugMode";
 import useFeatureFlag from "sharedHooks/useFeatureFlag";
@@ -30,6 +34,7 @@ import useObservationLocation from "sharedHooks/useObservationLocation";
 import useSuggestions from "sharedHooks/useSuggestions/useSuggestions";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import { FIREBASE_TRACE_ATTRIBUTES, FIREBASE_TRACES } from "stores/createFirebaseTraceSlice";
+import { UPLOAD_IN_PROGRESS } from "stores/createUploadObservationsSlice";
 import useStore from "stores/useStore";
 
 import tryToReplaceWithLocalTaxon from "./helpers/tryToReplaceWithLocalTaxon";
@@ -57,6 +62,11 @@ const MatchContainer = ( ) => {
   const cameraRollUris = useStore( state => state.cameraRollUris );
   const updateObservationKeys = useStore( state => state.updateObservationKeys );
   const replacePhotoInObservation = useStore( state => state.replacePhotoInObservation );
+  const addToUploadQueue = useStore( state => state.addToUploadQueue );
+  const addTotalToolbarIncrements = useStore( state => state.addTotalToolbarIncrements );
+  const setStartUploadObservations = useStore( state => state.setStartUploadObservations );
+  const currentUser = useCurrentUser( );
+  const { isDefaultMode } = useLayoutPrefs( );
   const photoEditingEnabled = useFeatureFlag( FeatureFlag.PhotoEditingEnabled );
   const matchV2Enabled = useFeatureFlag( FeatureFlag.MatchV2Enabled );
   // isConnected is null until NetInfo's first check, which finishes long
@@ -289,6 +299,9 @@ const MatchContainer = ( ) => {
   const openTaxonDetails = ( options?: OpenTaxonDetailsOptions ) => {
     const photo = options?.photo;
     const navParams: SharedStackParamList["TaxonDetails"] = { id: options?.taxonId ?? taxonId };
+    if ( options?.usesVision !== undefined ) {
+      navParams.usesVision = options.usesVision;
+    }
     if ( !photo?.isRepresentativeButOtherTaxon ) {
       navParams.firstPhotoID = photo?.id;
     } else {
@@ -305,7 +318,25 @@ const MatchContainer = ( ) => {
         taxon: taxon || iconicTaxon,
         owners_identification_from_vision: !!taxon,
       } );
-      await saveObservation( getCurrentObservation( ), cameraRollUris, realm );
+      const savedObservation = await saveObservation(
+        getCurrentObservation( ),
+        cameraRollUris,
+        realm,
+      );
+      // Same rule as sync: default mode skips observations missing a date or location
+      const shouldUpload = !!currentUser
+        && isConnected === true
+        && !!savedObservation
+        && !( isDefaultMode && savedObservation.missingBasics( ) );
+      if ( shouldUpload ) {
+        addTotalToolbarIncrements( savedObservation );
+        addToUploadQueue( savedObservation.uuid );
+        // If an upload is already running, add this observation to its queue instead
+        // of restarting it
+        if ( useStore.getState( ).uploadStatus !== UPLOAD_IN_PROGRESS ) {
+          setStartUploadObservations( );
+        }
+      }
     }
     exitObservationFlow( );
   };
