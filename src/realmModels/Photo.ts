@@ -94,7 +94,10 @@ class Photo extends Realm.Object {
     );
   }
 
-  static displayLocalOrRemoteMediumPhoto( photo: RealmPhoto ) {
+  // Grid items pass Realm photos, API photos (Explore), or null/undefined for no photo
+  static displayLocalOrRemoteMediumPhoto(
+    photo: Pick<RealmPhoto, "url" | "localFilePath"> | null | undefined,
+  ) {
     return (
       Photo.displayMediumPhoto( photo?.url )
       || Photo.getLocalPhotoUri( photo?.localFilePath )
