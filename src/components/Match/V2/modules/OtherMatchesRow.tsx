@@ -18,24 +18,23 @@ const Thumbnail = ( { suggestion }: { suggestion: ApiSuggestion } ) => {
   return (
     <View
       testID={`MatchV2.otherMatchesRow.thumbnail.${taxon.id}`}
-      className={
-        "w-[31px] h-[31px] rounded-[6px] border-[3px] border-white"
-        + " bg-lightGray overflow-hidden"
-      }
+      className="w-[37px] h-[37px] rounded-[9px] border-[3px] border-white bg-white"
     >
-      {photoUrl
-        ? (
-          <Image
-            source={{ uri: photoUrl }}
-            className="w-full h-full"
-            accessibilityIgnoresInvertColors
-          />
-        )
-        : (
-          <View className="flex-1 items-center justify-center">
-            <IconicTaxonIcon iconicTaxonName={taxon.iconic_taxon_name} isBackground size={16} />
-          </View>
-        )}
+      <View className="flex-1 rounded-[6px] overflow-hidden bg-lightGray">
+        {photoUrl
+          ? (
+            <Image
+              source={{ uri: photoUrl }}
+              className="w-full h-full"
+              accessibilityIgnoresInvertColors
+            />
+          )
+          : (
+            <View className="flex-1 items-center justify-center">
+              <IconicTaxonIcon iconicTaxonName={taxon.iconic_taxon_name} isBackground size={16} />
+            </View>
+          )}
+      </View>
     </View>
   );
 };
@@ -72,13 +71,13 @@ const OtherMatchesRow = ( {
     >
       <View className="flex-1 flex-row items-center gap-[11px]">
         {thumbnails.length > 0 && (
-          <View className="flex-row">
+          <View className="flex-row -m-[3px]">
             {thumbnails.map( ( suggestion, index ) => (
               // Each overlaps the one after it, so the best match sits on top
               <View
                 key={suggestion.taxon.id}
                 className={index > 0
-                  ? "-ml-[3px]"
+                  ? "-ml-[9px]"
                   : undefined}
                 style={{ zIndex: thumbnails.length - index }}
               >
