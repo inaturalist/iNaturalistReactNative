@@ -22,6 +22,8 @@ const { useRealm } = RealmContext;
 
 const logger = log.extend( "SignUpUsernameForm" );
 
+const USERNAME_TAKEN_SERVER_ERROR = "has already been taken";
+
 // The value at path inside value, if every step along the way is an object
 const valueAt = ( value: unknown, path: string[] ): unknown => path.reduce<unknown>(
   ( current, key ) => (
@@ -87,7 +89,9 @@ const SignUpUsernameForm = ( { onLearnMore, onSaved, testID }: Props ) => {
       if ( typeof updatedUser?.login === "string" ) savedLogin = updatedUser.login;
     } catch ( updateError ) {
       const loginError = loginErrorFrom( updateError );
-      if ( loginError ) {
+      if ( loginError === USERNAME_TAKEN_SERVER_ERROR ) {
+        setError( t( "That-username-is-unavailable" ) );
+      } else if ( loginError ) {
         setError( loginError.replace( /\s+/g, " " ).trim( ) );
       } else {
         logger.error( "Saving the username and terms agreement failed", updateError );
