@@ -8,11 +8,9 @@ import {
   useCallback, useEffect, useMemo,
 } from "react";
 import { EventRegister } from "react-native-event-listeners";
-import type Realm from "realm";
 import Observation from "realmModels/Observation";
 import type { RealmObservation } from "realmModels/types";
 import { iconicTaxaGroupForTaxonName } from "sharedHelpers/iconicTaxaGroupOrder";
-import { logFirebaseEvent } from "sharedHelpers/tracking";
 import {
   useCurrentUser,
   useTranslation,
@@ -24,6 +22,7 @@ import {
 } from "stores/createUploadObservationsSlice";
 import useStore from "stores/useStore";
 import uploadObservation from "uploaders/observationUploader";
+import { recordObservationUploaded } from "uploaders/uploadAnalytics";
 import handleUploadError, { RECOVERY_BY } from "uploaders/utils/errorHandling";
 import { persistObservationUploadError } from "uploaders/utils/persistUploadError";
 import {
@@ -34,26 +33,6 @@ export const MS_BEFORE_TOOLBAR_RESET = 5_000;
 export const MS_BEFORE_UPLOAD_TIMES_OUT = 60_000 * 5;
 
 const { useRealm } = RealmContext;
-
-const hasSyncedObservations = ( realm: Realm ) => (
-  realm.objects( "Observation" ).filtered( "_synced_at != null" ).length > 0
-);
-
-// Realm holds the account's recent observations once My Observations has
-// fetched them, so an empty Realm stands in for an empty account without
-// asking the server
-const logUploadsComplete = ( realm: Realm ) => {
-  const { getNumUploadedWithoutErrors, hadSyncedObsBeforeUploads } = useStore.getState( );
-  const count = getNumUploadedWithoutErrors( );
-  if ( count <= 0 ) return;
-  const includesFirstObs = hadSyncedObsBeforeUploads === false && hasSyncedObservations( realm );
-  logFirebaseEvent( "obs_upload_complete", {
-    count,
-    includes_first_obs: includesFirstObs
-      ? 1
-      : 0,
-  } );
-};
 
 // eslint-disable-next-line no-undef
 export default ( canUpload: boolean ) => {
@@ -71,7 +50,6 @@ export default ( canUpload: boolean ) => {
   const removeFromUploadQueue = useStore( state => state.removeFromUploadQueue );
   const resetUploadObservationsSlice = useStore( state => state.resetUploadObservationsSlice );
   const setCurrentUpload = useStore( state => state.setCurrentUpload );
-  const setHadSyncedObsBeforeUploads = useStore( state => state.setHadSyncedObsBeforeUploads );
   const updateTotalUploadProgress = useStore( state => state.updateTotalUploadProgress );
   const uploadQueue = useStore( state => state.uploadQueue );
   const uploadStatus = useStore( state => state.uploadStatus );
@@ -133,9 +111,6 @@ export default ( canUpload: boolean ) => {
     // record, while photos are still uploading. Edits to an uploaded observation aren't recorded.
     const isFirstUpload = !observation._synced_at;
     if ( isFirstUpload ) addFirstUploadUuid( uuid );
-    if ( useStore.getState( ).hadSyncedObsBeforeUploads === null ) {
-      setHadSyncedObsBeforeUploads( hasSyncedObservations( realm ) );
-    }
     setCurrentUpload( observation );
     // Each upload gets its own abort controller so that a timeout only
     // cancels this observation and the queue can advance. The store's
@@ -148,6 +123,7 @@ export default ( canUpload: boolean ) => {
       abortController?.signal.addEventListener( "abort", abortCurrentUpload );
       timeoutID = setTimeout( abortCurrentUpload, MS_BEFORE_UPLOAD_TIMES_OUT );
       await uploadObservation( observation, realm, { signal: obsAbortController.signal } );
+      recordObservationUploaded( realm, isFirstUpload );
     } catch ( uploadErr ) {
       const uploadError = uploadErr as Error;
       // stop here if user-initiated. finally still runs.
@@ -199,7 +175,6 @@ export default ( canUpload: boolean ) => {
           uploadQueue.length === 0
           && !currentUpload
         ) {
-          logUploadsComplete( realm );
           completeUploads( );
         }
       }
@@ -216,7 +191,6 @@ export default ( canUpload: boolean ) => {
     removeDeletedObsFromUploadQueue,
     removeFromUploadQueue,
     setCurrentUpload,
-    setHadSyncedObsBeforeUploads,
     t,
     uploadQueue,
     navigation,

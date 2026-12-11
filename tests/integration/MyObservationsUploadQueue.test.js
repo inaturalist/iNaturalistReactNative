@@ -370,6 +370,40 @@ describe( "MyObservations upload queue", ( ) => {
       await waitForUploadStateReset( );
     } );
 
+    it(
+      "logs the first observation when uploads are stopped partway, and not again on resuming",
+      async ( ) => {
+        inatjs.observations.create.mockImplementation( ( params, opts ) => {
+          if ( inatjs.observations.create.mock.calls.length === 2 ) {
+            return new Promise( ( _resolve, reject ) => {
+              opts.signal.addEventListener( "abort", ( ) => reject( newAbortError( ) ) );
+            } );
+          }
+          return Promise.resolve( successfulCreateResponse( params.observation.uuid ) );
+        } );
+
+        await startUploadsViaSyncButton( );
+        await waitFor( ( ) => {
+          expect( inatjs.observations.create ).toHaveBeenCalledTimes( 2 );
+        } );
+        fireEvent.press( await screen.findByLabelText( "Stop upload" ) );
+        expect( uploadCompleteEvents( ) ).toEqual( [{ count: 1, includes_first_obs: 1 }] );
+
+        await waitFor( ( ) => {
+          displayItemByText( /Upload 2 observations/ );
+        }, { timeout: MS_BEFORE_TOOLBAR_RESET + 2000, interval: 500 } );
+        fireEvent.press( screen.getByTestId( "SyncButton" ) );
+        await waitFor( ( ) => {
+          expect( useStore.getState( ).uploadStatus ).toEqual( "complete" );
+        } );
+        expect( uploadCompleteEvents( ) ).toEqual( [
+          { count: 1, includes_first_obs: 1 },
+          { count: 2, includes_first_obs: 0 },
+        ] );
+        await waitForUploadStateReset( );
+      },
+    );
+
     it( "counts only the uploads that succeeded", async ( ) => {
       inatjs.observations.create.mockImplementation( params => (
         inatjs.observations.create.mock.calls.length === 1
