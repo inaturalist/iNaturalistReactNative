@@ -13,6 +13,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Trans } from "react-i18next";
 import type { TextInput } from "react-native";
 import { TouchableWithoutFeedback } from "react-native";
+import { logFirebaseEvent, setFirebaseDataCollectionEnabled } from "sharedHelpers/tracking";
 import useStore from "stores/useStore";
 
 import type { NewUser } from "./AuthenticationService";
@@ -103,6 +104,8 @@ const SignUpConfirmationForm = ( ) => {
       setLoading( false );
       return;
     }
+    await setFirebaseDataCollectionEnabled( true );
+    logFirebaseEvent( "sign_up", { method: "email" } );
     const result = await authenticateUser( newUser.login, newUser.password, realm );
     setLoading( false );
     if ( !result.success ) {

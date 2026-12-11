@@ -99,6 +99,7 @@ describe( "Onboarding", ( ) => {
     mockOnboarding.shown = false;
     mockOnboarding.v2Shown = false;
     installDataStore.clearAll( );
+    logEvent.mockClear( );
   } );
 
   afterEach( ( ) => {
@@ -124,7 +125,7 @@ describe( "Onboarding", ( ) => {
     expect( screen.queryByTestId( "OnboardingCarousel" ) ).toBeNull( );
   } );
 
-  it( "shows my observations after signing up from the login screen", async ( ) => {
+  const signUpFromLoginAfterCarousel = async ( ) => {
     renderApp( );
     await closeCarousel( );
     await screen.findByTestId( "Login.email" );
@@ -135,9 +136,17 @@ describe( "Onboarding", ( ) => {
     await actor.type( screen.getByTestId( "Signup.password" ), "a-good-password" );
     await actor.press( screen.getByLabelText( i18next.t( "I-agree-to-the-Terms-of-Use" ) ) );
     await actor.press( screen.getByTestId( "SignUpConfirmationForm.signupButton" ) );
-    expect(
-      await screen.findByText( i18next.t( "Use-iNaturalist-to-identify-any-living-thing" ) ),
-    ).toBeVisible( );
+    return screen.findByText( i18next.t( "Use-iNaturalist-to-identify-any-living-thing" ) );
+  };
+
+  it( "shows my observations after signing up from the login screen", async ( ) => {
+    expect( await signUpFromLoginAfterCarousel( ) ).toBeVisible( );
+  } );
+
+  it( "logs an email sign_up after signing up from Login", async ( ) => {
+    await signUpFromLoginAfterCarousel( );
+    expect( logEvent.mock.calls.map( ( [, eventName, params] ) => [eventName, params] ) )
+      .toEqual( [["sign_up", { method: "email" }]] );
   } );
   it( "doesn't show onboarding again to a signed-out user who finished it", async ( ) => {
     mockOnboarding.shown = true;
@@ -762,6 +771,22 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         expect( useStore.getState( ).layout.justFinishedSignup ).toBe( true );
         expect( navigationContainer.current.getRootState( ).routes.map( route => route.name ) )
           .toEqual( ["TabNavigator"] );
+      } );
+
+      it( "turns on collection before logging sign_up", async ( ) => {
+        setAnalyticsCollectionEnabled.mockClear( );
+        logEvent.mockClear( );
+        renderApp( );
+        await submitCredentials( );
+        expect( await findMyObservations( ) ).toBeVisible( );
+        expect( setAnalyticsCollectionEnabled ).toHaveBeenCalledWith( undefined, true );
+        expect( eventsNamed( "sign_up" ) ).toEqual( [
+          ["sign_up", { method: "email" }],
+        ] );
+        const signUpCall = logEvent.mock.calls
+          .findIndex( ( [, eventName] ) => eventName === "sign_up" );
+        expect( setAnalyticsCollectionEnabled.mock.invocationCallOrder[0] )
+          .toBeLessThan( logEvent.mock.invocationCallOrder[signUpCall] );
       } );
     } );
 
@@ -1476,6 +1501,9 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         expect( usernameField( testID ) ).toHaveDisplayValue( GENERATED_LOGIN );
         expect( createButton( testID ) ).toBeDisabled( );
         expect( screenViews( ) ).toContainEqual( screenView( "signup_username", 10 ) );
+        expect( eventsNamed( "sign_up", "login" ) ).toEqual( [
+          ["sign_up", { method: "google" }],
+        ] );
 
         await finishUsernameStep( testID );
         expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
