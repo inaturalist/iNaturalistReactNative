@@ -1490,6 +1490,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       + "observations",
       async ( ) => {
         mockOnboarding.shown = true;
+        mockOnboarding.v2Shown = true;
         const pressHardwareBack = mockHardwareBack( );
         const { navigationContainer } = renderAppWithNavigationContainer( );
         await findMyObservations( );
@@ -1516,6 +1517,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       + "then my observations",
       async ( ) => {
         mockOnboarding.shown = true;
+        mockOnboarding.v2Shown = true;
         const { navigationContainer } = renderAppWithNavigationContainer( );
         await findMyObservations( );
         await actor.press( screen.getByText( i18next.t( "Already-have-an-iNaturalist-account" ) ) );
