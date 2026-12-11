@@ -29,7 +29,7 @@ import Realm, { UpdateMode } from "realm";
 import realmConfig from "realmModels/index";
 import changeLanguage from "sharedHelpers/changeLanguage";
 import { EnvConfig } from "sharedHelpers/envConfig";
-import { getInstallID } from "sharedHelpers/installData";
+import { getInstallID, hasAnalyticsConsent } from "sharedHelpers/installData";
 import { log, logFileDirectory, logWithoutRemote } from "sharedHelpers/logger";
 import removeAllFilesFromDirectory from "sharedHelpers/removeAllFilesFromDirectory";
 import safeRealmWrite from "sharedHelpers/safeRealmWrite";
@@ -309,8 +309,9 @@ const signOut = async (
   // to the React Query context (maybe it could...)
   options.queryClient?.getQueryCache( ).clear( );
 
-  // Disable firebase data collection on signout
-  setFirebaseDataCollectionEnabled( false );
+  // Firebase data collection stops on signout, unless the terms were agreed
+  // to on the onboarding Welcome step
+  if ( !hasAnalyticsConsent( ) ) setFirebaseDataCollectionEnabled( false );
 
   // switch the app back to the system locale when a user signs out
   const systemLocale = getInatLocaleFromSystemLocale( );
