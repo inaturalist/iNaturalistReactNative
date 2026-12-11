@@ -28,7 +28,6 @@ export const toMatchV2Observation = (
   return {
     uuid: observation.uuid,
     photos,
-    observationPhotos: observation.observationPhotos || [],
     soundCount,
     mediaCount: photos.length + soundCount,
     location: latitude != null && longitude != null

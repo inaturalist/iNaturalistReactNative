@@ -19,7 +19,7 @@ const Photos = ( ) => {
         // this with a top suggestion
         representativePhoto={state.match?.taxon?.representative_photo}
         taxon={state.taxon}
-        obsPhotos={observation.observationPhotos}
+        obsPhotos={observation.photos.map( ( { uri } ) => ( { photo: { url: uri } } ) )}
         navToTaxonDetails={photo => actions.openTaxonDetails( { photo } )}
       />
     </View>

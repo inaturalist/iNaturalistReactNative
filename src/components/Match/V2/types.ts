@@ -1,7 +1,7 @@
 import type {
   ApiMatchTaxon, ApiPhoto, ApiSimilarSpecies, ApiSuggestion, ApiTaxon,
 } from "api/types";
-import type { RealmObservationPhotoPojo, RealmPhoto, RealmTaxon } from "realmModels/types";
+import type { RealmPhoto, RealmTaxon } from "realmModels/types";
 
 // The four layouts in the design
 export type MatchKind = "species" | "higherRank" | "noId" | "userSelected";
@@ -20,8 +20,6 @@ export interface MatchV2Observation {
   uuid: string;
   // In display order
   photos: { uri: string }[];
-  // The observation's photo records, as V1's PhotosSection takes them (MOB-2016)
-  observationPhotos: RealmObservationPhotoPojo[];
   soundCount: number;
   mediaCount: number;
   location: {

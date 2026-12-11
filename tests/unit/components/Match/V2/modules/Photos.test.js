@@ -22,14 +22,13 @@ const taxon = factory( "LocalTaxon", {
 } );
 
 const observationWith = photoCount => {
-  const observationPhotos = Array.from(
+  const photos = Array.from(
     { length: photoCount },
-    ( ) => factory( "LocalObservationPhoto" ),
+    ( _, i ) => ( { uri: `https://example.com/photo${i}.jpg` } ),
   );
   return {
     uuid: "obs-1",
-    photos: observationPhotos.map( ( { photo } ) => ( { uri: photo.url } ) ),
-    observationPhotos,
+    photos,
     soundCount: 0,
     mediaCount: photoCount,
     location: null,
