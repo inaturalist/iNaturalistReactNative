@@ -180,7 +180,7 @@ module.exports = {
 
     "lodash/import-scope": 2,
   },
-  ignorePatterns: ["!.detoxrc.js", "/coverage/*", "/vendor/*", "**/flow-typed"],
+  ignorePatterns: ["!.detoxrc.js", "/coverage/*", "/vendor/*"],
   settings: {
     "import/resolver": {
       "babel-module": { allowExistingDirectories: true },
