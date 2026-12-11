@@ -504,6 +504,11 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       setAnalyticsCollectionEnabled.mockClear( );
     } );
 
+    const leaveLocationStep = async ( ) => {
+      await continueFrom( "location_explainer" );
+      expect( await findMyObservations( ) ).toBeVisible( );
+    };
+
     it(
       "logs nothing on welcome until a button agrees to the terms, then turns on collection "
       + "and logs the view",
@@ -536,6 +541,26 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         expect( eventsNamed( "login", "sign_up" ) ).toEqual( [
           ["login", { method: "email" }],
         ] );
+      },
+    );
+
+    it(
+      "finishes the run as dismissed when the demo is exited, and doesn't complete it later",
+      async ( ) => {
+        renderApp( );
+        await continueTo( "community_id" );
+        await confirmExit( "community_id", "YES-EXIT" );
+        await confirmExit( "signup_email", "EXIT" );
+        await screen.findByTestId( "Onboarding.location_explainer" );
+        await leaveLocationStep( );
+        expect( eventsNamed( "onboarding_dialog_result", "onboarding_finish" ) ).toEqual( [
+          ["onboarding_dialog_result", { dialog: "demo", choice: "exit" }],
+          ["onboarding_finish", {
+            outcome: "dismissed", last_screen_id: "community_id",
+          }],
+          ["onboarding_dialog_result", { dialog: "signup", choice: "exit" }],
+        ] );
+        expect( screenViews( ).at( -1 ) ).toEqual( screenView( "home_first_obs", 12 ) );
       },
     );
 

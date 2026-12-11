@@ -1,4 +1,5 @@
 import { useNavigation } from "@react-navigation/native";
+import useArriveHomeAfterOnboarding from "components/Onboarding/useArriveHomeAfterOnboarding";
 import { AccountCreationCard } from "components/OnboardingModal/PivotCards";
 import {
   HeaderUser,
@@ -29,6 +30,7 @@ interface Props {
 const MyObservationsEmptySimple = ( { currentUser, isConnected, justFinishedSignup }:
   Props ) => {
   const { t } = useTranslation();
+  useArriveHomeAfterOnboarding( false );
   const navigation = useNavigation<
     MyObservationsStackScreenProps<"MyObservationsResults">["navigation"]
   >( );
