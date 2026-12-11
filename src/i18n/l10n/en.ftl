@@ -3039,6 +3039,13 @@ X-of-Y =
         [one] of { $y }
        *[other] of { $y }
     }
+# Label on the Match screen for a row that opens to show the AI's other
+# suggestions; { $count } is how many there are
+X-other-possible-matches =
+    { $count ->
+        [one] { $count } other possible match
+       *[other] { $count } other possible matches
+    }
 # Percentage shown for an AI suggestion's confidence; { $count } is the
 # confidence number
 X-percent = { $count }%

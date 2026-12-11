@@ -1164,6 +1164,7 @@
   "X-observations-uploaded": "{ $count ->\n  [one] 1 observation uploaded\n *[other] { $count } observations uploaded\n}",
   "X-OBSERVERS--below-number": "{ $count ->\n  [one] OBSERVER\n *[other] OBSERVERS\n}",
   "X-of-Y": "{ $x ->\n  [one] 1\n *[other] { $x }\n} { $y ->\n  [one] of { $y }\n *[other] of { $y }\n}",
+  "X-other-possible-matches": "{ $count ->\n  [one] { $count } other possible match\n *[other] { $count } other possible matches\n}",
   "X-percent": "{ $count }%",
   "X-percent-confidence": "{ $count }% confidence",
   "X-percent-match": "{ $count }% match",
