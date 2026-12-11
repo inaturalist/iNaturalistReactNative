@@ -2347,6 +2347,9 @@ Select-user = Select user
 # Accessibility hint for an iconic taxon button (e.g. Birds, Plants) in the
 # observation editor. { $iconicTaxon } is the group name
 Selects-iconic-taxon-X = Selects iconic taxon { $iconicTaxon }.
+# Accessibility hint for a card on the Match screen that makes one of the AI's
+# other possible matches the match
+Selects-this-suggestion-as-the-match = Selects this suggestion as the match.
 # Accessibility label for a button on the group photos screen (photo import)
 # that splits a selected multi-photo observation into separate observations
 Separate-Photos = Separate Photos
@@ -3036,12 +3039,22 @@ X-of-Y =
         [one] of { $y }
        *[other] of { $y }
     }
+# Label on the Match screen for a row that opens to show the AI's other
+# suggestions; { $count } is how many there are
+X-other-possible-matches =
+    { $count ->
+        [one] { $count } other possible match
+       *[other] { $count } other possible matches
+    }
 # Percentage shown for an AI suggestion's confidence; { $count } is the
 # confidence number
 X-percent = { $count }%
 # Confidence shown for each additional AI suggestion on the match screen; {
 # $count } is the percentage
 X-percent-confidence = { $count }% confidence
+# How closely one of the AI's other possible matches matches the observation,
+# on its card on the Match screen; { $count } is the percentage
+X-percent-match = { $count }% match
 # Displays number of photos attached to an observation in the Media Viewer
 X-PHOTOS =
     { $photoCount ->
