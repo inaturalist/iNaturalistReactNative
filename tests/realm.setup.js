@@ -20,7 +20,10 @@ jest.mock( "realmModels/index", ( ) => {
       schema: originalModule.default.schema,
       schemaVersion: originalModule.default.schemaVersion,
       inMemory: true,
-      path: mockPath.join( mockOs.tmpdir( ), "testArtifacts.realm" ),
+      // In-memory realms at the same path are shared across processes, so
+      // each Jest worker needs its own or one file's deleteAll wipes another's.
+      // Not JEST_WORKER_ID: Babel inlines env vars into the cached transform
+      path: mockPath.join( mockOs.tmpdir( ), `testArtifacts-${process.pid}.realm` ),
     },
   };
 } );
@@ -52,4 +55,6 @@ beforeAll( async ( ) => {
 afterAll( ( ) => {
   global.realm?.close( );
   Realm.shutdown();
+  // Its lock, note and management files, left behind per worker process
+  Realm.deleteFile( realmConfig );
 } );
