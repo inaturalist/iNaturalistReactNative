@@ -522,6 +522,22 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         ] );
       },
     );
+
+    it(
+      "turns on collection, logs welcome, then logs login when I already have an account",
+      async ( ) => {
+        renderApp( );
+        await logInFrom( "welcome" );
+        expect( setAnalyticsCollectionEnabled ).toHaveBeenLastCalledWith( undefined, true );
+        expect( screenViews( ) ).toEqual( [screenView( "welcome", 1 )] );
+
+        await logIn( );
+        await screen.findByTestId( "Onboarding.location_explainer" );
+        expect( eventsNamed( "login", "sign_up" ) ).toEqual( [
+          ["login", { method: "email" }],
+        ] );
+      },
+    );
   } );
 
   it( "shows an impact story photo's attribution from its copyright button", async ( ) => {
@@ -1184,6 +1200,17 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
         expect( screen.queryByTestId( "Onboarding.signup_email" ) ).toBeNull( );
         expect( mockOnboarding.shown ).toBe( false );
+      } );
+
+      it( "logs login, not sign_up, for the existing account", async ( ) => {
+        renderApp( );
+        await continueTo( "signup_email" );
+        logEvent.mockClear( );
+        await actor.press( screen.getByTestId( "ThirdPartySignIn.google" ) );
+        await screen.findByTestId( "Onboarding.location_explainer" );
+        expect( eventsNamed( "login", "sign_up" ) ).toEqual( [
+          ["login", { method: "google" }],
+        ] );
       } );
 
       it( "shows the location step when signing in turns OnboardingV2Enabled off", async ( ) => {

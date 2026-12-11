@@ -1,3 +1,4 @@
+import { logOnboardingLogin } from "components/Onboarding/onboardingAnalytics";
 import INatIconButton from "components/SharedComponents/Buttons/INatIconButton";
 import Heading4 from "components/SharedComponents/Typography/Heading4";
 import { Image, View } from "components/styledComponents";
@@ -40,6 +41,8 @@ const ThirdPartySignInButtons = ( { disabled, onBusyChange, onSignedIn }: Props 
     if ( !result.success ) return;
     if ( result.isNewAccount ) {
       logFirebaseEvent( "sign_up", { method } );
+    } else {
+      logOnboardingLogin( method );
     }
     applySignInPrefs( result.observationsCount );
     onSignedIn( !!result.isNewAccount );

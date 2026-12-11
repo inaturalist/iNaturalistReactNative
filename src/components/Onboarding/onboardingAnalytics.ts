@@ -5,7 +5,17 @@ import { logFirebaseEvent, syncFirebaseUserProperties } from "sharedHelpers/trac
 import type { OnboardingStepId } from "./onboardingSteps";
 import { getStepPosition } from "./onboardingSteps";
 
+export type SignInMethod = "email" | "apple" | "google";
+
+// One pass through the onboarding steps, from the steps mounting until
+// arrival on My Observations. Kept in memory, so relaunching mid-flow starts
+// a new run.
+const run = {
+  active: false,
+};
+
 export const startOnboardingRun = ( cohort: OnboardingCohort ) => {
+  run.active = true;
   setOnboardingAnalyticsRun( "onboarding_v2", cohort );
   syncFirebaseUserProperties( );
 };
@@ -16,4 +26,15 @@ const logScreenView = ( screenId: OnboardingStepId, position: number ) => {
 
 export const logOnboardingStepView = ( stepId: OnboardingStepId ) => {
   logScreenView( stepId, getStepPosition( stepId ) );
+};
+
+// An existing account signed in partway through onboarding
+export const logOnboardingLogin = ( method: SignInMethod ) => {
+  if ( !run.active ) return;
+  logFirebaseEvent( "login", { method } );
+};
+
+// The flow has handed the person to My Observations
+export const leaveOnboardingRun = ( ) => {
+  run.active = false;
 };
