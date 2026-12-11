@@ -19,13 +19,16 @@ import type {
 } from "react-native";
 import { Animated } from "react-native";
 import RealmObservation from "realmModels/Observation";
+import type { RealmObservation as RealmObservationType } from "realmModels/types";
 import {
   useCurrentUser,
+  useFeatureFlag,
   useGridLayout,
   useLayoutPrefs,
   useNavigateToObsEdit,
   useTranslation,
 } from "sharedHooks";
+import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import useStore from "stores/useStore";
 
 import ObsPressable from "./ObsPressable";
@@ -98,6 +101,7 @@ const ObservationsFlashList = ( {
   const currentUser = useCurrentUser( );
   const navigation = useNavigation( );
   const navigateToObsEdit = useNavigateToObsEdit( );
+  const matchV2Enabled = useFeatureFlag( FeatureFlag.MatchV2Enabled );
   const uploadQueue = useStore( state => state.uploadQueue );
   const totalUploadProgress = useStore( state => state.totalUploadProgress );
   const [refreshing, setRefreshing] = useState( false );
@@ -140,8 +144,19 @@ const ObservationsFlashList = ( {
     const queued = uploadQueue.includes( uuid );
 
     const onItemPress = ( ) => {
-      if ( obsNeedsSync && !isDefaultMode ) {
-        const realmObservation = realm.objectForPrimaryKey( "Observation", uuid );
+      const realmObservation = realm.objectForPrimaryKey<RealmObservationType>(
+        "Observation",
+        uuid,
+      );
+      // Advanced mode: anything with unsynced changes opens in ObsEdit
+      const opensInObsEditInAdvancedMode = obsNeedsSync && !isDefaultMode;
+      // MOB-2041: with Match V2, Match is only for drafts, so in either mode anything with
+      // unsynced changes, we'll open in ObsEdit instead of SavedMatch or ObsDetails
+      const opensInObsEditWithMatchV2 = matchV2Enabled && obsNeedsSync;
+      if (
+        realmObservation
+        && ( opensInObsEditInAdvancedMode || opensInObsEditWithMatchV2 )
+      ) {
         navigateToObsEdit( realmObservation );
       } else {
         // Uniquely identify the list this observation appears in so we can ensure
@@ -188,6 +203,7 @@ const ObservationsFlashList = ( {
     hideRGLabel,
     isDefaultMode,
     layout,
+    matchV2Enabled,
     navigateToObsEdit,
     navigation,
     obsListKey,

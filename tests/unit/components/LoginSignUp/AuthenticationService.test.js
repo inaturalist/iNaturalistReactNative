@@ -1,6 +1,7 @@
 import {
   API_HOST,
   authenticateUser,
+  authenticateUserByAssertion,
   clearAuthCache,
   getJWT,
   isCurrentUser,
@@ -108,6 +109,28 @@ test( "authenticates user", async ( ) => {
   scope2.done();
 } );
 
+test( "gives up on registering a user after 40 seconds without a response", async ( ) => {
+  const scope = nock( API_HOST )
+    .post( "/users.json" )
+    .delayConnection( 60_000 )
+    .reply( 200 );
+
+  jest.useFakeTimers( { doNotFake: ["nextTick", "setImmediate"] } );
+  try {
+    const registration = registerUser( {
+      email: "some@mail.com",
+      login: USERNAME,
+      password: PASSWORD,
+    } );
+    await jest.advanceTimersByTimeAsync( 40_000 );
+    await expect( registration ).resolves.toBeUndefined( );
+  } finally {
+    jest.useRealTimers( );
+  }
+
+  scope.done();
+} );
+
 test( "registers user", async ( ) => {
   inatjs.users.me.mockResolvedValue( makeResponse( [mockUserWithoutUploadedObs] ) );
 
@@ -139,6 +162,48 @@ test( "registers user", async ( ) => {
 
   scope.done();
 } );
+
+test.each( [
+  ["new", "2026-12-07T22:03:10.000Z", null, true],
+  [
+    "new but already agreed to the terms",
+    "2026-12-07T22:03:10.000Z",
+    "2026-12-07T22:03:10.000Z",
+    false,
+  ],
+  ["not new", "2023-01-12T20:32:54.000Z", null, false],
+] )(
+  "reports whether Apple or Google sign-in just created the account: %s",
+  async ( _description, createdAt, piConsentAt, expected ) => {
+    inatjs.users.me.mockResolvedValue( makeResponse( [mockUserWithoutUploadedObs] ) );
+
+    const scope = nock( API_HOST )
+      .post( "/oauth/assertion_token" )
+      .reply( 200, { access_token: ACCESS_TOKEN } )
+      .get( "/users/edit.json" )
+      .reply(
+        200,
+        {
+          login: USERNAME,
+          id: USERID,
+          created_at: createdAt,
+          pi_consent_at: piConsentAt,
+        },
+        { Date: "Mon, 07 Dec 2026 22:04:00 GMT" },
+      );
+
+    await expect(
+      authenticateUserByAssertion( "google", "google-access-token", global.realm ),
+    ).resolves.toEqual( {
+      success: true,
+      observationsCount: 0,
+      isNewAccount: expected,
+    } );
+
+    await signOut();
+    scope.done();
+  },
+);
 
 describe( "getJWT 401 handling", ( ) => {
   beforeEach( ( ) => {

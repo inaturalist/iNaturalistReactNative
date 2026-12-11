@@ -221,6 +221,23 @@ export interface ApiTaxonPersistable {
   rank_level: number;
 }
 
+export interface ApiMatchTaxon extends ApiTaxonPersistable {
+  conservation_status: {
+    authority: string | null;
+    iucn: number;
+    status: string;
+  } | null;
+  taxon_photos: {
+    photo: {
+      hidden: boolean;
+      id: number;
+      url: string | null;
+    } | null;
+  }[];
+  wikipedia_summary: string | null;
+  wikipedia_url: string | null;
+}
+
 // users/me when using REMOTE_USER_FIELDS. Nullability follows iNaturalistAPI's
 // lib/models/user.js as of 9f9738d6 (2026-10-28), not its OpenAPI schema
 export interface ApiUserMe {
@@ -352,6 +369,11 @@ export interface ApiIdentification {
   hidden?: boolean;
 }
 
+export interface ApiSubscription {
+  id?: number;
+  user_id?: number;
+}
+
 export interface ApiNotification {
   comment?: ApiComment;
   comment_id?: number;
@@ -405,6 +427,11 @@ export interface ApiRelationship extends ApiRecord {
 export interface ApiSuggestion {
   taxon: ApiTaxon;
   combined_score: number;
+}
+
+export interface ApiSimilarSpecies {
+  count: number;
+  taxon: ApiTaxonPersistable;
 }
 
 export interface ApiTotalBounds {
@@ -507,4 +534,11 @@ export interface ApiSpeciesCountVerboseSummary extends ApiCount {
 // When using SPECIES_COUNTS_DETAILS_FIELDS
 export interface ApiSpeciesCountDetails extends ApiCount {
   taxon: ApiTaxonLimited;
+}
+
+// When using METRIC_FIELDS
+export interface ApiQualityMetric extends ApiRecord {
+  agree: boolean;
+  metric: string;
+  user_id: number | null;
 }

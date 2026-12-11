@@ -275,6 +275,146 @@ exports[`Button neutral in dark mode when disabled should render correctly 1`] =
 </View>
 `;
 
+exports[`Button neutral-light in dark mode should render correctly 1`] = `
+<View
+  accessibilityRole="button"
+  accessibilityState={
+    {
+      "busy": undefined,
+      "checked": undefined,
+      "disabled": false,
+      "expanded": undefined,
+      "selected": undefined,
+    }
+  }
+  accessibilityValue={
+    {
+      "max": undefined,
+      "min": undefined,
+      "now": undefined,
+      "text": undefined,
+    }
+  }
+  accessible={true}
+  collapsable={false}
+  focusable={true}
+  onBlur={[Function]}
+  onClick={[Function]}
+  onFocus={[Function]}
+  onResponderGrant={[Function]}
+  onResponderMove={[Function]}
+  onResponderRelease={[Function]}
+  onResponderTerminate={[Function]}
+  onResponderTerminationRequest={[Function]}
+  onStartShouldSetResponder={[Function]}
+  style={
+    {
+      "alignItems": "center",
+      "backgroundColor": "rgba(255, 255, 255, 1)",
+      "borderColor": "rgba(191, 191, 191, 1)",
+      "borderRadius": 8,
+      "borderWidth": 1,
+      "flexDirection": "row",
+      "fontFamily": "Lato-Bold",
+      "justifyContent": "center",
+      "maxWidth": 500,
+      "paddingBottom": 13,
+      "paddingLeft": 10,
+      "paddingRight": 10,
+      "paddingTop": 13,
+    }
+  }
+>
+  <Text
+    maxFontSizeMultiplier={1.5}
+    numberOfLines={3}
+    style={
+      {
+        "color": "rgba(69, 69, 69, 1)",
+        "fontFamily": "Lato-Bold",
+        "fontSize": 15,
+        "letterSpacing": 2,
+        "lineHeight": 18,
+        "textAlign": "center",
+      }
+    }
+    testID="RNButton.text"
+  >
+    NEUTRAL-LIGHT BUTTON
+  </Text>
+</View>
+`;
+
+exports[`Button neutral-light in dark mode when disabled should render correctly 1`] = `
+<View
+  accessibilityRole="button"
+  accessibilityState={
+    {
+      "busy": undefined,
+      "checked": undefined,
+      "disabled": true,
+      "expanded": undefined,
+      "selected": undefined,
+    }
+  }
+  accessibilityValue={
+    {
+      "max": undefined,
+      "min": undefined,
+      "now": undefined,
+      "text": undefined,
+    }
+  }
+  accessible={true}
+  collapsable={false}
+  focusable={true}
+  onBlur={[Function]}
+  onClick={[Function]}
+  onFocus={[Function]}
+  onResponderGrant={[Function]}
+  onResponderMove={[Function]}
+  onResponderRelease={[Function]}
+  onResponderTerminate={[Function]}
+  onResponderTerminationRequest={[Function]}
+  onStartShouldSetResponder={[Function]}
+  style={
+    {
+      "alignItems": "center",
+      "backgroundColor": "rgba(255, 255, 255, 1)",
+      "borderColor": "rgba(232, 232, 232, 1)",
+      "borderRadius": 8,
+      "borderWidth": 1,
+      "flexDirection": "row",
+      "fontFamily": "Lato-Bold",
+      "justifyContent": "center",
+      "maxWidth": 500,
+      "paddingBottom": 13,
+      "paddingLeft": 10,
+      "paddingRight": 10,
+      "paddingTop": 13,
+    }
+  }
+>
+  <Text
+    maxFontSizeMultiplier={1.5}
+    numberOfLines={3}
+    style={
+      {
+        "color": "rgba(130, 129, 129, 1)",
+        "fontFamily": "Lato-Bold",
+        "fontSize": 15,
+        "letterSpacing": 2,
+        "lineHeight": 18,
+        "textAlign": "center",
+      }
+    }
+    testID="RNButton.text"
+  >
+    NEUTRAL-LIGHT DISABLED
+  </Text>
+</View>
+`;
+
 exports[`Button primary in dark mode should render correctly 1`] = `
 <View
   accessibilityRole="button"

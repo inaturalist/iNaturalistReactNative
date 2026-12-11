@@ -120,7 +120,7 @@ const Confetti = ( { count, duration = 5000 }: ConfettiProps ) => {
   ];
 
   return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject, stylez]}>
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, stylez]}>
       {[...Array( count ).keys()].map( i => {
         // With the index loop through the iconicTaxonIcons multiple times
         const randomIconicTaxon = iconicTaxonIcons[i % iconicTaxonIcons.length];

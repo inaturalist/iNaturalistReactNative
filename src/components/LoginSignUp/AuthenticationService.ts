@@ -38,6 +38,14 @@ import { setFirebaseDataCollectionEnabled } from "sharedHelpers/tracking";
 import useStore from "stores/useStore";
 import zustandMMKVBackingStorage from "stores/zustandMMKVBackingStorage";
 
+import isNewAccount from "./isNewAccount";
+
+// Keys for login data in sensitive storage
+const JWT_TOKEN_KEY = "jwtToken";
+const JWT_GENERATED_AT_KEY = "jwtGeneratedAt";
+const USERNAME_KEY = "username";
+const ACCESS_TOKEN_KEY = "accessToken";
+
 function isDebugModeSync( ): boolean {
   return useStore.getState().layout.debugModeEnabled === true;
 }
@@ -65,6 +73,7 @@ const API_HOST: string = EnvConfig.OAUTH_API_URL
 // (safe margin). Actually they expire in 24 hours, but ideally they would
 // expire every 30 mins, so might as well be futureproof.
 const JWT_EXPIRATION_MINS = 25;
+const REGISTER_USER_TIMEOUT_MS = 40_000;
 
 interface AuthCache {
   isLoggedIn: boolean | null;
@@ -133,10 +142,10 @@ async function getSensitiveItem(
           break;
         case ErrorCode.IntegrityViolation:
           try {
-            if ( key === "jwtToken" ) {
+            if ( key === JWT_TOKEN_KEY ) {
               logDebugInfo( "IntegrityViolation error for jwtToken, trying deleting" );
-              await deleteItem( "jwtToken", options );
-              await deleteItem( "jwtGeneratedAt", options );
+              await deleteItem( JWT_TOKEN_KEY, options );
+              await deleteItem( JWT_GENERATED_AT_KEY, options );
             }
             clearAuthCache( );
           } catch ( deleteError ) {
@@ -229,7 +238,7 @@ const isLoggedIn = async (): Promise<boolean> => {
   }
 
   try {
-    const accessToken = await getSensitiveItem( "accessToken" );
+    const accessToken = await getSensitiveItem( ACCESS_TOKEN_KEY );
     const result = typeof accessToken === "string";
 
     authCache.isLoggedIn = result;
@@ -243,13 +252,35 @@ const isLoggedIn = async (): Promise<boolean> => {
 };
 
 /**
+ * Returns whether sensitive storage holds any login data, e.g. left in the
+ * iOS Keychain by an earlier install.
+ *
+ * @returns {Promise<boolean>}
+ */
+const hasSavedLoginData = async (): Promise<boolean> => {
+  try {
+    const options = { service: "app" };
+    const found = await Promise.all( [
+      hasItem( JWT_TOKEN_KEY, options ),
+      hasItem( JWT_GENERATED_AT_KEY, options ),
+      hasItem( USERNAME_KEY, options ),
+      hasItem( ACCESS_TOKEN_KEY, options ),
+    ] );
+    return found.some( Boolean );
+  } catch ( _error ) {
+    // Can not tell, so assume there is something to wipe
+    return true;
+  }
+};
+
+/**
  * Deletes the OAuth access token from sensitive storage. Used for debug flows
  * that need to test re-login without a full sign-out.
  *
  * @returns {Promise<void>}
  */
 const deleteAccessToken = async (): Promise<void> => {
-  await deleteSensitiveItem( "accessToken" );
+  await deleteSensitiveItem( ACCESS_TOKEN_KEY );
 };
 
 /**
@@ -285,10 +316,10 @@ const signOut = async (
   const systemLocale = getInatLocaleFromSystemLocale( );
   changeLanguage( systemLocale );
 
-  await deleteSensitiveItem( "jwtToken" );
-  await deleteSensitiveItem( "jwtGeneratedAt" );
-  await deleteSensitiveItem( "username" );
-  await deleteSensitiveItem( "accessToken" );
+  await deleteSensitiveItem( JWT_TOKEN_KEY );
+  await deleteSensitiveItem( JWT_GENERATED_AT_KEY );
+  await deleteSensitiveItem( USERNAME_KEY );
+  await deleteSensitiveItem( ACCESS_TOKEN_KEY );
 
   // clear all directories containing user generated data within Documents Directory
   await removeAllFilesFromDirectory( computerVisionPath );
@@ -382,7 +413,7 @@ const recordJwtRefreshSuccess = ( ): void => {
 
 async function fetchFreshJWT( logContext: string | null ): Promise<string | null> {
   try {
-    const accessToken = await getSensitiveItem( "accessToken" );
+    const accessToken = await getSensitiveItem( ACCESS_TOKEN_KEY );
     // accessToken should always be a string here, since we're logged in,
     // i.e. in the function call to loggedIn() above we must have found accessToken
     // to not be null at least in the last 5000 ms
@@ -425,8 +456,8 @@ async function fetchFreshJWT( logContext: string | null ): Promise<string | null
     }
     const newJwtGeneratedAt = Date.now();
 
-    await setSensitiveItem( "jwtToken", newJwtToken );
-    await setSensitiveItem( "jwtGeneratedAt", newJwtGeneratedAt.toString() );
+    await setSensitiveItem( JWT_TOKEN_KEY, newJwtToken );
+    await setSensitiveItem( JWT_GENERATED_AT_KEY, newJwtGeneratedAt.toString() );
 
     recordJwtRefreshSuccess( );
 
@@ -451,8 +482,8 @@ const getJWT = async (
   allowAnonymousJWT = false,
   logContext: string | null = null,
 ): Promise<string | null> => {
-  const jwtToken: string | null | undefined = await getSensitiveItem( "jwtToken" );
-  const storedJwtGeneratedAt = await getSensitiveItem( "jwtGeneratedAt" );
+  const jwtToken: string | null | undefined = await getSensitiveItem( JWT_TOKEN_KEY );
+  const storedJwtGeneratedAt = await getSensitiveItem( JWT_GENERATED_AT_KEY );
   let jwtGeneratedAt: number | null = null;
   if ( storedJwtGeneratedAt ) {
     jwtGeneratedAt = parseInt( storedJwtGeneratedAt, 10 );
@@ -525,12 +556,19 @@ interface UsersEditResponse extends RailsApiResponse {
   id: number;
   login: string;
   name?: string;
+  created_at?: string;
+  // When the user agreed to the terms; null until they do
+  pi_consent_at?: string | null;
 }
 
 interface UserDetails {
   accessToken: string;
   username: string;
   userId: number;
+  createdAt?: string;
+  piConsentAt?: string | null;
+  // The Date header of the response that carried createdAt
+  serverDate?: string;
 }
 
 async function afterVerifyCredentials(
@@ -581,6 +619,9 @@ async function afterVerifyCredentials(
     accessToken,
     username: iNatUsername,
     userId: iNatID,
+    createdAt: usersEditResponse.data?.created_at,
+    piConsentAt: usersEditResponse.data?.pi_consent_at,
+    serverDate: usersEditResponse.headers?.date,
   };
 }
 
@@ -625,7 +666,13 @@ async function verifyCredentials(
 }
 
 export type AuthenticateUserResult =
-| { success: true; observationsCount?: number }
+| {
+  success: true;
+  observationsCount?: number;
+  // Apple/Google sign-in just created the account; never set for password
+  // sign-in
+  isNewAccount?: boolean;
+}
 | { success: false };
 
 async function afterAuthenticateUser(
@@ -642,8 +689,8 @@ async function afterAuthenticateUser(
   }
 
   // Save authentication details to secure storage
-  await setSensitiveItem( "username", remoteUsername );
-  await setSensitiveItem( "accessToken", accessToken );
+  await setSensitiveItem( USERNAME_KEY, remoteUsername );
+  await setSensitiveItem( ACCESS_TOKEN_KEY, accessToken );
 
   // Save userId to local, encrypted storage
   const currentUser = { id: userId, login: remoteUsername, signedIn: true };
@@ -723,25 +770,41 @@ async function authenticateUserByAssertion(
     formData,
   );
   const userDetails = await afterVerifyCredentials( tokenResponse, apiClient );
-  return afterAuthenticateUser( userDetails, realm );
+  const result = await afterAuthenticateUser( userDetails, realm );
+  if ( !result.success ) return result;
+  return {
+    ...result,
+    isNewAccount: isNewAccount(
+      userDetails?.createdAt,
+      userDetails?.serverDate,
+      userDetails?.piConsentAt,
+    ),
+  };
 }
 
 interface CreateUserResponse {
   errors?: string[];
 }
 
+export interface NewUser {
+  password: string;
+  email: string;
+  login: string;
+  pi_consent?: boolean;
+  data_transfer_consent?: boolean;
+  preferred_observation_license?: string;
+  preferred_photo_license?: string;
+  preferred_sound_license?: string;
+}
+
 /**
  * Registers a new user
  *
- * @param email
- * @param username
- * @param password
- * @param license (optional)
- * @param time_zone (optional)
- *
- * @returns null if successful, otherwise an error string
+ * @returns null if successful, otherwise the server's first error message,
+ * or undefined if the failed request carried none (e.g. when offline or
+ * timed out)
  */
-const registerUser = async ( user: { password: string } ) => {
+const registerUser = async ( user: NewUser ) => {
   const locales = RNLocalize.getLocales();
   const formData = {
     user: {
@@ -752,23 +815,36 @@ const registerUser = async ( user: { password: string } ) => {
   };
 
   const api = createAPI();
-  const response = await api.post<CreateUserResponse>( "/users.json", formData );
+  const response = await api.post<CreateUserResponse>(
+    "/users.json",
+    formData,
+    { timeout: REGISTER_USER_TIMEOUT_MS },
+  );
 
   if ( !response.ok ) {
-    console.error(
-      "registerUser failed when calling /users.json - ",
-      response.problem,
-      response.status,
-    );
-    return response.data?.errors?.[0];
+    const serverError = response.data?.errors?.[0];
+    if ( response.status === 422 && serverError ) {
+      logger.info( "registerUser rejected by server:", serverError );
+    } else {
+      logger.warn(
+        "registerUser failed when calling /users.json:",
+        response.problem,
+        response.status,
+      );
+    }
+    return serverError;
   }
 
   return null;
 };
 
 const isCurrentUser = async ( username: string ): Promise<boolean> => {
-  const currentUsername = await getSensitiveItem( "username" );
+  const currentUsername = await getSensitiveItem( USERNAME_KEY );
   return username === currentUsername;
+};
+
+const saveUsername = async ( username: string ): Promise<void> => {
+  await setSensitiveItem( USERNAME_KEY, username );
 };
 
 interface ChangePasswordResponse {
@@ -828,9 +904,11 @@ export {
   emailAvailable,
   getAnonymousJWT,
   getJWT,
+  hasSavedLoginData,
   isCurrentUser,
   isLoggedIn,
   registerUser,
   resetPassword,
+  saveUsername,
   signOut,
 };

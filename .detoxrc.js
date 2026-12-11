@@ -23,17 +23,20 @@ module.exports = {
       type: "ios.app",
       binaryPath:
         "ios/build/Build/Products/Debug-iphonesimulator/iNaturalistReactNative.app",
+      // Apple Silicon only; see "E2E tests" in the README for Intel Macs
       build:
         /* eslint-disable-next-line max-len */
-        "xcodebuild -workspace ios/iNaturalistReactNative.xcworkspace -scheme iNaturalistReactNative -configuration Debug -sdk iphonesimulator -derivedDataPath ios/build",
+        "xcodebuild -workspace ios/iNaturalistReactNative.xcworkspace -scheme iNaturalistReactNative -configuration Debug -sdk iphonesimulator -derivedDataPath ios/build ARCHS=arm64",
     },
     "ios.release": {
       type: "ios.app",
       binaryPath:
         "ios/build/Build/Products/Release-iphonesimulator/iNaturalistReactNative.app",
+      // Release defaults to ONLY_ACTIVE_ARCH=NO, which also compiles an unused x86_64 slice.
+      // Apple Silicon only; see "E2E tests" in the README for Intel Macs
       build:
         /* eslint-disable-next-line max-len */
-        "xcodebuild -workspace ios/iNaturalistReactNative.xcworkspace -scheme iNaturalistReactNative -configuration Release -sdk iphonesimulator -derivedDataPath ios/build",
+        "xcodebuild -workspace ios/iNaturalistReactNative.xcworkspace -scheme iNaturalistReactNative -configuration Release -sdk iphonesimulator -derivedDataPath ios/build ARCHS=arm64",
     },
     "android.debug": {
       type: "android.apk",

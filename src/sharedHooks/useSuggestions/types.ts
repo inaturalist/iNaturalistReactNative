@@ -13,7 +13,17 @@ export enum TopSuggestionType {
 }
 
 export interface UseSuggestionsOnlineSuggestion {
-  score: number;
+  combined_score: number;
+  vision_score: number;
+  taxon: {
+    id: number;
+    name: string;
+  };
+}
+
+// The online common ancestor has no vision score. The API sends only `score`,
+// which onlineSuggestions copies into combined_score
+export interface UseSuggestionsOnlineCommonAncestor {
   combined_score: number;
   taxon: {
     id: number;
@@ -31,45 +41,14 @@ export interface UseSuggestionsOfflineSuggestion {
   };
 }
 
+// A common ancestor can be the top suggestion
 export type UseSuggestionsSuggestion =
-    UseSuggestionsOnlineSuggestion | UseSuggestionsOfflineSuggestion;
-
-export interface UseSuggestionsResult {
-  suggestions: {
-    otherSuggestions: UseSuggestionsSuggestion[];
-    topSuggestion: UseSuggestionsSuggestion | undefined;
-    topSuggestionType: TopSuggestionType;
-  };
-  usingOfflineSuggestions: boolean;
-  urlWillCrashOffline: boolean;
-  refetchSuggestions: () => void;
-  onlineSuggestionsUpdatedAt: number;
-  onlineSuggestionsError: Error | null;
-  onlineSuggestions?: {
-    results: UseSuggestionsOnlineSuggestion[];
-    commonAncestor?: UseSuggestionsOnlineSuggestion;
-  };
-  timedOut: boolean;
-  resetTimeout: ( options?: { isRetry?: boolean } ) => void;
-}
-
-type MaybeLatLng = { lat: number; lng: number } | { lat: undefined; lng: undefined };
+    UseSuggestionsOnlineSuggestion
+    | UseSuggestionsOnlineCommonAncestor
+    | UseSuggestionsOfflineSuggestion;
 
 export interface ScoreImageFile {
   uri: string;
   name: string;
   type: string;
-}
-
-export type ScoreImageParams = MaybeLatLng & {
-  image: ScoreImageFile;
-}
-
-export interface UseSuggestionsOptions {
-  shouldFetchOnlineSuggestions: boolean;
-  onFetchError: ( options: { isOnline: boolean } ) => void;
-  onFetched: ( options: { isOnline: boolean } ) => void;
-  scoreImageParams?: ScoreImageParams;
-  queryKey: string[];
-  onlineSuggestionsAttempted: boolean;
 }

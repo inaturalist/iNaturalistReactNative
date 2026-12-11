@@ -2,7 +2,7 @@ import Geolocation from "@react-native-community/geolocation";
 import NetInfo from "@react-native-community/netinfo";
 import { onlineManager } from "@tanstack/react-query";
 import { getUserAgent } from "api/userAgent";
-import { signOut } from "components/LoginSignUp/AuthenticationService";
+import { hasSavedLoginData, signOut } from "components/LoginSignUp/AuthenticationService";
 import { RealmContext } from "providers/contexts";
 import { useEffect } from "react";
 import DeviceInfo from "react-native-device-info";
@@ -48,7 +48,9 @@ const StartupService = ( ) => {
         const isFreshInstall = store.getBoolean( IS_FRESH_INSTALL );
         if ( isFreshInstall ) {
           store.set( IS_FRESH_INSTALL, false );
-          if ( !currentUser ) {
+          // Only leftover login data (iOS Keychain survives uninstall) needs
+          // wiping; skip otherwise, since signOut restarts the app
+          if ( !currentUser && await hasSavedLoginData( ) ) {
             await signOut( { realm, clearRealm: true } );
           }
         }

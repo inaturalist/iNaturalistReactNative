@@ -1,9 +1,12 @@
+import { SIMILAR_SPECIES_FIELDS } from "api/fields";
 import inatjs from "inaturalistjs";
 import Identification from "realmModels/Identification";
 
-import type { ErrorWithResponse } from "./error";
+import type { ErrorWithResponse, INatApiError } from "./error";
 import handleError from "./error";
-import type { ApiOpts, ApiUntypedParams } from "./types";
+import type {
+  ApiOpts, ApiResponse, ApiSimilarSpecies, ApiUntypedParams,
+} from "./types";
 
 const PARAMS = {
   fields: Identification.ID_FIELDS,
@@ -39,7 +42,36 @@ const updateIdentification = async (
   }
 };
 
+interface SimilarSpeciesParams {
+  locale?: string;
+}
+
+const fetchSimilarSpecies = async (
+  taxonId: number,
+  params: SimilarSpeciesParams = {},
+  opts: ApiOpts = {},
+): Promise<ApiResponse<ApiSimilarSpecies> | null | ErrorWithResponse | INatApiError> => {
+  try {
+    const response = await inatjs.identifications.similar_species(
+      {
+        ...params,
+        taxon_id: taxonId,
+        fields: SIMILAR_SPECIES_FIELDS,
+      },
+      opts,
+    );
+    if ( !response ) { return null; }
+    return response;
+  } catch ( e ) {
+    return handleError(
+      e as ErrorWithResponse,
+      { context: { functionName: "fetchSimilarSpecies", taxonId, opts } },
+    );
+  }
+};
+
 export {
   createIdentification,
+  fetchSimilarSpecies,
   updateIdentification,
 };

@@ -47,7 +47,13 @@ import {
   useSpeciesSortLabels,
 } from "sharedHelpers/speciesSort";
 import { accessibleTaxonName } from "sharedHelpers/taxon";
-import { useGridLayout, useLayoutPrefs, useTranslation } from "sharedHooks";
+import {
+  useGridLayout,
+  useLayoutPrefs,
+  useListItemObservation,
+  useNavigateToObsEdit,
+  useTranslation,
+} from "sharedHooks";
 import useFeatureFlag from "sharedHooks/useFeatureFlag";
 import { FeatureFlag, selectFeatureFlagsSettled } from "stores/createFeatureFlagSlice";
 import useStore from "stores/useStore";
@@ -183,6 +189,18 @@ const MyObservationsSimple = ( {
     FeatureFlag.MyObservationsSmallGridViewEnabled,
   );
   const featureFlagsSettled = useStore( selectFeatureFlagsSettled );
+  const matchV2Enabled = useFeatureFlag( FeatureFlag.MatchV2Enabled );
+  const navigateToObsEdit = useNavigateToObsEdit( );
+  // Only read (and subscribe to) the observation while the one-observation card can show
+  const pivotObservation = useListItemObservation(
+    isDefaultMode && numTotalObservations === 1
+      ? observationIds[0]?.uuid ?? null
+      : null,
+  );
+  const pivotNeedsSync = !!pivotObservation && pivotObservation.needsSync( );
+  // MOB-2041: with Match V2, Match is only for drafts, so anything with unsynced changes
+  // reopens in ObsEdit instead of SavedMatch or ObsDetails, even when opened from the pivot card
+  const pivotOpensInObsEditWithMatchV2 = matchV2Enabled && pivotNeedsSync;
   // Keep a saved small grid selectable until the flag is known, so the bar matches the content
   const smallGridAvailable = myObservationsSmallGridViewEnabled
     || ( !featureFlagsSettled && layout === "smallGrid" );
@@ -548,6 +566,10 @@ const MyObservationsSimple = ( {
   };
 
   const handlePivotCardGridItemPress = ( ) => {
+    if ( pivotObservation && pivotOpensInObsEditWithMatchV2 ) {
+      navigateToObsEdit( pivotObservation );
+      return;
+    }
     const { uuid } = observationIds[0];
     navigation.navigate( {
       key: `Obs-0-${uuid}`,
@@ -653,7 +675,9 @@ const MyObservationsSimple = ( {
             triggerCondition={numTotalObservations === 1}
             imageComponentOptions={{
               onImageComponentPress: handlePivotCardGridItemPress,
-              accessibilityHint: t( "Navigates-to-observation-details" ),
+              accessibilityHint: pivotOpensInObsEditWithMatchV2
+                ? t( "Navigates-to-observation-edit-screen" )
+                : t( "Navigates-to-observation-details" ),
               imageComponent: observationIds.length
                 ? (
                   <PivotCardObsGridItem

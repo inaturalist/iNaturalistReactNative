@@ -1,5 +1,5 @@
-import type { FirebasePerformanceTypes } from "@react-native-firebase/perf";
-import { getPerformance } from "@react-native-firebase/perf";
+import type { PerformanceTrace } from "@react-native-firebase/perf";
+import { getPerformance, trace as newTrace } from "@react-native-firebase/perf";
 import type { StateCreator } from "zustand";
 
 import { log } from "../../react-native-logs.config";
@@ -17,7 +17,7 @@ export enum FIREBASE_TRACE_ATTRIBUTES {
 }
 
 interface TraceData {
-  trace: FirebasePerformanceTypes.Trace;
+  trace: PerformanceTrace;
   timeoutId: ReturnType<typeof setTimeout>;
 }
 
@@ -26,7 +26,7 @@ type FirebaseTraceAttributes = Partial<Record<FIREBASE_TRACE_ATTRIBUTES, string 
 const TRACE_TIMEOUT = 10000;
 
 const applyTraceAttributes = (
-  trace: FirebasePerformanceTypes.Trace,
+  trace: PerformanceTrace,
   attributes: FirebaseTraceAttributes,
 ): void => {
   try {
@@ -60,8 +60,8 @@ const createFirebaseTraceSlice: StateCreator<FirebaseTraceSlice>
   activeFirebaseTraces: {},
 
   startFirebaseTrace: async ( traceId: string, attributes: FirebaseTraceAttributes = {} ) => {
-    const perf = getPerformance();
-    const trace = await perf.startTrace( traceId );
+    const trace = newTrace( getPerformance(), traceId );
+    await trace.start();
 
     const timeoutId = setTimeout( () => {
       get().stopFirebaseTrace( traceId, { [FIREBASE_TRACE_ATTRIBUTES.DID_TIMEOUT]: "true" } );

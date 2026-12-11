@@ -19,7 +19,7 @@ describe( "WithdrawIDSheet", () => {
     renderComponent(
       <WithdrawIDSheet
         onPressClose={mockHandleClose}
-        withdrawOrRestoreIdentification={mockMutate}
+        updateIdentification={mockMutate}
         taxon={mockTaxon}
       />,
     );

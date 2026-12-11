@@ -6,10 +6,13 @@
 ###
 
 A-global-community-for-nature = Una comunità globale per la natura
+A-London-commuter-noticed-a-tiny-insect = Un pendolare londinese ha notato un piccolo insetto e ha condiviso una foto su iNaturalist. Si è rivelato essere una specie invasiva precedentemente non registrata nella zona per 18 anni.
+a-photo-or-sound-recording = <0>una </0><1>foto</1><0> o </0><1>una registrazione sonora</1>
+A-woman-walking-in-her-neighborhood-photographed-a-mantis = <0>Una donna che camminava nel suo quartiere ha fotografato una mante, e si è rivelato essere una specie completamente nuova alla scienza — ora chiamata </0><1>Inimia nat</1><0>, o </0><1>I. nat</1><0> per abbreviare.</0>
 ABOUT = INFO
 ABOUT-COLLECTION-PROJECTS = SUI PROGETTI COLLEZIONE
 ABOUT-INATURALIST = SU INATURALIST
-ABOUT-THE-DQA = SUL DQA
+ABOUT-THE-DQA = SULLA VQD
 About-the-DQA-description = La Qualità dei Dati riassume l'accuratezza, la precisione, la completezza, la rilevanza e l'appropriatezza di un osservazione iNaturalist come dato di biodiversità. Alcuni attributi sono determinati in automatico, mentre altri sono oggetto di votazione da parte degli utenti di iNat. iNaturalist condivide le osservazioni licenziate a "Livello Ricerca"  con alcuni partner di gestione dati per il loro uso nella scienza e nella conservazione.
 ABOUT-TRADITIONAL-PROJECTS = SUI PROGETTI TRADIZIONALI
 ABOUT-UMBRELLA-PROJECTS = SUI PROGETTI DI OMBRELLO
@@ -28,7 +31,7 @@ ADD-EVIDENCE = AGGIUNGI PROVA
 Add-evidence = Aggiungi prova
 Add-favorite = Aggiungi preferito
 Add-Location = Aggiungi Posizione
-ADD-LOCATION-FOR-BETTER-IDS = AGGIUNGI LA POSIZIONE MIGLIORI ID
+ADD-LOCATION-FOR-BETTER-IDS = AGGIUNGI LA POSIZIONE PER ID MIGLIORI
 Add-location-to-refresh-suggestions = Aggiungi posizione per aggiornare i suggerimenti
 Add-observations = Aggiungere osservazioni
 Add-optional-notes = Aggiungi note opzionali
@@ -54,8 +57,8 @@ AGREE = ACCETTA
 AGREE-WITH-ID = D'ACCORDO CON L'ID?
 Agree-with-ID-description = Vuoi accettare l'ID e suggerire la seguente identificazione?
 AI-Camera = Fotocamera AI
-ALL = TUTTE
-All = Tutto
+ALL = QUALSIASI
+All = Qualsiasi
 All-observation-options--list = Tutte le opzioni di osservazione: fotocamera iNaturalist AI, fotocamera standard, caricamento da libreria di foto e registratore di suoni
 All-observations = Tutte le osservazioni
 All-observations-need-a-date-and-location-to-be-used-for-science = Tutte le osservazioni hanno bisogno di una data e di un luogo per essere utilizzate per la scienza. Si prega di modificare le osservazioni se hanno bisogno di ulteriori informazioni.
@@ -63,12 +66,14 @@ All-organisms = Tutti gli organismi
 All-required-fields-have-been-filled = Tutti i campi obbligatori sono stati riempiti
 all-rights-reserved = Tutti i diritti riservati
 All-taxa = Tutti i taxa
-ALL-USERS-EXCEPT = TUTTI GLI UTENTI ECCETTO
 ALLOW-LOCATION-ACCESS = AUTORIZZA ACCESSO POSIZIONE
+Already-have-an-account-Log-in = <0>Hai già un account? </0><1>Accedi</1>
 Already-have-an-iNaturalist-account = Hai già un account iNaturalist?
 Amphibians = Anfibi
 An-Internet-connection-is-required = Per caricare più osservazioni è necessaria una connessione a Internet.
+An-observation-is = Un'osservazione è:
 Analyzing-for-the-best-identification = Analisi per la migliore identificazione...
+Antennae-legs-and-wings = Antenne, zampe e ali
 Any--date = Qualsiasi
 Any--establishment-means = Qualsiasi
 Any--media-type = Qualsiasi
@@ -78,12 +83,12 @@ Any--user = Qualsiasi
 Anyone-using-iNaturalist-can-see = Chiunque utilizzi iNaturalist può vedere dove questa specie è stata osservata, e gli scienziati possono usarla più facilmente per la ricerca.
 APP-LANGUAGE = LINGUA APP
 apple-full-name = { JOIN($namePrefix, $givenName, $middleName, $nickname, $familyName, $nameSuffix, separator: " ") }
-APPLY-FILTERS = APPLICA FILTRI
-Apply-filters = Applica filtri
 April = Aprile
 Arachnids = Aracnidi
 Are-you-an-educator = Sei un educatore che vuole usare iNaturalist con i tuoi studenti?
 Are-you-sure-you-want-to-log-out = Sei sicuro di voler uscire dal tuo account iNaturalist? Tutte le osservazioni che non sono state caricate su iNaturalist verranno eliminate.
+Asks-whether-to-exit = Chiede se uscire.
+at-the-time-and-place-you-saw-it = <0>al </0><1>tempo e luogo</1><0> in cui l'hai visto.</0>
 attribution-cc-by = alcuni diritti riservati (CC BY)
 attribution-cc-by-nc = alcuni diritti riservati (CC BY-NC)
 attribution-cc-by-nc-nd = alcuni diritti riservati (CC BY-NC-ND)
@@ -91,11 +96,16 @@ attribution-cc-by-nc-sa = alcuni diritti riservati (CC BY-NC-SA)
 attribution-cc-by-nd = alcuni diritti riservati (CC BY-ND)
 attribution-cc-by-sa = alcuni diritti riservati (CC BY-SA)
 August = Agosto
+Australia = Australia
+Back-and-full-body = Dorso e corpo intero
+Back-of-the-animal = Dorso dell'animale
 BACK-TO-LOGIN = TORNA AL LOGIN
 Because-this-observation-is-of-a-pet-garden-plant-or-zoo-animal = Poiché questa osservazione riguarda un animale domestico, una pianta da giardino o uno zoo, non è idonea per il livello ricerca.
 Birds = Uccelli
 BLOG = BLOG
-Bulk-importer = Importo in gruppo
+Body-parts-and-colors = Parti e colori del corpo
+Bulk-importer = Importazione in gruppo
+By-continuing-you-agree-to-our-Terms-of-Use-and-Privacy-Policy-Learn-More = Continuando accetti i nostri Termini di Utilizzo e l'Informativa sulla privacy. <0>Per saperne di più</0>
 By-exiting-changes-not-saved = Uscendo, le modifiche alla tua osservazione non verranno salvate.
 By-exiting-observation-not-saved = Uscendo, la tua osservazione non verrà salvata.
 By-exiting-your-observations-not-saved = Uscendo, le tue osservazioni non verranno salvate. Puoi salvarle sul tuo dispositivo o puoi eliminarle.
@@ -104,8 +114,10 @@ By-exiting-your-recorded-sound-will-not-be-saved = Uscendo, il suono registrato 
 BY-ME = DA ME
 By-uploading-your-observation-to-iNaturalist-you-can = Caricando la tua osservazione su iNaturalist, puoi:
 Camera = Fotocamera
+Camera-tips = Suggerimenti fotocamera
 CANCEL = ANNULLA
 Cancel = Annulla
+Cancel-crop = Annulla ritaglio
 Captive-Cultivated = In cattività/Coltivata
 Casual--quality-grade = Informale
 CC-BY = CC BY
@@ -126,7 +138,6 @@ Change-species-sort-order = Cambia ordine specie
 CHANGE-START-DATE = MODIFICA DATA DI INIZIO
 Change-start-date = Cambia data di inizio
 Change-taxon = Cambia taxon
-Change-taxon-filter = Cambia filtro taxon
 Change-user = Cambia utente
 Change-zoom = Cambia zoom
 CHECK-YOUR-EMAIL = CONTROLLA LA TUA EMAIL!
@@ -137,19 +148,25 @@ Choose-a-time = Scegli un orario
 CHOOSE-A-USERNAME = SCEGLI UN NOME UTENTE
 Chooses-taxon = Sceglie il taxon
 Chooses-top-taxon = Sceglie il taxon superiore
+Claws-and-legs = Artigli e zampe
+Clear-photo-of-a-single-living-thing = Foto chiara di un singolo essere vivente
 Close = Chiudi
 Close-permission-request-screen = Chiudi la schermata di richiesta di autorizzazione
 Close-search = Chiudi ricerca
+Close-ups-of-these-including-the-veins-on-clear-wings-help-identifiers-sort-out-similar-groups = I primi piani di questi, comprese le vene sulle ali chiare, aiutano gli identificatori a determinare gruppi simili.
 Closes-explanation = Chiudi la spiegazione
 Closes-introduction = Chiude l'introduzione
 Closes-withdraw-id-sheet = Chiude la scheda foglio "Ritira ID"
 COLLABORATORS = COLLLABORATORI
 Collection-and-Umbrella-Projects = Progetti Raccolta & Ombrello
 Collection-Project = Progetto Collezione
+Colors-and-markings = Colori e marcature
+Colors-and-patterns = Colori e motivi
 Combine-Photos = Combina Foto
 COMMENT = COMMENTO
 Comment-options = Opzioni Commento
 Common-Name-Scientific-Name = Nome Comune (Nome Scientifico)
+common-species-are-great-just-make-sure-the-shot-is-as-sharp-as-possible = le specie comuni sono fantastiche! Basta assicurarsi che lo scatto sia il più nitido possibile e focalizzato su una pianta o animale.
 Community-Discussion = Discussione della Comunità
 Community-Guidelines = Linee guida della comunità
 COMMUNITY-GUIDELINES = ORIENTAMENTI COMUNITARI
@@ -172,6 +189,9 @@ Couldnt-create-identification-error = Impossibile creare l'identificazione { $er
 Couldnt-create-identification-unknown-error = Impossibile creare l'identificazione, errore sconosciuto.
 CREATE-AN-ACCOUNT = CREA UN ACCOUNT
 Create-observation-with-no-evidence = Crea un osservazione senza prove
+CROP-PHOTO = RITAGLIA FOTO
+Crop-photo = Ritaglia foto
+Crustaceans = Crostacei
 DATA-QUALITY = QUALITÀ DEI DATI
 DATA-QUALITY-ASSESSMENT = VALUTAZIONE DELLA QUALITÀ DEI DATI
 Data-quality-assessment-can-taxon-still-be-confirmed-improved-based-on-the-evidence = Basandosi sull'evidenza, il taxon della comunità può essere ancora migliorato?
@@ -181,7 +201,7 @@ Data-quality-assessment-date-specified = Data specificata
 Data-quality-assessment-description-casual = Questa osservazione non ha soddisfatto le condizioni per il Livello Ricerca.
 Data-quality-assessment-description-needs-id = Questa osservazione non ha ancora soddisfatto le condizioni per il Livello Ricerca.
 Data-quality-assessment-description-research = Ora può essere usata per la ricerca o messa in risalto su altri siti web
-Data-quality-assessment-evidence-of-organism = Evidenza della presenza dell'organismo
+Data-quality-assessment-evidence-of-organism = Prova della presenza dell'organismo
 Data-quality-assessment-has-photos-or-sounds = Ha foto o suoni
 Data-quality-assessment-id-supported-by-two-or-more = Ha un'ID supportata da due o più
 Data-quality-assessment-location-is-accurate = La posizione è accurata
@@ -189,7 +209,7 @@ Data-quality-assessment-location-specified = Posizione specificata
 Data-quality-assessment-organism-is-wild = L'organismo è selvatico
 Data-quality-assessment-recent-evidence-of-organism = Evidenze recenti della presenza dell'organismo
 Data-quality-assessment-single-subject = Evidenze relative ad un soggetto singolo
-Data-quality-assessment-title-casual = Questa osservazione è di Livello Casuale
+Data-quality-assessment-title-casual = Questa osservazione è di Livello Informale
 Data-quality-assessment-title-needs-id = Questa osservazione ha bisogno di ID
 Data-quality-assessment-title-research = Questa osservazione è di Livello ricerca!
 DATE = DATA
@@ -222,6 +242,7 @@ datetime-difference-minutes = { $count }m
 datetime-difference-weeks = { $count }sett.
 datetime-format-long = Pp
 datetime-format-long-with-zone = Pp (zzz)
+datetime-format-medium-with-zone = PP · p zzz
 datetime-format-short = M/d/yy h:mm a
 datetime-format-short-with-zone = M/d/yy h:mm a zzz
 December = Dicembre
@@ -273,8 +294,11 @@ Do-you-want-private-coordinates-visible-to-curators = Vuoi rendere visibili le c
 DONATE = DONA
 DONATE-TO-INATURALIST = DONA AD INATURALIST
 DONE = FINITO
+Dont-handle-or-corner-the-animal-A-photo-from-a-safe-distance-is-still-useful-even-if-its-not = Non maneggiare o mettere alle strette l'animale. Una foto da una distanza sicura è comunque utile, anche se non perfetta.
 Dont-have-an-account = <0>Non hai un account? </0><1>Iscriviti</1>
+Dont-pry-crabs-off-rocks-If-you-lift-a-rock-to-look-underneath-put-it-back-gently = Non staccare i granchi dalle rocce. Se sollevi una pietra per guardare sotto, rimettila a posto delicatamente.
 During-app-start-no-model-found = Durante l'avvio dell'app non è stato trovato alcun modello di visione artificiale. Non ci saranno telecamere IA.
+Echinoderms = Echinodermi
 Edit = Modifica
 EDIT-COMMENT = MODIFICA COMMENTO
 Edit-comment = Modifica commento
@@ -288,10 +312,11 @@ Edits-this-observations-taxon = Modifica il taxon di questa osservazione
 EDUCATORS = EDUCATORI
 EMAIL = EMAIL
 EMAIL-DEBUG-LOGS = LOG EMAIL DEBUG
+Emerald-Glass-Frog = Rana di Vetro Gigante del Nicaragua
 Enable-flash = Abilita flash
 Enable-location = Abilita posizione
 Enable-notifications = Abilita le notifiche
-Endemic = Endemiche
+Endemic = Endemica
 Endemic-to-place = Endemica di { $place }
 Enter-a-number = Inserisci un numero
 Enter-a-response = Inserisci una risposta
@@ -302,22 +327,23 @@ Error-title = Errore
 ERROR-VOTING-IN-DQA = ERRORE VOTAZIONE NELLA VQD
 Error-voting-in-DQA-description = Il tuo voto potrebbe non essere stato espresso nella VQD. Controlla la tua connessione internet e riprova.
 Establishment = Origine
-ESTABLISHMENT-MEANS = MEZZI DI STABILIMENTO
+ESTABLISHMENT-MEANS = ORIGINE POPOLAMENTO
+Even-a-photo-of-something-commonly-seen-in-your-area-can-help-science = Anche una foto di qualcosa comunemente visto nella vostra zona può aiutare la scienza!
 Every-observation-needs = Ogni osservazione ha bisogno di una posizione, data e ora per essere utile agli identificatori. Puoi modificare la geoprivacy se sei preoccupato per la privacy della posizione.
+Every-observation-tells-a-story = <0>Ogni </0><1>osservazione</1><0> racconta una storia.</0>
 Every-time-a-collection-project = Ogni volta che viene caricata la pagina di un progetto di collezione, iNaturalist eseguirà una ricerca rapida e mostrerà tutte le osservazioni che corrispondono alle esigenze del progetto. È un modo semplice per visualizzare una serie di osservazioni, come per un progetto ddi una classe, un parco, o un bioblitz senza che partecipanti debbano fare il passo ulteriore di aggiungere manualmente le loro osservazioni a un progetto.
-EVIDENCE = EVIDENZA
+EVIDENCE = PROVA
+Evidence-is-ok = La prova va bene!
 Exact-Date = Data esatta
 EXACT-DATE = DATA ESATTA
 except = eccetto
+EXIT = ESCI
+Exit-signup--question = Esci dall'iscrizione?
 EXPAND-MAP = ESPANDI MAPPA
-Experts-help-verify-and-improve-IDs = Gli esperti aiutano a verificare e migliorare i documenti d'identità
+Experts-help-verify-and-improve-IDs = Gli esperti ti aiutano a verificare e migliorare le identificazioni
 Explore = Esplora
-EXPLORE = ESPLORA
-Explore-Filters = Esplora I Filtri
-EXPLORE-IDENTIFIERS = ESPLORA IDENTIFICATORI
-EXPLORE-OBSERVATIONS = ESPLORA OSSERVAZIONI
-EXPLORE-OBSERVERS = ESPLORA OSSERVATORI
-EXPLORE-SPECIES = ESPLORA SPECIE
+Eyes-and-face = Occhi e viso
+Face-ears-and-markings = Volto, orecchie e segni
 Failed-to-delete-sound = Impossibile eliminare il suono
 Failed-to-log-in = Accesso non riuscito
 FEATURED = IN PRIMO PIANO
@@ -337,22 +363,33 @@ Filters = Filtri
 Filters-observations-to-anywhere-in-the-world = Filtra le osservazioni in qualsiasi parte del mondo.
 Filters-observations-to-your-current-location = Filtra le osservazioni alla tua posizione attuale.
 Fish = Pesci
+Fishes = Pesci
 Flagged = Contrassegnato
 Flash = Flash
 Flip-camera = Capovolgi fotocamera
+Flowers-fruit-or-seeds = Fiori, frutta o semi
 FOLLOW = SEGUI
 FOLLOWING-X-PEOPLE =
     { $count ->
         [one] SEGUENDO { $count } PERSONA
        *[other] SEGUENDO { $count } PERSONE
     }
+For-caterpillars-and-other-plant-feeders-include-a-photo-of-the-plant-theyre-on = Per i bruchi e altri organismi che si nutrono di piante, inserisci una foto della pianta su cui si trovano.
 For-most-other-projects-observations-will-automatically-be-included = Per la maggior parte degli altri progetti, le osservazioni che soddisfano i requisiti del progetto saranno automaticamente incluse nei progetti.
+For-slugs-photograph-the-right-side-where-the-breathing-hole-is = Per le lumache, fotografa il lato destro, dove si trova il foro respiratorio.
+For-spiders-try-a-head-on-shot-The-way-the-eyes-are-arranged-can-help-identify-the-family = Per i ragni, prova uno scatto frontale. Il modo in cui gli occhi sono disposti può aiutare a identificare la famiglia.
 Forgot-Password = Password dimenticata
+Free-non-profit-community-powered = Gratis, senza scopo di lucro, alimentato dalla comunità.
 Fungi = Funghi
 GEOPRIVACY = GEOPRIVACY
 Geoprivacy-status = Geoprivacy: { $status }
 Get-an-instant-ID-of-any-plant-animal-fungus = Ottieni un'identificazione istantanea di qualsiasi pianta, animale o fungo
+Get-close-ups-of-the-surface-Small-details-can-separate-similar-sea-stars-and-urchins = Fai primi piani ravvicinati della superficie. Piccoli dettagli possono separare stelle marine simili e ricci.
 Get-feedback-from-naturalists-and-experts-who-will-help-verify = Ricevi feedback da naturalisti ed esperti che ti aiuteranno a verificare e perfezionare le tue identificazioni.
+Get-images-of-any-markings-or-patterns-and-the-ear-shape-if-you-can-Keep-your-distance = Scatta immagini di eventuali segni o motivi, e la forma dell'orecchio se puoi. Mantieni le distanze!
+GET-STARTED = INIZIA
+Get-the-eyes-snout-and-any-markings-in-the-shot = Inquadra gli occhi, il muso e tutte le marcature nello scatto.
+Get-the-mouth-eyes-and-any-markings-on-the-head = Inquadra la bocca, gli occhi e tutte le marcature sulla testa.
 Get-your-identification-verified-by-real-people = Ottieni la tua identificazione verificata da persone reali nella comunità iNaturalist
 Go-back = Indietro
 Google-Play-Services-Not-Installed = Google Play Services non installati
@@ -360,16 +397,24 @@ GRANT-PERMISSION = CONCEDI L'AUTORIZZAZIONE
 Grant-Permission-title = Concedi Autorizzazione
 Group-Photos = Raggruppa Foto
 Group-photos-onboarding = Raggruppa le foto nelle osservazioni– assicurati che ci sia solo una specie per osservazione
+Head-beak-and-body = Testa, becco e corpo
+Head-close-up = Primo piano della testa
+Head-from-top-and-side--amphibians = Testa dall'alto e dal lato
+Head-from-top-and-side--reptiles = Testa dall'alto e dal lato
 HELP = AIUTO
 Help-create-Research-Grade-data-used-in-science-and-conservation = Aiuta a creare dati di livello di ricerca utilizzati nella scienza e nella conservazione.
 Help-protect-species = Aiuta a proteggere le specie
 Help-us-translate-the-app = Aiutaci a tradurre l'app!
-Help-you-find-species-nearby = Help you find species nearby
-Helps-with-science-and-community = Helps with science and community
+Help-you-find-species-nearby = Aiuta a trovare le specie nelle vicinanze
+Helps-with-science-and-community = Aiuta la scienza e la comunità
 Hide = Nascondi
-Highest = Maggiore
+Highest = Più alto
 HIGHEST-RANK = RANGO MAGGIORE
+Host-plant = Pianta ospite
+HOW-TO-MAKE-A-GOOD-OBSERVATION = COME FARE UNA BUONA OSSERVAZIONE
+How-to-make-a-good-observation = Come fare una buona osservazione
 I-agree-to-the-Terms-of-Use = <0>Accetto i Termini di Utilizzo e l'Informativa sulla privacy, e ho esaminato le Linee Guida comunitarie (</0><1>richiesto</1><0>).</0>
+I-ALREADY-HAVE-AN-ACCOUNT = HO GIÀ UN ACCOUNT
 Iconic-taxon-name = Nome del taxon iconico: { $iconicTaxon }
 ID-in-Camera = ID nella Fotocamera
 ID-Suggestions = Suggerimenti per l'ID
@@ -379,16 +424,18 @@ Identification--project-rule = Identificazione
 Identification-options = Opzioni di identificazione
 IDENTIFICATIONS-WITHOUT-NUMBER =
     { $count ->
-        [uno] IDENTIFICAZIONE
-       *[altro] IDENTIFICAZIONI
+        [one] IDENTIFICAZIONE
+       *[other] IDENTIFICAZIONI
     }
 Identifiers = Identificatori
-Identifiers-View = Visualizzazione Identificatori
+Identifiers-sometimes-count-toes-so-try-to-show-the-feet-If-that-would-disturb-the-animal-skip-it = Gli identificatori a volte contano le dita dei piedi, quindi prova a mostrare i piedi. Se questo disturbasse l'animale, saltalo!
 IDENTIFY = IDENTIFICA
 Identify-organisms-in-real-time-with-your-camera = Identifica gli organismi in tempo reale con la tua fotocamera
 Identify-species-anywhere = Identifica le specie ovunque
 If-an-account-with-that-email-exists = Se esiste un account con quell'indirizzo e-mail, abbiamo inviato le istruzioni per la reimpostazione della password al tuo indirizzo e-mail.
 If-the-only-reason-youre-leaving-is-to-stop-project-curators = Se l'unica ragione per cui tu stai abbandonando il progetto è la volontà di impedire ai curatori di vedere le coordinate nascoste.
+If-the-plant-has-any-get-a-close-up-Identifiers-often-need-these-to-name-the-species = Se la pianta ne ha, fai un primo piano. Gli identificatori spesso hanno bisogno di questi per dare il nome alla specie.
+If-you-can-the-feet = Se puoi, i piedi!
 If-you-have-an-existing-account-try-sign-in-reset = Se disponi di un account iNat esistente, prova ad accedere con il tuo nome utente e password oppure prova a reimpostare la password utilizzando l'indirizzo e-mail associato al tuo account.
 If-you-save-this-observation-and-upload-it-to-iNaturalist = Se salvi questa osservazione e la carichi su iNaturalist, altre persone potrebbero essere in grado di aiutarti a identificarla.
 If-you-want-to-collate-compare-promote = Se si desidera raccogliere, confrontare o promuovere un insieme di progetti esistenti, è consigliabile utilizzare un progetto Umbrella. Ad esempio, la City Nature Challenge 2018, che ha raccolto oltre 60 progetti, è stata un'ottima landing page in cui chiunque può confrontare le osservazioni di ogni città. Sia i progetti di raccolta che quelli tradizionali possono essere utilizzati in un progetto Umbrella e fino a 500 progetti possono essere raggruppati da un progetto Umbrella.
@@ -400,21 +447,22 @@ Ignoring-location = Ignorare la posizione
 Import-Photos-From = Importa foto da
 IMPORT-X-OBSERVATIONS =
     IMPORTAZIONE { $count ->
-        [uno] 1 OSSERVAZIONE
-       *[altro] { $count } OSSERVAZIONI
+        [one] 1 OSSERVAZIONE
+       *[other] { $count } OSSERVAZIONI
     }
 Improve-suggestions-by-using-your-location = Migliora i suggerimenti utilizzando la tua posizione
 IMPROVE-THESE-SUGGESTIONS-BY-USING-YOUR-LOCATION = MIGLIORA QUESTI SUGGERIMENTI UTILIZZANDO LA TUA POSIZIONE
 improving--identification = Affinamento
+iNaturalist = iNaturalist
 INATURALIST-ACCOUNT-SETTINGS = IMPOSTAZIONI DELL'ACCOUNT INATURALIST
 iNaturalist-AI-Camera = Fotocamera AI iNaturalist
 iNaturalist-Blog = Blog iNaturalist
 iNaturalist-can-use-your-location-to-give-you-better-identification-suggestions = iNaturalist può utilizzare la tua posizione per darti suggerimenti di identificazione migliori. Lo usiamo anche per aiutarti a trovare le specie viste nelle vicinanze. La condivisione della tua posizione semplifica la creazione di dati utili per la scienza.
-INATURALIST-COMMUNITY = COMUNITÀ NATURALISTA
-INATURALIST-FORUM = FORUM NATURALISTA
+INATURALIST-COMMUNITY = COMUNITÀ INATURALIST
+INATURALIST-FORUM = FORUM INATURALIST
 iNaturalist-has-no-ID-suggestions-for-this-photo = iNaturalist non ha suggerimenti per l'ID per questa foto.
 INATURALIST-HELP-PAGE = PAGINA DI AIUTO INATURALIST
-iNaturalist-helps-you-discover-your-local-nature = iNaturalist helps you discover your local nature, wherever in the world you are!
+iNaturalist-helps-you-discover-your-local-nature = iNaturalist ti aiuta a scoprire la tua natura locale, ovunque tu sia!
 iNaturalist-helps-you-identify = iNaturalist ti aiuta a identificare le piante e gli animali che ti circondano generando dati per la scienza e la conservazione. Entra in contatto con una comunità di milioni di scienziati e naturalisti che possono aiutarti a saperne di più sulla natura!
 iNaturalist-identification-suggestions-are-based-on = I suggerimenti di identificazione di iNaturalist si basano su osservazioni e identificazioni effettuate dalla comunità di iNaturalist, tra cui { $user1 }, { $user2 }, { $user3 }, e molti altri.
 iNaturalist-is-a-501 = iNaturalist è un'organizzazione no-profit 501(c)(3) negli Stati Uniti d'America (codice fiscale/EIN 92-1296468).
@@ -423,25 +471,27 @@ iNaturalist-is-supported-by = iNaturalist è supportato da un'organizzazione ind
 iNaturalist-is-supported-by-our-community = iNaturalist è supportato dalla nostra straordinaria community. Dai naturalisti di tutti i giorni che aggiungono osservazioni e identificazioni, ai curatori che gestiscono la nostra tassonomia e ci aiutano con moderazione, ai traduttori volontari che rendono iNaturalist più accessibile al pubblico di tutto il mondo, ai nostri donatori basati sulla comunità, siamo straordinariamente grati a tutte le persone della nostra comunità che rendono iNaturalist la piattaforma che è.
 iNaturalist-mission-is-to-connect = La missione di iNaturalist è quella di connettere le persone alla natura e far progredire la scienza e la conservazione della biodiversità.
 INATURALIST-MISSION-VISION = LA MISSIONE E LA VISIONE DI INATURALIST
-INATURALIST-NETWORK = RETE NATURALISTICA
+INATURALIST-NETWORK = RETE INATURALIST
 INATURALIST-SETTINGS = IMPOSTAZIONI NATURALISTICHE
 INATURALIST-STAFF = { $inaturalist } PERSONALE
-INATURALIST-STORE = NEGOZIO INATURALISTA
-INATURALIST-TEAM = TEAM NATURALISTA
-iNaturalist-users-who-have-left-an-identification = Utenti iNaturalist che hanno lasciato un'identificazione sull'osservazione di un altro utente
-iNaturalist-users-who-have-observed = Utenti iNaturalist che hanno osservato un particolare taxon in un determinato momento e luogo
+INATURALIST-STORE = NEGOZIO INATURALIST
+INATURALIST-TEAM = TEAM INATURALIST
 iNaturalists-apps-are-designed-and-developed-3 = Le app di iNaturalist sono progettate, sviluppate e supportate dal team di iNaturalist: Yaron Budowski, Amanda Bullington, Tony Iwane, Johannes Klein, Patrick Leary, Joanne Lin, Scott Loarie, Abhas Misraraj, Sylvain Morin, Carrie Seltzer, Alex Shepard, Thea Skaff, Angie Ta, Ken-ichi Ueda, Kirk van Gorkom, Jason Walthall e Jane Weeden.
 iNaturalists-vision-is-a-world = La visione di iNaturalist è un mondo in cui tutti possono comprendere e sostenere la biodiversità attraverso la pratica dell'osservazione degli organismi selvatici e la condivisione di informazioni su di essi.
-Individual-encounters-with-organisms = Incontri individuali con organismi in un particolare momento e luogo, di solito con prove
+Include-every-fin-and-the-tail-spread-if-you-can-For-flat-fish-like-rays-shoot-from-above-instead = Includi ogni pinna e la coda, distese se puoi. Per pesci piatti come razze, invece scatta dall'alto.
+Include-photos-of-the-web-burrow-or-where-you-found-it = Includi foto della ragnatela, della tana o del luogo in cui l'hai trovata.
 Insects = Insetti
 Internet-Connection-Required = È necessaria una connessione a Internet
 Intl-number = { $val }
 Introduced = Introdotta
-Introduced-to-place = Presentato a { $place }
+Introduced-to-place = Introdotta in { $place }
+Invasive-lace-bug-species-spotted-in-a-new-location-by-London-bus-commuter = Specie invasiva di Tingide avvistata in una nuova località da un pendolare in autobus londinese
 It-can-now-be-shared-for-use-in-research = Ora può essere condiviso per l'uso nella ricerca
+it-has-a-photo-or-sound-date-and-location = <0>ha una </0><1>foto o un suono</1><0>, </0><1>data</1><0>, e </0><1>posizione</1>
 It-may-take-up-to-an-hour-to-remove-content = Potrebbe essere necessaria fino a un'ora per eliminare completamente tutti i contenuti associati
 It-might-also-be = Potrebbe anche essere
 It-might-be-one-of-these = Potrebbe essere uno di questi
+it-passes-iNaturalists-standards-for-good-data = <0>soddisfa gli standard di iNaturalist per </0><1>dati affidabili</1>
 January = Gennaio
 JOIN = ADERIRE
 Join-a-global-community-for-nature = Unisciti a una comunità globale per la natura
@@ -451,46 +501,54 @@ JOINED = ISCRITTO
 Joined-date = Unito: { $date }
 JOINED-X-PROJECTS =
     { $count ->
-        [uno] UNITO { $count } PROGETTO
-       *[altro] UNITO { $count } PROGETTI
+        [one] UNITO { $count } PROGETTO
+       *[other] UNITO { $count } PROGETTI
     }
 JOURNAL-POST = POST DEL DIARIO
 JOURNAL-POSTS-WITHOUT-NUMBER =
     { $count ->
-        [uno] POST DEL GIORNALE
-       *[altri] ARTICOLI DI GIORNALE
+        [one] POST DEL DIARIO
+       *[other] POST DEL DIARIO
     }
 July = Luglio
 June = Giugno
 Just-make-sure-the-organism-is-wild = Assicurati solo che l'organismo sia selvatico (non un animale domestico, un animale da zoo o una pianta da giardino)
-Just-so-you-know = Just so you know:
+Just-so-you-know = Solo perché tu lo sappia:
 KEEP-EDITING = CONTINUA A MODIFICARE
 Keep-in-mind-that-project-curators = Tieni presente che i curatori del progetto saranno ancora in grado di aggiungere le tue osservazioni al loro progetto a meno che tu non modifichi le impostazioni del tuo account.
+Keep-it-sharp = Mantienila nitida
+Keep-it-underwater = Tienila sott'acqua
 Kelp-and-Diatoms = Alghe e Diatomee
 Last-Active-date = Ultima attività: { $date }
 Lat-Lon = { NUMBER($latitude, maximumFractionDigits: 6) }, { NUMBER($longitude, maximumFractionDigits: 6) }
 Lat-Lon-Acc = Lat: { NUMBER($latitude, maximumFractionDigits: 6) }, Lon: { NUMBER($longitude, maximumFractionDigits: 6) }, Acc: { $accuracy }
 leading--identification = Da guida
+Leaf-Beetles = Crisomelidi
 Learn-from-people-who-verify-and-refine-your-identifications = Impara da persone che verificano e perfezionano le tue identificazioni.
 Learn-More = Scopri di più
 LEARN-MORE-ABOUT-THIS-GROUP = SCOPRI DI PIÙ SU QUESTO GRUPPO
 LEARN-MORE-ABOUT-THIS-SPECIES = SCOPRI DI PIÙ SU QUESTA SPECIE
 Least-Observed = Meno osservate
 LEAVE = PARTIRE
+Leave-it-where-you-found-it = Lascialo dove lo hai trovato
 LEAVE-PROJECT = ABBANDONA IL PROGETTO
 LEAVE-PROJECT--question = ABBANDONARE IL PROGETTO?
 LEAVE-US-A-REVIEW = LASCIACI UNA RECENSIONE!
 Leave-your-observations-in-this-project = Lasca le osservazioni in questo progetto
 Leave-your-observations-revoke-hidden-coordinates = Lascia le tue osservazioni in questo progetto ma impedisci ai curatori di vedere le loro coordinate nascoste
+Leaves = Foglie
+Lets-create-your-profile = Creiamo il tuo profilo
 Lets-reset-your-password = Reimpostiamo la password.
 Licenses = Licenze
 Loading-iNaturalists-AI-Camera = Caricamento della fotocamera AI di iNaturalist
 Loads-content-that-requires-an-Internet-connection = Carica i contenuti che richiedono una connessione Internet
+Local-volunteers-form-newt-brigade-to-protect-amphibians = I volontari locali formano una "brigata tritone" per proteggere gli anfibi che attraversano una strada
+Local-volunteers-in-California-used-iNaturalist = Volontari locali in California utilizzavano iNaturalist per coordinare la protezione di tritoni, rane e altri anfibi che migravano su una strada trafficata.
 LOCATION = UBICAZIONE
 Location = Localizzazione
 Location-accuracy-is-too-imprecise = L'accuratezza della posizione è troppo imprecisa per facilitare gli identificatori. Si prega di ingrandire.
 LOCATION-PERMISSIONS = PERMESSI DI POSIZIONE
-Location-permissions--onboarding = Location permissions:
+Location-permissions--onboarding = Permessi di posizione:
 Location-permissions--project-rule = Permessi di posizione
 LOCATION-TOO-IMPRECISE = POSIZIONE TROPPO IMPRECISA
 LOG-IN = ACCEDI
@@ -498,17 +556,18 @@ LOG-IN-TO-INATURALIST = ACCEDI A INATURALIST
 Log-in-to-iNaturalist = Accedi a iNaturalist
 LOG-OUT = ESCI
 LOG-OUT--question = DISCONNETTERSI?
+Look-for-wing-bars-eye-rings-and-patterns-on-the-breast-Similar-species-often-differ-in-just-these = Cercare barre alari, anelli oculari e schemi sul torace. Specie simili spesso differiscono solo in questi punti.
 Looks-like-you-havent-observed-this-yet-time-to-keep-exploring =
     Sembra che tu non l'abbia ancora osservata.
     È tempo di continuare ad esplorare!
-Lowest = Infimo
+Lowest = Più basso
 LOWEST-RANK = RANGO PIÙ BASSO
 Mammals = Mammiferi
 MANAGE-MEMBERSHIP = GESTIONE ISCRIZIONE
 MAP = MAPPA
 Map-Area = Area Mappa
 March = Marzo
-Match-Screen = Schermata della partita
+Match-Screen = Schermata di corrispondenze
 maverick--identification = In disaccordo
 May = Mag
 MEDIA = MEDIA
@@ -516,8 +575,8 @@ Media--project-rule = Multimedia
 Media-Type = Tipo di supporto
 MEMBERS-WITHOUT-NUMBER =
     { $count ->
-        [uno] MEMBRO
-       *[altri] MEMBRI
+        [one] MEMBRO
+       *[other] MEMBRI
     }
 Membership-in-this-project-is-by-invitation-only = L'appartenenza a questo progetto è solo su invito. Se si desidera partecipare, si prega di contattare uno dei curatori qui sotto e richiedere un invito.
 Menu = Menu
@@ -530,9 +589,11 @@ Months = Mesi
 MONTHS = MESI
 More = Più
 More-info = Maggiori informazioni
+More-than-8000-scientific-studies-have-relied-on-iNaturalist = <1>8.000+ studi scientifici</1><0> si sono basati sulle osservazioni di iNaturalist!</0>
 MOST-FAVED = I PIÙ AMATI
 Most-faved = I più preferiti
 Most-Observed-Default = Più osservate (Impostazione predefinita)
+Moth-presumed-extinct-for-decades-rediscovered-by-tourist = Falena ritenuta estinta da decenni e riscoperta dai turisti
 must-be-captive-cultivated = Deve essere in cattività / coltivato
 must-be-georeferenced = deve essere georeferenziata
 must-be-identified = deva essere identificata
@@ -548,9 +609,9 @@ must-have-media = deve avere dei media
 must-have-observation-field-x-filled-out = deve avere il campo '%{ $name }' compilato
 MY-CONTENT--notifications = I MIEI CONTENUTI
 My-Observations = Le mie osservazioni
-My-Observations--bottom-tab = Me
+My-Observations--bottom-tab = Io
 Native = Nativa
-Native-to-place = Originario di { $place }
+Native-to-place = Nativa in { $place }
 Navigates-to-AI-camera = Passa alla fotocamera AI
 Navigates-to-bulk-importer = Passa all'importatore di massa
 Navigates-to-camera = Passa alla telecamera
@@ -573,9 +634,12 @@ NEARBY = NELLE VICINANZE
 Nearby = Nelle vicinanze
 Needs-ID--quality-grade = Serve ID
 New-Observation = Nuova Osservazione
+New-praying-mantis-species-discovered-by-woman-walking-in-her-neighborhood = Nuova specie di mantide religiosa scoperta da una donna che camminava nel suo quartiere
+New-Zealand = Nuova Zelanda
 Newest-to-oldest = Dal più recente al più vecchio
 Next-observation = Prossima osservazione
 Next-slide = Diapositiva successiva
+Nice-shot = Bello scatto!
 No = No
 No-Camera-Available = Nessuna fotocamera disponibile
 No-email-app-installed = Nessuna app di posta elettronica installata
@@ -587,11 +651,13 @@ No-projects-match-that-search = Nessun progetto corrisponde a quella ricerca
 No-results-found-for-that-search = Nessun risultato trovato per quella ricerca.
 No-results-found-try-different-search = Nessun risultato trovato. Prova una ricerca diversa o modifica i filtri.
 no-rights-reserved-cc0 = nessun diritto riservato (CC0)
+No-shell-Show-the-body = Nessuna conchiglia? Mostra il corpo!
 none--accuracy = nessuno
 NONE--ranks = NESSUNO
 NOT-BY-ME = NON DA ME
 Not-enough-space-left-on-device = Spazio insufficiente sul dispositivo
 Not-enough-space-left-on-device-try-again = Non c'è abbastanza spazio di archiviazione sul tuo dispositivo per farlo. Libera un po' di spazio e riprova.
+not-pets-garden-plants-or-zoo-animals-only-things-living-freely = Non animali domestici, piante da giardino o animali da zoo — solo cose che vivono liberamente da sole.
 NOTES = NOTE
 Notes = Note
 NOTIFICATIONS = NOTIFICHE
@@ -618,23 +684,22 @@ Observations = Osservazioni
 Observations-added-least-recently-appear-first = Le osservazioni aggiunte meno di recente appaiono prima
 Observations-added-recently-appear-first = Le osservazioni aggiunte di recente appaiono prima
 Observations-need-location-date--warning = Le osservazioni naturalistiche hanno bisogno di un luogo e di una data per essere utili agli scienziati. Si prega di controllare le osservazioni con questa icona prima di caricare.
-Observations-View = Vista Osservazioni
 Observations-with-the-most-faves-appear-first = Le osservazioni più preferite appaiono prima
 Observations-with-the-most-recent-date-appear-first = Le osservazioni con la data più recente appaiono prima
 Observations-with-the-oldest-date-appear-first = Le osservazioni con la data più antica appaiono prima
 OBSERVATIONS-WITHOUT-NUMBER =
     { $count ->
-        [uno] OSSERVAZIONE
-       *[altro] OSSERVAZIONI
+        [one] OSSERVAZIONE
+       *[other] OSSERVAZIONI
     }
 OBSERVE-ORGANISMS = OSSERVARE GLI ORGANISMI
 OBSERVED-AT--label = OSSERVATO ALLE
 OBSERVED-IN--label = OSSERVATO IN
 observer-must-allow-project-curators-to-view-coordinates = l'osservatore deve permettere ai curatori del progetto di visualizzare le coordinate
 Observers = Osservatori
-Observers-View = Punto di vista degli osservatori
 October = Ottobre
-Offline-DQA-description = Il DQA potrebbe non essere accurato. Controlla la tua connessione Internet e riprova.
+of-one-living-thing = <0>di </0><1>un solo essere vivente</1>
+Offline-DQA-description = La VQD potrebbe non essere accurata. Controlla la tua connessione Internet e riprova.
 Offline-suggestions-may-differ-from-online = I suggerimenti offline possono differire da quelli online e le immagini dei taxon e i nomi comuni potrebbero non essere caricati.
 OK = OK
 Oldest-to-newest = Dal più vecchio al più recente
@@ -650,21 +715,31 @@ Opens-AI-camera = Apre la fotocamera AI.
 Opens-edit-comment-form = Apre il modulo di modifica dei commenti.
 Opens-location-permission-prompt = Apre la richiesta di autorizzazione alla posizione
 Opens-search-interface = Apre l'interfaccia di ricerca.
+Opens-tips-for-taking-good-photos = Apre suggerimenti per scattare buone foto.
 or--project-rule = o
 OR-SIGN-IN-WITH = OPPURE ACCEDI CON
 Or-you-can-try-to-get-a-clearer-photo-by-zooming-in-getting-closer = In alternativa, puoi provare a ottenere una foto più nitida ingrandendo, avvicinandoti o provando un'angolazione diversa.
 Organism-is-captive = L'organismo è in cattività
-Organisms-that-are-identified-to-species = Organismi identificati per il rango di specie o inferiore
 Other = Altro
 Other-Animals = Altri Animali
 OTHER-DATA = ALTRI DATI
 OTHER-SUGGESTIONS = ALTRI SUGGERIMENTI
 OTHERS--notifications = ALTRI
+Our-global-community-works-together-to-help-identify-the-species-youre-looking-at = La nostra comunità globale lavora insieme per aiutare a identificare le specie che stai guardando.
 PASSWORD = PAROLA D’ORDINE
-PEOPLE--title = GENTE
+PEOPLE--title = PERSONE
 Photo--project-rule = Foto
 Photo-importer = Importatore di foto
 PHOTO-LICENSING = LICENZE FOTOGRAFICHE
+Photograph-it-from-above-to-show-its-pattern-and-skin-texture = Fotografa dall'alto per mostrarne il motivo e la texture della pelle.
+Photograph-it-in-place-Dont-lift-it-out-of-the-water-or-pry-it-off-rocks = Fotografalo sul posto. Non sollevarlo dall'acqua o staccarlo dalle rocce.
+Photograph-tentacles-gills-and-the-foot-Their-colors-matter-for-sea-slugs-squid-and-more = Fotografa i tentacoli, le branchie e il piede. I colori sono importanti per le lumache marine, i calamari e altro ancora.
+Photograph-the-body-from-above-showing-the-abdomen-and-leg-markings = Fotografa il corpo dall'alto, mostrando le marcature addominali e sulle zampe.
+Photograph-the-gills-pores-or-teeth-under-the-cap-Most-mushrooms-cant-be-identified-without-this = Fotografa le lamelle, i pori o i dentelli sotto il cappuccio. La maggior parte dei funghi non può essere identificata senza questa vista.
+Photograph-the-top-and-underside-of-a-leaf-and-where-the-leaves-attach-to-the-stem = Fotografa la parte superiore e inferiore di una foglia, e dove le foglie si attaccano al fusto.
+Photograph-the-top-the-side-and-the-opening-or-hinge-For-chitons-show-the-plates-and-the-band = Fotografa la parte superiore, il lato, e l'apertura o cerniera. Per i chitoni, mostrare le piastre e la fascia intorno a loro.
+Photograph-the-whole-animal-from-above-so-its-colors-and-pattern-show = Fotografa l'intero animale dall'alto così che i suoi colori e il motivo siano visibili.
+Photograph-the-whole-body-from-above = Fotografa l'intero corpo dall'alto.
 Photos = Foto
 Photos-you-take-will-appear-here = Le foto scattate appariranno qui
 Plants = Piante
@@ -672,6 +747,7 @@ Please-allow-Camera-Access = Si prega di consentire l'accesso alla fotocamera
 Please-allow-Location-Access = Si prega di consentire l'accesso alla posizione
 Please-allow-Microphone-Access = Si prega di consentire l'accesso al microfono
 Please-choose-a-different-password = Scegli una password diversa.
+Please-enter-a-valid-email-address = Si prega di inserire un indirizzo e-mail valido.
 Please-Grant-Permission = Si prega di concedere l'autorizzazione
 PLEASE-LOG-IN = EFFETTUA IL LOGIN
 Please-log-in = Per favore accedi
@@ -681,7 +757,7 @@ Please-try-again-when-you-are-connected-to-the-internet = Riprova quando sei con
 Please-try-again-when-you-are-online = Riprova quando sei online!
 Point-the-camera-at-an-animal-plant-or-fungus = Punta la fotocamera su un animale, una pianta o un fungo
 POTENTIAL-DISAGREEMENT = POTENZIALE DISACCORDO
-Potential-disagreement-description = <0>Le prove sono sufficienti per confermare che ciò è </0><1></1><0>?<0></0>
+Potential-disagreement-description = <0>Le prove sono sufficienti per confermare che ciò è </0><1></1><0>?</0>
 Potential-disagreement-disagree = <0>No, ma questo è un membro di </0><1></1>
 Potential-disagreement-unsure = <0>Non lo so ma sono sicuro che questo è </0><1></1>
 Press-and-hold-to-view-more-options = Tieni premuto per visualizzare più opzioni
@@ -702,7 +778,7 @@ PROJECTS-X = PROGETTI ({ $projectCount })
 Protozoans = Protozoi
 Pull-to-refresh-and-sync-observations = Pull per aggiornare e sincronizzare le osservazioni
 Pull-to-refresh-notifications = Pull per aggiornare le notifiche
-Quality-data-and-good-identifications = Quality data and good identifications
+Quality-data-and-good-identifications = Qualità dei dati e buone identificazioni
 QUALITY-GRADE = GRADO DI QUALITÀ
 Quality-Grade = Grado di Qualità
 Quality-Grade-Casual--label = Grado di qualità: Casual
@@ -780,6 +856,7 @@ Ranks-Zoosection = Zoosezione
 Ranks-ZOOSUBSECTION = ZOOSOTTOSEZIONE
 Ranks-Zoosubsection = Zoosottosezione
 Read-more-on-Wikipedia = Leggi di più su Wikipedia
+Real-people-will-identify-your-observation = <0>Persone reali </0><1>identificheranno</1><0> la tua osservazione.</0>
 Recent-searches = Ricerche recenti
 Record-a-sound = Registrare un suono
 Record-animal-sounds = Registra i versi degli animali
@@ -807,6 +884,7 @@ Reptiles = Rettili
 Required = Obbligatorio
 Research-Grade--quality-grade = Livello Ricerca
 RESEARCH-GRADE--quality-grade = GRADO DI RICERCA
+Research-Grade-observations-can-more-easily-be-used-to = Le <0>osservazioni di Livello Ricerca possono essere più facilmente utilizzate per </0><1>fare nuove scoperte</1><0> e </0><1>proteggere la natura.</1>
 RESET-PASSWORD = REIMPOSTA PASSWORD
 RESET-RECORDING = RIPRISTINA LA REGISTRAZIONE
 RESET-SEARCH = REIMPOSTA RICERCA
@@ -816,14 +894,16 @@ RESTART-APP = RIAVVIA L'APP
 Restore = Ripristina
 RETURN-TO-STANDARD-SEARCH = RITORNA ALLA RICERCA STANDARD
 Reveal = Rivelare
-REVIEW-INATURALIST = RECENSIONE INATURALIST
-REVIEWED = RECENSIONE
+REVIEW-INATURALIST = RECENSISCI INATURALIST
+REVIEWED = REVISIONATE
 Reviewed-observations-only = Solo osservazioni revisionate
+Rotate-photo = Ruota foto
 Satellite--map-type = Satellite
 SAVE = SALVA
 SAVE-ALL = SALVA TUTTO
 Save-all-observations = Salva tutte le osservazioni
 SAVE-CHANGES = SALVA MODIFICHE
+Save-crop = Salva ritaglio
 SAVE-FOR-LATER = SALVA PER DOPO
 SAVE-LOCATION = SALVA POSIZIONE
 Save-this-search = Salva questa ricerca
@@ -831,8 +911,9 @@ Saved-Observation = Osservazione salvata, in coda per il caricamento
 Saved-search-not-added-maximum-of-X = Ricerca salvata non aggiunta, massimo di { $count }
 Saved-searches = Ricerche salvate
 SAVED-SEARCHES = RICERCHE SALVATE
+scat-tracks-and-eggs-all-count-as-do-fallen-leaves-fruits = Feci, tracce e uova contano, così come foglie cadute, frutti e altre parti di una pianta o di un animale.
 Scientific-Name = Nome Scientifico
-Scientific-Name-Common-Name = Nome scientifico (nome comune)
+Scientific-Name-Common-Name = Nome Scientifico (Nome Comune)
 SEARCH = RICERCA
 Search = Cerca
 SEARCH--button = CERCA
@@ -871,8 +952,14 @@ SHARE-DEBUG-LOGS = CONDIVIDERE I LOG DI DEBUG
 Share-location = Condividi Posizione
 Share-map = Condividi mappa
 Share-your-observation-where-it-can-help-scientists = Condividi la tua osservazione, dove può aiutare gli scienziati di tutto il mondo a comprendere meglio la biodiversità.
+Shell-from-several-angles = Conchiglia da diverse angolazioni
 SHOP-INATURALIST-MERCH = ACQUISTA IL MERCHANDISING INATURALIST
 Show-observation-options = Mostra le opzioni di osservazione.
+Show-the-body-shape-and-wing-patterns-For-butterflies-try-to-get-the-underside-of-the-wings-too = Mostra la forma del corpo e i motivi delle ali. Per le farfalle, cerca di prendere anche la parte inferiore delle ali.
+Show-the-color-and-texture-of-the-cap-and-its-shape = Mostra il colore e la texture del cappello e la sua forma.
+Show-the-full-shape-and-colors-For-sea-stars-include-every-arm = Mostra la forma e i colori completi. Per le stelle di mare, includi ogni braccio.
+Show-the-very-base-even-if-its-partly-buried-and-whether-its-growing-on-wood-soil-or-leaves = Mostra la base stessa, anche se è parzialmente sepolta, e se cresce su legno, terra o foglie.
+Show-their-size-color-and-shape-Similar-crabs-often-differ-here = Mostra la loro dimensione, colore e forma. Granchi simili spesso differiscono in questi caratteri.
 Showing-offline-search-results--taxa = Visualizzazione dei risultati di ricerca offline. Per cercare altre specie, riprova quando sei connesso a Internet.
 Shows-identification-suggestions = Mostra suggerimenti per l'identificazione
 Shows-observation-creation-options = Mostra le opzioni di creazione delle osservazioni
@@ -880,6 +967,7 @@ Sign-in-with-Apple = Accedere con Apple
 Sign-in-with-Apple-Failed = Accesso con Apple non riuscito
 Sign-in-with-Google = Accedi con Google
 Sign-in-with-Google-Failed = Accesso con Google non riuscito
+Size-shape-and-tail-length-can-tell-identifiers-a-lot-especially-for-larger-mammals = Dimensione, forma e lunghezza della coda possono dire molto agli identificatori, specialmente per i mammiferi più grandi.
 Skip-for-now = Salta per ora
 Something-went-wrong = Qualcosa è andato storto.
 Sorry-this-observation-was-deleted = Spiacenti, questa osservazione è stata cancellata
@@ -905,21 +993,26 @@ Species = Specie
 Species-first-observed-least-recently-appear-first = Le specie osservate per la prima volta meno di recente appaiono per prime
 Species-first-observed-recently-appear-first = Le specie osservate per la prima volta recentemente appaiono per prime
 Species-I-havent-observed = Specie che non ho osservato
-Species-View = Visualizzazione delle specie
 Species-with-the-least-observations-appear-first = Le specie con meno osservazioni appaiono prima
 Species-with-the-most-observations-appear-first = Le specie con più osservazioni appaiono per prime
 SPECIES-WITHOUT-NUMBER =
     { $count ->
-        [uno] SPECIE
-       *[altre] SPECIE
+        [one] SPECIE
+       *[other] SPECIE
     }
 Specific-identification--project-rule = Identificazione specifica
 Specific-location--project-rule = Posizione specifica
+Spines-and-texture = Spine e texture
+Spots-stripes-and-bars-are-often-what-tells-similar-species-apart = Macchie, strisce e barre sono spesso ciò che distingue specie simili.
+Spotted-Cucumber-Beetle = Diabrotica maculata del cetriolo
 Standard--map-type = Standard
 Start-must-be-before-end = La data di inizio deve essere precedente alla data di fine.
 Start-upload = Avvia il caricamento
 Starts-recording-sound = Avvia la registrazione del suono
 Stay-on-this-screen = Rimani su questa schermata mentre la tua posizione viene caricata.
+Stay-safe = Resta al sicuro
+Stem-and-what-it-grows-on = Fusto e su cosa cresce
+Step-back-and-get-the-whole-plant-plus-a-bit-of-whats-around-it = Fai un passo indietro e prendi tutta la pianta, più un po' di ciò che c'è intorno.
 Still-loading = Ancora in caricamento...
 Still-need-help = Hai ancora bisogno di aiuto? Puoi inviare una richiesta di supporto qui.
 Stop-upload = Termina caricamento
@@ -951,21 +1044,25 @@ That-username-is-unavailable = Il nome utente non è disponibile
 The-AI-is-not-confident-It-may-be-one-of-the-IDs-below = L'IA non è fiduciosa. Potrebbe trattarsi di uno degli ID riportati di seguito.
 The-AI-is-not-confident-Upload-to-ask-the-community = L'IA non è fiduciosa. Carica per chiedere alla community.
 The-community-agrees-on-an-identification = La comunità è d'accordo su un'identificazione, e questa osservazione può ora essere utilizzata più facilmente per fare nuove scoperte e proteggere la natura.
+the-community-vets-the-identification = <0>la comunità </0><1>convalida l'identificazione</1>
 The-exact-location-will-be-hidden = La posizione esatta sarà nascosta pubblicamente e generalizzata a un'area più ampia. (Le specie minacciate e in via di estinzione vengono automaticamente oscurate).
+The-Frosted-Phoenix-hadnt-been-spotted-in-decades = Titanomis sisyrota non era stata avvistata da decenni e una volta si pensava estinta... fino a quando un turista non ne ha condiviso una foto su iNaturalist senza rendersi conto di cosa fosse.
 The-iNaturalist-community-will-help-verify-and-refine-identifications = La comunità iNaturalist ti aiuterà a verificare e perfezionare le identificazioni sulle tue osservazioni per creare dati di livello di ricerca per la scienza e la conservazione.
 The-iNaturalist-Network = La rete iNaturalist è una raccolta di siti web localizzati che sono completamente connessi alla comunità globale di iNaturalist. I siti della rete sono supportati da istituzioni locali che promuovono l'uso locale e facilitano l'uso dei dati di iNaturalist a beneficio della biodiversità locale.
 The-location-will-not-be-visible-to-others = La posizione non sarà visibile agli altri, il che potrebbe rendere impossibile l'identificazione dell'osservazione
 The-models-that-suggest-species = I modelli che suggeriscono le specie in base alla somiglianza visiva e alla posizione sono dovuti in parte alla collaborazione con Sara Beery, Tom Brooks, Elijah Cole, Christian Lange, Oisin Mac Aodha, Pietro Perona e Grant Van Horn.
+These-count-too-Put-something-near-them-for-scale-like-a-coin-or-your-shoe = Anche questi contano! Metti qualcosa vicino a loro per avere una scala, come una moneta o la tua scarpa.
 This-comment-was-hidden-for-violating-community-guidelines-or-terms = Questo commento è stato nascosto per aver violato gli orientamenti comunitari o le condizioni d'uso.
 This-identification-was-hidden-for-violating-community-guidelines-or-terms = Questa identificazione è stata nascosta per violare gli orientamenti comunitari o le condizioni d'uso.
 This-image-was-hidden-for-violating-community-guidelines-or-terms = Questa foto è stata nascosta per violare le Linee Guida comunitarie o le Condizioni d'uso.
 This-is-a-wild-organism = Questo è un organismo selvatico e non è stato collocato in questa posizione dall'uomo.
 This-is-how-taxon-names-will-be-displayed = Ecco come ti verranno mostrati tutti i nomi dei taxon su iNaturalist:
 This-is-your-identification-other-people-may-help-confirm-it = Questa è la tua identificazione. Altre persone potrebbero aiutare a confermarlo!
+This-matters-most-for-snakes-since-the-scales-on-the-head-are-often-what-identifiers-use-to-name = Questo è particolarmente importante per i serpenti, poiché le squame sulla testa sono spesso quelle usate dagli identificatori per dare il nome alla specie.
 This-may-take-a-few-seconds = L'operazione potrebbe richiedere alcuni secondi.
 This-observation-has-no-comments-or-identifications-yet = Questa osservazione non ha ancora commenti o identificazioni.
 This-observation-has-not-met-the-conditions-required-to-meet-Research-Grade = Questa osservazione non ha soddisfatto le condizioni richieste per soddisfare lo status di Research Grade
-This-observation-is-casual = Questa osservazione è casuale.
+This-observation-is-casual = Questa osservazione è informale.
 This-observation-is-Research-Grade = Questa osservazione è di Livello Ricerca
 This-observation-must-be-in-a-specific-location = Questa osservazione deve essere in una posizione specifica specificata dal progetto. Si prega di controllare la pagina del progetto per i dettagli.
 This-observation-must-be-marked-captive-cultivated = Questa osservazione deve essere contrassegnata in cattività/coltivata.
@@ -990,14 +1087,25 @@ To-sync-your-observations-to-iNaturalist = Per sincronizzare le tue osservazioni
 To-view-nearby-organisms-please-enable-location = Per visualizzare gli organismi nelle vicinanze, abilitare la localizzazione.
 To-view-nearby-projects-please-enable-location = Per visualizzare i progetti nelle vicinanze, abilitare la localizzazione.
 To-view-this-observations-Collection-and-Umbrella-Projects = Per visualizzare i Progetti Raccolta e Ombrello di questa osservazione, vai alla pagina dell'osservazione una volta caricata.
+Together-we-help-observations-reach-Research-Grade = <0>Insieme, aiutiamo le osservazioni a raggiungere il </0><1>Livello Ricerca</1><0>.</0>
 Toggle-map-type = Attiva/disattiva il tipo di mappa
 Toggles-the-section-open-or-closed = Commuta la sezione aperta o chiusa.
-TOP-ID-SUGGESTION = SUGGERIMENTO TOP ID
+Top-and-side-views = Viste dall'alto e lateralmente
+TOP-ID-SUGGESTION = SUGGERIMENTO ID MIGLIORE
+Top-of-the-cap = In cima al cappello
+Top-view--arachnids = Vista dall'alto
+Top-view--crustaceans = Vista dall'alto
+Top-view--echinoderms = Vista dall'alto
+Tracks-and-scat = Tracce e feci
 Traditional-Project = Progetto Tradizionale
 Traditional-Projects = Progetti Tradizionali
+Try-to-get-the-head-beak-and-body-in-focus-Their-shapes-say-a-lot-about-what-kind-of-bird-it-is = Cerca di mettere a fuoco testa, becco e corpo. Le loro forme dicono molto sul tipo di uccello che è.
 Umbrella-Project = Progetto Ombrello
+Underside = Parte inferiore
 UNFOLLOW = SMETTI DI SEGUIRE
 UNFOLLOW-USER = SMETTI DI SEGUIRE L'UTENTE?
+United-Kingdom = Regno Unito
+United-States = Stati Uniti
 Unknown--rank = Sconosciuto
 Unknown--taxon = Sconosciuto
 Unknown--user = Sconosciuto
@@ -1013,16 +1121,16 @@ Upload-Progress = Caricare { $uploadProgress } percentuale di completamento
 UPLOAD-TO-INATURALIST = CARICA SU INATURALIST
 Upload-x-observations =
     Carica { $count ->
-        [una] 1 osservazione
-       *[altro] { $count } Osservazioni
+        [one] 1 osservazione
+       *[other] { $count } Osservazioni
     }
 Upload-your-observations-to-contribute-data-to-help-save-species = Carica le tue osservazioni per contribuire con i dati che aiutano a salvare le specie.
 Uploaded-via-application = Caricato tramite: { $application }
 Uploading-x-of-y = Caricamento { $currentUploadCount } di { $total }
 Uploading-x-of-y-observations =
     { $total ->
-        [uno] Caricamento { $currentUploadCount } osservazione
-       *[altro] Caricamento { $currentUploadCount } di { $total } Osservazioni
+        [one] Caricamento { $currentUploadCount } osservazione
+       *[other] Caricamento { $currentUploadCount } di { $total } Osservazioni
     }
 Use-iNaturalist-to-identify-any-living-thing = Usa iNaturalist per identificare qualsiasi essere vivente
 USE-LOCATION = LUOGO D'USO
@@ -1031,21 +1139,23 @@ Use-the-iNaturalist-camera-to-see-real-time-identifications-and-take-photos = Us
 Use-your-devices-microphone-to-record-animal-sounds-and-share-them = Usa il microfono del tuo dispositivo per registrare i versi degli animali e condividili per ottenere identificazioni e contribuire alla scienza!
 USER = UTENTE
 User = Utente { $userHandle }
+user-added-a-comment = <1>{ $userName }</1><0> ha aggiunto un commento</0>
+user-identified-your-observation = <1>{ $userName }</1><0> ha identificato la tua osservazione!</0>
 USERNAME-OR-EMAIL = NOME UTENTE O E-MAIL
 Users = Utenti
 Using-location = Utilizzo della posizione
 Verifiable--project-rule = Verificabile
 Verified-IDs-are-used-for-science-and-conservation = Gli ID verificati vengono utilizzati per la scienza e la conservazione
 Version-app-build = Versione { $appVersion } ({ $buildVersion })
-VIEW-ALL-X-PLACES = VEDI TUTTO { $count } POSTI
-VIEW-ALL-X-PROJECTS = VEDI TUTTO { $count } PROGETTI
-VIEW-ALL-X-TAXA = VEDI TUTTO { $count } TAXA
-VIEW-ALL-X-USERS = VEDI TUTTO { $count } GLI UTENTI
-VIEW-CHILDREN-TAXA = VISUALIZZA I TAXA PER BAMBINI
+VIEW-ALL-X-PLACES = VEDI TUTTI I { $count } POSTI
+VIEW-ALL-X-PROJECTS = VEDI TUTTI I { $count } PROGETTI
+VIEW-ALL-X-TAXA = VEDI TUTTI I { $count } TAXA
+VIEW-ALL-X-USERS = VEDI TUTTI GLI { $count } GLI UTENTI
+VIEW-CHILDREN-TAXA = VISUALIZZA I TAXA DISCENDENTI
 VIEW-DATA-QUALITY-ASSESSMENT = VISUALIZZA LA VALUTAZIONE DELLA QUALITÀ DEI DATI
 VIEW-EDUCATORS-GUIDE = VISUALIZZA LA GUIDA PER L'INSEGNANTE
 VIEW-FOLLOWERS = VISUALIZZA I FOLLOWER
-VIEW-FOLLOWING = VISUALIZZA IL SEGUENTE
+VIEW-FOLLOWING = VISUALIZZA CHI SEGUI
 View-in-browser = Visualizza nel browser
 VIEW-IN-EXPLORE = VISUALIZZA IN ESPLORA
 VIEW-INATURALIST-HELP = VISUALIZZA L'AIUTO DI INATURALIST
@@ -1055,16 +1165,27 @@ VIEW-PROJECT-REQUIREMENTS = VISUALIZZA I REQUISITI DEL PROGETTO
 VIEW-PROJECTS = VISUALIZZA I PROGETTI
 View-suggestions = Visualizza suggerimenti
 Watch-your-notifications-for-identifications = Guarda le tue notifiche per l'identificazione!
-We-are-not-confident-enough-to-make-a-top-ID-suggestion = Non siamo abbastanza sicuri da suggerire un ID top, ma ecco alcuni altri suggerimenti:
-We-dont-sell-your-data = We don’t sell your data
-We-only-use-this-for-observations-you-upload-to-iNaturalist = We only use this for observations you upload to iNaturalist
+We-are-not-confident-enough-to-make-a-top-ID-suggestion = Non siamo abbastanza sicuri da suggerire una migliore ID, ma ecco alcuni altri suggerimenti:
+We-dont-sell-your-data = Non vendiamo i tuoi dati
+We-only-use-this-for-observations-you-upload-to-iNaturalist = Lo usiamo solo per le osservazioni che carichi su iNaturalist
+Web-burrow-or-surroundings = Tela, tana o dintorni
 Welcome-back = Bentornato!
+What = Che cosa
 WHAT-IS-INATURALIST = CHE COS'È INATURALIST?
+What-to-take-a-picture-of = Cosa fotografare
 Whats-more-by-recording = Inoltre, registrando e condividendo le tue osservazioni, creerai dati di qualità per la ricerca per gli scienziati che lavorano per comprendere e proteggere meglio la natura. Quindi, se ti piace registrare le tue scoperte all'aria aperta o se semplicemente ti piace conoscere la vita, unisciti a noi!
+When = Quando
 When-tapping-the-green-observation-button = Quando si tocca il pulsante verde di osservazione, aprire:
+Where = Dove
+Where-your-curiosity-contributes-to-science = Dove la tua curiosità contribuisce alla scienza.
+Who = Chi
+Whole-body-from-the-side--fishes = Tutto il corpo dal lato
+Whole-body-from-the-side--mammals = Tutto il corpo dal lato
+Whole-plant = Pianta intera
 WIKIPEDIA = WIKIPEDIA (IN INGLESE)
 Wild = Selvatico
-WILD-STATUS = STATO SELVAGGIO
+Wild-animals-and-plants = Animali e piante selvatici
+WILD-STATUS = STATO IN NATURA
 Withdraw = Ritira
 WITHDRAW-ID = PRELEVA L'ID
 WITHDRAW-ID-QUESTION = RITIRARE L'ID/IT?
@@ -1072,16 +1193,17 @@ Withdraws-identification = Preleva l'identificazione
 Worldwide = Tutto il mondo
 WORLDWIDE = MONDIALE
 Would-you-like-to-discard-your-current-recording-and-start-over = Volete eliminare la registrazione attuale e ricominciare da capo?
+Would-you-like-to-exit-the-demo = Vuoi uscire dalla demo?
 Would-you-like-to-suggest-the-following-identification = Desidera suggerire la seguente identificazione?
 x-comments =
     { $count ->
-        [uno] { $count } commento
-       *[altro] { $count } Commenti
+        [one] { $count } commento
+       *[other] { $count } Commenti
     }
 x-failed =
     { $count ->
-        [uno] { $count } fallito
-       *[altro] { $count } fallito
+        [one] { $count } fallito
+       *[other] { $count } fallito
     }
 X-filters =
     { $count ->
@@ -1090,23 +1212,18 @@ X-filters =
     }
 X-FOLLOWERS =
     { $count ->
-        [uno] { $count } SEGUACE
-       *[altro] { $count } SEGUACI
+        [one] { $count } SEGUACE
+       *[other] { $count } SEGUACI
     }
 X-Identifications =
     { $count ->
-        [uno] { $count } Identificazione
-       *[altro] { $count } Identificazioni
+        [one] { $count } Identificazione
+       *[other] { $count } Identificazioni
     }
 x-identifications =
     { $count ->
-        [uno] { $count } identificazione
-       *[altro] { $count } Identificazioni
-    }
-X-Identifiers =
-    { $count ->
-        [uno] { $count } Identificatore
-       *[altro] { $count } Identificatori
+        [one] { $count } identificazione
+       *[other] { $count } Identificazioni
     }
 X-IDENTIFIERS--below-number =
     { $count ->
@@ -1120,33 +1237,28 @@ X-JOURNAL_POSTS =
     }
 X-MEMBERS =
     { $count ->
-        [uno] { $count } MEMBRO
-       *[altri] { $count } MEMBRI
+        [one] { $count } MEMBRO
+       *[other] { $count } MEMBRI
     }
 X-Observations =
     { $count ->
-        [uno] 1 Osservazione
-       *[altro] { $count } Osservazioni
+        [one] 1 Osservazione
+       *[other] { $count } Osservazioni
     }
 X-OBSERVATIONS--below-number =
     { $count ->
-        [uno] OSSERVAZIONE
-       *[altro] OSSERVAZIONI
+        [one] OSSERVAZIONE
+       *[other] OSSERVAZIONI
     }
 X-observations-deleted =
     { $count ->
-        [una] 1 osservazione cancellata
-       *[altro] { $count } osservazioni cancellate
+        [one] 1 osservazione cancellata
+       *[other] { $count } osservazioni cancellate
     }
 X-observations-uploaded =
     { $count ->
-        [una] 1 osservazione caricata
-       *[altro] { $count } Osservazioni caricate
-    }
-X-Observers =
-    { $count ->
-        [uno] { $count } Osservatore
-       *[altro] { $count } Osservatori
+        [one] 1 osservazione caricata
+       *[other] { $count } Osservazioni caricate
     }
 X-OBSERVERS--below-number =
     { $count ->
@@ -1155,88 +1267,91 @@ X-OBSERVERS--below-number =
     }
 X-of-Y =
     { $x ->
-        [uno] 1
-       *[altro] { $x }
+        [one] 1
+       *[other] { $x }
     } { $y ->
-        [uno] di { $y }
-       *[altro] di { $y }
+        [one] di { $y }
+       *[other] di { $y }
     }
 X-percent = { $count }%
 X-percent-confidence = { $count }% di confidenza
 X-PHOTOS =
     { $photoCount ->
-        [uno] 1 FOTO
-       *[altro] { $photoCount } FOTO
+        [one] 1 FOTO
+       *[other] { $photoCount } FOTO
     }
 X-PHOTOS-X-OBSERVATIONS =
     { $photoCount ->
-        [uno] 1 FOTO
-       *[altro] { $photoCount } FOTO
+        [one] 1 FOTO
+       *[other] { $photoCount } FOTO
     }, { $observationCount ->
-        [uno] 1 OSSERVAZIONE
-       *[altro] { $observationCount } OSSERVAZIONI
+        [one] 1 OSSERVAZIONE
+       *[other] { $observationCount } OSSERVAZIONI
     }
 X-PHOTOS-Y-SOUNDS =
     { $photoCount ->
-        [uno] 1 FOTO
-       *[altro] { $photoCount } FOTO
+        [one] 1 FOTO
+       *[other] { $photoCount } FOTO
     }, { $soundCount ->
-        [uno] 1 SUONO
-       *[altro] { $soundCount } SUONI
+        [one] 1 SUONO
+       *[other] { $soundCount } SUONI
     }
 X-PROJECTS = { $projectCount } PROGETTI
 x-saved =
     { $count ->
-        [uno] { $count } salvato
-       *[altro] { $count } salvato
+        [one] { $count } salvato
+       *[other] { $count } salvato
     }
 X-SOUNDS =
     { $count ->
-        [uno] 1 SUONO
-       *[altro] { $count } SUONI
-    }
-X-Species =
-    { $count ->
-        [uno] { $count } Specie
-       *[altro] { $count } Specie
+        [one] 1 SUONO
+       *[other] { $count } SUONI
     }
 X-SPECIES--below-number =
     { $count ->
-        [uno] SPECIE
-       *[altre] SPECIE
+        [one] SPECIE
+       *[other] SPECIE
     }
 x-uploaded =
     { $count ->
-        [uno] { $count } Caricato
-       *[altro] { $count } Caricato
+        [one] { $count } Caricato
+       *[other] { $count } Caricato
     }
 x-uploading =
     { $count ->
-        [uno] { $count } Caricamento
-       *[altro] { $count } Caricamento
+        [one] { $count } Caricamento
+       *[other] { $count } Caricamento
     }
 x-uploads-failed =
     { $count ->
-        [uno] { $count } Caricamento non riuscito
-       *[altro] { $count } Caricamenti non riusciti
+        [one] { $count } Caricamento non riuscito
+       *[other] { $count } Caricamenti non riusciti
     }
 Yes-but-only-if-I-add-the-observation-to-the-project-myself = Sì, ma solo se ho aggiunto io stesso l'osservazione al progetto.
+YES-EXIT = SÌ, ESCI
 Yes-no-matter-who-adds-the-observation-to-the-project = Sì, non importa chi aggiunge l'osservazione al progetto
+you--observer = tu
 You-are-offline = Sei offline
 You-are-offline-Tap-to-reload = Sei offline. Tocca per ricaricare.
 You-are-offline-Tap-to-try-again = Sei offline. Tocca per riprovare.
 You-can-add-up-to-20-media = Puoi aggiungere fino a 20 foto e 20 suoni per osservazione.
-You-can-adjust-your-location-privacy-on-every-observation = You can adjust your location privacy on every observation
+You-can-adjust-your-location-privacy-on-every-observation = Puoi regolare la privacy della tua posizione ad ogni osservazione
 You-can-also-check-out-merchandise = Puoi anche dare un'occhiata al merchandising per iNaturalist e Seek nel nostro negozio qui sotto!
+YOU-CAN-ALSO-UPLOAD-PHOTOS = PUOI ANCHE CARICARE FOTO
+You-can-always-revisit-this-later-in-settings = Puoi sempre rivederlo più tardi nelle impostazioni.
 You-can-click-join-on-the-project-page = Puoi fare clic su "partecipa" nella pagina del progetto.
 You-can-find-answers-on-our-help-page = Puoi trovare le risposte nella nostra pagina di aiuto.
 You-can-manually-add-observations-to-Traditional-Projects-you-have-joined = Puoi aggiungere manualmente osservazioni ai Progetti Tradizionali a cui ti sei unito.
 You-can-now-upload-your-observations-to-iNaturalist-and-contribute = Ora puoi caricare le tue osservazioni su iNaturalist e contribuire alla ricerca globale sulla biodiversità.
 You-can-only-add-20-photos-per-observation = Puoi aggiungere solo 20 foto per osservazione
+You-can-only-get-identifications-from-other-people-by-creating-an-account = Puoi ottenere identificazioni da altre persone solo creando un account.
+You-can-post-observations-and-other-naturalists-can-respond-to-what-you-find = Puoi pubblicare osservazioni, e altri naturalisti possono rispondere a ciò che trovi!
 You-can-still-share-the-file = Puoi comunque condividere il file con un'altra app. Se puoi inviarlo via e-mail, invialo a { $email }
+You-can-tell-because-of-the-spots = Si capisce dalle macchie!
 You-can-upload-this-observation-to-our-community = Puoi caricare questa osservazione nella nostra community per ottenere un'identificazione da una persona reale e aiutare la nostra IA a migliorare le sue identificazioni in futuro
 You-cant-add-or-remove-observations-from-collection-and-umbrella-projects = Non puoi aggiungere o rimuovere osservazioni da progetti Raccolta e Ombrello.
 You-changed-filters-will-be-discarded = Hai modificato i filtri, ma non sono stati applicati ai risultati di ricerca di Explore.
+you-created-an-observation-with-an-identification = <1>tu</1><0> hai creato un'osservazione con un'identificazione</0>
 You-have-no-notifications-get-started-by-creating-your-own-observations = Non hai notifiche! Inizia creando le tue osservazioni.
 You-have-no-notifications-you-will-see-updates-to-obs-you-have-left-IDs-or-comments-on = Non hai notifiche! Vedrai gli aggiornamenti alle osservazioni per cui hai lasciato ID o commenti qui.
 You-have-opted-out-of-the-Community-Taxon = Hai disattivato il taxon comunitario
@@ -1258,7 +1373,9 @@ You-will-see-notifications = Vedrai le notifiche qui una volta effettuato l'acce
 Your-donation-to-iNaturalist = La tua donazione a iNaturalist sostiene il miglioramento e la stabilità delle app mobili e del sito web che collegano milioni di persone alla natura e consentono la protezione della biodiversità in tutto il mondo!
 Your-email-is-confirmed = La tua email è confermata! Effettua l'accesso per continuare.
 Your-location-uncertainty-is-over-x-km = L'incertezza sulla tua posizione è finita { $x } km, che è troppo alto per essere utile agli identificatori. Modifica la posizione e ingrandisci fino a quando il cerchio di precisione diventa verde ed è centrato sul punto in cui hai osservato l'organismo.
+Your-observation-can-become-Research-Grade-when = La tua osservazione può diventare Livello Ricerca quando:
 Your-observations-can-help-science = Le tue osservazioni possono aiutare la scienza!
+Your-observations-make-a-difference = <0>Le tue osservazioni fanno la </0><1>differenza</1><0>.</0>
 Your-observations-will-stay-in-the-project = Le tue osservazioni rimarranno nel progetto e i curatori saranno ancora in grado di vedere le relative coordinate nascoste.
 Your-project-membership-settings-must-allow = Le impostazioni di adesione al progetto devono consentire ai curatori del progetto di accedere alla vera posizione delle osservazioni del progetto. Cambia i permessi di posizione nella pagina del progetto.
 Youre-ready-to-share-your-observations = Sei pronto a condividere le tue osservazioni!
@@ -1266,6 +1383,7 @@ Youve-denied-permission-prompt = Hai negato l'autorizzazione. Si prega di conced
 Youve-previously-denied-camera-permissions = In precedenza hai negato le autorizzazioni della fotocamera, quindi abilitale nelle impostazioni.
 Youve-previously-denied-location-permissions = In precedenza hai negato le autorizzazioni di localizzazione, quindi abilitale nelle impostazioni.
 Youve-previously-denied-microphone-permissions = In precedenza hai negato le autorizzazioni del microfono, quindi abilitale nelle impostazioni.
+Zoom-in-as-far-as-you-can-without-the-photo-getting-blurry-A-clear-photo-from-farther-away-is-more = Zooma il più possibile senza che la foto diventi sfocata. Una foto chiara da più lontano è più utile.
 Zoom-in-as-much-as-possible-to-improve = Ingrandisci il più possibile per migliorare la precisione della posizione e ottenere migliori identificazioni.
 Zoom-to-current-location = Zoom alla posizione corrente
 zoom-x = { $zoom }×

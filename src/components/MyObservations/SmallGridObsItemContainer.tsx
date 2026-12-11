@@ -5,8 +5,9 @@ import React from "react";
 import { Alert } from "react-native";
 import type { UserPojo } from "realmModels/User";
 import {
-  useLayoutPrefs, useListItemObservation, useNavigateToObsEdit, useTranslation,
+  useFeatureFlag, useLayoutPrefs, useListItemObservation, useNavigateToObsEdit, useTranslation,
 } from "sharedHooks";
+import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import { UPLOAD_PENDING } from "stores/createUploadObservationsSlice";
 import useStore from "stores/useStore";
 
@@ -34,6 +35,7 @@ const SmallGridObsItemContainer = ( {
   const { isConnected } = useNetInfo( );
   const navigation = useNavigation( );
   const navigateToObsEdit = useNavigateToObsEdit( );
+  const matchV2Enabled = useFeatureFlag( FeatureFlag.MatchV2Enabled );
 
   const queued = useStore( state => state.uploadQueue.includes( uuid ) );
   const activeProgress = useStore(
@@ -57,7 +59,12 @@ const SmallGridObsItemContainer = ( {
     : activeProgress;
 
   const onItemPress = ( ) => {
-    if ( obsNeedsSync && !isDefaultMode && observation ) {
+    // Advanced mode: anything with unsynced changes opens in ObsEdit
+    const opensInObsEditInAdvancedMode = obsNeedsSync && !isDefaultMode;
+    // MOB-2041: with Match V2, Match is only for drafts, so in either mode anything with
+    // unsynced changes reopens in ObsEdit instead of SavedMatch or ObsDetails
+    const opensInObsEditWithMatchV2 = matchV2Enabled && obsNeedsSync;
+    if ( observation && ( opensInObsEditInAdvancedMode || opensInObsEditWithMatchV2 ) ) {
       navigateToObsEdit( observation );
       return;
     }

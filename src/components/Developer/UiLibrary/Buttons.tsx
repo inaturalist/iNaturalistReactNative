@@ -39,6 +39,13 @@ const Buttons = ( ) => {
         />
         <Button
           className="mb-2"
+          level="neutral-light"
+          text="NEUTRAL-LIGHT BUTTON"
+          loading={loading}
+          onPress={() => setLoading( !loading )}
+        />
+        <Button
+          className="mb-2"
           level="focus"
           text="FOCUS BUTTON"
           loading={loading}
@@ -59,6 +66,13 @@ const Buttons = ( ) => {
           disabled
         />
         <Button className="mb-2" text="NEUTRAL DISABLED" onPress={() => {}} disabled />
+        <Button
+          className="mb-2"
+          level="neutral-light"
+          text="NEUTRAL-LIGHT DISABLED"
+          onPress={() => {}}
+          disabled
+        />
         <Button
           className="mb-2"
           level="focus"
