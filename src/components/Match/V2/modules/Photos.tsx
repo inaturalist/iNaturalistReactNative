@@ -36,7 +36,8 @@ const Photos = ( ) => {
   const navToTaxonDetails = ( photo: ApiPhoto | RealmPhoto ) => (
     actions.openTaxonDetails( { photo } )
   );
-  // V1 never sets this. TODO(MOB-2016): hide taxon photos for noId and userSelected
+  // V1's Match screen never sets this; SavedMatch passes !isConnected (MOB-512).
+  // TODO(MOB-2016): hide taxon photos offline, and for noId and userSelected
   const hideTaxonPhotos = false;
   // TODO(MOB-2117): photo editing in the viewer, and re-identifying after it
   const onEditPhoto = undefined;
