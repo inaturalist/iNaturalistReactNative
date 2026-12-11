@@ -526,6 +526,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       "onboarding_dialog_result",
       "sign_up",
       "login",
+      "location_permission_result",
     ];
     const onboardingEvents = ( ) => eventsNamed( ...ONBOARDING_EVENTS );
 
@@ -570,7 +571,8 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     );
 
     it(
-      "logs a full run in order, from sign-up to an empty my observations",
+      "logs a full run in order, from sign-up and the location prompt to an empty my "
+      + "observations",
       async ( ) => {
         renderApp( );
         await continueToLocationStep( );
@@ -585,6 +587,9 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
           ["onboarding_screen_view", screenView( "signup_credentials", 10 )],
           ["sign_up", { method: "email" }],
           ["onboarding_screen_view", screenView( "location_explainer", 11 )],
+          ["location_permission_result", {
+            status: "granted", context: "onboarding", precise: 1,
+          }],
           ["onboarding_screen_view", screenView( "home_first_obs", 12 )],
           ["onboarding_finish", {
             outcome: "completed", last_screen_id: "home_first_obs",
