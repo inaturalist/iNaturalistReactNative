@@ -1,6 +1,7 @@
 import OnboardingChecklistItem from "components/Onboarding/OnboardingChecklistItem";
 import OnboardingStepLayout from "components/Onboarding/OnboardingStepLayout";
 import useOnboardingFlow from "components/Onboarding/useOnboardingFlow";
+import useOnboardingScreenView from "components/Onboarding/useOnboardingScreenView";
 import Button from "components/SharedComponents/Buttons/Button";
 import Body2 from "components/SharedComponents/Typography/Body2";
 import Heading1 from "components/SharedComponents/Typography/Heading1";
@@ -93,6 +94,7 @@ const Bullet = ( { text }: { text: string } ) => (
 const LocationExplainerStep = ( ) => {
   const { t } = useTranslation( );
   const { stepId, proceedToNext } = useOnboardingFlow( );
+  useOnboardingScreenView( stepId );
   const [requesting, setRequesting] = useState( false );
 
   const requestLocationAndContinue = async ( ) => {
