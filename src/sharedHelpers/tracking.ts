@@ -6,6 +6,7 @@ import {
   setUserProperties,
 } from "@react-native-firebase/analytics";
 import { getPerformance } from "@react-native-firebase/perf";
+import type { AnalyticsEventName, AnalyticsEvents } from "sharedHelpers/analyticsEvents";
 import {
   getInstallID,
   getOnboardingCohort,
@@ -15,15 +16,17 @@ import { log } from "sharedHelpers/logger";
 
 const logger = log.extend( "tracking.ts" );
 
-type FirebaseParameters = Record<string, unknown>
-
-export const logFirebaseEvent = (
-  eventId: string,
-  parameters?: FirebaseParameters,
+export const logFirebaseEvent = <EventName extends AnalyticsEventName>(
+  eventName: EventName,
+  parameters: AnalyticsEvents[EventName],
 ) => {
   try {
     const analytics = getAnalytics();
-    logEvent( analytics, eventId, parameters );
+    // Widened to string so Firebase's custom-event overload applies; its typed
+    // overloads for built-in names (purchase, view_item_list) reject our params.
+    // AnalyticsEvents is the type the app checks against.
+    const name: string = eventName;
+    logEvent( analytics, name, parameters );
   } catch ( error ) {
     logger.error( "Error logging firebase event", JSON.stringify( error ) );
   }
