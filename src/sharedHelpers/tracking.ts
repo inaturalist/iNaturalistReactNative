@@ -5,19 +5,21 @@ import {
   setAnalyticsCollectionEnabled,
 } from "@react-native-firebase/analytics";
 import { getPerformance } from "@react-native-firebase/perf";
+import type { AnalyticsEventName, AnalyticsEvents } from "sharedHelpers/analyticsEvents";
 import { log } from "sharedHelpers/logger";
 
 const logger = log.extend( "tracking.ts" );
 
-type FirebaseParameters = Record<string, unknown>
-
-export const logFirebaseEvent = (
-  eventId: string,
-  parameters?: FirebaseParameters,
+export const logFirebaseEvent = <EventName extends AnalyticsEventName>(
+  eventName: EventName,
+  parameters: AnalyticsEvents[EventName],
 ) => {
   try {
     const analytics = getAnalytics();
-    logEvent( analytics, eventId, parameters );
+    // Firebase has its own parameter types for the built-in event names;
+    // AnalyticsEvents is what the app holds itself to
+    const name: string = eventName;
+    logEvent( analytics, name, parameters );
   } catch ( error ) {
     logger.error( "Error logging firebase event", JSON.stringify( error ) );
   }
