@@ -40,10 +40,11 @@ const useOnboardingExitSheet = ( stepId: OnboardingStepId ) => {
   const closeExitSheet = ( ) => setExitSheetOpen( false );
 
   let exitSheetElement = null;
-  if ( exitSheet && exitSheetOpen ) {
+  if ( exitSheet ) {
     const copy = getExitSheetCopy( exitSheet, t );
     exitSheetElement = (
       <ConfirmSheet
+        hidden={!exitSheetOpen}
         headerText={copy.headerText}
         text={copy.text}
         confirmText={copy.buttonText}
