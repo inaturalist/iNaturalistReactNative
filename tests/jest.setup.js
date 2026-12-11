@@ -157,6 +157,7 @@ jest.mock( "@react-native-firebase/analytics", () => ( {
   getAnalytics: jest.fn( ),
   logEvent: jest.fn( ),
   setAnalyticsCollectionEnabled: jest.fn( ),
+  setUserProperties: jest.fn( ( ) => Promise.resolve( ) ),
 } ) );
 
 jest.mock( "@react-native-firebase/perf", () => ( {
