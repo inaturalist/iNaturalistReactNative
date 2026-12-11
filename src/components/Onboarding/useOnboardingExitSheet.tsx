@@ -6,6 +6,7 @@ import React, { useCallback, useState } from "react";
 import { Keyboard } from "react-native";
 import useTranslation from "sharedHooks/useTranslation";
 
+import { logExitSheetAnswer } from "./onboardingAnalytics";
 import type { OnboardingExitSheet, OnboardingStepId } from "./onboardingSteps";
 import { EXIT_SHEET_DESTINATIONS, getExitSheet } from "./onboardingSteps";
 
@@ -39,16 +40,21 @@ const useOnboardingExitSheet = ( stepId: OnboardingStepId ) => {
   const closeExitSheet = ( ) => setExitSheetOpen( false );
 
   let exitSheetElement = null;
-  if ( exitSheet && exitSheetOpen ) {
+  if ( exitSheet ) {
     const copy = getExitSheetCopy( exitSheet, t );
     exitSheetElement = (
       <ConfirmSheet
+        hidden={!exitSheetOpen}
         headerText={copy.headerText}
         text={copy.text}
         confirmText={copy.buttonText}
         cancelText={t( "CANCEL" )}
-        onCancel={closeExitSheet}
+        onCancel={( ) => {
+          logExitSheetAnswer( stepId, exitSheet, "cancel" );
+          closeExitSheet( );
+        }}
         onConfirm={( ) => {
+          logExitSheetAnswer( stepId, exitSheet, "exit" );
           closeExitSheet( );
           navigation.navigate( EXIT_SHEET_DESTINATIONS[exitSheet] );
         }}

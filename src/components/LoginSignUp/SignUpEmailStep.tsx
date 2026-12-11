@@ -3,6 +3,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { showUsernameStep } from "components/Onboarding/onboardingNavigation";
 import useOnboardingExitSheet from "components/Onboarding/useOnboardingExitSheet";
 import useOnboardingFlow from "components/Onboarding/useOnboardingFlow";
+import useOnboardingScreenView from "components/Onboarding/useOnboardingScreenView";
 import Body1 from "components/SharedComponents/Typography/Body1";
 import type { OnboardingStepParamList } from "navigation/types";
 import React from "react";
@@ -18,6 +19,7 @@ const SignUpEmailStep = ( ) => {
   const navigation = useNavigation<NativeStackNavigationProp<OnboardingStepParamList>>( );
   const { stepId, logIn, signedIn } = useOnboardingFlow( );
   const { exitSheetElement, openExitSheet } = useOnboardingExitSheet( stepId );
+  useOnboardingScreenView( stepId );
 
   return (
     <>

@@ -1,9 +1,11 @@
+import { logOnboardingLogin } from "components/Onboarding/onboardingAnalytics";
 import INatIconButton from "components/SharedComponents/Buttons/INatIconButton";
 import Heading4 from "components/SharedComponents/Typography/Heading4";
 import { Image, View } from "components/styledComponents";
 import { RealmContext } from "providers/contexts";
 import React from "react";
 import { Platform } from "react-native";
+import { logFirebaseEvent } from "sharedHelpers/tracking";
 import useTranslation from "sharedHooks/useTranslation";
 import colors from "styles/tailwindColors";
 
@@ -30,10 +32,18 @@ const ThirdPartySignInButtons = ( { disabled, onBusyChange, onSignedIn }: Props 
   const realm = useRealm( );
   const applySignInPrefs = useApplySignInPrefs( );
 
-  const signIn = async ( signInWithProvider: ( ) => Promise<AuthenticateUserResult> ) => {
+  const signIn = async (
+    method: "apple" | "google",
+    signInWithProvider: ( ) => Promise<AuthenticateUserResult>,
+  ) => {
     onBusyChange( true );
     const result = await signInWithProvider( ).finally( ( ) => onBusyChange( false ) );
     if ( !result.success ) return;
+    if ( result.isNewAccount ) {
+      logFirebaseEvent( "sign_up", { method } );
+    } else {
+      logOnboardingLogin( method );
+    }
     applySignInPrefs( result.observationsCount );
     onSignedIn( !!result.isNewAccount );
   };
@@ -46,7 +56,7 @@ const ThirdPartySignInButtons = ( { disabled, onBusyChange, onSignedIn }: Props 
       <View className="flex-row justify-center mt-5">
         { Platform.OS === "ios" && (
           <INatIconButton
-            onPress={( ) => signIn( ( ) => signInWithApple( realm ) )}
+            onPress={( ) => signIn( "apple", ( ) => signInWithApple( realm ) )}
             disabled={disabled}
             className="mr-8"
             icon="apple"
@@ -64,7 +74,7 @@ const ThirdPartySignInButtons = ( { disabled, onBusyChange, onSignedIn }: Props 
           />
         ) }
         <INatIconButton
-          onPress={( ) => signIn( ( ) => signInWithGoogle( realm ) )}
+          onPress={( ) => signIn( "google", ( ) => signInWithGoogle( realm ) )}
           disabled={disabled}
           backgroundColor={colors.white}
           accessibilityLabel={t( "Sign-in-with-Google" )}
