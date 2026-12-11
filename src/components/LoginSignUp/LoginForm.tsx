@@ -1,6 +1,7 @@
 import { useNavigation, useRoute } from "@react-navigation/native";
 import classnames from "classnames";
 import { authenticateUser, signOut } from "components/LoginSignUp/AuthenticationService";
+import { logOnboardingLogin } from "components/Onboarding/onboardingAnalytics";
 import {
   showLocationStep, showSignUpStep, showUsernameStep,
 } from "components/Onboarding/onboardingNavigation";
@@ -149,6 +150,7 @@ const LoginForm = ( {
       return;
     }
 
+    logOnboardingLogin( "email" );
     applySignInPrefs( result.observationsCount );
     navigateAfterLogIn( );
   };
