@@ -3,6 +3,7 @@ import deriveMatchState from "components/Match/V2/deriveMatchState";
 import { MatchV2Provider } from "components/Match/V2/MatchV2Context";
 import MatchV2Modules from "components/Match/V2/MatchV2Modules";
 import learnMore from "components/Match/V2/modules/LearnMore";
+import { NO_MATCH_V2_DATA } from "components/Match/V2/useMatchV2Data";
 import initI18next from "i18n/initI18next";
 import React from "react";
 
@@ -40,17 +41,39 @@ const stateWith = overrides => deriveMatchState( {
 const showModule = state => {
   const actions = { openTaxonDetails: jest.fn( ) };
   render(
-    <MatchV2Provider state={state} observation={observation} actions={actions}>
+    <MatchV2Provider
+      state={state}
+      data={NO_MATCH_V2_DATA}
+      observation={observation}
+      actions={actions}
+    >
       <learnMore.Component />
     </MatchV2Provider>,
   );
   return actions;
 };
 
+// A loaded taxon with a Wikipedia summary
+const DATA_WITH_SUMMARY = {
+  ...NO_MATCH_V2_DATA,
+  taxon: {
+    status: "success",
+    data: {
+      wikipedia_summary: "A wildflower.",
+      wikipedia_url: "https://en.wikipedia.org/wiki/Wildflower",
+    },
+  },
+};
+
 // The modules shown, top to bottom
 const shownModules = state => {
   render(
-    <MatchV2Provider state={state} observation={observation} actions={{}}>
+    <MatchV2Provider
+      state={state}
+      data={DATA_WITH_SUMMARY}
+      observation={observation}
+      actions={{}}
+    >
       <MatchV2Modules />
     </MatchV2Provider>,
   );

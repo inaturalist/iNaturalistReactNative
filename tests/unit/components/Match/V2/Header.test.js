@@ -1,0 +1,162 @@
+import { render, screen, userEvent } from "@testing-library/react-native";
+import deriveMatchState from "components/Match/V2/deriveMatchState";
+import { MatchV2Provider } from "components/Match/V2/MatchV2Context";
+import MatchV2Screen from "components/Match/V2/MatchV2Screen";
+import { NO_MATCH_V2_DATA } from "components/Match/V2/useMatchV2Data";
+import initI18next from "i18n/initI18next";
+import React from "react";
+
+const suggestion = ( id, rankLevel, score ) => ( {
+  combined_score: score,
+  taxon: { id, name: `Taxon ${id}`, rank_level: rankLevel },
+} );
+
+const SPECIES = suggestion( 1, 10, 95 );
+const GENUS = suggestion( 2, 20, 85 );
+const HUMAN = suggestion( 43584, 10, 90 );
+const PLANT_SPECIES = {
+  ...SPECIES,
+  taxon: { ...SPECIES.taxon, iconic_taxon_name: "Plantae" },
+};
+
+const completeObservation = {
+  uuid: "obs-1",
+  photos: [{ uri: "https://example.com/photo.jpg" }],
+  soundCount: 0,
+  mediaCount: 1,
+  location: { latitude: 41.5, longitude: -93.6, placeGuess: "Des Moines" },
+  observedOn: "2026-11-25",
+  captive: false,
+};
+const noLocation = { ...completeObservation, location: null };
+
+const stateWith = ( { observation = completeObservation, ...overrides } ) => deriveMatchState( {
+  observation,
+  otherMatches: [],
+  isLoading: false,
+  isOffline: false,
+  usingOfflineSuggestions: false,
+  serverFailed: false,
+  isFetchingLocation: false,
+  startedWithMissingData: false,
+  ...overrides,
+} );
+
+const makeActions = ( ) => ( {
+  save: jest.fn( ),
+  discard: jest.fn( ),
+  openTaxonSearch: jest.fn( ),
+} );
+
+const mountInProvider = ( state, children, actions = makeActions( ) ) => {
+  render(
+    <MatchV2Provider
+      state={state}
+      data={NO_MATCH_V2_DATA}
+      observation={completeObservation}
+      actions={actions}
+    >
+      {children}
+    </MatchV2Provider>,
+  );
+  return actions;
+};
+
+const showScreen = ( state, actions ) => mountInProvider( state, <MatchV2Screen />, actions );
+
+const missingDataChip = ( ) => screen.queryByTestId( "MatchV2.missingDataChip" );
+const iconicTaxonChip = ( ) => screen.queryByTestId( "MatchV2.iconicTaxonChip" );
+
+beforeAll( async ( ) => {
+  await initI18next( );
+} );
+
+describe( "Match V2 header", ( ) => {
+  it.each( [
+    ["a species match", { match: SPECIES }],
+    ["a higher-rank match", { match: GENUS }],
+  ] )( "shows the taxon and its match %% for %s, with no Edit", ( _description, overrides ) => {
+    showScreen( stateWith( overrides ) );
+    expect( screen.getByTestId( `MatchV2.taxon.${overrides.match.taxon.id}` ) ).toBeVisible( );
+    expect( screen.getByTestId( "MatchV2.confidence" ) ).toBeVisible( );
+    expect( screen.queryByTestId( "MatchV2.editId" ) ).toBeNull( );
+  } );
+
+  it( "shows Edit instead of a match % for the person's own ID, opening search", async ( ) => {
+    const user = userEvent.setup( );
+    const actions = showScreen( stateWith( { match: SPECIES, userSelectedTaxon: GENUS.taxon } ) );
+    expect( screen.getByTestId( `MatchV2.taxon.${GENUS.taxon.id}` ) ).toBeVisible( );
+    expect( screen.queryByTestId( "MatchV2.confidence" ) ).toBeNull( );
+    await user.press( screen.getByTestId( "MatchV2.editId" ) );
+    expect( actions.openTaxonSearch ).toHaveBeenCalled( );
+  } );
+} );
+
+describe( "Match V2 header: Missing data chip", ( ) => {
+  it( "isn't shown when nothing is missing", ( ) => {
+    showScreen( stateWith( { match: SPECIES } ) );
+    expect( screen.getByTestId( "MatchV2.module.header" ) ).toBeVisible( );
+    expect( missingDataChip( ) ).toBeNull( );
+  } );
+
+  it.each( [
+    ["photo or sound", { ...completeObservation, photos: [], mediaCount: 0 }],
+    ["location", noLocation],
+    ["date", { ...completeObservation, observedOn: null }],
+  ] )( "is shown when the %s is missing", ( _field, observation ) => {
+    showScreen( stateWith( { observation, match: SPECIES } ) );
+    expect( missingDataChip( ) ).toBeVisible( );
+  } );
+
+  it.each( [
+    ["a higher-rank match", { match: GENUS }],
+    ["the person's own ID", { userSelectedTaxon: SPECIES.taxon }],
+    ["a human match", { match: HUMAN }],
+    ["offline suggestions", { match: SPECIES, isOffline: true, usingOfflineSuggestions: true }],
+  ] )( "is shown for %s", ( _description, overrides ) => {
+    showScreen( stateWith( { observation: noLocation, ...overrides } ) );
+    expect( missingDataChip( ) ).toBeVisible( );
+  } );
+
+  it( "isn't shown while the location is still being fetched", ( ) => {
+    showScreen( stateWith( {
+      observation: noLocation,
+      match: SPECIES,
+      isFetchingLocation: true,
+    } ) );
+    expect( missingDataChip( ) ).toBeNull( );
+  } );
+
+  describe( "with no ID", ( ) => {
+    it( "shows the header, above the no-ID tooltip, for the chip", ( ) => {
+      showScreen( stateWith( { observation: noLocation } ) );
+      const header = screen.getByTestId( "MatchV2.module.header" );
+      expect( header ).toContainElement( missingDataChip( ) );
+      const modules = screen.getAllByTestId( /^MatchV2\.module\./ )
+        .map( element => element.props.testID );
+      expect( modules.indexOf( "MatchV2.module.header" ) )
+        .toBeLessThan( modules.indexOf( "MatchV2.module.noIdTooltip" ) );
+    } );
+
+    it( "has no header when nothing is missing", ( ) => {
+      showScreen( stateWith( { } ) );
+      expect( screen.queryByTestId( "MatchV2.module.header" ) ).toBeNull( );
+    } );
+  } );
+} );
+
+describe( "Match V2 header: iconic taxon chip", ( ) => {
+  it.each( [
+    ["online", { }],
+    ["offline", { isOffline: true, usingOfflineSuggestions: true }],
+  ] )( "is shown for a species match %s", ( _description, overrides ) => {
+    showScreen( stateWith( { match: PLANT_SPECIES, ...overrides } ) );
+    expect( iconicTaxonChip( ) ).toBeVisible( );
+  } );
+
+  it( "is shown alongside the Missing data chip", ( ) => {
+    showScreen( stateWith( { observation: noLocation, match: PLANT_SPECIES } ) );
+    expect( iconicTaxonChip( ) ).toBeVisible( );
+    expect( missingDataChip( ) ).toBeVisible( );
+  } );
+} );

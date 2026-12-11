@@ -1,0 +1,114 @@
+diff --git a/node_modules/react-native-paper/lib/commonjs/components/Menu/Menu.js b/node_modules/react-native-paper/lib/commonjs/components/Menu/Menu.js
+index dea22ec..1bd6028 100644
+--- a/node_modules/react-native-paper/lib/commonjs/components/Menu/Menu.js
++++ b/node_modules/react-native-paper/lib/commonjs/components/Menu/Menu.js
+@@ -129,7 +129,7 @@ const Menu = ({
+     y: 0
+   }));
+   const keyboardHeightRef = React.useRef(0);
+-  const prevVisible = React.useRef(null);
++  const prevVisible = React.useRef(visible);
+   const anchorRef = React.useRef(null);
+   const menuRef = React.useRef(null);
+   const prevRendered = React.useRef(false);
+@@ -260,7 +260,11 @@ const Menu = ({
+       duration: ANIMATION_DURATION * animation.scale,
+       easing: EASING,
+       useNativeDriver: true
+-    }).start(() => {
++    }).start(({ finished }) => {
++      // Skip if interrupted or the menu was reopened meanwhile (backport of the v6 fix)
++      if (!finished || prevVisible.current) {
++        return;
++      }
+       setMenuLayout({
+         width: 0,
+         height: 0
+diff --git a/node_modules/react-native-paper/lib/commonjs/components/RadioButton/RadioButtonAndroid.js b/node_modules/react-native-paper/lib/commonjs/components/RadioButton/RadioButtonAndroid.js
+index a212e91..11b78a6 100644
+--- a/node_modules/react-native-paper/lib/commonjs/components/RadioButton/RadioButtonAndroid.js
++++ b/node_modules/react-native-paper/lib/commonjs/components/RadioButton/RadioButtonAndroid.js
+@@ -132,7 +132,6 @@ const styles = _reactNative.StyleSheet.create({
+     height: 20,
+     width: 20,
+     borderRadius: 10,
+-    margin: 8
+   },
+   dot: {
+     height: 10,
+diff --git a/node_modules/react-native-paper/lib/module/components/Menu/Menu.js b/node_modules/react-native-paper/lib/module/components/Menu/Menu.js
+index f0c9330..58594ed 100644
+--- a/node_modules/react-native-paper/lib/module/components/Menu/Menu.js
++++ b/node_modules/react-native-paper/lib/module/components/Menu/Menu.js
+@@ -121,7 +121,7 @@ const Menu = ({
+     y: 0
+   }));
+   const keyboardHeightRef = React.useRef(0);
+-  const prevVisible = React.useRef(null);
++  const prevVisible = React.useRef(visible);
+   const anchorRef = React.useRef(null);
+   const menuRef = React.useRef(null);
+   const prevRendered = React.useRef(false);
+@@ -252,7 +252,11 @@ const Menu = ({
+       duration: ANIMATION_DURATION * animation.scale,
+       easing: EASING,
+       useNativeDriver: true
+-    }).start(() => {
++    }).start(({ finished }) => {
++      // Skip if interrupted or the menu was reopened meanwhile (backport of the v6 fix)
++      if (!finished || prevVisible.current) {
++        return;
++      }
+       setMenuLayout({
+         width: 0,
+         height: 0
+diff --git a/node_modules/react-native-paper/lib/module/components/RadioButton/RadioButtonAndroid.js b/node_modules/react-native-paper/lib/module/components/RadioButton/RadioButtonAndroid.js
+index 068cf64..280c493 100644
+--- a/node_modules/react-native-paper/lib/module/components/RadioButton/RadioButtonAndroid.js
++++ b/node_modules/react-native-paper/lib/module/components/RadioButton/RadioButtonAndroid.js
+@@ -123,7 +123,6 @@ const styles = StyleSheet.create({
+     height: 20,
+     width: 20,
+     borderRadius: 10,
+-    margin: 8
+   },
+   dot: {
+     height: 10,
+diff --git a/node_modules/react-native-paper/src/components/Menu/Menu.tsx b/node_modules/react-native-paper/src/components/Menu/Menu.tsx
+index 669656c..a3ee089 100644
+--- a/node_modules/react-native-paper/src/components/Menu/Menu.tsx
++++ b/node_modules/react-native-paper/src/components/Menu/Menu.tsx
+@@ -213,7 +213,7 @@ const Menu = ({
+   const opacityAnimationRef = React.useRef(new Animated.Value(0));
+   const scaleAnimationRef = React.useRef(new Animated.ValueXY({ x: 0, y: 0 }));
+   const keyboardHeightRef = React.useRef(0);
+-  const prevVisible = React.useRef<boolean | null>(null);
++  const prevVisible = React.useRef<boolean | null>(visible);
+   const anchorRef = React.useRef<View | null>(null);
+   const menuRef = React.useRef<View | null>(null);
+   const prevRendered = React.useRef(false);
+@@ -377,7 +377,11 @@ const Menu = ({
+       duration: ANIMATION_DURATION * animation.scale,
+       easing: EASING,
+       useNativeDriver: true,
+-    }).start(() => {
++    }).start(({ finished }) => {
++      // Skip if interrupted or the menu was reopened meanwhile (backport of the v6 fix)
++      if (!finished || prevVisible.current) {
++        return;
++      }
+       setMenuLayout({ width: 0, height: 0 });
+       setRendered(false);
+       prevRendered.current = false;
+diff --git a/node_modules/react-native-paper/src/components/RadioButton/RadioButtonAndroid.tsx b/node_modules/react-native-paper/src/components/RadioButton/RadioButtonAndroid.tsx
+index 515efe5..67082de 100644
+--- a/node_modules/react-native-paper/src/components/RadioButton/RadioButtonAndroid.tsx
++++ b/node_modules/react-native-paper/src/components/RadioButton/RadioButtonAndroid.tsx
+@@ -187,7 +187,6 @@ const styles = StyleSheet.create({
+     height: 20,
+     width: 20,
+     borderRadius: 10,
+-    margin: 8,
+   },
+   dot: {
+     height: 10,
