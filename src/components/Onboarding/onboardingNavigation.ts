@@ -25,3 +25,13 @@ export const showSignUpStep = ( navigation: RootNavigation ) => {
     { pop: true },
   );
 };
+
+// Shows the username step for an account Apple or Google sign-in just
+// created, closing Login when it was opened from onboarding
+export const showUsernameStep = ( navigation: RootNavigation ) => {
+  navigation.navigate(
+    "OnboardingStackNavigator",
+    { screen: "signup_username" },
+    { pop: true },
+  );
+};

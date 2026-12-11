@@ -6,11 +6,13 @@ import {
 import {
   authenticateUser,
   emailAvailable,
+  isCurrentUser,
   registerUser,
 } from "components/LoginSignUp/AuthenticationService";
 import { signInWithGoogle } from "components/LoginSignUp/loginFormHelpers";
 import initI18next from "i18n/initI18next";
 import i18next from "i18next";
+import inatjs from "inaturalistjs";
 import RootStackNavigator from "navigation/RootStackNavigator";
 import React, { useContext } from "react";
 import { Alert, BackHandler, Image } from "react-native";
@@ -316,7 +318,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     registerUser.mockClear( );
     authenticateUser.mockClear( );
     signInWithGoogle.mockReset( );
-    signInWithGoogle.mockResolvedValue( { success: true } );
+    signInWithGoogle.mockResolvedValue( { success: true, isNewAccount: false } );
   } );
 
   afterEach( ( ) => {
@@ -1076,7 +1078,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       beforeEach( ( ) => {
         signInWithGoogle.mockImplementation( async ( ) => {
           await signIn( factory( "LocalUser" ) );
-          return { success: true };
+          return { success: true, isNewAccount: false };
         } );
       } );
 
@@ -1097,7 +1099,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         signInWithGoogle.mockImplementationOnce( async ( ) => {
           await signIn( factory( "LocalUser" ) );
           setStoreStateFeatureFlags( { } );
-          return { success: true };
+          return { success: true, isNewAccount: false };
         } );
         renderApp( );
         await continueTo( "signup_email" );
@@ -1339,6 +1341,200 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         await act( async ( ) => finishSignIn( { success: false } ) );
         expect( screen.getByTestId( "Onboarding.signup_email" ) ).toBeVisible( );
         expect( queryMounted( "Login.email" ) ).toBeNull( );
+      },
+    );
+  } );
+
+  describe( "username step after Apple or Google creates an account", ( ) => {
+    const GENERATED_LOGIN = "naturalist4821";
+    // Shaped like the inaturalistjs HTTP error for a taken login, before
+    // handleError parses it
+    const TAKEN_ERROR = Object.assign( new Error( "HTTP 422" ), {
+      status: 422,
+      response: {
+        status: 422,
+        url: "https://api.inaturalist.org/v1/users/1",
+        json: async ( ) => ( {
+          status: "422",
+          errors: [{
+            errorCode: 422,
+            message: JSON.stringify( { errors: { login: ["has already been taken"] } } ),
+            from: "externalAPI",
+            stack: null,
+          }],
+        } ),
+      },
+    } );
+
+    const usernameField = testID => screen.getByTestId( `${testID}.username` );
+    const createButton = testID => screen.getByTestId( `${testID}.next` );
+
+    const screenViews = ( ) => logEvent.mock.calls
+      .filter( ( [, eventName] ) => eventName === "onboarding_screen_view" )
+      .map( ( [, , params] ) => params );
+
+    const userUpdates = ( ) => inatjs.users.update.mock.calls.map( ( [params] ) => params );
+
+    const signInWithGoogleFrom = async scope => {
+      await actor.press( within( scope ).getByTestId( "ThirdPartySignIn.google" ) );
+    };
+
+    const finishUsernameStep = async ( testID, newLogin ) => {
+      await screen.findByTestId( testID );
+      if ( newLogin ) {
+        await actor.clear( usernameField( testID ) );
+        await actor.type( usernameField( testID ), newLogin );
+      }
+      await agreeToTerms( testID );
+      await actor.press( createButton( testID ) );
+    };
+
+    beforeEach( ( ) => {
+      logEvent.mockClear( );
+      inatjs.users.update.mockReset( );
+      inatjs.users.update.mockResolvedValue( { id: 1 } );
+      signInWithGoogle.mockImplementation( async ( ) => {
+        await signIn( factory( "LocalUser", { login: GENERATED_LOGIN } ) );
+        return { success: true, isNewAccount: true };
+      } );
+    } );
+
+    afterEach( async ( ) => {
+      await signOut( );
+    } );
+
+    it(
+      "shows the username step from the email step, keeps the generated name, and records "
+      + "the agreement",
+      async ( ) => {
+        renderApp( );
+        await signInWithGoogleFrom( await continueTo( "signup_email" ) );
+        const testID = "Onboarding.signup_username";
+        expect( await screen.findByTestId( testID ) ).toBeVisible( );
+        expect( usernameField( testID ) ).toHaveDisplayValue( GENERATED_LOGIN );
+        expect( createButton( testID ) ).toBeDisabled( );
+        expect( screenViews( ) ).toContainEqual( { screen_id: "signup_username", position: 10 } );
+
+        await finishUsernameStep( testID );
+        expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
+        expect( userUpdates( ) ).toEqual( [
+          { id: expect.any( Number ), user: { pi_consent: true, data_transfer_consent: true } },
+        ] );
+        expect( useStore.getState( ).layout.justFinishedSignup ).toBe( true );
+        expect( mockOnboarding.shown ).toBe( false );
+      },
+    );
+
+    it( "renames the account to the name the user chose", async ( ) => {
+      renderApp( );
+      await signInWithGoogleFrom( await continueTo( "signup_email" ) );
+      await finishUsernameStep( "Onboarding.signup_username", "my-own-name" );
+      expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
+      expect( userUpdates( ) ).toEqual( [{
+        id: expect.any( Number ),
+        user: { pi_consent: true, data_transfer_consent: true, login: "my-own-name" },
+      }] );
+      expect( global.realm.objects( "User" ).filtered( "signedIn == true" )[0].login )
+        .toEqual( "my-own-name" );
+      expect( await isCurrentUser( "my-own-name" ) ).toBe( true );
+    } );
+
+    it( "keeps the name as the server saved it, which is lowercase", async ( ) => {
+      inatjs.users.update.mockResolvedValue( { id: 1, login: "my-own-name" } );
+      renderApp( );
+      await signInWithGoogleFrom( await continueTo( "signup_email" ) );
+      await finishUsernameStep( "Onboarding.signup_username", "My-Own-Name" );
+      expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
+      expect( userUpdates( )[0].user.login ).toEqual( "My-Own-Name" );
+      expect( global.realm.objects( "User" ).filtered( "signedIn == true" )[0].login )
+        .toEqual( "my-own-name" );
+      expect( await isCurrentUser( "my-own-name" ) ).toBe( true );
+    } );
+
+    it( "says a taken name is unavailable and stays, leaving the account's name", async ( ) => {
+      inatjs.users.update.mockRejectedValue( TAKEN_ERROR );
+      renderApp( );
+      await signInWithGoogleFrom( await continueTo( "signup_email" ) );
+      await finishUsernameStep( "Onboarding.signup_username", "taken" );
+      expect( await screen.findByText( "That username is unavailable" ) ).toBeVisible( );
+      expect( screen.getByTestId( "Onboarding.signup_username" ) ).toBeVisible( );
+      expect( global.realm.objects( "User" ).filtered( "signedIn == true" )[0].login )
+        .toEqual( GENERATED_LOGIN );
+    } );
+
+    it( "has no way back from the username step", async ( ) => {
+      const pressHardwareBack = mockHardwareBack( );
+      const { navigationContainer } = renderAppWithNavigationContainer( );
+      await signInWithGoogleFrom( await continueTo( "signup_email" ) );
+      expect( await screen.findByTestId( "Onboarding.signup_username" ) ).toBeVisible( );
+      expect( screen.queryByTestId( "Onboarding.signup_username.back" ) ).toBeNull( );
+      expect( screen.queryByTestId( "Onboarding.signup_username.close" ) ).toBeNull( );
+      expect( navigationContainer.current.getCurrentOptions( ).gestureEnabled ).toBe( false );
+      expect( pressHardwareBack( ) ).toBe( true );
+      expect( screen.getByTestId( "Onboarding.signup_username" ) ).toBeVisible( );
+    } );
+
+    it( "shows the onboarding username step from Login opened on welcome", async ( ) => {
+      renderApp( );
+      await logInFrom( "welcome" );
+      await signInWithGoogleFrom( screen.getByTestId( "Login.container" ) );
+      expect( await screen.findByTestId( "Onboarding.signup_username" ) ).toBeVisible( );
+      expect( queryMounted( "Login.email" ) ).toBeNull( );
+      expect( screenViews( ) ).toContainEqual( { screen_id: "signup_username", position: 10 } );
+      await finishUsernameStep( "Onboarding.signup_username" );
+      expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
+    } );
+
+    it(
+      "shows Login's username screen with no way back once onboarding is done, then my "
+      + "observations",
+      async ( ) => {
+        mockOnboarding.shown = true;
+        mockOnboarding.v2Shown = true;
+        const pressHardwareBack = mockHardwareBack( );
+        const { navigationContainer } = renderAppWithNavigationContainer( );
+        await findMyObservations( );
+        await actor.press( screen.getByText( i18next.t( "Already-have-an-iNaturalist-account" ) ) );
+        await signInWithGoogleFrom( await screen.findByTestId( "Login.container" ) );
+        const testID = "SignUpUsernameScreen";
+        expect( await screen.findByTestId( testID ) ).toBeVisible( );
+        expect( screen.queryByTestId( `${testID}.back` ) ).toBeNull( );
+        expect( navigationContainer.current.getCurrentOptions( ).gestureEnabled ).toBe( false );
+        expect( pressHardwareBack( ) ).toBe( true );
+        expect( screen.getByTestId( testID ) ).toBeVisible( );
+        expect( screenViews( ) ).toEqual( [] );
+
+        await finishUsernameStep( testID );
+        expect( await findMyObservations( ) ).toBeVisible( );
+        expect( useStore.getState( ).layout.justFinishedSignup ).toBe( true );
+        expect( navigationContainer.current.getRootState( ).routes.map( route => route.name ) )
+          .toEqual( ["TabNavigator"] );
+      },
+    );
+
+    it(
+      "shows Login's username screen from Login's sign-up screen once onboarding is done, "
+      + "then my observations",
+      async ( ) => {
+        mockOnboarding.shown = true;
+        mockOnboarding.v2Shown = true;
+        const { navigationContainer } = renderAppWithNavigationContainer( );
+        await findMyObservations( );
+        await actor.press( screen.getByText( i18next.t( "Already-have-an-iNaturalist-account" ) ) );
+        await signUpFromLogin( );
+        await signInWithGoogleFrom( await screen.findByTestId( "SignUpEmailScreen" ) );
+        const testID = "SignUpUsernameScreen";
+        expect( await screen.findByTestId( testID ) ).toBeVisible( );
+        expect( usernameField( testID ) ).toHaveDisplayValue( GENERATED_LOGIN );
+
+        await finishUsernameStep( testID );
+        expect( await findMyObservations( ) ).toBeVisible( );
+        expect( userUpdates( ) ).toEqual( [
+          { id: expect.any( Number ), user: { pi_consent: true, data_transfer_consent: true } },
+        ] );
+        expect( useStore.getState( ).layout.justFinishedSignup ).toBe( true );
+        expect( navigationContainer.current.getRootState( ).routes.map( route => route.name ) )
+          .toEqual( ["TabNavigator"] );
       },
     );
   } );

@@ -1,5 +1,6 @@
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { showUsernameStep } from "components/Onboarding/onboardingNavigation";
 import useOnboardingExitSheet from "components/Onboarding/useOnboardingExitSheet";
 import useOnboardingFlow from "components/Onboarding/useOnboardingFlow";
 import Body1 from "components/SharedComponents/Typography/Body1";
@@ -43,7 +44,11 @@ const SignUpEmailStep = ( ) => {
       >
         <SignUpEmailForm
           onAvailable={email => navigation.navigate( "signup_credentials", { email } )}
-          onSignedIn={signedIn}
+          onSignedIn={isNewAccount => (
+            isNewAccount
+              ? showUsernameStep( navigation )
+              : signedIn( )
+          )}
           testID={TEST_ID}
         />
       </SignUpStepLayout>
