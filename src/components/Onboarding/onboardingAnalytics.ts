@@ -1,3 +1,4 @@
+import type { OnboardingScreenId, SignInMethod } from "sharedHelpers/analyticsEvents";
 import type { OnboardingCohort } from "sharedHelpers/installData";
 import { setOnboardingAnalyticsRun } from "sharedHelpers/installData";
 import { logFirebaseEvent, syncFirebaseUserProperties } from "sharedHelpers/tracking";
@@ -5,13 +6,8 @@ import { logFirebaseEvent, syncFirebaseUserProperties } from "sharedHelpers/trac
 import type { OnboardingExitSheet, OnboardingStepId } from "./onboardingSteps";
 import { getStepPosition } from "./onboardingSteps";
 
-// The first-observation prompt on My Observations isn't an onboarding step,
-// but it's the flow's last screen in the tracking spec
 const HOME_FIRST_OBS = "home_first_obs";
 const HOME_FIRST_OBS_POSITION = 12;
-
-type OnboardingScreenId = OnboardingStepId | typeof HOME_FIRST_OBS;
-export type SignInMethod = "email" | "apple" | "google";
 
 // One pass through the onboarding steps, from the steps mounting until
 // arrival on My Observations. Kept in memory, so relaunching mid-flow starts

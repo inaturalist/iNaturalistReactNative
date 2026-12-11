@@ -11,6 +11,7 @@ import {
   requestMultiple,
   RESULTS,
 } from "react-native-permissions";
+import type { AnalyticsEvents, LocationPermissionContext } from "sharedHelpers/analyticsEvents";
 import { log } from "sharedHelpers/logger";
 import { logFirebaseEvent } from "sharedHelpers/tracking";
 
@@ -121,8 +122,6 @@ export async function hasOnlyCoarseLocation(): Promise<boolean> {
   );
 }
 
-export type LocationPermissionContext = "onboarding" | "other";
-
 const isPreciseLocation = async ( results: MultiResult ) => {
   if ( Platform.OS === "android" ) {
     return results[PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION] === RESULTS.GRANTED;
@@ -142,7 +141,7 @@ export async function requestLocationPermissions(
 ): Promise<MultiResult> {
   const results = await requestMultiple( LOCATION_PERMISSIONS );
   const granted = permissionResultFromMultiple( results ) === RESULTS.GRANTED;
-  const params: Record<string, string | number> = {
+  const params: AnalyticsEvents["location_permission_result"] = {
     status: granted
       ? "granted"
       : "denied",
