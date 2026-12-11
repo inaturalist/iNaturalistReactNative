@@ -16,8 +16,9 @@ export const logFirebaseEvent = <EventName extends AnalyticsEventName>(
 ) => {
   try {
     const analytics = getAnalytics();
-    // Firebase has its own parameter types for the built-in event names;
-    // AnalyticsEvents is what the app holds itself to
+    // Widened to string so Firebase's custom-event overload applies; its typed
+    // overloads for built-in names (purchase, view_item_list) reject our params.
+    // AnalyticsEvents is the type the app checks against.
     const name: string = eventName;
     logEvent( analytics, name, parameters );
   } catch ( error ) {

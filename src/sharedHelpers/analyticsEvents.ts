@@ -1,6 +1,6 @@
 import type { OnboardingStepId } from "components/Onboarding/onboardingSteps";
 
-// Every event the app sends to Firebase Analytics, with its parameters.
+// Every event logFirebaseEvent sends, with its parameters.
 // logFirebaseEvent only accepts what's declared here, so a new event starts
 // in this file.
 //
