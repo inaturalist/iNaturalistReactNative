@@ -504,6 +504,16 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       setAnalyticsCollectionEnabled.mockClear( );
     } );
 
+    const ONBOARDING_EVENTS = [
+      "onboarding_screen_view",
+      "onboarding_finish",
+      "onboarding_dialog_result",
+      "sign_up",
+      "login",
+      "location_permission_result",
+    ];
+    const onboardingEvents = ( ) => eventsNamed( ...ONBOARDING_EVENTS );
+
     const leaveLocationStep = async ( ) => {
       await continueFrom( "location_explainer" );
       expect( await findMyObservations( ) ).toBeVisible( );
@@ -540,6 +550,34 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         await screen.findByTestId( "Onboarding.location_explainer" );
         expect( eventsNamed( "login", "sign_up" ) ).toEqual( [
           ["login", { method: "email" }],
+        ] );
+      },
+    );
+
+    it(
+      "logs a full run in order, from sign-up and the location prompt to an empty my "
+      + "observations",
+      async ( ) => {
+        renderApp( );
+        await continueToLocationStep( );
+        await leaveLocationStep( );
+        expect( onboardingEvents( ) ).toEqual( [
+          ["onboarding_screen_view", screenView( "welcome", 1 )],
+          ["onboarding_screen_view", screenView( "obs_story", 2 )],
+          ["onboarding_screen_view", screenView( "community_id", 6 )],
+          ["onboarding_screen_view", screenView( "research_grade", 7 )],
+          ["onboarding_screen_view", screenView( "impact", 8 )],
+          ["onboarding_screen_view", screenView( "signup_email", 9 )],
+          ["onboarding_screen_view", screenView( "signup_credentials", 10 )],
+          ["sign_up", { method: "email" }],
+          ["onboarding_screen_view", screenView( "location_explainer", 11 )],
+          ["location_permission_result", {
+            status: "granted", context: "onboarding", precise: 1,
+          }],
+          ["onboarding_screen_view", screenView( "home_first_obs", 12 )],
+          ["onboarding_finish", {
+            outcome: "completed", last_screen_id: "home_first_obs",
+          }],
         ] );
       },
     );
