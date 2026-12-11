@@ -352,11 +352,33 @@ describe( "MyObservations upload queue", ( ) => {
       );
     } );
 
+    const setAccountObservationsCount = observationsCount => {
+      const realm = global.mockRealms[__filename];
+      safeRealmWrite( realm, ( ) => {
+        realm.create(
+          "User",
+          { id: mockUser.id, observations_count: observationsCount },
+          "modified",
+        );
+      }, "setting the account's observations count for MyObservationsUploadQueue test" );
+    };
+
     it( "logs the account's first observation once uploads finish", async ( ) => {
+      setAccountObservationsCount( 0 );
       await uploadAll( );
       expect( uploadCompleteEvents( ) ).toEqual( [{ count: 3, includes_first_obs: 1 }] );
       await waitForUploadStateReset( );
     } );
+
+    it(
+      "doesn't count a first observation when the account has some this device hasn't fetched",
+      async ( ) => {
+        setAccountObservationsCount( 12 );
+        await uploadAll( );
+        expect( uploadCompleteEvents( ) ).toEqual( [{ count: 3, includes_first_obs: 0 }] );
+        await waitForUploadStateReset( );
+      },
+    );
 
     it( "doesn't count a first observation when the account already has one", async ( ) => {
       safeRealmWrite( global.mockRealms[__filename], ( ) => {
