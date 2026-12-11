@@ -1,4 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
+import fetchExemplarIdentifications from "api/exemplarIdentifications";
 import { fetchSimilarSpecies } from "api/identifications";
 import { fetchMatchTaxon } from "api/taxa";
 import i18n from "i18next";
@@ -6,6 +7,8 @@ import { RealmContext } from "providers/contexts";
 import { useEffect, useRef, useState } from "react";
 import useAuthenticatedQuery from "sharedHooks/useAuthenticatedQuery";
 import useCurrentUser from "sharedHooks/useCurrentUser";
+import useFeatureFlag from "sharedHooks/useFeatureFlag";
+import { FeatureFlag } from "stores/createFeatureFlagSlice";
 
 import saveMatchTaxa from "./saveMatchTaxa";
 import type { Loadable, MatchV2Data, MatchV2State } from "./types";
@@ -16,6 +19,7 @@ const { useRealm } = RealmContext;
 export const NO_MATCH_V2_DATA: MatchV2Data = {
   taxon: { status: "idle" },
   similarSpecies: { status: "idle" },
+  exemplarIdentifications: { status: "idle" },
   failed: false,
 };
 
@@ -87,11 +91,36 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
     { ...MATCH_QUERY_OPTIONS, enabled: similarSpeciesEnabled },
   );
 
+  // Community notes are behind a flag, and a second one outside English: the
+  // notes aren't translated (MOB-2024)
+  const communityNotesEnabled = useFeatureFlag( FeatureFlag.MatchCommunityNotesEnabled );
+  const communityNotesNonEnglishEnabled = useFeatureFlag(
+    FeatureFlag.MatchCommunityNotesNonEnglishEnabled,
+  );
+  const appLanguageIsEnglish = ( i18n?.language ?? "en" ).split( "-" )[0] === "en";
+  // Only Community notes shows these, and only for a species
+  const exemplarIdentificationsEnabled = taxonEnabled
+    && state?.kind === "species"
+    && communityNotesEnabled
+    && ( appLanguageIsEnglish || communityNotesNonEnglishEnabled );
+  const exemplarIdentificationsQuery = useAuthenticatedQuery(
+    ["fetchExemplarIdentifications", taxonId],
+    optsWithAuth => ( taxonId
+      ? fetchExemplarIdentifications( taxonId, optsWithAuth )
+      : Promise.resolve( [] ) ),
+    { ...MATCH_QUERY_OPTIONS, enabled: exemplarIdentificationsEnabled },
+  );
+
   const data: MatchV2Data = {
     taxon: toLoadable( taxonEnabled, taxonQuery ),
     similarSpecies: toLoadable( similarSpeciesEnabled, similarSpeciesQuery ),
+    exemplarIdentifications: toLoadable(
+      exemplarIdentificationsEnabled,
+      exemplarIdentificationsQuery,
+    ),
     failed: ( taxonEnabled && taxonQuery.isError )
-      || ( similarSpeciesEnabled && similarSpeciesQuery.isError ),
+      || ( similarSpeciesEnabled && similarSpeciesQuery.isError )
+      || ( exemplarIdentificationsEnabled && exemplarIdentificationsQuery.isError ),
   };
 
   // Retry reruns the AI too, so the refetch waits for its answer: fetching at
@@ -101,12 +130,16 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
   const refetchesDone = useRef( 0 );
   const { refetch: refetchTaxon } = taxonQuery;
   const { refetch: refetchSimilarSpecies } = similarSpeciesQuery;
+  const { refetch: refetchExemplarIdentifications } = exemplarIdentificationsQuery;
   const aiAnswering = !!state?.isLoading;
   useEffect( ( ) => {
     if ( refetchesDone.current === refetchRequests || aiAnswering ) return;
     refetchesDone.current = refetchRequests;
     if ( taxonEnabled ) refetchTaxon( { cancelRefetch: false } );
     if ( similarSpeciesEnabled ) refetchSimilarSpecies( { cancelRefetch: false } );
+    if ( exemplarIdentificationsEnabled ) {
+      refetchExemplarIdentifications( { cancelRefetch: false } );
+    }
   }, [
     refetchRequests,
     aiAnswering,
@@ -114,6 +147,8 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
     refetchTaxon,
     similarSpeciesEnabled,
     refetchSimilarSpecies,
+    exemplarIdentificationsEnabled,
+    refetchExemplarIdentifications,
   ] );
 
   // Refetches everything, loaded or not: retry refreshes the whole screen
