@@ -6,6 +6,7 @@ import { useCallback } from "react";
 import { BackHandler } from "react-native";
 import { useOnboardingShown, useOnboardingV2Shown } from "sharedHelpers/installData";
 
+import { leaveOnboardingRun } from "./onboardingAnalytics";
 import { showLocationStep } from "./onboardingNavigation";
 import type { OnboardingStepId } from "./onboardingSteps";
 import { getNextStepId, getStepBlocksBack, isOnboardingStepId } from "./onboardingSteps";
@@ -38,6 +39,7 @@ const useOnboardingFlow = ( ) => {
   );
 
   const finishOnboarding = ( ) => {
+    leaveOnboardingRun( );
     // Name the destination explicitly rather than relying on
     // RootStackNavigator falling back to its first registered screen once
     // onboardingShown unregisters the onboarding stack

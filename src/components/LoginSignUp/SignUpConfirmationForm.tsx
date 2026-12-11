@@ -13,6 +13,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Trans } from "react-i18next";
 import type { TextInput } from "react-native";
 import { TouchableWithoutFeedback } from "react-native";
+import { logFirebaseEvent, setFirebaseDataCollectionEnabled } from "sharedHelpers/tracking";
 import useStore from "stores/useStore";
 
 import type { NewUser } from "./AuthenticationService";
@@ -91,16 +92,20 @@ const SignUpConfirmationForm = ( ) => {
       preferred_sound_license: "CC-BY-NC",
     };
     const registrationError = await registerUser( newUser );
-    if ( registrationError ) {
+    // Only null means the account was created: it's undefined when the
+    // request failed without a server message, e.g. when offline
+    if ( registrationError !== null ) {
       // Currently the error is a string coming directly from the server
       if ( registrationError === "Username has already been taken" ) {
         setError( t( "That-username-is-unavailable" ) );
       } else {
-        setError( registrationError );
+        setError( registrationError || t( "Connection-problem-Please-try-again-later" ) );
       }
       setLoading( false );
       return;
     }
+    await setFirebaseDataCollectionEnabled( true );
+    logFirebaseEvent( "sign_up", { method: "email" } );
     const result = await authenticateUser( newUser.login, newUser.password, realm );
     setLoading( false );
     if ( !result.success ) {

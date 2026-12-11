@@ -5,6 +5,7 @@ import type { ApiTaxon } from "api/types";
 import type { ViewOption } from "components/Explore/ObservationsViewBar";
 import ObservationsViewBar from "components/Explore/ObservationsViewBar";
 import ObservationsFlashList from "components/ObservationsFlashList/ObservationsFlashList";
+import useArriveHomeAfterOnboarding from "components/Onboarding/useArriveHomeAfterOnboarding";
 import {
   AccountCreationCard,
   FiftyObservationCard,
@@ -183,6 +184,7 @@ const MyObservationsSimple = ( {
   const { isDefaultMode } = useLayoutPrefs( );
   const { t } = useTranslation( );
   const { dispatch } = useMyObservations( );
+  useArriveHomeAfterOnboarding( true );
   // For now, searching from the species tab requires a signed-in user. for logged-out
   // users there's no server-side taxon search to run, since all their obs are local,
   // so tapping a card will continue to navigate to TaxonDetails.
