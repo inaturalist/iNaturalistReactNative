@@ -91,12 +91,14 @@ const SignUpConfirmationForm = ( ) => {
       preferred_sound_license: "CC-BY-NC",
     };
     const registrationError = await registerUser( newUser );
-    if ( registrationError ) {
+    // Only null means the account was created: it's undefined when the
+    // request failed without a server message, e.g. when offline
+    if ( registrationError !== null ) {
       // Currently the error is a string coming directly from the server
       if ( registrationError === "Username has already been taken" ) {
         setError( t( "That-username-is-unavailable" ) );
       } else {
-        setError( registrationError );
+        setError( registrationError || t( "Connection-problem-Please-try-again-later" ) );
       }
       setLoading( false );
       return;
