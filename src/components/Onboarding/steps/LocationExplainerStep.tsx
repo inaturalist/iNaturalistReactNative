@@ -8,10 +8,9 @@ import Heading1 from "components/SharedComponents/Typography/Heading1";
 import { Image, View } from "components/styledComponents";
 import LocationIndicatorIcon from "images/svg/location_indicator_onboarding.svg";
 import React, { useState } from "react";
-import { requestMultiple } from "react-native-permissions";
 import Animated, { Easing, FadeIn } from "react-native-reanimated";
 import { log } from "sharedHelpers/logger";
-import { LOCATION_PERMISSIONS } from "sharedHelpers/permissions";
+import { requestLocationPermissions } from "sharedHelpers/permissions";
 import useTranslation from "sharedHooks/useTranslation";
 
 const logger = log.extend( "LocationExplainerStep" );
@@ -100,7 +99,7 @@ const LocationExplainerStep = ( ) => {
   const requestLocationAndContinue = async ( ) => {
     setRequesting( true );
     try {
-      await requestMultiple( LOCATION_PERMISSIONS );
+      await requestLocationPermissions( "onboarding" );
     } catch ( requestError ) {
       logger.error( "Location permission request failed", requestError );
     }

@@ -1,3 +1,4 @@
+import { logEvent } from "@react-native-firebase/analytics";
 import {
   act, fireEvent, screen, waitFor,
 } from "@testing-library/react-native";
@@ -330,5 +331,88 @@ describe( "MyObservations upload queue", ( ) => {
     expect( new Set( uploadedUuids ).size ).toEqual( 3 );
     expect( useStore.getState( ).errorsByUuid ).toEqual( {} );
     await waitForUploadStateReset( );
+  } );
+
+  describe( "obs_upload_complete", ( ) => {
+    const uploadCompleteEvents = ( ) => logEvent.mock.calls
+      .filter( ( [, eventName] ) => eventName === "obs_upload_complete" )
+      .map( ( [, , params] ) => params );
+
+    const uploadAll = async ( ) => {
+      await startUploadsViaSyncButton( );
+      await waitFor( ( ) => {
+        expect( useStore.getState( ).uploadStatus ).toEqual( "complete" );
+      } );
+    };
+
+    beforeEach( ( ) => {
+      logEvent.mockClear( );
+      inatjs.observations.create.mockImplementation(
+        params => Promise.resolve( successfulCreateResponse( params.observation.uuid ) ),
+      );
+    } );
+
+    it( "logs the account's first observation once uploads finish", async ( ) => {
+      await uploadAll( );
+      expect( uploadCompleteEvents( ) ).toEqual( [{ count: 3, includes_first_obs: 1 }] );
+      await waitForUploadStateReset( );
+    } );
+
+    it( "doesn't count a first observation when the account already has one", async ( ) => {
+      safeRealmWrite( global.mockRealms[__filename], ( ) => {
+        global.mockRealms[__filename].create( "Observation", factory( "LocalObservation", {
+          _synced_at: new Date( ),
+          _updated_at: new Date( 0 ),
+        } ) );
+      }, "writing a synced observation for MyObservationsUploadQueue integration test" );
+      await uploadAll( );
+      expect( uploadCompleteEvents( ) ).toEqual( [{ count: 3, includes_first_obs: 0 }] );
+      await waitForUploadStateReset( );
+    } );
+
+    it(
+      "logs the first observation when uploads are stopped partway, and not again on resuming",
+      async ( ) => {
+        inatjs.observations.create.mockImplementation( ( params, opts ) => {
+          if ( inatjs.observations.create.mock.calls.length === 2 ) {
+            return new Promise( ( _resolve, reject ) => {
+              opts.signal.addEventListener( "abort", ( ) => reject( newAbortError( ) ) );
+            } );
+          }
+          return Promise.resolve( successfulCreateResponse( params.observation.uuid ) );
+        } );
+
+        await startUploadsViaSyncButton( );
+        await waitFor( ( ) => {
+          expect( inatjs.observations.create ).toHaveBeenCalledTimes( 2 );
+        } );
+        fireEvent.press( await screen.findByLabelText( "Stop upload" ) );
+        expect( uploadCompleteEvents( ) ).toEqual( [{ count: 1, includes_first_obs: 1 }] );
+
+        await waitFor( ( ) => {
+          displayItemByText( /Upload 2 observations/ );
+        }, { timeout: MS_BEFORE_TOOLBAR_RESET + 2000, interval: 500 } );
+        fireEvent.press( screen.getByTestId( "SyncButton" ) );
+        await waitFor( ( ) => {
+          expect( useStore.getState( ).uploadStatus ).toEqual( "complete" );
+        } );
+        expect( uploadCompleteEvents( ) ).toEqual( [
+          { count: 1, includes_first_obs: 1 },
+          { count: 2, includes_first_obs: 0 },
+        ] );
+        await waitForUploadStateReset( );
+      },
+    );
+
+    it( "counts only the uploads that succeeded", async ( ) => {
+      inatjs.observations.create.mockImplementation( params => (
+        inatjs.observations.create.mock.calls.length === 1
+          ? Promise.reject( new TypeError( "Network request failed" ) )
+          : Promise.resolve( successfulCreateResponse( params.observation.uuid ) )
+      ) );
+      await uploadAll( );
+      expect( uploadCompleteEvents( ) ).toEqual( [{ count: 2, includes_first_obs: 1 }] );
+      await waitForUploadStateReset( );
+    } );
   } );
 } );
