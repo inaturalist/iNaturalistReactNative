@@ -2,6 +2,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import SignUpCredentialsStep from "components/LoginSignUp/SignUpCredentialsStep";
 import SignUpEmailStep from "components/LoginSignUp/SignUpEmailStep";
 import SignUpUsernameStep from "components/LoginSignUp/SignUpUsernameStep";
+import { startOnboardingRun } from "components/Onboarding/onboardingAnalytics";
 import OnboardingCarousel from "components/Onboarding/OnboardingCarousel";
 import type { OnboardingStepId } from "components/Onboarding/onboardingSteps";
 import { ONBOARDING_STEPS } from "components/Onboarding/onboardingSteps";
@@ -15,6 +16,8 @@ import { preventSwipeToGoBack } from "navigation/navigationOptions";
 import type { OnboardingStackParamList } from "navigation/types";
 import type { ComponentType } from "react";
 import React, { useEffect, useState } from "react";
+import type { OnboardingCohort } from "sharedHelpers/installData";
+import { useOnboardingShown } from "sharedHelpers/installData";
 import useCurrentUser from "sharedHooks/useCurrentUser";
 import useFeatureFlag from "sharedHooks/useFeatureFlag";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
@@ -42,6 +45,15 @@ const OnboardingStackNavigator = ( ) => {
     if ( flagEnabled ) setStepsShown( true );
   }, [flagEnabled] );
   const onboardingV2Enabled = flagEnabled || stepsShown;
+  const [onboardingShown] = useOnboardingShown( );
+  const [cohort] = useState<OnboardingCohort>( ( ) => (
+    onboardingShown
+      ? "updated_signed_out"
+      : "new_install"
+  ) );
+  useEffect( ( ) => {
+    if ( onboardingV2Enabled ) startOnboardingRun( cohort );
+  }, [onboardingV2Enabled, cohort] );
   const currentUser = useCurrentUser( );
   // A user who signed in during onboarding but quit before finishing it
   // resumes at the location step. Only read on mount, so signing in

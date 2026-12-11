@@ -1,4 +1,4 @@
-import { logEvent } from "@react-native-firebase/analytics";
+import { logEvent, setUserProperties } from "@react-native-firebase/analytics";
 import { NavigationContainerRefContext } from "@react-navigation/native";
 import {
   act, fireEvent, screen, userEvent, waitFor, within,
@@ -18,6 +18,7 @@ import React, { useContext } from "react";
 import { Alert, BackHandler, Image } from "react-native";
 import { requestMultiple, RESULTS } from "react-native-permissions";
 import Observation from "realmModels/Observation";
+import { store as installDataStore } from "sharedHelpers/installData";
 import { LOCATION_PERMISSIONS } from "sharedHelpers/permissions";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import useStore from "stores/useStore";
@@ -95,6 +96,7 @@ describe( "Onboarding", ( ) => {
     jest.useFakeTimers( );
     mockOnboarding.shown = false;
     mockOnboarding.v2Shown = false;
+    installDataStore.clearAll( );
   } );
 
   afterEach( ( ) => {
@@ -274,6 +276,20 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     LOCATION_PERMISSIONS.map( permission => [permission, status] ),
   );
 
+  const eventsNamed = ( ...eventNames ) => logEvent.mock.calls
+    .filter( ( [, eventName] ) => eventNames.includes( eventName ) )
+    .map( ( [, eventName, params] ) => [eventName, params] );
+
+  const lastUserProperties = ( ) => setUserProperties.mock.lastCall?.[1];
+
+  const screenViews = ( ) => eventsNamed( "onboarding_screen_view" )
+    .map( ( [, params] ) => params );
+
+  const screenView = ( screenId, position ) => ( {
+    screen_id: screenId,
+    position,
+  } );
+
   // BackHandler is a no-op outside Android, so record listeners and dispatch
   // to them the way Android does: newest first, stopping at the first one
   // that handles the press. Returns false when nothing handled it, which on
@@ -309,6 +325,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     jest.useFakeTimers( );
     mockOnboarding.shown = false;
     mockOnboarding.v2Shown = false;
+    installDataStore.clearAll( );
     setStoreStateFeatureFlags( { [FeatureFlag.OnboardingV2Enabled]: true } );
     requestMultiple.mockReset( );
     requestMultiple.mockImplementation(
@@ -332,6 +349,16 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     renderApp( );
     expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
     expect( screen.queryByTestId( "OnboardingCarousel" ) ).toBeNull( );
+  } );
+
+  it( "records a fresh install as the new_install cohort", async ( ) => {
+    setUserProperties.mockClear( );
+    renderApp( );
+    expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
+    expect( lastUserProperties( ) ).toEqual( expect.objectContaining( {
+      flow_version: "onboarding_v2",
+      onboarding_cohort: "new_install",
+    } ) );
   } );
 
   it(
@@ -445,21 +472,18 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
   it( "logs a screen view each time an education step becomes visible", async ( ) => {
     logEvent.mockClear( );
     const { navigationContainer } = renderAppWithNavigationContainer( );
-    const screenViews = ( ) => logEvent.mock.calls
-      .filter( ( [, eventName] ) => eventName === "onboarding_screen_view" )
-      .map( ( [, , params] ) => params );
     await continueTo( "impact" );
     expect( screenViews( ) ).toEqual( [
-      { screen_id: "obs_story", position: 2 },
-      { screen_id: "community_id", position: 6 },
-      { screen_id: "research_grade", position: 7 },
-      { screen_id: "impact", position: 8 },
+      screenView( "obs_story", 2 ),
+      screenView( "community_id", 6 ),
+      screenView( "research_grade", 7 ),
+      screenView( "impact", 8 ),
     ] );
 
     act( ( ) => navigationContainer.current.goBack( ) );
     expect( screen.getByTestId( "Onboarding.research_grade" ) ).toBeVisible( );
     expect( screenViews( ) ).toHaveLength( 5 );
-    expect( screenViews( )[4] ).toEqual( { screen_id: "research_grade", position: 7 } );
+    expect( screenViews( )[4] ).toEqual( screenView( "research_grade", 7 ) );
   } );
 
   it( "shows an impact story photo's attribution from its copyright button", async ( ) => {
@@ -827,6 +851,19 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     // writes back a stale copy of the root state. Cause unknown (jest setup or
     // React Navigation); on the iOS simulator the reset sticks. Switching the
     // redirect to a reset fails these tests for that reason alone
+    it( "records the updated_signed_out cohort when the flag turns on after launch", async ( ) => {
+      setUserProperties.mockClear( );
+      setStoreStateFeatureFlags( { } );
+      renderApp( );
+      await findMyObservations( );
+      setStoreStateFeatureFlags( { [FeatureFlag.OnboardingV2Enabled]: true } );
+      expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
+      expect( lastUserProperties( ) ).toEqual( expect.objectContaining( {
+        flow_version: "onboarding_v2",
+        onboarding_cohort: "updated_signed_out",
+      } ) );
+    } );
+
     it( "moves to the welcome step when the flag turns on after launch", async ( ) => {
       setStoreStateFeatureFlags( { } );
       renderApp( );
@@ -1369,10 +1406,6 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     const usernameField = testID => screen.getByTestId( `${testID}.username` );
     const createButton = testID => screen.getByTestId( `${testID}.next` );
 
-    const screenViews = ( ) => logEvent.mock.calls
-      .filter( ( [, eventName] ) => eventName === "onboarding_screen_view" )
-      .map( ( [, , params] ) => params );
-
     const userUpdates = ( ) => inatjs.users.update.mock.calls.map( ( [params] ) => params );
 
     const signInWithGoogleFrom = async scope => {
@@ -1413,7 +1446,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         expect( await screen.findByTestId( testID ) ).toBeVisible( );
         expect( usernameField( testID ) ).toHaveDisplayValue( GENERATED_LOGIN );
         expect( createButton( testID ) ).toBeDisabled( );
-        expect( screenViews( ) ).toContainEqual( { screen_id: "signup_username", position: 10 } );
+        expect( screenViews( ) ).toContainEqual( screenView( "signup_username", 10 ) );
 
         await finishUsernameStep( testID );
         expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
@@ -1480,7 +1513,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       await signInWithGoogleFrom( screen.getByTestId( "Login.container" ) );
       expect( await screen.findByTestId( "Onboarding.signup_username" ) ).toBeVisible( );
       expect( queryMounted( "Login.email" ) ).toBeNull( );
-      expect( screenViews( ) ).toContainEqual( { screen_id: "signup_username", position: 10 } );
+      expect( screenViews( ) ).toContainEqual( screenView( "signup_username", 10 ) );
       await finishUsernameStep( "Onboarding.signup_username" );
       expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
     } );
