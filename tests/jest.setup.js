@@ -220,6 +220,8 @@ jest.mock( "sharedHelpers/installData", ( ) => ( {
   getOnboardingFlowVersion: jest.fn( ( ) => undefined ),
   getOnboardingCohort: jest.fn( ( ) => undefined ),
   setOnboardingAnalyticsRun: jest.fn( ),
+  hasAnalyticsConsent: jest.fn( ( ) => false ),
+  setAnalyticsConsent: jest.fn( ),
 } ) );
 
 jest.mock( "components/SharedComponents/Buttons/Button", () => {

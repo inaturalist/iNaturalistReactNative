@@ -12,6 +12,7 @@ const ONBOARDING_SHOWN = "onboardingShown";
 const ONBOARDING_V2_SHOWN = "onboardingV2Shown";
 const ONBOARDING_FLOW_VERSION = "onboardingFlowVersion";
 const ONBOARDING_COHORT = "onboardingCohort";
+const ANALYTICS_CONSENTED = "analyticsConsented";
 export const IS_FRESH_INSTALL = "isFreshInstall";
 export const LAST_CRASH_DATA = "LAST_CRASH_DATA";
 const ENVIRONMENT_OVERRIDE = "environmentOverride";
@@ -86,6 +87,16 @@ export function getOnboardingFlowVersion( ): OnboardingFlowVersion {
 
 export function getOnboardingCohort( ): string | undefined {
   return store.getString( ONBOARDING_COHORT );
+}
+
+// Whether the person agreed to the terms on the onboarding Welcome step,
+// which is what lets analytics collection begin before sign-in
+export function hasAnalyticsConsent( ): boolean {
+  return store.getBoolean( ANALYTICS_CONSENTED ) ?? false;
+}
+
+export function setAnalyticsConsent( ) {
+  store.set( ANALYTICS_CONSENTED, true );
 }
 
 // The baked-in environment prefix (e.g. "STAGING") the app should read

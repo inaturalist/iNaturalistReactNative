@@ -1,4 +1,6 @@
-import { logEvent, setUserProperties } from "@react-native-firebase/analytics";
+import {
+  logEvent, setAnalyticsCollectionEnabled, setUserProperties,
+} from "@react-native-firebase/analytics";
 import { NavigationContainerRefContext } from "@react-navigation/native";
 import {
   act, fireEvent, screen, userEvent, waitFor, within,
@@ -469,11 +471,12 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     } );
   } );
 
-  it( "logs a screen view each time an education step becomes visible", async ( ) => {
+  it( "logs a screen view each time a step becomes visible, including on going back", async ( ) => {
     logEvent.mockClear( );
     const { navigationContainer } = renderAppWithNavigationContainer( );
     await continueTo( "impact" );
     expect( screenViews( ) ).toEqual( [
+      screenView( "welcome", 1 ),
       screenView( "obs_story", 2 ),
       screenView( "community_id", 6 ),
       screenView( "research_grade", 7 ),
@@ -482,8 +485,34 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
 
     act( ( ) => navigationContainer.current.goBack( ) );
     expect( screen.getByTestId( "Onboarding.research_grade" ) ).toBeVisible( );
-    expect( screenViews( ) ).toHaveLength( 5 );
-    expect( screenViews( )[4] ).toEqual( screenView( "research_grade", 7 ) );
+    expect( screenViews( ) ).toHaveLength( 6 );
+    expect( screenViews( )[5] ).toEqual( screenView( "research_grade", 7 ) );
+  } );
+
+  describe( "analytics", ( ) => {
+    beforeEach( ( ) => {
+      logEvent.mockClear( );
+      setAnalyticsCollectionEnabled.mockClear( );
+    } );
+
+    it(
+      "logs nothing on welcome until a button agrees to the terms, then turns on collection "
+      + "and logs the view",
+      async ( ) => {
+        renderApp( );
+        await screen.findByTestId( "Onboarding.welcome" );
+        expect( screenViews( ) ).toEqual( [] );
+        expect( setAnalyticsCollectionEnabled ).not.toHaveBeenCalled( );
+
+        await continueFrom( "welcome" );
+        await screen.findByTestId( "Onboarding.obs_story" );
+        expect( setAnalyticsCollectionEnabled ).toHaveBeenLastCalledWith( undefined, true );
+        expect( screenViews( ) ).toEqual( [
+          screenView( "welcome", 1 ),
+          screenView( "obs_story", 2 ),
+        ] );
+      },
+    );
   } );
 
   it( "shows an impact story photo's attribution from its copyright button", async ( ) => {

@@ -6,6 +6,7 @@ const ONBOARDING_SHOWN = "onboardingShown";
 const ONBOARDING_V2_SHOWN = "onboardingV2Shown";
 const ONBOARDING_FLOW_VERSION = "onboardingFlowVersion";
 const ONBOARDING_COHORT = "onboardingCohort";
+const ANALYTICS_CONSENTED = "analyticsConsented";
 export const IS_FRESH_INSTALL = "isFreshInstall";
 const ENVIRONMENT_OVERRIDE = "environmentOverride";
 
@@ -42,6 +43,14 @@ export function getOnboardingFlowVersion( ) {
 
 export function getOnboardingCohort( ) {
   return store.getString( ONBOARDING_COHORT );
+}
+
+export function hasAnalyticsConsent( ) {
+  return store.getBoolean( ANALYTICS_CONSENTED ) ?? false;
+}
+
+export function setAnalyticsConsent( ) {
+  store.set( ANALYTICS_CONSENTED, true );
 }
 
 export function getEnvironmentOverride( ) {

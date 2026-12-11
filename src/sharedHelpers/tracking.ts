@@ -45,9 +45,9 @@ export const syncFirebaseUserProperties = ( ) => {
   }
 };
 
-export const setFirebaseDataCollectionEnabled = ( enabled: boolean ) => {
+export const setFirebaseDataCollectionEnabled = async ( enabled: boolean ) => {
   try {
-    setAnalyticsCollectionEnabled( getAnalytics(), enabled );
+    await setAnalyticsCollectionEnabled( getAnalytics(), enabled );
     // This looks unusual but is actually the preferred solution
     // https://github.com/invertase/react-native-firebase/blob/81a0f1910955a0295b6b308d5c08c17af0384b04/packages/perf/lib/index.d.ts#L459
     getPerformance().dataCollectionEnabled = enabled;
