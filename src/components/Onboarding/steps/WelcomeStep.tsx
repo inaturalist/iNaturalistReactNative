@@ -16,7 +16,7 @@ import { Trans } from "react-i18next";
 import type { ImageRequireSource } from "react-native";
 import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { hasAnalyticsConsent, setAnalyticsConsent } from "sharedHelpers/installData";
+import { hasAnalyticsConsent, setAnalyticsConsent } from "sharedHelpers/analyticsState";
 import { setFirebaseDataCollectionEnabled } from "sharedHelpers/tracking";
 import useTranslation from "sharedHooks/useTranslation";
 import { getShadow } from "styles/global";

@@ -2,7 +2,6 @@ import { activateKeepAwake, deactivateKeepAwake } from "@sayem314/react-native-k
 import remove from "lodash/remove";
 import type { RealmObservation } from "realmModels/types";
 import filterDirtyPos from "uploaders/dataTransformation/filterDirtyPos";
-import { logUploadsFinished } from "uploaders/uploadAnalytics";
 import type { StateCreator } from "zustand";
 
 export const UPLOAD_CANCELLED = "cancelled";
@@ -184,7 +183,6 @@ const createUploadObservationsSlice: StateCreator<UploadObservationsSlice> = ( s
   } ) ),
   stopAllUploads: ( ) => {
     deactivateKeepAwake( );
-    logUploadsFinished( );
     const { abortController } = get( );
     abortController?.abort();
 
@@ -220,7 +218,6 @@ const createUploadObservationsSlice: StateCreator<UploadObservationsSlice> = ( s
   },
   completeUploads: ( ) => {
     deactivateKeepAwake( );
-    logUploadsFinished( );
     set( { uploadStatus: UPLOAD_COMPLETE } );
   },
   updateTotalUploadProgress: ( uuid: string, increment: number ) => set( state => {

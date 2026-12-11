@@ -20,7 +20,7 @@ import React, { useContext } from "react";
 import { Alert, BackHandler, Image } from "react-native";
 import { requestMultiple, RESULTS } from "react-native-permissions";
 import Observation from "realmModels/Observation";
-import { store as installDataStore } from "sharedHelpers/installData";
+import { store as analyticsStore } from "sharedHelpers/analyticsState";
 import { LOCATION_PERMISSIONS } from "sharedHelpers/permissions";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import useStore from "stores/useStore";
@@ -98,7 +98,7 @@ describe( "Onboarding", ( ) => {
     jest.useFakeTimers( );
     mockOnboarding.shown = false;
     mockOnboarding.v2Shown = false;
-    installDataStore.clearAll( );
+    analyticsStore.clearAll( );
     logEvent.mockClear( );
   } );
 
@@ -336,7 +336,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     jest.useFakeTimers( );
     mockOnboarding.shown = false;
     mockOnboarding.v2Shown = false;
-    installDataStore.clearAll( );
+    analyticsStore.clearAll( );
     setStoreStateFeatureFlags( { [FeatureFlag.OnboardingV2Enabled]: true } );
     requestMultiple.mockReset( );
     requestMultiple.mockImplementation(

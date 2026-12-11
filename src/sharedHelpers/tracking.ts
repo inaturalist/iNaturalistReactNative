@@ -7,11 +7,7 @@ import {
 } from "@react-native-firebase/analytics";
 import { getPerformance } from "@react-native-firebase/perf";
 import type { AnalyticsEventName, AnalyticsEvents } from "sharedHelpers/analyticsEvents";
-import {
-  getInstallID,
-  getOnboardingCohort,
-  getOnboardingFlowVersion,
-} from "sharedHelpers/installData";
+import { getAnalyticsUserProperties } from "sharedHelpers/analyticsState";
 import { log } from "sharedHelpers/logger";
 
 const logger = log.extend( "tracking.ts" );
@@ -36,11 +32,7 @@ export const logFirebaseEvent = <EventName extends AnalyticsEventName>(
 // again is harmless
 export const syncFirebaseUserProperties = ( ) => {
   try {
-    setUserProperties( getAnalytics( ), {
-      installation_id: getInstallID( ),
-      flow_version: getOnboardingFlowVersion( ),
-      onboarding_cohort: getOnboardingCohort( ) ?? null,
-    } ).catch( error => {
+    setUserProperties( getAnalytics( ), getAnalyticsUserProperties( ) ).catch( error => {
       logger.error( "Error setting firebase user properties", JSON.stringify( error ) );
     } );
   } catch ( error ) {

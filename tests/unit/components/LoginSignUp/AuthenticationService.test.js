@@ -18,7 +18,7 @@ import RNSInfo, {
   getItem,
   IntegrityViolationError,
 } from "react-native-sensitive-info";
-import { hasAnalyticsConsent } from "sharedHelpers/installData";
+import { setAnalyticsConsent, store as analyticsStore } from "sharedHelpers/analyticsState";
 import syncFeatureFlags, { cancelFeatureFlagSync } from "sharedHelpers/syncFeatureFlags";
 import factory, { makeResponse } from "tests/factory";
 import faker from "tests/helpers/faker";
@@ -213,7 +213,7 @@ describe( "Firebase collection on sign-out", ( ) => {
   } );
 
   afterEach( ( ) => {
-    hasAnalyticsConsent.mockReturnValue( false );
+    analyticsStore.clearAll( );
   } );
 
   it( "stops when the terms weren't agreed to on the welcome step", async ( ) => {
@@ -222,7 +222,7 @@ describe( "Firebase collection on sign-out", ( ) => {
   } );
 
   it( "carries on once the terms were agreed to on the welcome step", async ( ) => {
-    hasAnalyticsConsent.mockReturnValue( true );
+    setAnalyticsConsent( );
     await signOut( );
     expect( setAnalyticsCollectionEnabled ).not.toHaveBeenCalled( );
   } );

@@ -22,7 +22,7 @@ import {
 } from "stores/createUploadObservationsSlice";
 import useStore from "stores/useStore";
 import uploadObservation from "uploaders/observationUploader";
-import { recordObservationUploaded } from "uploaders/uploadAnalytics";
+import { logUploadsFinished, recordObservationUploaded } from "uploaders/uploadAnalytics";
 import handleUploadError, { RECOVERY_BY } from "uploaders/utils/errorHandling";
 import { persistObservationUploadError } from "uploaders/utils/persistUploadError";
 import {
@@ -88,6 +88,12 @@ export default ( canUpload: boolean ) => {
     resetUploadObservationsSlice,
     uploadStatus,
   ] );
+
+  useEffect( ( ) => {
+    if ( uploadStatus === UPLOAD_COMPLETE || uploadStatus === UPLOAD_CANCELLED ) {
+      logUploadsFinished( );
+    }
+  }, [uploadStatus] );
 
   useEffect( ( ) => {
     const progressListener = EventRegister.addEventListener(

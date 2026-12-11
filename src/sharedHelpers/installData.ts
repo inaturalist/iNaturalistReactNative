@@ -10,9 +10,6 @@ const MMKV_ID = "install-data";
 const INSTALL_ID = "installID";
 const ONBOARDING_SHOWN = "onboardingShown";
 const ONBOARDING_V2_SHOWN = "onboardingV2Shown";
-const ONBOARDING_FLOW_VERSION = "onboardingFlowVersion";
-const ONBOARDING_COHORT = "onboardingCohort";
-const ANALYTICS_CONSENTED = "analyticsConsented";
 export const IS_FRESH_INSTALL = "isFreshInstall";
 export const LAST_CRASH_DATA = "LAST_CRASH_DATA";
 const ENVIRONMENT_OVERRIDE = "environmentOverride";
@@ -60,43 +57,6 @@ export function useOnboardingShown() {
 
 export function useOnboardingV2Shown() {
   return useMMKVBoolean( ONBOARDING_V2_SHOWN, store );
-}
-
-export type OnboardingFlowVersion = "onboarding_v1" | "onboarding_v2";
-// new_install: onboarding on a fresh install. updated_signed_out: an install
-// that finished the old onboarding, sent through the new one signed out
-export type OnboardingCohort = "new_install" | "updated_signed_out";
-
-// The onboarding flow this install went through and how it came to it, kept
-// for analytics on every later event
-export function setOnboardingAnalyticsRun(
-  flowVersion: OnboardingFlowVersion,
-  cohort: OnboardingCohort,
-) {
-  store.set( ONBOARDING_FLOW_VERSION, flowVersion );
-  store.set( ONBOARDING_COHORT, cohort );
-}
-
-// An install with no new-flow run on record got the carousel, on this build
-// or an earlier one
-export function getOnboardingFlowVersion( ): OnboardingFlowVersion {
-  return store.getString( ONBOARDING_FLOW_VERSION ) === "onboarding_v2"
-    ? "onboarding_v2"
-    : "onboarding_v1";
-}
-
-export function getOnboardingCohort( ): string | undefined {
-  return store.getString( ONBOARDING_COHORT );
-}
-
-// Whether the person agreed to the terms on the onboarding Welcome step,
-// which is what lets analytics collection begin before sign-in
-export function hasAnalyticsConsent( ): boolean {
-  return store.getBoolean( ANALYTICS_CONSENTED ) ?? false;
-}
-
-export function setAnalyticsConsent( ) {
-  store.set( ANALYTICS_CONSENTED, true );
 }
 
 // The baked-in environment prefix (e.g. "STAGING") the app should read

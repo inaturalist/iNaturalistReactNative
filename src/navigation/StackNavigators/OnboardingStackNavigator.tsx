@@ -16,7 +16,7 @@ import { preventSwipeToGoBack } from "navigation/navigationOptions";
 import type { OnboardingStackParamList } from "navigation/types";
 import type { ComponentType } from "react";
 import React, { useEffect, useState } from "react";
-import type { OnboardingCohort } from "sharedHelpers/installData";
+import type { OnboardingCohort } from "sharedHelpers/analyticsState";
 import { useOnboardingShown } from "sharedHelpers/installData";
 import useCurrentUser from "sharedHooks/useCurrentUser";
 import useFeatureFlag from "sharedHooks/useFeatureFlag";

@@ -1,6 +1,6 @@
 import type { OnboardingScreenId, SignInMethod } from "sharedHelpers/analyticsEvents";
-import type { OnboardingCohort } from "sharedHelpers/installData";
-import { setOnboardingAnalyticsRun } from "sharedHelpers/installData";
+import type { OnboardingCohort } from "sharedHelpers/analyticsState";
+import { setOnboardingAnalyticsRun } from "sharedHelpers/analyticsState";
 import { logFirebaseEvent, syncFirebaseUserProperties } from "sharedHelpers/tracking";
 
 import type { OnboardingExitSheet, OnboardingStepId } from "./onboardingSteps";
