@@ -28,6 +28,9 @@ interface UploadObservationsState {
   // Uuids whose upload created them on the server this launch (not persisted), so small grid
   // sections can keep them pinned until a cached page includes them
   firstUploadUuids: string[];
+  // Whether Realm held any synced observation when this batch of uploads
+  // began; null until the batch's first upload
+  hadSyncedObsBeforeUploads: boolean | null;
   multiError: string | null;
   initialNumObservationsInQueue: number;
   numUploadsAttempted: number;
@@ -42,6 +45,7 @@ interface UploadObservationsActions {
   resetUploadObservationsSlice: ( ) => void;
   addUploadError: ( error: string, obsUUID: string ) => void;
   addFirstUploadUuid: ( uuid: string ) => void;
+  setHadSyncedObsBeforeUploads: ( hadSyncedObs: boolean ) => void;
   stopAllUploads: ( ) => void;
   setCannotUploadObservations: ( ) => void;
   setStartUploadObservations: ( ) => void;
@@ -66,6 +70,7 @@ const DEFAULT_STATE: UploadObservationsState = {
   currentUpload: null,
   errorsByUuid: {},
   firstUploadUuids: [],
+  hadSyncedObsBeforeUploads: null,
   // Single error caught during multiple obs upload
   multiError: null,
   initialNumObservationsInQueue: 0,
@@ -154,6 +159,7 @@ const createUploadObservationsSlice: StateCreator<UploadObservationsSlice> = ( s
       abortController,
       currentUpload: null,
       errorsByUuid: {},
+      hadSyncedObsBeforeUploads: null,
       multiError: null,
       initialNumObservationsInQueue: 0,
       numUploadsAttempted: 0,
@@ -192,6 +198,7 @@ const createUploadObservationsSlice: StateCreator<UploadObservationsSlice> = ( s
       abortController,
       currentUpload: null,
       errorsByUuid: {},
+      hadSyncedObsBeforeUploads: null,
       multiError: null,
       initialNumObservationsInQueue: 0,
       numUploadsAttempted: 0,
@@ -218,8 +225,11 @@ const createUploadObservationsSlice: StateCreator<UploadObservationsSlice> = ( s
   },
   completeUploads: ( ) => {
     deactivateKeepAwake( );
-    set( { uploadStatus: UPLOAD_COMPLETE } );
+    set( { uploadStatus: UPLOAD_COMPLETE, hadSyncedObsBeforeUploads: null } );
   },
+  setHadSyncedObsBeforeUploads: hadSyncedObs => set( {
+    hadSyncedObsBeforeUploads: hadSyncedObs,
+  } ),
   updateTotalUploadProgress: ( uuid: string, increment: number ) => set( state => {
     const {
       currentUpload,
