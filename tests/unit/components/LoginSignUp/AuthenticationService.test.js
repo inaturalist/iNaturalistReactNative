@@ -1,3 +1,4 @@
+import { setAnalyticsCollectionEnabled } from "@react-native-firebase/analytics";
 import {
   API_HOST,
   authenticateUser,
@@ -17,6 +18,7 @@ import RNSInfo, {
   getItem,
   IntegrityViolationError,
 } from "react-native-sensitive-info";
+import { setAnalyticsConsent, store as analyticsStore } from "sharedHelpers/analyticsState";
 import syncFeatureFlags, { cancelFeatureFlagSync } from "sharedHelpers/syncFeatureFlags";
 import factory, { makeResponse } from "tests/factory";
 import faker from "tests/helpers/faker";
@@ -204,6 +206,27 @@ test.each( [
     scope.done();
   },
 );
+
+describe( "Firebase collection on sign-out", ( ) => {
+  beforeEach( ( ) => {
+    setAnalyticsCollectionEnabled.mockClear( );
+  } );
+
+  afterEach( ( ) => {
+    analyticsStore.clearAll( );
+  } );
+
+  it( "stops when the terms weren't agreed to on the welcome step", async ( ) => {
+    await signOut( );
+    expect( setAnalyticsCollectionEnabled ).toHaveBeenLastCalledWith( undefined, false );
+  } );
+
+  it( "carries on once the terms were agreed to on the welcome step", async ( ) => {
+    setAnalyticsConsent( );
+    await signOut( );
+    expect( setAnalyticsCollectionEnabled ).not.toHaveBeenCalled( );
+  } );
+} );
 
 describe( "getJWT 401 handling", ( ) => {
   beforeEach( ( ) => {
