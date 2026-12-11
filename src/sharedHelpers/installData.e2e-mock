@@ -4,6 +4,8 @@ import * as uuid from "uuid";
 const INSTALL_ID = "installID";
 const ONBOARDING_SHOWN = "onboardingShown";
 const ONBOARDING_V2_SHOWN = "onboardingV2Shown";
+const ONBOARDING_FLOW_VERSION = "onboardingFlowVersion";
+const ONBOARDING_COHORT = "onboardingCohort";
 export const IS_FRESH_INSTALL = "isFreshInstall";
 const ENVIRONMENT_OVERRIDE = "environmentOverride";
 
@@ -25,6 +27,21 @@ export function getInstallID( ) {
   // Skip setting IS_FRESH_INSTALL in e2e to avoid triggering
   // RNRestart.restart() which kills the Detox instrumentation process
   return newID;
+}
+
+export function setOnboardingAnalyticsRun( flowVersion, cohort ) {
+  store.set( ONBOARDING_FLOW_VERSION, flowVersion );
+  store.set( ONBOARDING_COHORT, cohort );
+}
+
+export function getOnboardingFlowVersion( ) {
+  return store.getString( ONBOARDING_FLOW_VERSION ) === "onboarding_v2"
+    ? "onboarding_v2"
+    : "onboarding_v1";
+}
+
+export function getOnboardingCohort( ) {
+  return store.getString( ONBOARDING_COHORT );
 }
 
 export function getEnvironmentOverride( ) {

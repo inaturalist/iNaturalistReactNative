@@ -216,6 +216,9 @@ jest.mock( "sharedHelpers/installData", ( ) => ( {
   getInstallID: jest.fn( ( ) => "fake-installation-id" ),
   getEnvironmentOverride: jest.fn( ( ) => undefined ),
   setEnvironmentOverride: jest.fn( ( ) => { } ),
+  getOnboardingFlowVersion: jest.fn( ( ) => undefined ),
+  getOnboardingCohort: jest.fn( ( ) => undefined ),
+  setOnboardingAnalyticsRun: jest.fn( ),
 } ) );
 
 jest.mock( "components/SharedComponents/Buttons/Button", () => {
