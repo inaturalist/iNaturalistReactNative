@@ -10,7 +10,7 @@ const config: Config = {
     "\\.svg": "<rootDir>/tests/mocks/svgMock.js",
     "\\.css$": "<rootDir>/tests/mocks/cssMock.js",
   },
-  preset: "react-native",
+  preset: "@react-native/jest-preset",
   setupFiles: [
     "./node_modules/react-native-gesture-handler/jestSetup.js",
     "./node_modules/@react-native-google-signin/google-signin/jest/build/jest/setup.js",

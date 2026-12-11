@@ -378,6 +378,7 @@ DEPENDENCIES
   fastlane
   logger
   mutex_m
+  nkf
   nokogiri
   rubocop
   xcodeproj (< 1.26.0)
