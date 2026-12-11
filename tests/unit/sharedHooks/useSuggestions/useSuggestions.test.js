@@ -26,6 +26,7 @@ jest.mock( "sharedHelpers/mlModel", ( ) => ( {
 } ) );
 jest.mock( "components/LoginSignUp/AuthenticationService", ( ) => ( {
   getJWT: jest.fn( ( ) => Promise.resolve( "jwt" ) ),
+  isLoggedIn: jest.fn( ( ) => Promise.resolve( false ) ),
 } ) );
 jest.mock( "sharedHooks/useCurrentUser", ( ) => ( {
   __esModule: true,
@@ -470,6 +471,8 @@ describe( "useSuggestions", ( ) => {
     it( "waits longer for the server after retry", async ( ) => {
       scoreImage.mockImplementation( neverResolves );
       const { result } = renderSuggestionsHook( { photoUri: localPhotoUri } );
+      // the request, and so the timeout, starts once the login check settles
+      await advance( 0 );
       await advance( INITIAL_SCORE_IMAGE_TIMEOUT - 1 );
       expect( result.current.onlineStatus ).toBe( "loading" );
       await advance( 1 );

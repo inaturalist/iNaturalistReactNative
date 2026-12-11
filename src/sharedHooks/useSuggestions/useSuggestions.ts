@@ -3,7 +3,6 @@ import { useNetInfo } from "@react-native-community/netinfo";
 import type { QueryClient } from "@tanstack/react-query";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import scoreImage from "api/computerVision";
-import { getJWT } from "components/LoginSignUp/AuthenticationService";
 import flattenUploadParams from "components/Suggestions/helpers/flattenUploadParams";
 import i18n from "i18next";
 import { RealmContext } from "providers/contexts";
@@ -14,8 +13,8 @@ import type Realm from "realm";
 import { UpdateMode } from "realm";
 import Taxon from "realmModels/Taxon";
 import { log } from "sharedHelpers/logger";
-import { handleRetryDelay, reactQueryRetry } from "sharedHelpers/logging";
 import safeRealmWrite from "sharedHelpers/safeRealmWrite";
+import useAuthenticatedQuery from "sharedHooks/useAuthenticatedQuery";
 import useCurrentUser from "sharedHooks/useCurrentUser";
 
 import filterSuggestions from "./filterSuggestions";
@@ -136,6 +135,7 @@ const saveTaxaToRealm = ( realm: Realm, response: OnlineSuggestionsQueryResponse
 
 interface ScoreOnlineParams {
   photoUri: string;
+  apiToken: string | null;
   coordinates?: Coordinates;
   locale?: string;
   observationUuid?: string;
@@ -144,10 +144,9 @@ interface ScoreOnlineParams {
 }
 
 const scoreOnline = async ( {
-  photoUri, coordinates, locale, observationUuid, queryClient, realm,
+  photoUri, apiToken, coordinates, locale, observationUuid, queryClient, realm,
 }: ScoreOnlineParams ) => {
   const image = await resizePhoto( photoUri, queryClient );
-  const apiToken = await getJWT( true );
   const params = {
     image,
     ...( coordinates && { lat: coordinates.latitude, lng: coordinates.longitude } ),
@@ -247,30 +246,32 @@ const useSuggestions = ( {
     [photoUri, coordinates, language],
   );
 
-  const online = useQuery( {
-    // locale follows language, which is in the key; realm and observationUuid
-    // don't affect the response
-    // eslint-disable-next-line @tanstack/query/exhaustive-deps
-    queryKey: onlineKey,
-    queryFn: photoUri
-      ? ( ) => scoreOnline( {
-        photoUri, coordinates, locale, observationUuid, queryClient, realm,
-      } )
-      : skipToken,
-    enabled: !!inputs && isConnected !== false && !attempt.gaveUp,
-    // useSuggestions handles being offline itself: `enabled` above, and the
-    // effect below that gives up when the connection drops. React-query's own
-    // check also reads NetInfo, but treats "not known yet" as offline and
-    // would hold the request without starting the timeout
-    networkMode: "always",
-    staleTime: Infinity,
-    retry: ( failureCount, error ) => error.name !== PHOTO_RESIZE_ERROR
-      && reactQueryRetry( failureCount, error, { queryKey: onlineKey } ),
-    retryDelay: ( failureCount, error ) => handleRetryDelay( failureCount, error ),
-    // a failed attempt stays failed until retry()
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  } );
+  // locale follows language, which is in the key; realm and observationUuid
+  // don't affect the response
+  const online = useAuthenticatedQuery(
+    onlineKey,
+    ( { api_token: apiToken } ) => {
+      // never runs without a photo: enabled needs inputs, which need one
+      if ( !photoUri ) throw new Error( "No photo to score" );
+      return scoreOnline( {
+        photoUri, apiToken, coordinates, locale, observationUuid, queryClient, realm,
+      } );
+    },
+    {
+      allowAnonymousJWT: true,
+      enabled: !!inputs && isConnected !== false && !attempt.gaveUp,
+      // useSuggestions handles being offline itself: `enabled` above, and the
+      // effect below that gives up when the connection drops. React-query's own
+      // check also reads NetInfo, but treats "not known yet" as offline and
+      // would hold the request without starting the timeout
+      networkMode: "always",
+      staleTime: Infinity,
+      retry: ( _failureCount, error ) => error.name !== PHOTO_RESIZE_ERROR,
+      // a failed attempt stays failed until retry()
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+    },
+  );
 
   // Give up on a slow server. Fall back to the on-device model quickly at
   // first, but give the server longer when the user asked for another try
