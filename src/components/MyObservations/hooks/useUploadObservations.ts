@@ -10,6 +10,7 @@ import {
 import { EventRegister } from "react-native-event-listeners";
 import Observation from "realmModels/Observation";
 import type { RealmObservation } from "realmModels/types";
+import User from "realmModels/User";
 import { iconicTaxaGroupForTaxonName } from "sharedHelpers/iconicTaxaGroupOrder";
 import {
   useCurrentUser,
@@ -116,6 +117,7 @@ export default ( canUpload: boolean ) => {
     // Recorded before uploading, since needs_sync clears as soon as the server creates the
     // record, while photos are still uploading. Edits to an uploaded observation aren't recorded.
     const isFirstUpload = !observation._synced_at;
+    const accountObservationsCount = User.currentUser( realm )?.observations_count;
     if ( isFirstUpload ) addFirstUploadUuid( uuid );
     setCurrentUpload( observation );
     // Each upload gets its own abort controller so that a timeout only
@@ -129,7 +131,7 @@ export default ( canUpload: boolean ) => {
       abortController?.signal.addEventListener( "abort", abortCurrentUpload );
       timeoutID = setTimeout( abortCurrentUpload, MS_BEFORE_UPLOAD_TIMES_OUT );
       await uploadObservation( observation, realm, { signal: obsAbortController.signal } );
-      recordObservationUploaded( realm, isFirstUpload );
+      recordObservationUploaded( realm, isFirstUpload, accountObservationsCount );
     } catch ( uploadErr ) {
       const uploadError = uploadErr as Error;
       // stop here if user-initiated. finally still runs.
