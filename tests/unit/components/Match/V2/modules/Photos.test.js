@@ -1,5 +1,5 @@
-// Ported from tests/unit/components/Match/PhotosSection.test.js for the V2
-// copy (MOB-2016): same cases, with the props supplied through MatchV2Provider
+// The V1 PhotosSection tests, with the props supplied through MatchV2Provider
+// (MOB-2016)
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import deriveMatchState from "components/Match/V2/deriveMatchState";
 import { MatchV2Provider } from "components/Match/V2/MatchV2Context";
@@ -22,13 +22,14 @@ const taxon = factory( "LocalTaxon", {
 } );
 
 const observationWith = photoCount => {
-  const photoUris = Array.from(
+  const observationPhotos = Array.from(
     { length: photoCount },
-    ( _, i ) => ( { uri: `https://example.com/photo${i}.jpg` } ),
+    ( ) => factory( "LocalObservationPhoto" ),
   );
   return {
     uuid: "obs-1",
-    photos: photoUris,
+    photos: observationPhotos.map( ( { photo } ) => ( { uri: photo.url } ) ),
+    observationPhotos,
     soundCount: 0,
     mediaCount: photoCount,
     location: null,
