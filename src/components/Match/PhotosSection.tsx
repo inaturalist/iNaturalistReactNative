@@ -12,12 +12,13 @@ import compact from "lodash/compact";
 import React, { useEffect, useState } from "react";
 import { Image as RNImage } from "react-native";
 import Photo from "realmModels/Photo";
-import type { RealmObservationPhoto, RealmPhoto, RealmTaxon } from "realmModels/types";
+import type { RealmPhoto, RealmTaxon } from "realmModels/types";
 
 interface Props {
   representativePhoto?: ApiPhoto;
   taxon?: ApiTaxon | RealmTaxon;
-  obsPhotos: RealmObservationPhoto[];
+  // Only the photo's location is read, so Match V2 can pass its photo uris
+  obsPhotos: { photo: Pick<RealmPhoto, "url" | "localFilePath"> }[];
   navToTaxonDetails: ( photo: ApiPhoto | RealmPhoto ) => void;
   hideTaxonPhotos?: boolean;
   // Offers rotate and crop in the media viewer for photos not yet uploaded
