@@ -13,18 +13,25 @@ interface VariantStyle {
   iconColor: string;
 }
 
+// Figma draws borders inside the padding, but React Native adds them outside,
+// so the outlined chips take 1px off their padding to stay the design's size.
+// The right padding is 2px less than the left because Heading5's tracking-[2px]
+// also adds space after the last letter; change the two together
+const FILLED_PADDING = "pl-[7px] pr-[5px] py-[5px]";
+const OUTLINED_PADDING = "pl-[6px] pr-[4px] py-[4px] border";
+
 const VARIANT_STYLES: Record<ChipVariant, VariantStyle> = {
   dark: {
-    container: "bg-darkGray",
+    container: classnames( "bg-darkGray", FILLED_PADDING ),
     text: "text-white",
     iconColor: colors.white,
   },
   warning: {
-    container: "bg-white border border-warningRed",
+    container: classnames( "bg-white border-warningRed", OUTLINED_PADDING ),
     iconColor: colors.warningRed,
   },
   neutral: {
-    container: "bg-white border border-lightGray",
+    container: classnames( "bg-white border-lightGray", OUTLINED_PADDING ),
     iconColor: colors.darkGray,
   },
 };
@@ -51,11 +58,8 @@ const Chip = ( {
       testID={testID}
       accessible
       accessibilityLabel={text}
-      // The right padding is 2px less than the design's 7px because Heading5's
-      // tracking-[2px] also adds space after the last letter. Change the two
-      // together
       className={classnames(
-        "flex-row items-center gap-[6px] pl-[7px] pr-[5px] py-[5px] rounded-[6px]",
+        "flex-row items-center gap-[6px] rounded-[6px]",
         style.container,
       )}
     >
