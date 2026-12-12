@@ -48,11 +48,11 @@ const makeActions = ( ) => ( {
   openTaxonSearch: jest.fn( ),
 } );
 
-const mountInProvider = ( state, children, actions = makeActions( ) ) => {
+const mountInProvider = ( state, children, actions = makeActions( ), data = NO_MATCH_V2_DATA ) => {
   render(
     <MatchV2Provider
       state={state}
-      data={NO_MATCH_V2_DATA}
+      data={data}
       observation={completeObservation}
       actions={actions}
     >
@@ -62,7 +62,12 @@ const mountInProvider = ( state, children, actions = makeActions( ) ) => {
   return actions;
 };
 
-const showScreen = ( state, actions ) => mountInProvider( state, <MatchV2Screen />, actions );
+const showScreen = ( state, actions, data ) => mountInProvider(
+  state,
+  <MatchV2Screen />,
+  actions,
+  data,
+);
 
 const missingDataChip = ( ) => screen.queryByTestId( "MatchV2.missingDataChip" );
 const iconicTaxonChip = ( ) => screen.queryByTestId( "MatchV2.iconicTaxonChip" );
@@ -158,5 +163,39 @@ describe( "Match V2 header: iconic taxon chip", ( ) => {
     showScreen( stateWith( { observation: noLocation, match: PLANT_SPECIES } ) );
     expect( iconicTaxonChip( ) ).toBeVisible( );
     expect( missingDataChip( ) ).toBeVisible( );
+  } );
+} );
+
+describe( "Match V2 header: conservation status row", ( ) => {
+  const taxonData = taxon => ( { ...NO_MATCH_V2_DATA, taxon } );
+  const withIucn = iucn => taxonData( {
+    status: "success",
+    data: { id: 1, conservation_status: { authority: "IUCN Red List", iucn, status: "x" } },
+  } );
+  const statusRow = ( ) => screen.queryByTestId( "MatchV2.statusRow" );
+  const statusChip = ( ) => screen.queryByTestId( "MatchV2.conservationStatusChip" );
+
+  it( "shows the chip once the taxon loads with a qualifying status", ( ) => {
+    showScreen( stateWith( { match: SPECIES } ), makeActions( ), withIucn( 40 ) );
+    expect( screen.getByTestId( "MatchV2.statusRow" ) ).toContainElement( statusChip( ) );
+  } );
+
+  it.each( [
+    ["while the taxon loads", taxonData( { status: "loading" } )],
+    ["when the taxon fails to load", taxonData( { status: "error" } )],
+    ["when the status gets no chip", withIucn( 10 )],
+  ] )( "keeps an empty row %s", ( _description, data ) => {
+    showScreen( stateWith( { match: SPECIES } ), makeActions( ), data );
+    expect( statusRow( ) ).toBeVisible( );
+    expect( statusChip( ) ).toBeNull( );
+  } );
+
+  it( "has no row offline", ( ) => {
+    showScreen(
+      stateWith( { match: SPECIES, isOffline: true, usingOfflineSuggestions: true } ),
+      makeActions( ),
+      withIucn( 40 ),
+    );
+    expect( statusRow( ) ).toBeNull( );
   } );
 } );

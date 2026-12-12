@@ -1,6 +1,5 @@
 import type { MatchV2State } from "components/Match/V2/types";
-import { Heading5, INatIcon } from "components/SharedComponents";
-import { View } from "components/styledComponents";
+import Chip from "components/SharedComponents/Chip";
 import React from "react";
 import {
   ICONIC_TAXA_GROUP,
@@ -8,7 +7,6 @@ import {
   iconicTaxaGroupIcon,
 } from "sharedHelpers/iconicTaxaGroupOrder";
 import { useTranslation } from "sharedHooks";
-import colors from "styles/tailwindColors";
 
 export type IconicTaxonChipGroup = Exclude<ICONIC_TAXA_GROUP, ICONIC_TAXA_GROUP.OTHER>;
 
@@ -49,14 +47,13 @@ const IconicTaxonChip = ( { group }: Props ) => {
     [ICONIC_TAXA_GROUP.ANIMALIA]: t( "ANIMAL" ),
   };
   return (
-    <View
+    <Chip
       testID="MatchV2.iconicTaxonChip"
-      accessible
-      className="flex-row items-center gap-[6px] px-[7px] py-[5px] rounded-[6px] bg-darkGray"
-    >
-      <INatIcon name={iconicTaxaGroupIcon( group )} size={13} color={colors.white} />
-      <Heading5 className="text-white">{labels[group]}</Heading5>
-    </View>
+      variant="dark"
+      icon={iconicTaxaGroupIcon( group )}
+      iconSize={13}
+      text={labels[group]}
+    />
   );
 };
 
