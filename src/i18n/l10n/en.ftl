@@ -1767,6 +1767,9 @@ OTHER-SUGGESTIONS = OTHER SUGGESTIONS
 # Tab on notifications showing notifications about content created by others.
 # Should be 16 characters or fewer or it will be ellipsized.
 OTHERS--notifications = OTHERS
+# Match screen tip shown after the person picks a broad group (like plants or
+# insects) for an observation the AI couldn't identify
+Others-can-help-identify-this-from-here = Others can help identify this from here. Share this observation with the community!
 # Onboarding community identification screen: explains the sample activity feed below it
 Our-global-community-works-together-to-help-identify-the-species-youre-looking-at = Our global community works together to help identify the species you're looking at.
 # Label and accessibility label for the password field on the login and sign-up
@@ -2871,10 +2874,16 @@ Watch-your-notifications-for-identifications = Watch your notifications for iden
 # Message on the ID suggestions screen shown instead of a top suggestion when
 # the AI isn't confident enough
 We-are-not-confident-enough-to-make-a-top-ID-suggestion = We’re not confident enough to make a top ID suggestion, but here are some other suggestions:
+# Match screen tip for an observation with only sounds, which the AI can't
+# identify. "birds" is an example of a general ID
+We-cant-ID-sounds-yet-but-someone-in-the-iNaturalist-community-likely-can = We can’t ID sounds yet, but someone in the iNaturalist community likely can. Choose your best guess below! Even a general ID like "birds" helps.
 # Onboarding location permission screen: reassurance about how location is used
 We-dont-sell-your-data = We don’t sell your data
 # Onboarding location permission screen: reassurance about how location is used
 We-only-use-this-for-observations-you-upload-to-iNaturalist = We only use this for observations you upload to iNaturalist
+# Match screen tip for a photo the AI returned no results for. "birds" is an
+# example of a general ID
+We-werent-able-to-ID-that-but-someone-in-the-iNaturalist-community-likely-can = We weren’t able to ID that, but someone in the iNaturalist community likely can. Choose your best guess below! Even a general ID like "birds" helps.
 # Title of a camera tip about arachnids
 Web-burrow-or-surroundings = Web, burrow, or surroundings
 # Title of an onboarding card shown to returning users

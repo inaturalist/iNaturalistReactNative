@@ -135,9 +135,15 @@ export type SharedStackParamList = {
   //   entryScreen: "GroupPhotos",
   //   lastScreen: "GroupPhotos",
   // }
+  // From SoundRecorder
+  // { lastScreen: "SoundRecorder" }
   Match: {
     entryScreen?: "CameraWithDevice" | "GroupPhotos";
-    lastScreen: "CameraWithDevice" | "PhotoLibrary" | "PhotoSharing" | "GroupPhotos";
+    lastScreen: "CameraWithDevice"
+      | "PhotoLibrary"
+      | "PhotoSharing"
+      | "GroupPhotos"
+      | "SoundRecorder";
   };
   // From usePrepareStoreAndNavigate.ts
   // {
