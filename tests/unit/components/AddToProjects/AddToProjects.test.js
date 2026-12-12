@@ -224,6 +224,65 @@ describe( "AddToProjects", ( ) => {
     expect( screen.getByText( "SAVE" ) ).not.toBeDisabled( );
   } );
 
+  describe( "when an already selected project has a field value", ( ) => {
+    const editFieldValue = async ( ) => {
+      const { obsField } = mockProjects[0].projectObservationFields[0];
+      await actor.press( screen.getByText( "original-value" ) );
+      fireEvent(
+        await screen.findByTestId( "ReactNativePicker" ),
+        "onValueChange",
+        obsField.allowedValues[1],
+      );
+      fireEvent.press( screen.getByText( "CONFIRM" ) );
+      return obsField;
+    };
+
+    beforeEach( ( ) => {
+      const { obsField } = mockProjects[0].projectObservationFields[0];
+      useStore.setState( {
+        currentObservation: {
+          ...factory( "LocalObservation", { _synced_at: new Date( ) } ),
+          observationFieldValues: [factory( "LocalObservationFieldValue", {
+            obsFieldId: obsField.id,
+            value: "original-value",
+            _synced_at: new Date( ),
+          } )],
+          projectObservations: [factory( "LocalProjectObservation", {
+            projectId: mockProjects[0].id,
+            _synced_at: new Date( ),
+          } )],
+        },
+      } );
+    } );
+
+    it( "enables SAVE after the field value is edited", async ( ) => {
+      renderAddToProjects( );
+      expect( screen.getByTestId( "AddToProjects.saveButton" ) ).toBeDisabled( );
+
+      await editFieldValue( );
+
+      expect( screen.getByTestId( "AddToProjects.saveButton" ) ).not.toBeDisabled( );
+    } );
+
+    it( "keeps the edited field value and navigates back on SAVE", async ( ) => {
+      renderAddToProjects( );
+
+      const obsField = await editFieldValue( );
+      await actor.press( screen.getByTestId( "AddToProjects.saveButton" ) );
+
+      expect( useStore.getState( ).currentObservation?.observationFieldValues ).toEqual( [
+        expect.objectContaining( {
+          obsFieldId: obsField.id,
+          value: obsField.allowedValues[1],
+        } ),
+      ] );
+      expect(
+        useStore.getState( ).currentObservation?.projectObservations?.map( po => po.projectId ),
+      ).toEqual( [mockProjects[0].id] );
+      expect( mockGoBack ).toHaveBeenCalled( );
+    } );
+  } );
+
   it( "persists project selection to Zustand and navigates back on SAVE", async ( ) => {
     renderAddToProjects( );
 
