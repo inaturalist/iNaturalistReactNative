@@ -25,4 +25,13 @@ describe( "Chip", ( ) => {
     render( <Chip variant="warning" text="MISSING DATA" /> );
     expect( screen.queryByText( warningGlyph ) ).toBeNull( );
   } );
+
+  it.each( [
+    ["dark", <Chip variant="dark" icon="iconic-plantae" iconSize={13} text="PLANT" />],
+    ["warning", <Chip variant="warning" icon="triangle-exclamation" text="MISSING DATA" />],
+    ["neutral", <Chip variant="neutral" text="THREATENED" />],
+  ] )( "renders the %s variant", ( _variant, chip ) => {
+    render( chip );
+    expect( screen ).toMatchSnapshot( );
+  } );
 } );
