@@ -1,8 +1,10 @@
+import type { ApiTaxon } from "api/types";
 import { Body2, DisplayTaxonName } from "components/SharedComponents";
 import { View } from "components/styledComponents";
 import React, { useMemo } from "react";
 import type { ViewStyle } from "react-native";
 import Photo from "realmModels/Photo";
+import type { RealmTaxon } from "realmModels/types";
 import type { UserPojo } from "realmModels/User";
 
 import ObsImagePreview from "./ObsImagePreview";
@@ -15,14 +17,16 @@ import {
   photoFromObservation,
 } from "./util";
 
+interface ObsGridItemObservation extends ObsUploadStatusObservation {
+  taxon?: RealmTaxon | ApiTaxon | null;
+}
+
 interface Props {
   currentUser: UserPojo | null;
   explore: boolean;
   height?: string;
   hideObsUploadStatus?: boolean;
-  // ObsGridItem reads uuid and taxon, which ObsUploadStatusObservation already lists;
-  // ObservationMedia covers the photo and sound helpers
-  observation: ObsUploadStatusObservation & ObservationMedia;
+  observation: ObsGridItemObservation & ObservationMedia;
   onUploadButtonPress: ( ) => void;
   style?: ViewStyle;
   queued: boolean;
