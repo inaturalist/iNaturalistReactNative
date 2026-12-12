@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react-native";
-import { Chip } from "components/SharedComponents";
+import Chip from "components/SharedComponents/Chip";
 import glyphmap from "components/SharedComponents/INatIcon/glyphmap.json";
 import React from "react";
 

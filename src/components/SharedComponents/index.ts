@@ -15,7 +15,6 @@ export { default as TransparentCircleButton } from "./Buttons/TransparentCircleB
 export { default as Carousel } from "./Carousel";
 export { default as CarouselDots } from "./CarouselDots";
 export { default as Checkbox } from "./Checkbox";
-export { default as Chip } from "./Chip";
 export { default as CircleDots } from "./CircleDots";
 export { default as CollapsibleSectionHeader } from "./CollapsibleSectionHeader";
 export { default as ConfidenceInterval } from "./ConfidenceInterval";

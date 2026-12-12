@@ -1,5 +1,6 @@
 import classnames from "classnames";
-import { Heading5, INatIcon } from "components/SharedComponents";
+import INatIcon from "components/SharedComponents/INatIcon";
+import Heading5 from "components/SharedComponents/Typography/Heading5";
 import { View } from "components/styledComponents";
 import React from "react";
 import colors from "styles/tailwindColors";

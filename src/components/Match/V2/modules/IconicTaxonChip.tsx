@@ -1,5 +1,5 @@
 import type { MatchV2State } from "components/Match/V2/types";
-import { Chip } from "components/SharedComponents";
+import Chip from "components/SharedComponents/Chip";
 import React from "react";
 import {
   ICONIC_TAXA_GROUP,

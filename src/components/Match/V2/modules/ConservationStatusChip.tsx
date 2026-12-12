@@ -1,6 +1,6 @@
 import type { ApiMatchTaxon } from "api/types";
 import type { MatchV2State } from "components/Match/V2/types";
-import { Chip } from "components/SharedComponents";
+import Chip from "components/SharedComponents/Chip";
 import React from "react";
 import { useTranslation } from "sharedHooks";
 

@@ -7,7 +7,6 @@ import {
   Button,
   ButtonBar,
   Checkbox,
-  Chip,
   CommentsCount,
   ConfidenceInterval,
   DateDisplay,
@@ -31,6 +30,7 @@ import {
   UserIcon,
   ViewWrapper,
 } from "components/SharedComponents";
+import Chip from "components/SharedComponents/Chip";
 import { ScrollView, View } from "components/styledComponents";
 import { RealmContext } from "providers/contexts";
 import React, { useState } from "react";

@@ -1,4 +1,4 @@
-import { Chip } from "components/SharedComponents";
+import Chip from "components/SharedComponents/Chip";
 import React from "react";
 import { useTranslation } from "sharedHooks";
 
