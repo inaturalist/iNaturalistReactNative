@@ -131,11 +131,20 @@ const SoundContainer = ( {
     };
   }, [player, sound.file_url, mmss] );
 
-  const stopSound = useCallback( async ( ) => {
+  // `release` stops the player instead of pausing it. Use it when this sound
+  // goes out of view or off screen. On Android every AudioRecorderPlayer
+  // shares one native player, and startPlayer() resumes a paused player
+  // instead of loading the URL it's given, so a paused player would make the
+  // next sound play this one.
+  const stopSound = useCallback( async ( { release = false } = {} ) => {
     setPlaying( false );
     setSwipedAway( !isVisible );
     try {
-      await player.pausePlayer( );
+      if ( release ) {
+        await player.stopPlayer( );
+      } else {
+        await player.pausePlayer( );
+      }
     } catch ( pausePlayerError ) {
       if ( pausePlayerError instanceof Error && pausePlayerError.message.match( /Player has already stopped/ ) ) {
         // Something else might be wrong, but it's not really something to
@@ -188,7 +197,7 @@ const SoundContainer = ( {
   // different media item), stop playback
   useEffect( ( ) => {
     if ( !isVisible ) {
-      stopSound( );
+      stopSound( { release: true } );
     }
   }, [
     isVisible,
@@ -200,7 +209,7 @@ const SoundContainer = ( {
   // User navigated to a different screen, stop playback. Note that this is
   // only using the cleanup function of useCallback
   useFocusEffect( useCallback( ( ) => async ( ) => {
-    await stopSound( );
+    await stopSound( { release: true } );
   }, [stopSound] ) );
 
   // if autoPlay was selected and this is visible, start playback automatically
