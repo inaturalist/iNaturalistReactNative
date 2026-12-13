@@ -104,7 +104,9 @@ class Photo extends Realm.Object {
     );
   }
 
-  static displayLocalOrRemoteSquarePhoto( photo: RealmPhoto ) {
+  static displayLocalOrRemoteSquarePhoto(
+    photo: Pick<RealmPhoto, "url" | "localFilePath"> | null | undefined,
+  ) {
     return photo?.url || Photo.getLocalPhotoUri( photo?.localFilePath );
   }
 
