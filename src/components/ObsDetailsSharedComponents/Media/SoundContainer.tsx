@@ -131,11 +131,6 @@ const SoundContainer = ( {
     };
   }, [player, sound.file_url, mmss] );
 
-  // `release` stops the player instead of pausing it. Use it when this sound
-  // goes out of view or off screen. On Android every AudioRecorderPlayer
-  // shares one native player, and startPlayer() resumes a paused player
-  // instead of loading the URL it's given, so a paused player would make the
-  // next sound play this one.
   const stopSound = useCallback( async ( { release = false } = {} ) => {
     setPlaying( false );
     setSwipedAway( !isVisible );
