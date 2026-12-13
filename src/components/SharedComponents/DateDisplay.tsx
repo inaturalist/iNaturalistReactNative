@@ -2,6 +2,7 @@ import classNames from "classnames";
 import { Body4, INatIcon } from "components/SharedComponents";
 import { View } from "components/styledComponents";
 import React, { useMemo } from "react";
+import type { Geoprivacy } from "realmModels/geoprivacy";
 import {
   formatApiDatetime,
   formatDifferenceForHumans,
@@ -14,19 +15,19 @@ interface Props {
   asDifference?: boolean;
   belongsToCurrentUser?: boolean;
   classNameMargin?: string;
-  dateString: string;
-  geoprivacy?: string;
+  dateString: string | null | undefined;
+  geoprivacy?: Geoprivacy;
   hideIcon?: boolean;
   label?: string;
   // Display the time as literally expressed in the dateString, i.e. don't
   // assume it's in any time zone
   literalTime?: boolean;
   maxFontSizeMultiplier?: number;
-  taxonGeoprivacy?: string;
+  taxonGeoprivacy?: Geoprivacy;
   textComponent?: ( props ) => React.JSX.Element;
   // Convert the time to the this time zone; otherwise display in the
   // current / local time zone
-  timeZone?: string;
+  timeZone?: string | null;
 }
 
 const DateDisplay = ( {
@@ -64,6 +65,8 @@ const DateDisplay = ( {
       return formatMonthYearDate( dateString, i18n );
     }
     if ( asDifference ) {
+      // TS error: formatDifferenceForHumans doesn't handle a missing date; only ActivityHeader
+      // passes asDifference, always with a date. Fix with that helper, not here.
       return formatDifferenceForHumans( dateString, i18n );
     }
     return formatApiDatetime( dateString, i18n, { literalTime, timeZone } );

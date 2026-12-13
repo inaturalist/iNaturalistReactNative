@@ -1,4 +1,3 @@
-// @flow
 import { useNavigation, useRoute } from "@react-navigation/native";
 import {
   Body1,
@@ -9,24 +8,44 @@ import {
   ObservationLocation,
   ObsStatus,
 } from "components/SharedComponents";
+import type {
+  ObservationLocationObservation,
+} from "components/SharedComponents/ObservationLocation";
+import type { ObsStatusObservation } from "components/SharedComponents/ObsStatus";
 import { View } from "components/styledComponents";
-import type { Node } from "react";
 import React from "react";
 import {
   useTranslation,
 } from "sharedHooks";
 
-type Props = {
-  belongsToCurrentUser: boolean,
-  isConnected: boolean,
-  observation: Object,
+interface Props {
+  belongsToCurrentUser: boolean;
+  isConnected: boolean;
+  // ObservationLocationObservation covers geoprivacy and taxon_geoprivacy (also read here)
+  observation: ObsStatusObservation & ObservationLocationObservation & {
+    // ObsDetailsOverview reads id; DisplayTaxon takes any object
+    taxon?: { id?: number } | null;
+    // ObsDetailsOverview, InlineUser
+    user?: {
+      id: number;
+      icon_url?: string | null;
+      login?: string | null;
+      prefers_community_taxa?: boolean | null;
+    } | null;
+    prefersCommunityTaxon?: boolean | null;
+    // DateDisplay
+    time_observed_at?: string | null;
+    observed_on_string?: string | null;
+    observed_on?: string | null;
+    observed_time_zone?: string | null;
+  };
 }
 
 const ObsDetailsOverview = ( {
   belongsToCurrentUser,
   isConnected,
   observation,
-}: Props ): Node => {
+}: Props ) => {
   const navigation = useNavigation( );
   const route = useRoute( );
   const { t } = useTranslation( );
@@ -46,6 +65,8 @@ const ObsDetailsOverview = ( {
     return (
       <DisplayTaxon
         taxon={communityTaxon}
+        // TS error: keyed navigate() calls don't match the navigator's param types (as in
+        // CommunityTaxon). Fix in one pass over all keyed navigate() calls, not file by file.
         handlePress={( ) => (
           navigation.navigate( {
             // Ensure button mashing doesn't open multiple TaxonDetails instances
@@ -103,7 +124,6 @@ const ObsDetailsOverview = ( {
       }
       <ObservationLocation
         observation={observation}
-        obscured={observation?.obscured}
         classNameMargin="mx-3 mb-2"
       />
     </View>

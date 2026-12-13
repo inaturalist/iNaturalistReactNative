@@ -5,11 +5,12 @@ import React from "react";
 import InlineUserBase from "./InlineUserBase";
 
 interface Props {
-  user: {
+  // Realm's observation.user is "User?" and the API can omit it; every read is guarded
+  user?: {
     id: number;
-    icon_url?: string;
-    login?: string;
-  };
+    icon_url?: string | null;
+    login?: string | null;
+  } | null;
   isConnected: boolean;
 }
 
