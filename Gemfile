@@ -15,6 +15,7 @@ gem "benchmark"
 gem "bigdecimal"
 gem "logger"
 gem "mutex_m"
+gem "nkf"
 
 gem "fastlane"
 

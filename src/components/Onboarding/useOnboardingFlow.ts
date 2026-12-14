@@ -4,7 +4,7 @@ import {
 import type { OnboardingStackScreenProps } from "navigation/types";
 import { useCallback } from "react";
 import { BackHandler } from "react-native";
-import { useOnboardingShown } from "sharedHelpers/installData";
+import { useOnboardingShown, useOnboardingV2Shown } from "sharedHelpers/installData";
 
 import { showLocationStep } from "./onboardingNavigation";
 import type { OnboardingStepId } from "./onboardingSteps";
@@ -14,6 +14,7 @@ const useOnboardingFlow = ( ) => {
   const navigation = useNavigation<OnboardingStackScreenProps<OnboardingStepId>["navigation"]>( );
   const { name } = useRoute( );
   const [, setOnboardingShown] = useOnboardingShown( );
+  const [, setOnboardingV2Shown] = useOnboardingV2Shown( );
 
   if ( !isOnboardingStepId( name ) ) {
     throw new Error( `useOnboardingFlow used outside an onboarding step: ${name}` );
@@ -21,14 +22,17 @@ const useOnboardingFlow = ( ) => {
   const stepId: OnboardingStepId = name;
   const blocksBack = getStepBlocksBack( stepId );
 
-  // A step that blocks back still lets back close the app when it's the
-  // first screen
+  // Back on the first step closes the app, even on a step that blocks back.
+  // Onboarding pushed over the app after launch has screens beneath it, so
+  // close the app explicitly rather than uncover them
   useFocusEffect(
     useCallback( ( ) => {
-      const backHandler = BackHandler.addEventListener(
-        "hardwareBackPress",
-        ( ) => blocksBack && navigation.canGoBack( ),
-      );
+      const backHandler = BackHandler.addEventListener( "hardwareBackPress", ( ) => {
+        if ( navigation.getState( ).index > 0 ) return blocksBack;
+        if ( !navigation.canGoBack( ) ) return false;
+        BackHandler.exitApp( );
+        return true;
+      } );
       return ( ) => backHandler.remove( );
     }, [blocksBack, navigation] ),
   );
@@ -44,6 +48,7 @@ const useOnboardingFlow = ( ) => {
       } ),
     );
     setOnboardingShown( true );
+    setOnboardingV2Shown( true );
   };
 
   const proceedToNext = ( ) => {
