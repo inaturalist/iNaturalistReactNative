@@ -3,6 +3,7 @@ import SignUpCredentialsStep from "components/LoginSignUp/SignUpCredentialsStep"
 import SignUpEmailStep from "components/LoginSignUp/SignUpEmailStep";
 import SignUpUsernameStep from "components/LoginSignUp/SignUpUsernameStep";
 import OnboardingCarousel from "components/Onboarding/OnboardingCarousel";
+import OnboardingHold from "components/Onboarding/OnboardingHold";
 import type { OnboardingStepId } from "components/Onboarding/onboardingSteps";
 import { ONBOARDING_STEPS } from "components/Onboarding/onboardingSteps";
 import CommunityIdStep from "components/Onboarding/steps/CommunityIdStep";
@@ -11,6 +12,7 @@ import LocationExplainerStep from "components/Onboarding/steps/LocationExplainer
 import ObsStoryStep from "components/Onboarding/steps/ObsStoryStep";
 import ResearchGradeStep from "components/Onboarding/steps/ResearchGradeStep";
 import WelcomeStep from "components/Onboarding/steps/WelcomeStep";
+import useOnboardingFlagPending from "components/Onboarding/useOnboardingFlagPending";
 import { preventSwipeToGoBack } from "navigation/navigationOptions";
 import type { OnboardingStackParamList } from "navigation/types";
 import type { ComponentType } from "react";
@@ -35,6 +37,7 @@ const STEP_COMPONENTS: Record<OnboardingStepId, ComponentType> = {
 
 const OnboardingStackNavigator = ( ) => {
   const flagEnabled = useFeatureFlag( FeatureFlag.OnboardingV2Enabled );
+  const flagPending = useOnboardingFlagPending( );
   // Signing in re-fetches flags per user, and a failed fetch clears them, so
   // the flag can turn off mid-flow. Once the steps have shown, keep them.
   const [stepsShown, setStepsShown] = useState( flagEnabled );
@@ -50,10 +53,15 @@ const OnboardingStackNavigator = ( ) => {
     ? "location_explainer"
     : undefined;
 
+  // Only a first launch reaches here before the flags settle. It holds until the
+  // flag says which onboarding to open on, rather than starting the carousel
+  // and swapping it out
+  if ( flagPending ) return <OnboardingHold />;
+
   return (
     <Stack.Navigator
-      // The flag arrives from the API after launch, so remount to read
-      // initialRouteName again once the steps exist
+      // The flag can still arrive after the hold gave up waiting, so remount
+      // to read initialRouteName again once the steps exist
       key={onboardingV2Enabled
         ? "steps"
         : "carousel"}

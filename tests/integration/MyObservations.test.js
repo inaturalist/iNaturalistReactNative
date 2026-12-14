@@ -348,6 +348,8 @@ describe( "MyObservations", ( ) => {
         } );
 
         it( "keeps it while feature flags are still loading", async ( ) => {
+          // The app fetches flags as it mounts, so leave that request unanswered
+          inatjs.feature_flags.get.mockReturnValueOnce( new Promise( ( ) => { } ) );
           act( ( ) => {
             useStore.setState( { featureFlagApiStatus: { state: "loading" } } );
           } );

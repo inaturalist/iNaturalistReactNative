@@ -10,6 +10,7 @@ import {
   registerUser,
 } from "components/LoginSignUp/AuthenticationService";
 import { signInWithGoogle } from "components/LoginSignUp/loginFormHelpers";
+import { ONBOARDING_FLAG_MAX_WAIT_MS } from "components/Onboarding/useOnboardingFlagPending";
 import initI18next from "i18n/initI18next";
 import i18next from "i18next";
 import inatjs from "inaturalistjs";
@@ -19,7 +20,7 @@ import { Alert, BackHandler, Image } from "react-native";
 import { requestMultiple, RESULTS } from "react-native-permissions";
 import Observation from "realmModels/Observation";
 import { LOCATION_PERMISSIONS } from "sharedHelpers/permissions";
-import { FeatureFlag } from "stores/createFeatureFlagSlice";
+import { FeatureFlag, featureFlagApiKey } from "stores/createFeatureFlagSlice";
 import useStore from "stores/useStore";
 import factory from "tests/factory";
 import { renderApp, renderAppWithComponent } from "tests/helpers/render";
@@ -135,12 +136,115 @@ describe( "Onboarding", ( ) => {
       await screen.findByText( i18next.t( "Use-iNaturalist-to-identify-any-living-thing" ) ),
     ).toBeVisible( );
   } );
+} );
+
+describe( "Onboarding before feature flags have loaded", ( ) => {
+  const mockGetFlags = jest.mocked( inatjs.feature_flags.get );
+  const ONBOARDING_V2_KEY = featureFlagApiKey( FeatureFlag.OnboardingV2Enabled );
+
+  const clearLoadedFlags = ( ) => act( ( ) => {
+    useStore.setState( {
+      featureFlagApiValues: {},
+      featureFlagApiStatus: { state: "idle" },
+    } );
+  } );
+
+  // Leaves the flags request unanswered until respondWith or fail is called
+  const holdFlagsRequest = ( ) => {
+    let respond;
+    let reject;
+    mockGetFlags.mockReturnValue( new Promise( ( resolve, rejectRequest ) => {
+      respond = resolve;
+      reject = rejectRequest;
+    } ) );
+    return {
+      respondWith: flags => act( async ( ) => { respond( { flags, experiments: {} } ); } ),
+      fail: ( ) => act( async ( ) => { reject( new Error( "Network request failed" ) ); } ),
+    };
+  };
+
+  beforeAll( async ( ) => {
+    await initI18next( );
+    jest.spyOn( Image, "prefetch" ).mockResolvedValue( true );
+  } );
+
+  beforeEach( ( ) => {
+    jest.useFakeTimers( );
+    mockOnboarding.shown = false;
+    mockOnboarding.v2Shown = false;
+    setStoreStateFeatureFlags( { } );
+    clearLoadedFlags( );
+  } );
+
+  afterEach( ( ) => {
+    jest.useRealTimers( );
+    mockGetFlags.mockResolvedValue( { flags: {}, experiments: {} } );
+    clearLoadedFlags( );
+  } );
+
+  // In the next three tests the hold has to be gone straight after the response,
+  // before any findBy moves the fake clock toward ONBOARDING_FLAG_MAX_WAIT_MS
+  it( "holds a first launch, then shows the welcome step when the flag loads on", async ( ) => {
+    const flagsRequest = holdFlagsRequest( );
+    renderApp( );
+    expect( await screen.findByTestId( "OnboardingHold" ) ).toBeVisible( );
+
+    await flagsRequest.respondWith( { [ONBOARDING_V2_KEY]: true } );
+    expect( screen.queryByTestId( "OnboardingHold" ) ).toBeNull( );
+    expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
+    expect( screen.queryByTestId( "OnboardingCarousel" ) ).toBeNull( );
+  } );
+
+  it( "holds a first launch, then shows the carousel when the flag loads off", async ( ) => {
+    const flagsRequest = holdFlagsRequest( );
+    renderApp( );
+    expect( await screen.findByTestId( "OnboardingHold" ) ).toBeVisible( );
+
+    await flagsRequest.respondWith( { [ONBOARDING_V2_KEY]: false } );
+    expect( screen.queryByTestId( "OnboardingHold" ) ).toBeNull( );
+    expect( await screen.findByTestId( "OnboardingCarousel" ) ).toBeVisible( );
+  } );
+
+  it( "holds a first launch, then shows the carousel when the flags request fails", async ( ) => {
+    const flagsRequest = holdFlagsRequest( );
+    renderApp( );
+    expect( await screen.findByTestId( "OnboardingHold" ) ).toBeVisible( );
+
+    await flagsRequest.fail( );
+    expect( screen.queryByTestId( "OnboardingHold" ) ).toBeNull( );
+    expect( await screen.findByTestId( "OnboardingCarousel" ) ).toBeVisible( );
+  } );
+
+  it( "stops holding and shows the carousel when the flags take too long", async ( ) => {
+    holdFlagsRequest( );
+    renderApp( );
+    expect( await screen.findByTestId( "OnboardingHold" ) ).toBeVisible( );
+
+    act( ( ) => { jest.advanceTimersByTime( ONBOARDING_FLAG_MAX_WAIT_MS ); } );
+    expect( await screen.findByTestId( "OnboardingCarousel" ) ).toBeVisible( );
+    expect( screen.queryByTestId( "OnboardingHold" ) ).toBeNull( );
+  } );
+
+  it( "switches to the welcome step when the flag loads on after the hold gave up", async ( ) => {
+    const flagsRequest = holdFlagsRequest( );
+    renderApp( );
+    await screen.findByTestId( "OnboardingHold" );
+    act( ( ) => { jest.advanceTimersByTime( ONBOARDING_FLAG_MAX_WAIT_MS ); } );
+    expect( await screen.findByTestId( "OnboardingCarousel" ) ).toBeVisible( );
+
+    await flagsRequest.respondWith( { [ONBOARDING_V2_KEY]: true } );
+    expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
+    expect( screen.queryByTestId( "OnboardingCarousel" ) ).toBeNull( );
+  } );
+
   it( "doesn't show onboarding again to a signed-out user who finished it", async ( ) => {
     mockOnboarding.shown = true;
+    holdFlagsRequest( );
     renderApp( );
     expect(
       await screen.findByText( i18next.t( "Use-iNaturalist-to-identify-any-living-thing" ) ),
     ).toBeVisible( );
+    expect( screen.queryByTestId( "OnboardingHold" ) ).toBeNull( );
     expect( screen.queryByTestId( "OnboardingCarousel" ) ).toBeNull( );
   } );
 } );

@@ -8,7 +8,7 @@ import {
   INatIconButton,
 } from "components/SharedComponents";
 import { ScreenShell } from "components/SharedComponents/ViewWrapper";
-import { Carousel, ImageBackground } from "components/styledComponents";
+import { Carousel } from "components/styledComponents";
 import INatLogo from "images/svg/inat_logo_onboarding.svg";
 import OnBoardingIcon2 from "images/svg/onboarding_icon_2.svg";
 import OnBoardingIcon3 from "images/svg/onboarding_icon_3.svg";
@@ -32,6 +32,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useOnboardingShown } from "sharedHelpers/installData";
 import startupPerformanceTracker from "sharedHelpers/startupPerformanceTracker";
 import colors from "styles/tailwindColors";
+
+import OnboardingHold from "./OnboardingHold";
 
 // inline style instead of className: Animated.View doesn't like
 // being registered with nativewind 4, so className has no effect on it
@@ -203,18 +205,7 @@ const OnboardingCarousel = ( ) => {
   if ( Platform.OS === "android"
     ? false
     : !imagesLoaded ) {
-    return (
-      <ImageBackground
-        source={require( "images/background/daniel-olah-YNUFtf4qyh0-unsplash.jpg" )}
-        className="flex-1 items-center justify-center"
-      >
-        <INatIcon
-          name="inaturalist"
-          size={130}
-          color={colors.white}
-        />
-      </ImageBackground>
-    );
+    return <OnboardingHold testID="OnboardingCarousel.loading" />;
   }
 
   return (

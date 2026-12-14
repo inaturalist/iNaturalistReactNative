@@ -2,7 +2,11 @@ import Geolocation from "@react-native-community/geolocation";
 import NetInfo from "@react-native-community/netinfo";
 import { onlineManager } from "@tanstack/react-query";
 import { getUserAgent } from "api/userAgent";
-import { hasSavedLoginData, signOut } from "components/LoginSignUp/AuthenticationService";
+import {
+  getJWT,
+  hasSavedLoginData,
+  signOut,
+} from "components/LoginSignUp/AuthenticationService";
 import { RealmContext } from "providers/contexts";
 import { useEffect } from "react";
 import DeviceInfo from "react-native-device-info";
@@ -12,6 +16,7 @@ import { EnvConfig } from "sharedHelpers/envConfig";
 import { IS_FRESH_INSTALL, store } from "sharedHelpers/installData";
 import { log } from "sharedHelpers/logger";
 import { addARCameraFiles } from "sharedHelpers/mlModel";
+import syncFeatureFlags from "sharedHelpers/syncFeatureFlags";
 
 Realm.setLogLevel( "warn" );
 
@@ -37,6 +42,15 @@ const geolocationConfig = {
 const StartupService = ( ) => {
   const realm = useRealm( );
   const currentUser = realm.objects( "User" ).filtered( "signedIn == true" )[0]?.isValid( );
+
+  // Once per launch, which also covers logout: signOut restarts the app. Login refetches in
+  // AuthenticationService. Not in useDeferredStartup: flags read their hard-coded defaults
+  // until this settles, and a first launch holds onboarding for it (useOnboardingFlagPending)
+  useEffect( ( ) => {
+    getJWT( )
+      .then( syncFeatureFlags )
+      .catch( error => logger.error( "syncFeatureFlags failed", error ) );
+  }, [] );
 
   useEffect( ( ) => {
     const initializeApp = async ( ) => {
