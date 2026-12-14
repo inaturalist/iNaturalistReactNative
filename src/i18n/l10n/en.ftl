@@ -1552,6 +1552,9 @@ NEARBY = NEARBY
 Nearby = Nearby
 # Quality grade indicating observation still needs more identifications
 Needs-ID--quality-grade = Needs ID
+# All-caps label on a chip above a species name on the Match screen, for a
+# species the signed-in person has never observed
+NEW = NEW
 # Heading when creating a new observation
 New-Observation = New Observation
 # Onboarding Impact screen: title of a story about a new mantis species found in
