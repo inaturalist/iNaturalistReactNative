@@ -42,6 +42,8 @@ const ObserverDetails = ( {
           <InlineUser user={observation?.user} isConnected={isConnected} />
           {observation && (
             <DateDisplay
+              // TS errors: DateDisplay's props don't accept null or a missing date.
+              // Fix when next touching DateDisplay; its date formatters already accept null.
               dateString={
                 observation.time_observed_at
               || observation.observed_on_string

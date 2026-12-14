@@ -322,10 +322,10 @@ interface FormatDateStringOptions {
   // Text to show if date is missing
   missing?: string | null;
   // IANA time zone name
-  timeZone?: string | null;
+  timeZone?: string;
 }
 
-type DateString = string | null | undefined;
+type DateString = string | null;
 
 function formatDateString(
   dateString: DateString,

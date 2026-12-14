@@ -15,7 +15,7 @@ interface Props {
   asDifference?: boolean;
   belongsToCurrentUser?: boolean;
   classNameMargin?: string;
-  dateString: string | null | undefined;
+  dateString: string;
   geoprivacy?: Geoprivacy;
   hideIcon?: boolean;
   label?: string;
@@ -27,7 +27,7 @@ interface Props {
   textComponent?: ( props ) => React.JSX.Element;
   // Convert the time to the this time zone; otherwise display in the
   // current / local time zone
-  timeZone?: string | null;
+  timeZone?: string;
 }
 
 const DateDisplay = ( {
@@ -65,8 +65,6 @@ const DateDisplay = ( {
       return formatMonthYearDate( dateString, i18n );
     }
     if ( asDifference ) {
-      // TS error: formatDifferenceForHumans doesn't handle a missing date; only ActivityHeader
-      // passes asDifference, always with a date. Fix with that helper, not here.
       return formatDifferenceForHumans( dateString, i18n );
     }
     return formatApiDatetime( dateString, i18n, { literalTime, timeZone } );

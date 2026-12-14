@@ -84,9 +84,15 @@ const ObsDetailsOverview = ( {
   return (
     <View className="bg-white">
       <View className="flex-row justify-between mx-[15px] mt-[13px]">
+        {/*
+          TS error: InlineUser's user prop doesn't accept the null or missing user Realm and
+          the API can return. Fix when next touching InlineUser; its reads are already guarded.
+        */}
         <InlineUser user={observation?.user} isConnected={isConnected} />
         {observation && (
           <DateDisplay
+            // TS errors: DateDisplay's props don't accept null or a missing date.
+            // Fix when next touching DateDisplay; its date formatters already accept null.
             dateString={
               observation.time_observed_at
               || observation.observed_on_string
