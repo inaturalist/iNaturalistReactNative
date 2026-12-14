@@ -350,6 +350,7 @@ const Misc = ( ) => {
           <Chip variant="dark" icon="iconic-plantae" iconSize={13} text="PLANT" />
           <Chip variant="warning" icon="triangle-exclamation" text="MISSING DATA" />
           <Chip variant="neutral" text="THREATENED" />
+          <Chip variant="success" icon="sparkle" iconSize={9} text="NEW" />
         </View>
         <Heading2 className="my-2">Iconic Taxon Chooser</Heading2>
         <IconicTaxonChooser
