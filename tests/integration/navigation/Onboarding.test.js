@@ -790,6 +790,18 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       expect( loggedEvents ).not.toContain( "impact_story_view" );
     } );
 
+    it( "doesn't log exit sheet answers or finish a run", async ( ) => {
+      renderApp( );
+      await openSettings( );
+      logEvent.mockClear( );
+      await actor.press( screen.getByText( i18next.t( "REPLAY-DEMO" ) ) );
+      const sheet = await openExitSheet( "obs_story" );
+      await actor.press( within( sheet ).getByText( i18next.t( "CANCEL" ) ) );
+      await confirmExit( "obs_story", "YES-EXIT" );
+      await expectBackInSettings( );
+      expect( eventsNamed( "onboarding_dialog_result", "onboarding_finish" ) ).toEqual( [] );
+    } );
+
     it( "isn't offered in Settings while the flag is off", async ( ) => {
       setStoreStateFeatureFlags( { [FeatureFlag.OnboardingV2Enabled]: false } );
       renderApp( );

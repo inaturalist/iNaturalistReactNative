@@ -52,11 +52,11 @@ const useOnboardingExitSheet = ( stepId: OnboardingStepId ) => {
         confirmText={copy.buttonText}
         cancelText={t( "CANCEL" )}
         onCancel={( ) => {
-          logExitSheetAnswer( stepId, exitSheet, "cancel" );
+          if ( !closeReplay ) logExitSheetAnswer( stepId, exitSheet, "cancel" );
           closeExitSheet( );
         }}
         onConfirm={( ) => {
-          logExitSheetAnswer( stepId, exitSheet, "exit" );
+          if ( !closeReplay ) logExitSheetAnswer( stepId, exitSheet, "exit" );
           closeExitSheet( );
           if ( closeReplay ) {
             closeReplay( );
