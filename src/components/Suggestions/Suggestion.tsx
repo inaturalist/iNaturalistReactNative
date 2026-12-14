@@ -11,9 +11,9 @@ interface Props {
     taxon: {
       id: number;
       name: string;
-      preferred_common_name: string;
-      rank: string;
-      iconic_taxon_name: string;
+      preferred_common_name?: string;
+      rank?: string;
+      iconic_taxon_name?: string;
     };
     combined_score: number;
   };

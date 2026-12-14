@@ -21,19 +21,18 @@ interface Props {
     onlineError?: Error;
     offlineError?: Error;
     onlineSuggestions?: OnlineSuggestionsQueryResponse;
-    selectedPhotoUri: string;
+    selectedPhotoUri: string | null;
     shouldUseEvidenceLocation: boolean;
     topSuggestionType: string;
     usingOfflineSuggestions: boolean;
     suggestions: {
-      otherSuggestions: [];
-      topSuggestion: {
+      otherSuggestions: {
         taxon: {
           id: number;
           name: string;
         };
         combined_score: number;
-      };
+      }[];
     };
   };
   handleSkip: ( ) => void;

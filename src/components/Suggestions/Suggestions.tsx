@@ -1,14 +1,15 @@
-// @flow
-
+import type { ApiTaxon } from "api/types";
 import {
   Body1,
   Heading4,
 } from "components/SharedComponents";
 import { ScreenShell } from "components/SharedComponents/ViewWrapper";
 import { View } from "components/styledComponents";
-import type { Node } from "react";
+import type { ComponentProps } from "react";
 import React, { useCallback, useMemo } from "react";
+import type { SectionListData, SectionListRenderItem } from "react-native";
 import { SectionList } from "react-native";
+import type { RealmTaxon } from "realmModels/types";
 import { useTranslation } from "sharedHooks";
 
 import useObservers from "./hooks/useObservers";
@@ -17,26 +18,31 @@ import SuggestionsEmpty from "./SuggestionsEmpty";
 import SuggestionsFooter from "./SuggestionsFooter";
 import SuggestionsHeader from "./SuggestionsHeader";
 
-type Props = {
-  debugData: Object,
-  handleSkip: Function,
-  hideLocationToggleButton: boolean,
-  hideSkip?: boolean,
-  improveWithLocationButtonOnPress: () => void,
-  isLoading: boolean,
-  shouldUseEvidenceLocation: boolean,
-  onCropPhoto?: () => void,
-  onPressPhoto: Function,
-  onTaxonChosen: Function,
-  photoUris: string[],
-  reloadSuggestions: Function,
-  selectedPhotoUri: string,
-  showImproveWithLocationButton: boolean,
-  suggestions: Object,
-  toggleLocation: Function,
-  urlWillCrashOffline: boolean,
-  usingOfflineSuggestions: boolean
-};
+type SuggestionItem = ComponentProps<typeof Suggestion>["suggestion"];
+
+interface Props {
+  debugData: ComponentProps<typeof SuggestionsFooter>["debugData"];
+  handleSkip: ( ) => void;
+  hideLocationToggleButton: boolean;
+  hideSkip?: boolean;
+  improveWithLocationButtonOnPress: () => void;
+  isLoading: boolean;
+  shouldUseEvidenceLocation: boolean;
+  onCropPhoto?: () => void;
+  onPressPhoto: ( uri: string ) => void;
+  onTaxonChosen: ( taxon?: RealmTaxon | ApiTaxon ) => void;
+  photoUris: string[];
+  reloadSuggestions: ( ) => void;
+  selectedPhotoUri: string;
+  showImproveWithLocationButton: boolean;
+  suggestions: {
+    otherSuggestions: SuggestionItem[];
+    topSuggestion?: SuggestionItem;
+  };
+  toggleLocation: ( options: { showLocation: boolean } ) => void;
+  urlWillCrashOffline: boolean;
+  usingOfflineSuggestions: boolean;
+}
 
 const Suggestions = ( {
   debugData,
@@ -57,7 +63,7 @@ const Suggestions = ( {
   toggleLocation,
   urlWillCrashOffline,
   usingOfflineSuggestions,
-}: Props ): Node => {
+}: Props ) => {
   const { t } = useTranslation( );
   const {
     otherSuggestions,
@@ -69,7 +75,11 @@ const Suggestions = ( {
   const isEmptyList = !topSuggestion && otherSuggestions?.length === 0;
   const showOfflineText = !isLoading && usingOfflineSuggestions && !isEmptyList;
 
-  const renderSuggestion = useCallback( ( { item: suggestion } ) => (
+  // Only "other" suggestions reach this, and they are never null; the top
+  // section, whose data can hold null, has its own renderItem
+  const renderSuggestion = useCallback<SectionListRenderItem<SuggestionItem | null>>( (
+    { item: suggestion },
+  ) => suggestion && (
     <Suggestion
       accessibilityHint={t( "Chooses-taxon" )}
       suggestion={suggestion}
@@ -129,7 +139,9 @@ const Suggestions = ( {
     showOfflineText,
   ] );
 
-  const renderSectionHeader = ( { section } ) => {
+  const renderSectionHeader = (
+    { section }: { section: SectionListData<SuggestionItem | null, { title: string }> },
+  ) => {
     if ( section?.data.length === 0 || isLoading ) {
       return null;
     }
@@ -138,7 +150,7 @@ const Suggestions = ( {
     );
   };
 
-  const renderTopSuggestion = ( { item } ) => {
+  const renderTopSuggestion = ( { item }: { item: SuggestionItem | null } ) => {
     if ( isLoading ) { return null; }
     if ( !item ) {
       return (
