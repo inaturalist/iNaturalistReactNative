@@ -38,7 +38,7 @@ exports[`Chip renders the dark variant 1`] = `
       ]
     }
   >
-    
+    
   </Text>
   <Text
     maxFontSizeMultiplier={2}
