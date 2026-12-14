@@ -11,7 +11,7 @@ import {
   Image, LinearGradient, Text, View,
 } from "components/styledComponents";
 import INatLogo from "images/svg/inat_logo_color.svg";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Trans } from "react-i18next";
 import type { ImageRequireSource } from "react-native";
 import { useWindowDimensions } from "react-native";
@@ -54,13 +54,20 @@ const WelcomeStep = ( ) => {
   } = useOnboardingFlow( );
   // Collection is off until either button agrees to the terms, so the view
   // is logged on that tap instead of on focus
+  const continuing = useRef( false );
   const agreeToTermsThen = ( next: ( ) => void ) => async ( ) => {
-    if ( !hasAnalyticsConsent( ) ) {
-      setAnalyticsConsent( );
-      await setFirebaseDataCollectionEnabled( true );
+    if ( continuing.current ) return;
+    continuing.current = true;
+    try {
+      if ( !hasAnalyticsConsent( ) ) {
+        setAnalyticsConsent( );
+        await setFirebaseDataCollectionEnabled( true );
+      }
+      logOnboardingStepView( stepId );
+      next( );
+    } finally {
+      continuing.current = false;
     }
-    logOnboardingStepView( stepId );
-    next( );
   };
 
   return (

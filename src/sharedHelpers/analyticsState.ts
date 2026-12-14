@@ -9,8 +9,11 @@ const ONBOARDING_FLOW_VERSION = "onboardingFlowVersion";
 // has to survive sign out, which clears the zustand store.
 export const store = new MMKV( { id: MMKV_ID } );
 
-// Whether the person agreed to the terms on the onboarding Welcome step,
-// which is what lets analytics collection begin before sign-in
+// Whether the terms were agreed to on this install's onboarding Welcome step.
+// It belongs to the install, not an account: sign out and account switches
+// keep it, and only uninstalling clears it. It lets collection begin before
+// sign-in; once signed in, the account's prefers_no_tracking decides, and
+// sign out leaves that choice in place.
 export function hasAnalyticsConsent( ): boolean {
   return store.getBoolean( ANALYTICS_CONSENTED ) ?? false;
 }
