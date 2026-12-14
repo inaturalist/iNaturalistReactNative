@@ -361,6 +361,98 @@ describe( "editing a field of a synced project observation", ( ) => {
   } );
 } );
 
+describe( "LEAVE after a field-only edit of synced project observations", ( ) => {
+  const projectToEdit = factory( "RemoteProject" );
+  const editedField = projectToEdit.project_observation_fields[0].observation_field;
+  // Joined before its required field was added, so the observation has no value for it
+  const alreadyIncompleteProject = factory( "RemoteProject" );
+
+  const syncedPo = project => ( {
+    uuid: faker.string.uuid( ),
+    id: faker.number.int( ),
+    project: { id: project.id },
+  } );
+  const makeObservation = projects => factory( "RemoteObservation", {
+    _synced_at: faker.date.past( ),
+    needsSync: jest.fn( ( ) => false ),
+    wasSynced: jest.fn( ( ) => true ),
+    user: mockUser,
+    project_observations: projects.map( syncedPo ),
+    ofvs: [{
+      uuid: faker.string.uuid( ),
+      id: faker.number.int( ),
+      field_id: editedField.id,
+      value: "original value",
+    }],
+  } );
+
+  const localObservation = remoteObservation => realm( ).objectForPrimaryKey(
+    "Observation",
+    remoteObservation.uuid,
+  );
+  const tombstonedProjectIds = remoteObservation => localObservation( remoteObservation )
+    .projectObservations
+    .filter( po => po._pending_deletion )
+    .map( po => po.projectId );
+
+  const mockServer = ( projects, remoteObservation ) => {
+    inatjs.users.projects.mockResolvedValue( makeResponse( projects ) );
+    inatjs.observations.fetch.mockResolvedValue( makeResponse( [remoteObservation] ) );
+    inatjs.observations.search.mockResolvedValue( makeResponse( [remoteObservation] ) );
+  };
+
+  afterEach( ( ) => {
+    inatjs.users.projects.mockReset( );
+    inatjs.observations.fetch.mockReset( );
+    inatjs.observations.search.mockResolvedValue( makeResponse( ) );
+  } );
+
+  const editFieldThenLeave = async ( remoteObservation, newValue ) => {
+    await renderAppWithObservations( [remoteObservation], __filename );
+    await actor.press( await screen.findByTestId(
+      `MyObservations.obsGridItem.${remoteObservation.uuid}`,
+    ) );
+    await waitFor( ( ) => {
+      expect( inatjs.observations.fetch ).toHaveBeenCalled( );
+    } );
+    await actor.press( await screen.findByLabelText( "Edit" ) );
+    await actor.press( await screen.findByLabelText( /Added to \d Projects?/ ) );
+    await screen.findByTestId( `AddToProjects.project.${projectToEdit.id}` );
+    expect( screen.getByTestId( "AddToProjects.saveButton" ) ).toBeDisabled( );
+
+    fireEvent.changeText( await screen.findByDisplayValue( "original value" ), newValue );
+    await waitFor( ( ) => {
+      expect( screen.getByTestId( "AddToProjects.saveButton" ) ).not.toBeDisabled( );
+    } );
+
+    await setNetworkState( OFFLINE );
+    await actor.press( screen.getByTestId( "AddToProjects.saveButton" ) );
+    await screen.findByTestId( "MissingInfoSheet" );
+    await actor.press( screen.getByText( "LEAVE" ) );
+    await actor.press( await screen.findByTestId( "ObsEdit.saveButton" ) );
+    await screen.findByTestId( `MyObservations.obsGridItem.${remoteObservation.uuid}` );
+  };
+
+  it( "keeps the project when its required field is cleared", async ( ) => {
+    const remoteObservation = makeObservation( [projectToEdit] );
+    mockServer( [projectToEdit], remoteObservation );
+
+    await editFieldThenLeave( remoteObservation, "" );
+
+    expect( tombstonedProjectIds( remoteObservation ) ).toEqual( [] );
+  } );
+
+  it( "keeps an already incomplete project when another project's field is edited", async ( ) => {
+    const projects = [projectToEdit, alreadyIncompleteProject];
+    const remoteObservation = makeObservation( projects );
+    mockServer( projects, remoteObservation );
+
+    await editFieldThenLeave( remoteObservation, "edited value" );
+
+    expect( tombstonedProjectIds( remoteObservation ) ).toEqual( [] );
+  } );
+} );
+
 describe( "422 surfacing", ( ) => {
   const projectId = faker.number.int( );
   const obsFieldId = faker.number.int( );
