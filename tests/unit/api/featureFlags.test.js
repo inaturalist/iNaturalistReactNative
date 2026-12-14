@@ -18,11 +18,17 @@ describe( "fetchFeatureFlags", ( ) => {
 
   it( "passes the api token through", async ( ) => {
     respond( {} );
-    await fetchFeatureFlags( { api_token: "test-token" } );
+    await fetchFeatureFlags( {}, { api_token: "test-token" } );
     expect( mockGet ).toHaveBeenCalledWith(
       {},
       expect.objectContaining( { api_token: "test-token" } ),
     );
+  } );
+
+  it( "sends the locale so Flipper's locale groups can target it", async ( ) => {
+    respond( {} );
+    await fetchFeatureFlags( { locale: "fr" } );
+    expect( mockGet ).toHaveBeenCalledWith( { locale: "fr" }, expect.anything( ) );
   } );
 
   it( "asks HTTP caches to revalidate so auth changes never reuse stale flags", async ( ) => {

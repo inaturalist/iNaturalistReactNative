@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import inatjs from "inaturalistjs";
 import syncFeatureFlags, { cancelFeatureFlagSync } from "sharedHelpers/syncFeatureFlags";
 import {
@@ -32,7 +33,7 @@ describe( "syncFeatureFlags", ( ) => {
     await syncFeatureFlags( "user-jwt" );
 
     expect( mockGet ).toHaveBeenCalledWith(
-      {},
+      expect.anything( ),
       expect.objectContaining( { api_token: "user-jwt" } ),
     );
     const { featureFlagApiValues, featureFlagApiStatus } = useStore.getState( );
@@ -45,9 +46,21 @@ describe( "syncFeatureFlags", ( ) => {
 
     await syncFeatureFlags( null );
 
-    expect( mockGet ).toHaveBeenCalledWith( {}, expect.objectContaining( { api_token: null } ) );
+    expect( mockGet ).toHaveBeenCalledWith(
+      expect.anything( ),
+      expect.objectContaining( { api_token: null } ),
+    );
     expect( useStore.getState( ).featureFlagApiStatus )
       .toMatchObject( { state: "loaded", signedIn: false } );
+  } );
+
+  it( "sends the app's current language as the locale", async ( ) => {
+    mockGet.mockResolvedValue( { flags: {} } );
+    await i18next.changeLanguage( "fr" );
+
+    await syncFeatureFlags( null );
+
+    expect( mockGet ).toHaveBeenCalledWith( { locale: "fr" }, expect.anything( ) );
   } );
 
   it( "clears API values when the request fails", async ( ) => {
@@ -64,6 +77,7 @@ describe( "syncFeatureFlags", ( ) => {
 
   it( "logs the values in use after loading from the API", async ( ) => {
     mockGet.mockResolvedValue( { flags: { [PROJECTS_KEY]: true } } );
+    await i18next.changeLanguage( "de" );
 
     await syncFeatureFlags( "user-jwt" );
 
@@ -76,6 +90,7 @@ describe( "syncFeatureFlags", ( ) => {
         fromOverrides: "",
         fromApi: FeatureFlag.TraditionalProjectsEnabled,
         signedIn: true,
+        locale: "de",
       },
     );
     expect( mockLogger.warnWithExtra ).not.toHaveBeenCalled( );
@@ -101,6 +116,7 @@ describe( "syncFeatureFlags", ( ) => {
   it( "logs the hard-coded defaults when the request fails", async ( ) => {
     const error = new Error( "Network request failed" );
     mockGet.mockRejectedValueOnce( error );
+    await i18next.changeLanguage( "es" );
 
     await syncFeatureFlags( null );
 
@@ -113,6 +129,7 @@ describe( "syncFeatureFlags", ( ) => {
         fromOverrides: "",
         fromApi: "",
         signedIn: false,
+        locale: "es",
       },
     );
     expect( mockLogger.infoWithExtra ).not.toHaveBeenCalled( );

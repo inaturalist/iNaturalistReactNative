@@ -1,4 +1,5 @@
 import fetchFeatureFlags from "api/featureFlags";
+import i18next from "i18next";
 import { log } from "sharedHelpers/logger";
 import type { FeatureFlagSource } from "sharedHooks/useFeatureFlag";
 import { resolveFeatureFlag } from "sharedHooks/useFeatureFlag";
@@ -56,14 +57,15 @@ const syncFeatureFlags = async ( apiToken: string | null ) => {
   } = useStore.getState( );
   setFeatureFlagApiLoading( );
   const signedIn = !!apiToken;
+  const locale = i18next.language;
   try {
-    const values = await fetchFeatureFlags( { api_token: apiToken } );
+    const values = await fetchFeatureFlags( { locale }, { api_token: apiToken } );
     // a newer sync (e.g. after login) started while this one was in flight
     if ( requestId !== latestRequestId ) return;
     setFeatureFlagApiValues( values, signedIn );
     logger.infoWithExtra(
       "Feature flags loaded from API",
-      { ...featureFlagsLogExtra( ), signedIn },
+      { ...featureFlagsLogExtra( ), signedIn, locale },
     );
   } catch ( error ) {
     if ( requestId !== latestRequestId ) return;
@@ -71,7 +73,7 @@ const syncFeatureFlags = async ( apiToken: string | null ) => {
     logger.warnWithExtra(
       "Failed to fetch feature flags, using hard-coded defaults",
       error,
-      { ...featureFlagsLogExtra( ), signedIn },
+      { ...featureFlagsLogExtra( ), signedIn, locale },
     );
   }
 };
