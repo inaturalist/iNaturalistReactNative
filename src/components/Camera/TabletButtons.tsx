@@ -122,13 +122,14 @@ const TabletButtons = ( {
           useLocation={useLocation}
         />
       )}
-      <Zoom
-        handleZoomButtonPress={handleZoomButtonPress}
-        zoomTextValue={zoomTextValue}
-        showZoomButton={showZoomButton}
-        rotatableAnimatedStyle={rotatableAnimatedStyle}
-        zoomClassName="mb-[25px]"
-      />
+      {showZoomButton && (
+        <Zoom
+          handleZoomButtonPress={handleZoomButtonPress}
+          zoomTextValue={zoomTextValue}
+          rotatableAnimatedStyle={rotatableAnimatedStyle}
+          zoomClassName="mb-[25px]"
+        />
+      )}
       <Flash
         toggleFlash={toggleFlash}
         hasFlash={hasFlash}
