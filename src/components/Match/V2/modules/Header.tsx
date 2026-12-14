@@ -19,6 +19,7 @@ import ConservationStatusChip, {
 } from "./ConservationStatusChip";
 import HeaderChips from "./HeaderChips";
 import IconicTaxonChip, { getIconicTaxonChipGroup } from "./IconicTaxonChip";
+import NewChip, { showsNewChip } from "./NewChip";
 
 const Header = ( ) => {
   const { t } = useTranslation( );
@@ -34,6 +35,7 @@ const Header = ( ) => {
       pick a layout, so a chip that renders null would leave an empty gap */}
       <HeaderChips>
         {iconicTaxonChipGroup && <IconicTaxonChip group={iconicTaxonChipGroup} />}
+        {showsNewChip( state, data.hasUserObservedTaxon ) && <NewChip />}
       </HeaderChips>
       {taxon && (
         <View className="flex-row items-center gap-[10px]">

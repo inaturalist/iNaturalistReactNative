@@ -166,6 +166,36 @@ describe( "Match V2 header: iconic taxon chip", ( ) => {
   } );
 } );
 
+describe( "Match V2 header: New chip", ( ) => {
+  const observed = data => ( {
+    ...NO_MATCH_V2_DATA,
+    hasUserObservedTaxon: { status: "success", data },
+  } );
+  const newChip = ( ) => screen.queryByTestId( "MatchV2.newChip" );
+
+  it( "is shown after the iconic taxon chip for a species the person hasn't observed", ( ) => {
+    showScreen( stateWith( { match: PLANT_SPECIES } ), makeActions( ), observed( false ) );
+    const chips = screen.queryAllByTestId( /^MatchV2\.(iconicTaxonChip|newChip)$/ )
+      .map( chip => chip.props.testID );
+    expect( chips ).toEqual( ["MatchV2.iconicTaxonChip", "MatchV2.newChip"] );
+  } );
+
+  it( "is shown alongside the Missing data chip", ( ) => {
+    showScreen(
+      stateWith( { observation: noLocation, match: PLANT_SPECIES } ),
+      makeActions( ),
+      observed( false ),
+    );
+    expect( newChip( ) ).toBeVisible( );
+    expect( missingDataChip( ) ).toBeVisible( );
+  } );
+
+  it( "isn't shown for a species the person has observed", ( ) => {
+    showScreen( stateWith( { match: PLANT_SPECIES } ), makeActions( ), observed( true ) );
+    expect( newChip( ) ).toBeNull( );
+  } );
+} );
+
 describe( "Match V2 header: conservation status row", ( ) => {
   const taxonData = taxon => ( { ...NO_MATCH_V2_DATA, taxon } );
   const withIucn = iucn => taxonData( {
