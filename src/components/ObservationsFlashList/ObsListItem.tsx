@@ -37,13 +37,11 @@ import {
 // ObservationMedia covers the photo and sound helpers
 interface ObsListItemObservation extends
   ObsUploadStatusObservation, ObservationLocationObservation, ObservationMedia {
-  // ObsListItem, DisplayTaxonName
   taxon?: RealmTaxon | ApiTaxon | null;
-  // ObsListItem
+  // ObsListItem claims below it is handling nulls here
   user?: { login?: string | null } | null;
   needs_sync?: boolean;
   uploadErrorMessage?: string | null;
-  // DateDisplay
   time_observed_at?: string | null;
   observed_on_string?: string | null;
   observed_on?: string | null;
