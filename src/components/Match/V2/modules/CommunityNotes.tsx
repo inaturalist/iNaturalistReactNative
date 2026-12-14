@@ -38,9 +38,9 @@ const NOTE_LINES = 5;
 // The design's width on a phone. Narrower screens shrink the card so the
 // next one still shows at the edge, the only sign the row scrolls
 const MAX_CARD_WIDTH = 290;
-// The row's px-5 and gap-2.5 before the next card, plus what shows of it
+// The row's px-[15px] and gap-2.5 before the next card, plus what shows of it
 const NEXT_CARD_PEEK = 30;
-const SPACE_BESIDE_CARD = 20 + 10 + NEXT_CARD_PEEK;
+const SPACE_BESIDE_CARD = 15 + 10 + NEXT_CARD_PEEK;
 
 export const noteCardWidth = ( windowWidth: number ) => (
   Math.min( MAX_CARD_WIDTH, windowWidth - SPACE_BESIDE_CARD )
@@ -88,11 +88,11 @@ const CommunityNotes = ( ) => {
 
   return (
     <View testID="MatchV2.module.communityNotes" className="gap-3">
-      <Heading3 className="mx-5">{t( "Community-Notes" )}</Heading3>
+      <Heading3 className="mx-[15px]">{t( "Community-Notes" )}</Heading3>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerClassName="px-5 gap-2.5"
+        contentContainerClassName="px-[15px] gap-2.5"
       >
         {notes.map( ( { note, text } ) => (
           <Note key={note.id} note={note} text={text} width={cardWidth} />

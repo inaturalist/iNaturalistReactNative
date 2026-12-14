@@ -131,7 +131,7 @@ describe( "Community notes", ( ) => {
     it( "shrinks on a narrow screen so the next card still shows", ( ) => {
       const width = noteCardWidth( 320 );
       // Left padding, the card and the gap leave room for part of the next
-      expect( 20 + width + 10 ).toBeLessThan( 320 );
+      expect( 15 + width + 10 ).toBeLessThan( 320 );
     } );
   } );
 
