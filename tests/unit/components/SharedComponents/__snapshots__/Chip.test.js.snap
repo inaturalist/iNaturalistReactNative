@@ -1,0 +1,158 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Chip renders the dark variant 1`] = `
+<View
+  accessibilityLabel="PLANT"
+  accessible={true}
+  style={
+    {
+      "alignItems": "center",
+      "backgroundColor": "rgba(69, 69, 69, 1)",
+      "borderRadius": 6,
+      "columnGap": 6,
+      "flexDirection": "row",
+      "paddingBottom": 5,
+      "paddingLeft": 7,
+      "paddingRight": 5,
+      "paddingTop": 5,
+      "rowGap": 6,
+    }
+  }
+>
+  <Text
+    allowFontScaling={false}
+    selectable={false}
+    style={
+      [
+        {
+          "color": "#ffffff",
+          "fontSize": 13,
+        },
+        {},
+        {
+          "fontFamily": "INatIcon",
+          "fontStyle": "normal",
+          "fontWeight": "normal",
+        },
+        {},
+      ]
+    }
+  >
+    
+  </Text>
+  <Text
+    maxFontSizeMultiplier={2}
+    style={
+      {
+        "color": "rgba(255, 255, 255, 1)",
+        "fontFamily": "Lato-Bold",
+        "fontSize": 11,
+        "letterSpacing": 2,
+        "lineHeight": 13.199999809265137,
+        "textAlign": "left",
+      }
+    }
+  >
+    PLANT
+  </Text>
+</View>
+`;
+
+exports[`Chip renders the neutral variant 1`] = `
+<View
+  accessibilityLabel="THREATENED"
+  accessible={true}
+  style={
+    {
+      "alignItems": "center",
+      "backgroundColor": "rgba(255, 255, 255, 1)",
+      "borderColor": "rgba(232, 232, 232, 1)",
+      "borderRadius": 6,
+      "borderWidth": 1,
+      "columnGap": 6,
+      "flexDirection": "row",
+      "paddingBottom": 4,
+      "paddingLeft": 6,
+      "paddingRight": 4,
+      "paddingTop": 4,
+      "rowGap": 6,
+    }
+  }
+>
+  <Text
+    maxFontSizeMultiplier={2}
+    style={
+      {
+        "color": "rgba(69, 69, 69, 1)",
+        "fontFamily": "Lato-Bold",
+        "fontSize": 11,
+        "letterSpacing": 2,
+        "lineHeight": 13.199999809265137,
+        "textAlign": "left",
+      }
+    }
+  >
+    THREATENED
+  </Text>
+</View>
+`;
+
+exports[`Chip renders the warning variant 1`] = `
+<View
+  accessibilityLabel="MISSING DATA"
+  accessible={true}
+  style={
+    {
+      "alignItems": "center",
+      "backgroundColor": "rgba(255, 255, 255, 1)",
+      "borderColor": "rgba(155, 16, 16, 1)",
+      "borderRadius": 6,
+      "borderWidth": 1,
+      "columnGap": 6,
+      "flexDirection": "row",
+      "paddingBottom": 4,
+      "paddingLeft": 6,
+      "paddingRight": 4,
+      "paddingTop": 4,
+      "rowGap": 6,
+    }
+  }
+>
+  <Text
+    allowFontScaling={false}
+    selectable={false}
+    style={
+      [
+        {
+          "color": "#9B1010",
+          "fontSize": 11,
+        },
+        {},
+        {
+          "fontFamily": "INatIcon",
+          "fontStyle": "normal",
+          "fontWeight": "normal",
+        },
+        {},
+      ]
+    }
+  >
+    
+  </Text>
+  <Text
+    maxFontSizeMultiplier={2}
+    style={
+      {
+        "color": "rgba(69, 69, 69, 1)",
+        "fontFamily": "Lato-Bold",
+        "fontSize": 11,
+        "letterSpacing": 2,
+        "lineHeight": 13.199999809265137,
+        "textAlign": "left",
+      }
+    }
+  >
+    MISSING DATA
+  </Text>
+</View>
+`;

@@ -800,6 +800,9 @@ Enable-flash = Enable flash
 Enable-location = Enable location
 # Button that subscribes the user to notifications for an observation
 Enable-notifications = Enable notifications
+# All-caps label on a chip under a species name on the Match screen, for a
+# species the IUCN lists globally as Endangered or Critically Endangered
+ENDANGERED = ENDANGERED
 # Indicates a species only occurs in a specific place
 Endemic = Endemic
 # TODO this and many other uses of placeables are not currently translatable
@@ -2668,6 +2671,9 @@ This-user-has-no-followers = This user has no followers.
 This-user-has-not-joined-any-projects = This user has not joined any projects.
 # Empty-state message on the list of users a user is following
 This-user-is-not-following-anyone = This user is not following anyone.
+# All-caps label on a chip under a species name on the Match screen, for a
+# species the IUCN lists globally as Near Threatened or Vulnerable
+THREATENED = THREATENED
 # Warning shown under a project on the Add to Projects screen (opened from the
 # observation editor) when the observation is missing required project fields
 To-add-to-this-project-all-required-fields-must-be-filled = To add to this project, all required fields must be filled
