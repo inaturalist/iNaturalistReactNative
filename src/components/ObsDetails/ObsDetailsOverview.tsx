@@ -23,17 +23,14 @@ interface Props {
   isConnected: boolean;
   // ObservationLocationObservation covers geoprivacy and taxon_geoprivacy (also read here)
   observation: ObsStatusObservation & ObservationLocationObservation & {
-    // ObsDetailsOverview reads id; DisplayTaxon takes any object
     taxon?: { id?: number } | null;
-    // ObsDetailsOverview, InlineUser
-    user?: {
+    user: {
       id: number;
-      icon_url?: string | null;
-      login?: string | null;
-      prefers_community_taxa?: boolean | null;
-    } | null;
+      icon_url?: string;
+      login?: string;
+      prefers_community_taxa?: boolean;
+    };
     prefersCommunityTaxon?: boolean | null;
-    // DateDisplay
     time_observed_at?: string | null;
     observed_on_string?: string | null;
     observed_on?: string | null;
@@ -84,10 +81,6 @@ const ObsDetailsOverview = ( {
   return (
     <View className="bg-white">
       <View className="flex-row justify-between mx-[15px] mt-[13px]">
-        {/*
-          TS error: InlineUser's user prop doesn't accept the null or missing user Realm and
-          the API can return. Fix when next touching InlineUser; its reads are already guarded.
-        */}
         <InlineUser user={observation?.user} isConnected={isConnected} />
         {observation && (
           <DateDisplay
