@@ -83,6 +83,8 @@ describe( "useMatchV2Data", ( ) => {
     queryClient.clear( );
     jest.mocked( inatjs.taxa.fetch ).mockReset( );
     jest.mocked( inatjs.identifications.similar_species ).mockReset( );
+    // Species states also look up whether the person has observed the taxon
+    jest.mocked( inatjs.users.taxaObserved ).mockReset( ).mockResolvedValue( makeResponse( [] ) );
     mockCurrentUser = { id: 7 };
   } );
 
@@ -303,6 +305,61 @@ describe( "useMatchV2Data", ( ) => {
       await settle( );
       expect( result.current.data.similarSpecies.status ).toBe( "idle" );
       expect( inatjs.identifications.similar_species ).not.toHaveBeenCalled( );
+    } );
+  } );
+
+  describe( "hasUserObservedTaxon", ( ) => {
+    // The New chip only shows for species
+    const SPECIES = { kind: "species" };
+    const OBSERVED = makeResponse( [{ count: 3, taxon: { id: TAXON.id } }] );
+    const hasUserObservedTaxon = result => result.current.data.hasUserObservedTaxon;
+
+    it( "asks whether the person has observed the taxon, with the token", async ( ) => {
+      inatjs.users.taxaObserved.mockResolvedValue( OBSERVED );
+      const { result } = renderData( SPECIES );
+      await waitFor( ( ) => expect( hasUserObservedTaxon( result ).status ).toBe( "success" ) );
+      expect( inatjs.users.taxaObserved ).toHaveBeenCalledWith(
+        expect.objectContaining( { id: 7, taxon_id: TAXON.id, per_page: 1 } ),
+        expect.objectContaining( { api_token: "test-jwt" } ),
+      );
+    } );
+
+    it.each( [
+      ["true when they have", OBSERVED, true],
+      ["false when they haven't", makeResponse( [] ), false],
+    ] )( "is %s", async ( _description, response, expected ) => {
+      inatjs.users.taxaObserved.mockResolvedValue( response );
+      const { result } = renderData( SPECIES );
+      await waitFor( ( ) => expect( hasUserObservedTaxon( result ).status ).toBe( "success" ) );
+      expect( hasUserObservedTaxon( result ).data ).toBe( expected );
+    } );
+
+    it( "fails, and says so, when the server is down", async ( ) => {
+      inatjs.users.taxaObserved.mockRejectedValue( serverDown( ) );
+      const { result } = renderData( SPECIES );
+      await waitFor( ( ) => expect( hasUserObservedTaxon( result ).status ).toBe( "error" ) );
+      expect( result.current.data.failed ).toBe( true );
+    } );
+
+    it( "reloads on retry", async ( ) => {
+      inatjs.users.taxaObserved.mockResolvedValue( OBSERVED );
+      const { result } = renderData( SPECIES );
+      await waitFor( ( ) => expect( hasUserObservedTaxon( result ).status ).toBe( "success" ) );
+      act( ( ) => { result.current.refetch( ); } );
+      await waitFor( ( ) => expect( inatjs.users.taxaObserved ).toHaveBeenCalledTimes( 2 ) );
+    } );
+
+    it.each( [
+      ["signed out", { }, ( ) => { mockCurrentUser = null; }],
+      ["offline", { isOffline: true }],
+      ["for a match above species", { kind: "higherRank" }],
+      ["for a human", { isHuman: true }],
+    ] )( "isn't fetched %s", async ( _description, overrides, arrange = ( ) => { } ) => {
+      arrange( );
+      const { result } = renderData( { ...SPECIES, ...overrides } );
+      await settle( );
+      expect( hasUserObservedTaxon( result ).status ).toBe( "idle" );
+      expect( inatjs.users.taxaObserved ).not.toHaveBeenCalled( );
     } );
   } );
 } );
