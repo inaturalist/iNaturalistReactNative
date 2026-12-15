@@ -100,6 +100,9 @@ Add-Location = Add Location
 ADD-LOCATION-FOR-BETTER-IDS = ADD LOCATION FOR BETTER IDS
 # Accessibility hint for adding a location to a new obseration in the Match screen new user flow
 Add-location-to-refresh-suggestions = Add location to refresh suggestions
+# Button on the Match screen that asks for more photos or sounds when the
+# observation could only be identified to a group, not a species
+ADD-MORE-MEDIA = ADD MORE MEDIA
 # Accessibility label for a button that starts the process of adding an
 # observation, e.g. the button in the tab bar
 Add-observations = Add observations
@@ -2400,6 +2403,9 @@ Showing-offline-search-results--taxa = Showing offline search results. To search
 Shows-identification-suggestions = Shows identification suggestions
 # Accessibility hint for button that shows observation creation options
 Shows-observation-creation-options = Shows observation creation options
+# Accessibility hint for a button that shows options for adding photos or
+# sounds to an observation
+Shows-options-for-adding-photos-or-sounds = Shows options for adding photos or sounds.
 # Accessibility label for a button that allows user to sign in with their Apple account
 Sign-in-with-Apple = Sign in with Apple
 # Title of an error alert when Sign in with Apple fails
@@ -2888,6 +2894,9 @@ We-are-not-confident-enough-to-make-a-top-ID-suggestion = We’re not confident 
 We-cant-ID-sounds-yet-but-someone-in-the-iNaturalist-community-likely-can = We can’t ID sounds yet, but someone in the iNaturalist community likely can. Choose your best guess below! Even a general ID like "birds" helps.
 # Onboarding location permission screen: reassurance about how location is used
 We-dont-sell-your-data = We don’t sell your data
+# Match screen tip when the AI could identify the observation to a group, like a
+# genus or family, but not to a species
+We-know-its-in-this-group-but-not-which-species-Adding-more-photos-can-help = We know it’s in this group, but not which species. Adding more photos can help other naturalists identify this! Get closer or try a different angle.
 # Onboarding location permission screen: reassurance about how location is used
 We-only-use-this-for-observations-you-upload-to-iNaturalist = We only use this for observations you upload to iNaturalist
 # Match screen tip for a photo the AI returned no results for. "birds" is an
