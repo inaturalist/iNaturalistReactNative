@@ -10,7 +10,10 @@ import {
 import useTranslation from "sharedHooks/useTranslation";
 
 interface Props {
-  currentObservation: RealmObservationPojo;
+  currentObservation: Partial<Pick<
+    RealmObservationPojo,
+    "observed_on" | "observed_on_string" | "observed_time_zone" | "time_observed_at"
+  >> | null;
   updateObservationKeys: ( { observed_on_string }: { observed_on_string: string } ) => void;
 }
 
