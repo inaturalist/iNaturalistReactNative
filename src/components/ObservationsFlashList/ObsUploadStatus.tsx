@@ -1,12 +1,17 @@
 import { ObsStatus, UploadStatus } from "components/SharedComponents";
+import type { ObsStatusObservation } from "components/SharedComponents/ObsStatus";
 import React from "react";
-import type { RealmObservation } from "realmModels/types";
+
+export interface ObsUploadStatusObservation extends ObsStatusObservation {
+  missing_basics?: boolean;
+  uuid: string;
+}
 
 interface Props {
   classNameMargin?: string;
   explore?: boolean;
   layout: "horizontal" | "vertical";
-  observation: RealmObservation;
+  observation: ObsUploadStatusObservation;
   onPress: ( ) => void;
   progress?: number;
   queued: boolean;

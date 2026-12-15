@@ -364,6 +364,7 @@ export interface ApiComment {
 
 export interface ApiIdentification {
   body?: string;
+  current?: boolean;
   taxon?: ApiTaxon;
   user?: ApiUser;
   hidden?: boolean;
