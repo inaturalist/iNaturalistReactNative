@@ -1,5 +1,13 @@
+# Keep RuboCop's default excludes (node_modules, vendor, ...) alongside ours
+inherit_mode:
+  merge:
+    - Exclude
+
 AllCops:
   NewCops: enable
+  Exclude:
+    - "ios/build/**/*"
+    - "ios/Pods/**/*"
   UseCache: true
   CacheRootDirectory: tmp/rubocop_cache
   MaxFilesInCache: 5000

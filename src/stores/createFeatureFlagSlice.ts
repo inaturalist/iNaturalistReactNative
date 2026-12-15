@@ -8,8 +8,7 @@ import type { StateCreator } from "zustand";
 //    so will be reset to their defaults on app start.
 // 2. the value returned by the API's `/v2/feature_flags`, which is driven by Flipper on the web
 //    (/admin/feature_flags/flipper). Fetched on app start and when the signed-in user changes
-// 3. `flagsEnabledForAdminsInTestFlight`, for admins on iOS TestFlight builds
-// 4. the hard-coded entry in `hardcodedFeatureFlagDefaults`. Used whenever the API didn't
+// 3. the hard-coded entry in `hardcodedFeatureFlagDefaults`. Used whenever the API didn't
 //    return the flag: offline, request failed, or the flag doesn't exist in Flipper
 
 // To add a new feature flag, add entries below, following the example of `MyFeatureFlagEnabled`.
@@ -30,11 +29,10 @@ export enum FeatureFlag {
   MyObservationsSmallGridViewEnabled = "my_observations_small_grid_view",
   OnboardingV2Enabled = "onboarding_v2",
   PhotoEditingEnabled = "photo_editing",
+  MatchV2Enabled = "match_v2",
+  MatchCommunityNotesEnabled = "match_community_notes",
+  MatchCommunityNotesNonEnglishEnabled = "match_community_notes_non_english",
 }
-
-export const flagsEnabledForAdminsInTestFlight: FeatureFlag[] = [
-  FeatureFlag.MyObservationsSmallGridViewEnabled,
-];
 
 export const hardcodedFeatureFlagDefaults: Record<FeatureFlag, boolean> = {
   // [FeatureFlag.MyFeatureFlagEnabled]: false,
@@ -42,6 +40,9 @@ export const hardcodedFeatureFlagDefaults: Record<FeatureFlag, boolean> = {
   [FeatureFlag.MyObservationsSmallGridViewEnabled]: false,
   [FeatureFlag.OnboardingV2Enabled]: false,
   [FeatureFlag.PhotoEditingEnabled]: false,
+  [FeatureFlag.MatchV2Enabled]: false,
+  [FeatureFlag.MatchCommunityNotesEnabled]: false,
+  [FeatureFlag.MatchCommunityNotesNonEnglishEnabled]: false,
 };
 
 const initialFeatureFlagDebugOverrides: Record<FeatureFlag, boolean | null> = {
@@ -50,6 +51,9 @@ const initialFeatureFlagDebugOverrides: Record<FeatureFlag, boolean | null> = {
   [FeatureFlag.MyObservationsSmallGridViewEnabled]: null,
   [FeatureFlag.OnboardingV2Enabled]: null,
   [FeatureFlag.PhotoEditingEnabled]: null,
+  [FeatureFlag.MatchV2Enabled]: null,
+  [FeatureFlag.MatchCommunityNotesEnabled]: null,
+  [FeatureFlag.MatchCommunityNotesNonEnglishEnabled]: null,
 };
 
 export type FeatureFlagApiStatus =

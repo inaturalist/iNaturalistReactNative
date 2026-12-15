@@ -335,7 +335,7 @@ const IdentificationSheets: React.FC<Props> = ( {
     realm,
   ] );
 
-  const onAgree = useCallback( ( ident: Identification ) => {
+  const onAgree = useCallback( ( ident: { body?: string; taxon?: { id: number } } ) => {
     const agreeParams = {
       observation_id: observation?.uuid,
       taxon_id: ident.taxon?.id,

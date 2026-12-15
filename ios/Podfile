@@ -15,11 +15,6 @@ end
 node_require( "react-native/scripts/react_native_pods.rb" )
 node_require( "react-native-permissions/scripts/setup.rb" )
 
-# Prebuilt React-Core headers are not a clang module when use_frameworks! is
-# enabled, which breaks Firebase imports. Build React Native core from source.
-# TODO: remove in MOB-2000 if updating Firebase allows getting rid of this
-ENV["RCT_USE_PREBUILT_RNCORE"] = "0"
-
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
@@ -52,6 +47,9 @@ use_frameworks! linkage: :static
 # rubocop:disable Style/GlobalVars
 # Required for react-native-firebase: https://rnfirebase.io/#configure-firebase-with-ios-credentials-react-native--077
 $RNFirebaseAsStaticFramework = true
+# Since RNFB 26 the Firebase iOS SDK is pulled in via SPM by default, which collides
+# with static framework linkage (duplicate symbols). Keep resolving Firebase via CocoaPods.
+$RNFirebaseDisableSPM = true
 # Disable ad ID support: https://rnfirebase.io/analytics/usage#disable-ad-id-usage-on-ios
 # Conext: https://linear.app/inaturalist/issue/MOB-1182/disable-firebase-for-unauthenticated-users-and-users-with-prefers-no#comment-8c9d3cc2
 $RNFirebaseAnalyticsWithoutAdIdSupport = true

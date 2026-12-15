@@ -1,8 +1,14 @@
 import { logEvent } from "@react-native-firebase/analytics";
 import { NavigationContainerRefContext } from "@react-navigation/native";
 import {
-  act, fireEvent, screen, userEvent, within,
+  act, fireEvent, screen, userEvent, waitFor, within,
 } from "@testing-library/react-native";
+import {
+  authenticateUser,
+  emailAvailable,
+  registerUser,
+} from "components/LoginSignUp/AuthenticationService";
+import { signInWithGoogle } from "components/LoginSignUp/loginFormHelpers";
 import initI18next from "i18n/initI18next";
 import i18next from "i18next";
 import RootStackNavigator from "navigation/RootStackNavigator";
@@ -11,8 +17,10 @@ import { Alert, BackHandler, Image } from "react-native";
 import { requestMultiple, RESULTS } from "react-native-permissions";
 import { LOCATION_PERMISSIONS } from "sharedHelpers/permissions";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
+import factory from "tests/factory";
 import { renderApp, renderAppWithComponent } from "tests/helpers/render";
 import setStoreStateFeatureFlags from "tests/helpers/setStoreStateFeatureFlags";
+import { signIn, signOut } from "tests/helpers/user";
 
 // We're explicitly testing navigation here so we want react-navigation
 // working normally
@@ -52,6 +60,12 @@ jest.mock( "components/LoginSignUp/AuthenticationService", ( ) => ( {
   registerUser: jest.fn( ( ) => Promise.resolve( null ) ),
   authenticateUser: jest.fn( ( ) => Promise.resolve( { success: true } ) ),
   resetPassword: jest.fn( ( ) => Promise.resolve( ) ),
+} ) );
+
+// Stands in for the Apple and Google sheets and the iNat sign-in behind them
+jest.mock( "components/LoginSignUp/loginFormHelpers", ( ) => ( {
+  signInWithApple: jest.fn( ),
+  signInWithGoogle: jest.fn( ),
 } ) );
 
 // userEvent holds every press for RN's 130ms minimum press duration, so fake
@@ -128,7 +142,39 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
   ];
   const STEP_IDS = STEPS_IN_ORDER.map( ( [stepId] ) => stepId );
 
+  const enterEmail = async email => {
+    const step = await screen.findByTestId( "Onboarding.signup_email" );
+    await actor.type( within( step ).getByTestId( "Onboarding.signup_email.email" ), email );
+  };
+
+  const enterCredentials = async ( username, password ) => {
+    const step = await screen.findByTestId( "Onboarding.signup_credentials" );
+    await actor.type(
+      within( step ).getByTestId( "Onboarding.signup_credentials.username" ),
+      username,
+    );
+    await actor.type(
+      within( step ).getByTestId( "Onboarding.signup_credentials.password" ),
+      password,
+    );
+  };
+
+  const agreeToTerms = async ( ) => {
+    const step = await screen.findByTestId( "Onboarding.signup_credentials" );
+    await actor.press(
+      within( step ).getByLabelText(
+        "I agree to the Terms of Use and Privacy Policy, and I have reviewed the Community "
+        + "Guidelines (required).",
+      ),
+    );
+  };
+
   const continueFrom = async stepId => {
+    if ( stepId === "signup_email" ) await enterEmail( "new@example.com" );
+    if ( stepId === "signup_credentials" ) {
+      await enterCredentials( "newuser", "a-good-password" );
+      await agreeToTerms( );
+    }
     const step = await screen.findByTestId( `Onboarding.${stepId}` );
     await actor.press( within( step ).getByTestId( `Onboarding.${stepId}.next` ) );
   };
@@ -252,6 +298,11 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     requestMultiple.mockImplementation(
       ( ) => Promise.resolve( locationResults( RESULTS.GRANTED ) ),
     );
+    emailAvailable.mockClear( );
+    registerUser.mockClear( );
+    authenticateUser.mockClear( );
+    signInWithGoogle.mockReset( );
+    signInWithGoogle.mockResolvedValue( { success: true } );
   } );
 
   afterEach( ( ) => {
@@ -347,6 +398,33 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       }
     },
   );
+
+  describe( "relaunching after signing in during onboarding", ( ) => {
+    beforeEach( async ( ) => {
+      await signIn( factory( "LocalUser" ) );
+    } );
+
+    afterEach( async ( ) => {
+      await signOut( );
+    } );
+
+    it( "resumes at the location step, where Android back leaves the app", async ( ) => {
+      const pressHardwareBack = mockHardwareBack( );
+      renderApp( );
+      expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
+      expect( queryMounted( "Onboarding.welcome" ) ).toBeNull( );
+      expect( pressHardwareBack( ) ).toBe( false );
+    } );
+
+    it( "resumes at the location step when the flag turns on after launch", async ( ) => {
+      setStoreStateFeatureFlags( { } );
+      renderApp( );
+      expect( await screen.findByTestId( "OnboardingCarousel" ) ).toBeVisible( );
+      setStoreStateFeatureFlags( { [FeatureFlag.OnboardingV2Enabled]: true } );
+      expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
+      expect( queryMounted( "Onboarding.welcome" ) ).toBeNull( );
+    } );
+  } );
 
   it( "logs a screen view each time an education step becomes visible", async ( ) => {
     logEvent.mockClear( );
@@ -452,6 +530,19 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       },
     );
 
+    it( "opens Learn More from welcome, and its back button returns to welcome", async ( ) => {
+      renderApp( );
+      const welcome = await screen.findByTestId( "Onboarding.welcome" );
+      expect( within( welcome ).getByText( /By continuing, you agree/ ) ).toBeVisible( );
+      await actor.press( within( welcome ).getByTestId( "Onboarding.welcome.learnMore" ) );
+      expect( await screen.findByText( i18next.t( "TERMS-OF-USE" ) ) ).toBeVisible( );
+      expect( queryMounted( "Login.email" ) ).toBeNull( );
+      await actor.press( screen.getByTestId( "BackButton" ) );
+      expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
+      expect( screen.queryByText( i18next.t( "TERMS-OF-USE" ) ) ).toBeNull( );
+      expect( mockOnboarding.shown ).toBeFalsy( );
+    } );
+
     it( "shows the location step after logging in from welcome", async ( ) => {
       renderApp( );
       await logInFrom( "welcome" );
@@ -525,5 +616,429 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       expect( await screen.findByTestId( "Signup.email" ) ).toBeVisible( );
       expect( screen.queryByTestId( "Onboarding.signup_email" ) ).toBeNull( );
     } );
+  } );
+
+  describe( "sign-up email step", ( ) => {
+    const findEmailStep = ( ) => screen.findByTestId( "Onboarding.signup_email" );
+    const continueButton = ( ) => screen.getByTestId( "Onboarding.signup_email.next" );
+
+    it( "disables Continue until an email is entered", async ( ) => {
+      renderApp( );
+      await continueTo( "signup_email" );
+      expect( continueButton( ) ).toBeDisabled( );
+      await enterEmail( "   " );
+      expect( continueButton( ) ).toBeDisabled( );
+      await enterEmail( "new@example.com" );
+      expect( continueButton( ) ).toBeEnabled( );
+    } );
+
+    it(
+      "passes the trimmed email to the username/password step, and going back keeps it",
+      async ( ) => {
+        const { navigationContainer } = renderAppWithNavigationContainer( );
+        await continueTo( "signup_email" );
+        await enterEmail( " new@example.com " );
+        await actor.press( continueButton( ) );
+        expect( await screen.findByTestId( "Onboarding.signup_credentials" ) ).toBeVisible( );
+        expect( emailAvailable ).toHaveBeenCalledWith( "new@example.com" );
+        expect( navigationContainer.current.getCurrentRoute( ).params ).toEqual( {
+          email: "new@example.com",
+        } );
+        act( ( ) => navigationContainer.current.goBack( ) );
+        expect( await findEmailStep( ) ).toBeVisible( );
+        // Button ignores presses for a moment after each one
+        await waitFor( ( ) => expect( continueButton( ) ).toBeEnabled( ) );
+      },
+    );
+
+    it(
+      "passes an internationalized domain to the username/password step as punycode",
+      async ( ) => {
+        const { navigationContainer } = renderAppWithNavigationContainer( );
+        await continueTo( "signup_email" );
+        await enterEmail( "anna@bücher.de" );
+        await actor.press( continueButton( ) );
+        expect( await screen.findByTestId( "Onboarding.signup_credentials" ) ).toBeVisible( );
+        expect( emailAvailable ).toHaveBeenCalledWith( "anna@xn--bcher-kva.de" );
+        expect( navigationContainer.current.getCurrentRoute( ).params ).toEqual( {
+          email: "anna@xn--bcher-kva.de",
+        } );
+      },
+    );
+
+    it( "shows an error and stays when the email is already in use", async ( ) => {
+      emailAvailable.mockResolvedValueOnce( false );
+      renderApp( );
+      await continueTo( "signup_email" );
+      await enterEmail( "taken@example.com" );
+      await actor.press( continueButton( ) );
+      expect( await screen.findByText(
+        i18next.t( "That-email-is-already-associated-with-an-account" ),
+      ) ).toBeVisible( );
+      expect( screen.getByTestId( "Onboarding.signup_email" ) ).toBeVisible( );
+      expect( screen.queryByTestId( "Onboarding.signup_credentials" ) ).toBeNull( );
+    } );
+
+    it( "shows an error and stays when the email isn't valid, and clears it on edit", async ( ) => {
+      renderApp( );
+      await continueTo( "signup_email" );
+      await enterEmail( "test@email" );
+      await actor.press( continueButton( ) );
+      const invalidEmailError = i18next.t( "Please-enter-a-valid-email-address" );
+      expect( await screen.findByText( invalidEmailError ) ).toBeVisible( );
+      expect( emailAvailable ).not.toHaveBeenCalled( );
+      expect( screen.getByTestId( "Onboarding.signup_email" ) ).toBeVisible( );
+      expect( screen.queryByTestId( "Onboarding.signup_credentials" ) ).toBeNull( );
+      await enterEmail( ".com" );
+      expect( screen.queryByText( invalidEmailError ) ).toBeNull( );
+    } );
+
+    it(
+      "shows a connection error when the email can't be checked, and clears it on edit",
+      async ( ) => {
+        emailAvailable.mockRejectedValueOnce( new Error( "Network request failed" ) );
+        renderApp( );
+        await continueTo( "signup_email" );
+        await enterEmail( "new@example.com" );
+        await actor.press( continueButton( ) );
+        const connectionError = i18next.t( "Connection-problem-Please-try-again-later" );
+        expect( await screen.findByText( connectionError ) ).toBeVisible( );
+        await enterEmail( "x" );
+        expect( screen.queryByText( connectionError ) ).toBeNull( );
+      },
+    );
+
+    it( "clears a connection error when Continue is pressed again", async ( ) => {
+      let finishRetry;
+      emailAvailable
+        .mockRejectedValueOnce( new Error( "Network request failed" ) )
+        .mockReturnValueOnce( new Promise( resolve => { finishRetry = resolve; } ) );
+      renderApp( );
+      await continueTo( "signup_email" );
+      await enterEmail( "new@example.com" );
+      await actor.press( continueButton( ) );
+      const connectionError = i18next.t( "Connection-problem-Please-try-again-later" );
+      expect( await screen.findByText( connectionError ) ).toBeVisible( );
+      // Button ignores presses for a moment after each one
+      await waitFor( ( ) => expect( continueButton( ) ).toBeEnabled( ) );
+      await actor.press( continueButton( ) );
+      expect( screen.queryByText( connectionError ) ).toBeNull( );
+      await act( async ( ) => finishRetry( true ) );
+      expect( await screen.findByTestId( "Onboarding.signup_credentials" ) ).toBeVisible( );
+    } );
+
+    it( "locks the email field while the email is being checked", async ( ) => {
+      let finishCheck;
+      emailAvailable.mockReturnValueOnce( new Promise( resolve => { finishCheck = resolve; } ) );
+      renderApp( );
+      await continueTo( "signup_email" );
+      await enterEmail( "taken@example.com" );
+      await actor.press( continueButton( ) );
+      const emailField = screen.getByTestId( "Onboarding.signup_email.email" );
+      expect( emailField ).toBeDisabled( );
+      await act( async ( ) => finishCheck( false ) );
+      expect( emailField ).toBeEnabled( );
+    } );
+
+    it( "stays where the user went back to when the check finishes afterward", async ( ) => {
+      let finishCheck;
+      emailAvailable.mockReturnValueOnce( new Promise( resolve => { finishCheck = resolve; } ) );
+      renderApp( );
+      await continueTo( "signup_email" );
+      await enterEmail( "new@example.com" );
+      await actor.press( continueButton( ) );
+      await actor.press( screen.getByTestId( "Onboarding.signup_email.back" ) );
+      expect( await screen.findByTestId( "Onboarding.impact" ) ).toBeVisible( );
+      expect( screen.queryByTestId( "Onboarding.signup_email" ) ).toBeNull( );
+      await act( async ( ) => finishCheck( true ) );
+      expect( screen.getByTestId( "Onboarding.impact" ) ).toBeVisible( );
+      expect( screen.queryByTestId( "Onboarding.signup_credentials" ) ).toBeNull( );
+    } );
+
+    it( "holds off Continue and the Google button while signing in with Google", async ( ) => {
+      let finishSignIn;
+      signInWithGoogle.mockReturnValueOnce( new Promise( resolve => { finishSignIn = resolve; } ) );
+      renderApp( );
+      await continueTo( "signup_email" );
+      await enterEmail( "new@example.com" );
+      const googleButton = screen.getByTestId( "ThirdPartySignIn.google" );
+      await actor.press( googleButton );
+      expect( continueButton( ) ).toBeDisabled( );
+      expect( googleButton ).toBeDisabled( );
+      await act( async ( ) => finishSignIn( { success: false } ) );
+      expect( continueButton( ) ).toBeEnabled( );
+      expect( googleButton ).toBeEnabled( );
+      expect( screen.queryByTestId( "Onboarding.location_explainer" ) ).toBeNull( );
+    } );
+
+    describe( "signing in with Google", ( ) => {
+      beforeEach( ( ) => {
+        signInWithGoogle.mockImplementation( async ( ) => {
+          await signIn( factory( "LocalUser" ) );
+          return { success: true };
+        } );
+      } );
+
+      afterEach( async ( ) => {
+        await signOut( );
+      } );
+
+      it( "shows the location step after signing in during onboarding", async ( ) => {
+        renderApp( );
+        await continueTo( "signup_email" );
+        await actor.press( screen.getByTestId( "ThirdPartySignIn.google" ) );
+        expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
+        expect( screen.queryByTestId( "Onboarding.signup_email" ) ).toBeNull( );
+        expect( mockOnboarding.shown ).toBe( false );
+      } );
+
+      it( "shows the location step when signing in turns OnboardingV2Enabled off", async ( ) => {
+        signInWithGoogle.mockImplementationOnce( async ( ) => {
+          await signIn( factory( "LocalUser" ) );
+          setStoreStateFeatureFlags( { } );
+          return { success: true };
+        } );
+        renderApp( );
+        await continueTo( "signup_email" );
+        await actor.press( screen.getByTestId( "ThirdPartySignIn.google" ) );
+        expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
+        expect( screen.queryByTestId( "OnboardingCarousel" ) ).toBeNull( );
+      } );
+    } );
+  } );
+
+  describe( "sign-up username/password step", ( ) => {
+    const createButton = ( ) => screen.getByTestId( "Onboarding.signup_credentials.next" );
+    const backButton = ( ) => screen.getByTestId( "Onboarding.signup_credentials.back" );
+    const findCredentialsStep = ( ) => screen.findByTestId( "Onboarding.signup_credentials" );
+
+    const submitCredentials = async ( ) => {
+      await continueTo( "signup_credentials" );
+      await enterCredentials( "newuser", "a-good-password" );
+      await agreeToTerms( );
+      await actor.press( createButton( ) );
+    };
+
+    const goBackWhileSigningIn = async ( ) => {
+      await waitFor( ( ) => expect( backButton( ) ).toBeEnabled( ) );
+      await actor.press( backButton( ) );
+      return screen.findByTestId( "Onboarding.signup_email" );
+    };
+
+    it( "disables the create button until everything is provided", async ( ) => {
+      renderApp( );
+      await continueTo( "signup_credentials" );
+      expect( createButton( ) ).toBeDisabled( );
+      await enterCredentials( "   ", "a-good-password" );
+      await agreeToTerms( );
+      expect( createButton( ) ).toBeDisabled( );
+      await enterCredentials( "newuser", "" );
+      expect( createButton( ) ).toBeEnabled( );
+      await agreeToTerms( );
+      expect( createButton( ) ).toBeDisabled( );
+      await actor.press( screen.getByText( /I agree to the Terms of Use/ ) );
+      expect( createButton( ) ).toBeEnabled( );
+    } );
+
+    describe( "signing in to the new account", ( ) => {
+      beforeEach( ( ) => {
+        authenticateUser.mockImplementationOnce( async ( ) => {
+          await signIn( factory( "LocalUser" ) );
+          return { success: true };
+        } );
+      } );
+
+      afterEach( async ( ) => {
+        await signOut( );
+      } );
+
+      it( "creates the account with the email step's email, then shows location", async ( ) => {
+        renderApp( );
+        await continueTo( "signup_credentials" );
+        await enterCredentials( " newuser ", "a-good-password" );
+        await agreeToTerms( );
+        await actor.press( createButton( ) );
+        expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
+        expect( registerUser ).toHaveBeenCalledWith( expect.objectContaining( {
+          email: "new@example.com",
+          login: "newuser",
+          password: "a-good-password",
+          pi_consent: true,
+          data_transfer_consent: true,
+        } ) );
+        expect( authenticateUser ).toHaveBeenCalledWith(
+          "newuser",
+          "a-good-password",
+          expect.anything( ),
+        );
+        expect( mockOnboarding.shown ).toBe( false );
+      } );
+    } );
+
+    it.each( [
+      [
+        "shorter than 6 characters",
+        "abc12",
+        "Please-make-sure-your-password-is-at-least-6-characters",
+      ],
+      ["\"password\" in any case", "PassWord", "Please-choose-a-different-password"],
+    ] )( "refuses a password that is %s", async ( _description, password, errorKey ) => {
+      renderApp( );
+      await continueTo( "signup_credentials" );
+      await enterCredentials( "newuser", password );
+      await agreeToTerms( );
+      await actor.press( createButton( ) );
+      expect( await screen.findByText( i18next.t( errorKey ) ) ).toBeVisible( );
+      expect( registerUser ).not.toHaveBeenCalled( );
+      expect( screen.getByTestId( "Onboarding.signup_credentials" ) ).toBeVisible( );
+    } );
+
+    it( "says a taken username is unavailable, and clears the error on edit", async ( ) => {
+      registerUser.mockResolvedValueOnce( "Username has already been taken" );
+      renderApp( );
+      await continueTo( "signup_credentials" );
+      await enterCredentials( "taken", "a-good-password" );
+      await agreeToTerms( );
+      await actor.press( createButton( ) );
+      expect( await screen.findByText( "That username is unavailable" ) ).toBeVisible( );
+      expect( authenticateUser ).not.toHaveBeenCalled( );
+      expect( screen.getByTestId( "Onboarding.signup_credentials" ) ).toBeVisible( );
+      await enterCredentials( "2", "" );
+      expect( screen.queryByText( "That username is unavailable" ) ).toBeNull( );
+    } );
+
+    it( "shows the server's own message for other registration errors", async ( ) => {
+      registerUser.mockResolvedValueOnce( "Something went wrong" );
+      renderApp( );
+      await submitCredentials( );
+      expect( await screen.findByText( "Something went wrong" ) ).toBeVisible( );
+      expect( authenticateUser ).not.toHaveBeenCalled( );
+      expect( screen.getByTestId( "Onboarding.signup_credentials" ) ).toBeVisible( );
+    } );
+
+    it( "exits sign-up to the location step without creating an account", async ( ) => {
+      renderApp( );
+      await continueTo( "signup_credentials" );
+      await confirmExit( "signup_credentials", "EXIT" );
+      expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
+      expect( registerUser ).not.toHaveBeenCalled( );
+    } );
+
+    it( "opens Learn More over the step and keeps what was entered", async ( ) => {
+      renderApp( );
+      await continueTo( "signup_credentials" );
+      await enterCredentials( "newuser", "a-good-password" );
+      await agreeToTerms( );
+      await actor.press( screen.getByText( i18next.t( "Learn-More" ) ) );
+      expect( await screen.findByText( i18next.t( "COMMUNITY-GUIDELINES" ) ) ).toBeVisible( );
+      await actor.press( screen.getByTestId( "BackButton" ) );
+      expect( await findCredentialsStep( ) ).toBeVisible( );
+      await waitFor( ( ) => expect( createButton( ) ).toBeEnabled( ) );
+    } );
+
+    it.each( [
+      ["fails", ( ) => Promise.resolve( { success: false } )],
+      ["throws", ( ) => Promise.reject( new Error( "Fetch user without a login" ) )],
+    ] )(
+      "shows Login over the email step when signing in to the new account %s",
+      async ( _how, signInResult ) => {
+        authenticateUser.mockImplementationOnce( signInResult );
+        renderApp( );
+        await submitCredentials( );
+        expect( await screen.findByTestId( "Login.email" ) ).toBeVisible( );
+        expect( queryMounted( "Onboarding.signup_credentials" ) ).toBeNull( );
+        await closeLogin( );
+        expect( await screen.findByTestId( "Onboarding.signup_email" ) ).toBeVisible( );
+        expect( queryMounted( "Onboarding.signup_credentials" ) ).toBeNull( );
+      },
+    );
+
+    it( "shows the location step after logging in once sign-in has failed", async ( ) => {
+      authenticateUser.mockResolvedValueOnce( { success: false } );
+      renderApp( );
+      await submitCredentials( );
+      await logIn( );
+      expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
+    } );
+
+    it.each( [
+      ["offline", ( ) => Promise.resolve( undefined )],
+      ["because the request throws", ( ) => Promise.reject( new Error( "Something broke" ) )],
+    ] )(
+      "doesn't sign in and unlocks the step when registering fails %s",
+      async ( _why, registration ) => {
+        registerUser.mockImplementationOnce( registration );
+        renderApp( );
+        await submitCredentials( );
+        expect( await screen.findByText(
+          i18next.t( "Connection-problem-Please-try-again-later" ),
+        ) ).toBeVisible( );
+        expect( authenticateUser ).not.toHaveBeenCalled( );
+        expect( screen.getByTestId( "Onboarding.signup_credentials" ) ).toBeVisible( );
+        expect( backButton( ) ).toBeEnabled( );
+        expect( queryMounted( "Login.email" ) ).toBeNull( );
+      },
+    );
+
+    it(
+      "locks leaving, Learn More and the fields while the account is being created, and "
+      + "unlocks them when that fails",
+      async ( ) => {
+        let finishRegistration;
+        registerUser.mockReturnValueOnce(
+          new Promise( resolve => { finishRegistration = resolve; } ),
+        );
+        const pressHardwareBack = mockHardwareBack( );
+        const { navigationContainer } = renderAppWithNavigationContainer( );
+        await submitCredentials( );
+        expect( backButton( ) ).toBeDisabled( );
+        expect( screen.getByTestId( "Onboarding.signup_credentials.close" ) ).toBeDisabled( );
+        expect( screen.getByTestId( "Onboarding.signup_credentials.username" ) ).toBeDisabled( );
+        expect( screen.getByTestId( "Onboarding.signup_credentials.password" ) ).toBeDisabled( );
+        await actor.press( screen.getByText( i18next.t( "Learn-More" ) ) );
+        expect( screen.queryByText( i18next.t( "COMMUNITY-GUIDELINES" ) ) ).toBeNull( );
+        expect( navigationContainer.current.getCurrentOptions( ).gestureEnabled ).toBe( false );
+        expect( pressHardwareBack( ) ).toBe( true );
+        expect( screen.getByTestId( "Onboarding.signup_credentials" ) ).toBeVisible( );
+        await act( async ( ) => finishRegistration( "Something went wrong" ) );
+        expect( await screen.findByText( "Something went wrong" ) ).toBeVisible( );
+        expect( backButton( ) ).toBeEnabled( );
+        expect( screen.getByTestId( "Onboarding.signup_credentials.username" ) ).toBeEnabled( );
+        expect( navigationContainer.current.getCurrentOptions( ).gestureEnabled ).toBe( true );
+        pressHardwareBack( );
+        expect( await screen.findByTestId( "Onboarding.signup_email" ) ).toBeVisible( );
+      },
+    );
+
+    it(
+      "shows the location step when the account is signed in after the user went back",
+      async ( ) => {
+        let finishSignIn;
+        authenticateUser.mockReturnValueOnce(
+          new Promise( resolve => { finishSignIn = resolve; } ),
+        );
+        renderApp( );
+        await submitCredentials( );
+        expect( await goBackWhileSigningIn( ) ).toBeVisible( );
+        await act( async ( ) => finishSignIn( { success: true } ) );
+        expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
+      },
+    );
+
+    it(
+      "stays on the email step when signing in fails after the user went back",
+      async ( ) => {
+        let finishSignIn;
+        authenticateUser.mockReturnValueOnce(
+          new Promise( resolve => { finishSignIn = resolve; } ),
+        );
+        renderApp( );
+        await submitCredentials( );
+        expect( await goBackWhileSigningIn( ) ).toBeVisible( );
+        await act( async ( ) => finishSignIn( { success: false } ) );
+        expect( screen.getByTestId( "Onboarding.signup_email" ) ).toBeVisible( );
+        expect( queryMounted( "Login.email" ) ).toBeNull( );
+      },
+    );
   } );
 } );
