@@ -435,6 +435,14 @@ export interface ApiSimilarSpecies {
   taxon: ApiTaxonPersistable;
 }
 
+// Observation counts keyed by month, "1" for January. Unlike other responses,
+// `results` is an object rather than an array
+export interface ApiMonthOfYearHistogram {
+  results: {
+    month_of_year: Record<string, number>;
+  };
+}
+
 export interface ApiTotalBounds {
   swlat: number;
   swlng: number;

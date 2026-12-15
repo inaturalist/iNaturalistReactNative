@@ -77,6 +77,9 @@ export interface MatchV2Data {
   // Look-alikes of the taxon the screen is about, for Often mistaken for
   // (MOB-2028). Null when the response had no results
   similarSpecies: Loadable<ApiSimilarSpecies[] | null>;
+  // How many observations of the taxon there are in each month, January first,
+  // for When it's seen (MOB-2027). Null when the response had no results
+  monthCounts: Loadable<number[] | null>;
   // Some of it didn't load, so the retry banner shows (MOB-2043)
   failed: boolean;
 }

@@ -63,6 +63,14 @@ const LOOK_ALIKE = {
     rank_level: 10,
   },
 };
+// The API lists every month, with zero for an empty one
+const HISTOGRAM = {
+  results: {
+    month_of_year: {
+      1: 10, 2: 9, 3: 16, 4: 26, 5: 24, 6: 37, 7: 97, 8: 132, 9: 106, 10: 67, 11: 30, 12: 0,
+    },
+  },
+};
 // A 503 isn't retried, so the query fails at once
 const serverDown = ( ) => Object.assign( new Error( "server down" ), { status: 503 } );
 
@@ -83,6 +91,7 @@ describe( "useMatchV2Data", ( ) => {
     queryClient.clear( );
     jest.mocked( inatjs.taxa.fetch ).mockReset( );
     jest.mocked( inatjs.identifications.similar_species ).mockReset( );
+    jest.mocked( inatjs.observations.histogram ).mockReset( );
     mockCurrentUser = { id: 7 };
   } );
 
@@ -203,6 +212,16 @@ describe( "useMatchV2Data", ( ) => {
       } );
     } );
 
+    it( "reloads the monthly counts too", async ( ) => {
+      inatjs.observations.histogram.mockResolvedValue( HISTOGRAM );
+      const { result } = renderData( { kind: "species" } );
+      await waitFor( ( ) => expect( result.current.data.monthCounts.status ).toBe( "success" ) );
+      act( ( ) => { result.current.refetch( ); } );
+      await waitFor( ( ) => {
+        expect( inatjs.observations.histogram ).toHaveBeenCalledTimes( 2 );
+      } );
+    } );
+
     it( "does nothing while the screen is offline", async ( ) => {
       const { result } = renderData( { isOffline: true } );
       act( ( ) => { result.current.refetch( ); } );
@@ -303,6 +322,43 @@ describe( "useMatchV2Data", ( ) => {
       await settle( );
       expect( result.current.data.similarSpecies.status ).toBe( "idle" );
       expect( inatjs.identifications.similar_species ).not.toHaveBeenCalled( );
+    } );
+  } );
+
+  describe( "monthCounts", ( ) => {
+    it( "fetches the taxon's verifiable observations by month with the token", async ( ) => {
+      inatjs.observations.histogram.mockResolvedValue( HISTOGRAM );
+      const { result } = renderData( { kind: "species" } );
+      await waitFor( ( ) => expect( result.current.data.monthCounts.status ).toBe( "success" ) );
+      expect( result.current.data.monthCounts.data )
+        .toEqual( [10, 9, 16, 26, 24, 37, 97, 132, 106, 67, 30, 0] );
+      expect( inatjs.observations.histogram ).toHaveBeenCalledWith(
+        { taxon_id: TAXON.id, verifiable: true, interval: "month_of_year" },
+        expect.objectContaining( { api_token: "test-jwt" } ),
+      );
+    } );
+
+    it( "is fetched for a match above species", async ( ) => {
+      inatjs.observations.histogram.mockResolvedValue( HISTOGRAM );
+      const { result } = renderData( { kind: "higherRank" } );
+      await waitFor( ( ) => expect( result.current.data.monthCounts.status ).toBe( "success" ) );
+    } );
+
+    it( "fails, and says so, when the server is down", async ( ) => {
+      inatjs.observations.histogram.mockRejectedValue( serverDown( ) );
+      const { result } = renderData( { kind: "species" } );
+      await waitFor( ( ) => expect( result.current.data.monthCounts.status ).toBe( "error" ) );
+      expect( result.current.data.failed ).toBe( true );
+    } );
+
+    it.each( [
+      ["the match is human", { kind: "species", isHuman: true }],
+      ["the person chose the ID", { kind: "userSelected" }],
+    ] )( "isn't fetched when %s", async ( _label, state ) => {
+      const { result } = renderData( state );
+      await settle( );
+      expect( result.current.data.monthCounts.status ).toBe( "idle" );
+      expect( inatjs.observations.histogram ).not.toHaveBeenCalled( );
     } );
   } );
 } );

@@ -1,5 +1,6 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { fetchSimilarSpecies } from "api/identifications";
+import { fetchMonthOfYearHistogram } from "api/observations";
 import { fetchMatchTaxon } from "api/taxa";
 import i18n from "i18next";
 import { RealmContext } from "providers/contexts";
@@ -7,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import useAuthenticatedQuery from "sharedHooks/useAuthenticatedQuery";
 import useCurrentUser from "sharedHooks/useCurrentUser";
 
+import { showsSeasonality } from "./modules/visibility";
 import saveMatchTaxa from "./saveMatchTaxa";
 import type { Loadable, MatchV2Data, MatchV2State } from "./types";
 
@@ -16,6 +18,7 @@ const { useRealm } = RealmContext;
 export const NO_MATCH_V2_DATA: MatchV2Data = {
   taxon: { status: "idle" },
   similarSpecies: { status: "idle" },
+  monthCounts: { status: "idle" },
   failed: false,
 };
 
@@ -87,11 +90,28 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
     { ...MATCH_QUERY_OPTIONS, enabled: similarSpeciesEnabled },
   );
 
+  // Monthly counts for When it's seen, from the same verifiable observations as
+  // the map in Where it's seen
+  const monthCountsEnabled = online && showsSeasonality( state ) && !!taxonId;
+  const monthCountsParams = { taxon_id: taxonId, verifiable: true };
+  const monthCountsQuery = useAuthenticatedQuery(
+    ["fetchMonthOfYearHistogram", monthCountsParams],
+    async optsWithAuth => {
+      const response = await fetchMonthOfYearHistogram( monthCountsParams, optsWithAuth );
+      if ( !response || !( "results" in response ) ) return null;
+      const { month_of_year: countsByMonth } = response.results;
+      return Array.from( { length: 12 }, ( _, index ) => countsByMonth[index + 1] ?? 0 );
+    },
+    { ...MATCH_QUERY_OPTIONS, enabled: monthCountsEnabled },
+  );
+
   const data: MatchV2Data = {
     taxon: toLoadable( taxonEnabled, taxonQuery ),
     similarSpecies: toLoadable( similarSpeciesEnabled, similarSpeciesQuery ),
+    monthCounts: toLoadable( monthCountsEnabled, monthCountsQuery ),
     failed: ( taxonEnabled && taxonQuery.isError )
-      || ( similarSpeciesEnabled && similarSpeciesQuery.isError ),
+      || ( similarSpeciesEnabled && similarSpeciesQuery.isError )
+      || ( monthCountsEnabled && monthCountsQuery.isError ),
   };
 
   // Retry reruns the AI too, so the refetch waits for its answer: fetching at
@@ -101,12 +121,14 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
   const refetchesDone = useRef( 0 );
   const { refetch: refetchTaxon } = taxonQuery;
   const { refetch: refetchSimilarSpecies } = similarSpeciesQuery;
+  const { refetch: refetchMonthCounts } = monthCountsQuery;
   const aiAnswering = !!state?.isLoading;
   useEffect( ( ) => {
     if ( refetchesDone.current === refetchRequests || aiAnswering ) return;
     refetchesDone.current = refetchRequests;
     if ( taxonEnabled ) refetchTaxon( { cancelRefetch: false } );
     if ( similarSpeciesEnabled ) refetchSimilarSpecies( { cancelRefetch: false } );
+    if ( monthCountsEnabled ) refetchMonthCounts( { cancelRefetch: false } );
   }, [
     refetchRequests,
     aiAnswering,
@@ -114,6 +136,8 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
     refetchTaxon,
     similarSpeciesEnabled,
     refetchSimilarSpecies,
+    monthCountsEnabled,
+    refetchMonthCounts,
   ] );
 
   // Refetches everything, loaded or not: retry refreshes the whole screen
