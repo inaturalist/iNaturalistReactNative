@@ -57,7 +57,8 @@ const DESIGN_ORDER: Record<MatchKind, ModuleKey[]> = {
     "whereSeen",
     "whenSeen",
   ],
-  noId: ["photos", "noIdTooltip", "iconicPicker", "chooseOwnId", "addMoreMedia"],
+  // The header only shows in the no ID state for the Missing data chip
+  noId: ["photos", "header", "noIdTooltip", "iconicPicker", "chooseOwnId", "addMoreMedia"],
   userSelected: ["photos", "header", "chooseOwnId", "otherMatches"],
 };
 

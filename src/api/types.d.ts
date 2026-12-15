@@ -364,6 +364,7 @@ export interface ApiComment {
 
 export interface ApiIdentification {
   body?: string;
+  current?: boolean;
   taxon?: ApiTaxon;
   user?: ApiUser;
   hidden?: boolean;
@@ -427,6 +428,11 @@ export interface ApiRelationship extends ApiRecord {
 export interface ApiSuggestion {
   taxon: ApiTaxon;
   combined_score: number;
+}
+
+export interface ApiSimilarSpecies {
+  count: number;
+  taxon: ApiTaxonPersistable;
 }
 
 export interface ApiTotalBounds {

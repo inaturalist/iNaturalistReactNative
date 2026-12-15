@@ -1,32 +1,39 @@
-// @flow
-
+import type { ApiTaxon } from "api/types";
 import { Body2, DisplayTaxonName } from "components/SharedComponents";
 import { View } from "components/styledComponents";
-import type { Node } from "react";
 import React, { useMemo } from "react";
+import type { ViewStyle } from "react-native";
 import Photo from "realmModels/Photo";
+import type { RealmTaxon } from "realmModels/types";
+import type { UserPojo } from "realmModels/User";
 
 import ObsImagePreview from "./ObsImagePreview";
+import type { ObsUploadStatusObservation } from "./ObsUploadStatus";
 import ObsUploadStatus from "./ObsUploadStatus";
+import type { ObservationMedia } from "./util";
 import {
   observationHasSound,
   photoCountFromObservation,
   photoFromObservation,
 } from "./util";
 
-type Props = {
-  currentUser: Object,
-  explore: boolean,
-  height?: string,
-  hideObsUploadStatus?: boolean,
-  observation: Object,
-  onUploadButtonPress: Function,
-  style?: Object,
-  queued: boolean,
-  uploadProgress?: number,
-  width?: string,
-  testID?: string
-};
+interface ObsGridItemObservation extends ObsUploadStatusObservation {
+  taxon?: RealmTaxon | ApiTaxon | null;
+}
+
+interface Props {
+  currentUser: UserPojo | null;
+  explore: boolean;
+  height?: string;
+  hideObsUploadStatus?: boolean;
+  observation: ObsGridItemObservation & ObservationMedia;
+  onUploadButtonPress: ( ) => void;
+  style?: ViewStyle;
+  queued: boolean;
+  uploadProgress?: number;
+  width?: string;
+  testID?: string;
+}
 
 const ObsGridItem = ( {
   currentUser,
@@ -40,7 +47,7 @@ const ObsGridItem = ( {
   uploadProgress,
   testID,
   width = "w-[200px]",
-}: Props ): Node => {
+}: Props ) => {
   const displayTaxonName = useMemo( ( ) => (
     <DisplayTaxonName
       bottomTextComponent={Body2}

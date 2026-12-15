@@ -36,6 +36,9 @@ a-photo-or-sound-recording = <0>a </0><1>photo</1><0> or </0><1>sound recording<
 A-woman-walking-in-her-neighborhood-photographed-a-mantis = <0>A woman walking in her neighborhood photographed a mantis, and it turned out to be a species completely new to science — now named </0><1>Inimia nat</1><0>, or </0><1>I. nat</1><0> for short.</0>
 # Header for a general description, e.g. of a user, or of iNaturalist itself
 ABOUT = ABOUT
+# Heading on the match screen above a short Wikipedia summary of the identified
+# species or group
+About--taxon = About
 # Header on a project's details explaining what collection projects are, all
 # caps as a header style
 ABOUT-COLLECTION-PROJECTS = ABOUT COLLECTION PROJECTS
@@ -185,6 +188,9 @@ ALLOW-LOCATION-ACCESS = ALLOW LOCATION ACCESS
 Already-have-an-account-Log-in = <0>Already have an account? </0><1>Log in</1>
 # Button asking if user has an existing iNaturalist account
 Already-have-an-iNaturalist-account = Already have an iNaturalist account?
+# All-caps label on a chip above a species name on the Match screen, for a
+# species in amphibians (Amphibia)
+AMPHIBIAN = AMPHIBIAN
 # Display name for the iconic taxa category for amphibia
 Amphibians = Amphibians
 # Message at the bottom of an observation list when more observations can't load
@@ -197,6 +203,9 @@ An-observation-is = An observation is:
 # have seen a species suggestion but before they land on the match screen,
 # where they might see a better suggestion.
 Analyzing-for-the-best-identification = Analyzing for the best identification...
+# All-caps label on a chip above a species name on the Match screen, for a
+# species in animals that aren't in another group (Animalia)
+ANIMAL = ANIMAL
 # Title of a camera tip about insects
 Antennae-legs-and-wings = Antennae, legs, and wings
 # Option when choosing a value for an date filter that indicates any value is
@@ -233,6 +242,9 @@ APP-LANGUAGE = APP LANGUAGE
 apple-full-name = { JOIN($namePrefix, $givenName, $middleName, $nickname, $familyName, $nameSuffix, separator: " ") }
 # Month of April
 April = April
+# All-caps label on a chip above a species name on the Match screen, for a
+# species in arachnids (Arachnida)
+ARACHNID = ARACHNID
 # Display name for the iconic taxa category for arachnida
 Arachnids = Arachnids
 # Text in the Help screen's Educators section, above a button that opens the
@@ -276,6 +288,9 @@ Back-of-the-animal = Back of the animal
 BACK-TO-LOGIN = BACK TO LOGIN
 # Explanation on observation details for an observation with casual quality grade
 Because-this-observation-is-of-a-pet-garden-plant-or-zoo-animal = Because this observation is of a pet, garden plant, or zoo animal, it is not eligible for research grade.
+# All-caps label on a chip above a species name on the Match screen, for a
+# species in birds (Aves)
+BIRD = BIRD
 # Display name for the iconic taxa category for aves
 Birds = Birds
 # Item in the main menu that opens the iNaturalist blog, all caps style
@@ -382,6 +397,9 @@ Chooses-taxon = Chooses taxon
 # Accessibility hint for button that chooses the best suggestion among a list of suggested
 # taxa for an identification
 Chooses-top-taxon = Chooses top taxon
+# All-caps label on a chip above a species name on the Match screen, for a
+# species in kelp, diatoms and other chromists (Chromista)
+CHROMIST = CHROMIST
 # Title of a camera tip about crustaceans
 Claws-and-legs = Claws and legs
 # Tips how to take good photos
@@ -782,6 +800,9 @@ Enable-flash = Enable flash
 Enable-location = Enable location
 # Button that subscribes the user to notifications for an observation
 Enable-notifications = Enable notifications
+# All-caps label on a chip under a species name on the Match screen, for a
+# species the IUCN lists globally as Endangered or Critically Endangered
+ENDANGERED = ENDANGERED
 # Indicates a species only occurs in a specific place
 Endemic = Endemic
 # TODO this and many other uses of placeables are not currently translatable
@@ -895,6 +916,9 @@ Filters-observations-to-anywhere-in-the-world = Filters observations to anywhere
 Filters-observations-to-your-current-location = Filters observations to your current location.
 # Display name for the iconic taxa category for actinopterygii
 Fish = Fish
+# All-caps label on a chip above a species name on the Match screen, for a
+# species in ray-finned fishes (Actinopterygii)
+FISH = FISH
 # Heading of a section of camera tips about fishes
 Fishes = Fishes
 # Status when an item has been flagged
@@ -928,6 +952,9 @@ Forgot-Password = Forgot Password
 Free-non-profit-community-powered = Free, non-profit, community-powered.
 # Display name for the iconic taxa category for fungi
 Fungi = Fungi
+# All-caps label on a chip above a species name on the Match screen, for a
+# species in fungi, including lichens (Fungi)
+FUNGUS = FUNGUS
 # All-caps header of the sheet in the observation editor for choosing the
 # observation's geoprivacy (location privacy) setting
 GEOPRIVACY = GEOPRIVACY
@@ -1151,6 +1178,9 @@ iNaturalists-vision-is-a-world = iNaturalist's vision is a world where everyone 
 Include-every-fin-and-the-tail-spread-if-you-can-For-flat-fish-like-rays-shoot-from-above-instead = Include every fin and the tail, spread if you can. For flat fish like rays, shoot from above instead.
 # Body of the camera tip "Web, burrow, or surroundings" for arachnids
 Include-photos-of-the-web-burrow-or-where-you-found-it = Include photos of the web, burrow, or where you found it.
+# All-caps label on a chip above a species name on the Match screen, for a
+# species in insects (Insecta)
+INSECT = INSECT
 # Display name for the iconic taxa category for insecta
 Insects = Insects
 # Title for dialog telling the user that an Internet connection is required
@@ -1335,6 +1365,9 @@ Lowest = Lowest
 # Title of the picker sheet for choosing the lowest taxonomic rank in Explore
 # filters
 LOWEST-RANK = LOWEST RANK
+# All-caps label on a chip above a species name on the Match screen, for a
+# species in mammals (Mammalia)
+MAMMAL = MAMMAL
 # Display name for the iconic taxa category for mammalia
 Mammals = Mammals
 # Project detail section heading when the current user is a member
@@ -1346,6 +1379,9 @@ MAP = MAP
 Map-Area = Map Area
 # Month of March
 March = March
+# Label under the percentage on the Match screen for how closely the AI's
+# suggestion matches the observation (i.e. 99% match)
+Match--label = Match
 # Radio button option for navigation flows in Settings
 Match-Screen = Match Screen
 # Identification category
@@ -1371,6 +1407,9 @@ MEMBERS-WITHOUT-NUMBER =
 Membership-in-this-project-is-by-invitation-only = Membership in this project is by invitation only. If you'd like to join, please contact one of the curators and request an invitation.
 # Accessibility label for a button that opens a menu of options
 Menu = Menu
+# All-caps label on a chip at the top of the Match screen when the observation
+# has no photo or sound, location, or date
+MISSING-DATA = MISSING DATA
 # Shown in place of a date when an observation has no date
 Missing-Date = Missing Date
 # Title of the sheet in the observation editor explaining that an observation
@@ -1379,6 +1418,9 @@ MISSING-EVIDENCE = MISSING EVIDENCE
 # Title of the warning sheet on the add-to-projects screen when some projects
 # still need required info
 MISSING-INFO = MISSING INFO
+# All-caps label on a chip above a species name on the Match screen, for a
+# species in mollusks (Mollusca)
+MOLLUSK = MOLLUSK
 # Display name for the iconic taxa category for mollusca
 Mollusks = Mollusks
 # Badge text on a user profile indicating the user is a monthly donor (currently
@@ -1670,6 +1712,9 @@ Offline-DQA-description = The DQA may not be accurate. Check your internet conne
 # Explanation on the identification suggestions screen when offline suggestions
 # are shown
 Offline-suggestions-may-differ-from-online = Offline suggestions may differ from online suggestions, and taxon images and common names may not load.
+# Title of the Match screen section showing species that people often
+# confuse with the suggested species
+Often-mistaken-for = Often mistaken for
 # Generic confirmation, e.g. button on a warning alert
 OK = OK
 # Sort order, refers to newest or oldest date
@@ -1725,6 +1770,9 @@ OTHER-SUGGESTIONS = OTHER SUGGESTIONS
 # Tab on notifications showing notifications about content created by others.
 # Should be 16 characters or fewer or it will be ellipsized.
 OTHERS--notifications = OTHERS
+# Match screen tip shown after the person picks a broad group (like plants or
+# insects) for an observation the AI couldn't identify
+Others-can-help-identify-this-from-here = Others can help identify this from here. Share this observation with the community!
 # Onboarding community identification screen: explains the sample activity feed below it
 Our-global-community-works-together-to-help-identify-the-species-youre-looking-at = Our global community works together to help identify the species you're looking at.
 # Label and accessibility label for the password field on the login and sign-up
@@ -1762,6 +1810,9 @@ Photograph-the-whole-body-from-above = Photograph the whole body from above.
 Photos = Photos
 # Placeholder text in the camera's photo preview area before any photo is taken
 Photos-you-take-will-appear-here = Photos you take will appear here
+# All-caps label on a chip above a species name on the Match screen, for a
+# species in plants (Plantae)
+PLANT = PLANT
 # Display name for the iconic taxa category for plantae
 Plants = Plants
 # Title of screen asking for permission to access the camera when access was denied
@@ -1847,6 +1898,9 @@ Projects = Projects
 # replaced with the number of projects the observation is in; all caps as a
 # header style
 PROJECTS-X = PROJECTS ({ $projectCount })
+# All-caps label on a chip above a species name on the Match screen, for a
+# species in protozoans (Protozoa)
+PROTOZOAN = PROTOZOAN
 # Display name for the iconic taxa category for protozoa
 Protozoans = Protozoans
 # Accessibility label for pull-to-refresh on MyObservations list and grid view
@@ -2079,8 +2133,8 @@ Ranks-ZOOSUBSECTION = ZOOSUBSECTION
 # Taxonomic rank "zoosubsection", shown before a scientific name (e.g. in the
 # taxonomy list on taxon details)
 Ranks-Zoosubsection = Zoosubsection
-# Link on the taxon details screen below the Wikipedia summary that opens the
-# full Wikipedia article
+# Link on the taxon details and match screens below the Wikipedia summary that
+# opens the full Wikipedia article
 Read-more-on-Wikipedia = Read more on Wikipedia
 # Onboarding community identification screen: headline. The word "identify" is
 # underlined for emphasis
@@ -2137,6 +2191,9 @@ Removes-this-observations-taxon = Removes this observation's taxon
 Removes-your-vote-of-agreement = Removes your vote of agreement
 # Hint for a button that removes a vote of disagreement
 Removes-your-vote-of-disagreement = Removes your vote of disagreement
+# All-caps label on a chip above a species name on the Match screen, for a
+# species in reptiles (Reptilia)
+REPTILE = REPTILE
 # Display name for the iconic taxa category for reptilia
 Reptiles = Reptiles
 # Label next to a project rule or project observation field indicating it is
@@ -2617,6 +2674,9 @@ This-user-has-no-followers = This user has no followers.
 This-user-has-not-joined-any-projects = This user has not joined any projects.
 # Empty-state message on the list of users a user is following
 This-user-is-not-following-anyone = This user is not following anyone.
+# All-caps label on a chip under a species name on the Match screen, for a
+# species the IUCN lists globally as Near Threatened or Vulnerable
+THREATENED = THREATENED
 # Warning shown under a project on the Add to Projects screen (opened from the
 # observation editor) when the observation is missing required project fields
 To-add-to-this-project-all-required-fields-must-be-filled = To add to this project, all required fields must be filled
@@ -2820,10 +2880,16 @@ Watch-your-notifications-for-identifications = Watch your notifications for iden
 # Message on the ID suggestions screen shown instead of a top suggestion when
 # the AI isn't confident enough
 We-are-not-confident-enough-to-make-a-top-ID-suggestion = We’re not confident enough to make a top ID suggestion, but here are some other suggestions:
+# Match screen tip for an observation with only sounds, which the AI can't
+# identify. "birds" is an example of a general ID
+We-cant-ID-sounds-yet-but-someone-in-the-iNaturalist-community-likely-can = We can’t ID sounds yet, but someone in the iNaturalist community likely can. Choose your best guess below! Even a general ID like "birds" helps.
 # Onboarding location permission screen: reassurance about how location is used
 We-dont-sell-your-data = We don’t sell your data
 # Onboarding location permission screen: reassurance about how location is used
 We-only-use-this-for-observations-you-upload-to-iNaturalist = We only use this for observations you upload to iNaturalist
+# Match screen tip for a photo the AI returned no results for. "birds" is an
+# example of a general ID
+We-werent-able-to-ID-that-but-someone-in-the-iNaturalist-community-likely-can = We weren’t able to ID that, but someone in the iNaturalist community likely can. Choose your best guess below! Even a general ID like "birds" helps.
 # Title of a camera tip about arachnids
 Web-burrow-or-surroundings = Web, burrow, or surroundings
 # Title of an onboarding card shown to returning users

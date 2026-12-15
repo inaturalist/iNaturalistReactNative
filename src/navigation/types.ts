@@ -135,9 +135,15 @@ export type SharedStackParamList = {
   //   entryScreen: "GroupPhotos",
   //   lastScreen: "GroupPhotos",
   // }
+  // From SoundRecorder
+  // { lastScreen: "SoundRecorder" }
   Match: {
     entryScreen?: "CameraWithDevice" | "GroupPhotos";
-    lastScreen: "CameraWithDevice" | "PhotoLibrary" | "PhotoSharing" | "GroupPhotos";
+    lastScreen: "CameraWithDevice"
+      | "PhotoLibrary"
+      | "PhotoSharing"
+      | "GroupPhotos"
+      | "SoundRecorder";
   };
   // From usePrepareStoreAndNavigate.ts
   // {
@@ -358,7 +364,7 @@ export type TabStackParamList = BaseTabStackParamList & SharedStackParamList;
 // Params for TabStackNavigator when hosted inside BottomTabNavigator, including which
 // inner stack screen should be shown first (see BottomTabNavigator initialParams).
 interface TabParams {
-  initialRouteName: keyof BaseTabStackParamList;
+  initialRouteName?: keyof BaseTabStackParamList;
 }
 
 // Note from the documentation:
@@ -468,6 +474,8 @@ export type LoginStackParamList = {
       email: string;
     };
   };
+  // After Apple or Google sign-in creates an account
+  SignUpUsername: undefined;
   FullPageWebView: undefined;
 };
 

@@ -30,6 +30,7 @@ import {
   UserIcon,
   ViewWrapper,
 } from "components/SharedComponents";
+import Chip from "components/SharedComponents/Chip";
 import { ScrollView, View } from "components/styledComponents";
 import { RealmContext } from "providers/contexts";
 import React, { useState } from "react";
@@ -37,6 +38,12 @@ import { useCurrentUser, useTranslation } from "sharedHooks";
 import colors from "styles/tailwindColors";
 
 const { useRealm } = RealmContext;
+
+// Stand-ins for comment and identification records, which ObsStatus counts
+const makeRecords = ( count: number, fields: { current?: boolean } = {} ) => Array.from(
+  { length: count },
+  ( _, i ) => ( { uuid: `demo-${i}`, ...fields } ),
+);
 
 /* eslint-disable i18next/no-literal-string */
 /* eslint-disable react/no-unescaped-entities */
@@ -317,14 +324,17 @@ const Misc = ( ) => {
 
         <ObsStatus
           layout="horizontal"
-          observation={{ comments: [1, 2, 3, 4], identifications: [1, 2, 3] }}
+          observation={{
+            comments: makeRecords( 4 ),
+            identifications: makeRecords( 3, { current: true } ),
+          }}
         />
 
         <ObsStatus
           layout="vertical"
           observation={{
-            comments: [1, 2, 3],
-            identifications: [1, 2, 3, 4, 5, 6],
+            comments: makeRecords( 3 ),
+            identifications: makeRecords( 6, { current: true } ),
           }}
         />
         <Heading2 className="my-2">PhotoCount</Heading2>
@@ -344,6 +354,12 @@ const Misc = ( ) => {
         />
         <Heading2 className="my-2">Confidence Interval</Heading2>
         <ConfidenceInterval confidence={3} activeColor="bg-inatGreen" />
+        <Heading2 className="my-2">Chip</Heading2>
+        <View className="flex-row flex-wrap gap-2">
+          <Chip variant="dark" icon="iconic-plantae" iconSize={13} text="PLANT" />
+          <Chip variant="warning" icon="triangle-exclamation" text="MISSING DATA" />
+          <Chip variant="neutral" text="THREATENED" />
+        </View>
         <Heading2 className="my-2">Iconic Taxon Chooser</Heading2>
         <IconicTaxonChooser
           chosen={["aves"]}

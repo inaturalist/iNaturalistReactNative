@@ -10,7 +10,7 @@ interface Props {
   isBackground?: boolean;
   opaque?: boolean;
   uri?: {
-    uri: string;
+    uri: string | null;
   };
   white?: boolean;
 }

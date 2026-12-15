@@ -1,13 +1,21 @@
+import { NavigationContainerRefContext } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import LoginStackNavigator from "navigation/StackNavigators/LoginStackNavigator";
 import NoBottomTabStackNavigator from "navigation/StackNavigators/NoBottomTabStackNavigator";
 import OnboardingStackNavigator from "navigation/StackNavigators/OnboardingStackNavigator";
 import type { RootStackParamList } from "navigation/types";
-import * as React from "react";
-import { useOnboardingShown } from "sharedHelpers/installData";
+import { RealmContext } from "providers/contexts";
+import React, { useContext, useEffect, useState } from "react";
+import User from "realmModels/User";
+import { useOnboardingShown, useOnboardingV2Shown } from "sharedHelpers/installData";
+import useCurrentUser from "sharedHooks/useCurrentUser";
+import useFeatureFlag from "sharedHooks/useFeatureFlag";
+import { FeatureFlag } from "stores/createFeatureFlagSlice";
 
 import BottomTabNavigator from "./BottomTabNavigator";
 import { hideHeader, preventSwipeToGoBack } from "./navigationOptions";
+
+const { useRealm } = RealmContext;
 
 const Stack = createNativeStackNavigator<RootStackParamList>( );
 
@@ -17,10 +25,36 @@ const Stack = createNativeStackNavigator<RootStackParamList>( );
 
 const RootStackNavigator = ( ) => {
   const [onboardingShown] = useOnboardingShown( );
+  const [onboardingV2Shown] = useOnboardingV2Shown( );
+  const onboardingV2Enabled = useFeatureFlag( FeatureFlag.OnboardingV2Enabled );
+  const realm = useRealm( );
+  // Read once so logging in partway through onboarding doesn't remove the
+  // steps still to come. Signing out restarts the app, so this stays accurate
+  const [signedOutAtLaunch] = useState( ( ) => !User.currentUser( realm ) );
+  const currentUser = useCurrentUser( );
+  const navigationContainer = useContext( NavigationContainerRefContext );
+
+  // Signed-out installs that finished the old onboarding go through v2 once,
+  // since its first step is where people agree to the terms
+  const needsOnboardingV2 = onboardingShown
+    && onboardingV2Enabled
+    && signedOutAtLaunch
+    && !onboardingV2Shown;
+
+  const showOnboarding = !onboardingShown || needsOnboardingV2;
+
+  // The first render doesn't wait on flags, so the app is already open by
+  // the time this applies. Push onboarding over wherever the person is
+  useEffect( ( ) => {
+    if ( !needsOnboardingV2 || currentUser || !navigationContainer?.isReady( ) ) return;
+    const { routes } = navigationContainer.getRootState( );
+    if ( routes.some( route => route.name === "OnboardingStackNavigator" ) ) return;
+    navigationContainer.navigate( "OnboardingStackNavigator" );
+  }, [needsOnboardingV2, currentUser, navigationContainer] );
 
   return (
     <Stack.Navigator screenOptions={{ ...hideHeader, ...preventSwipeToGoBack, animation: "none" }}>
-      {!onboardingShown && (
+      {showOnboarding && (
         <Stack.Screen
           name="OnboardingStackNavigator"
           component={OnboardingStackNavigator}
