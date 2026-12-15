@@ -319,7 +319,9 @@ describe( "useMatchV2Data", ( ) => {
       const { result } = renderData( SPECIES );
       await waitFor( ( ) => expect( hasUserObservedTaxon( result ).status ).toBe( "success" ) );
       expect( inatjs.users.taxaObserved ).toHaveBeenCalledWith(
-        expect.objectContaining( { id: 7, taxon_id: TAXON.id, per_page: 1 } ),
+        expect.objectContaining( {
+          id: 7, taxon_id: TAXON.id, per_page: 1, ttl: -1,
+        } ),
         expect.objectContaining( { api_token: "test-jwt" } ),
       );
     } );

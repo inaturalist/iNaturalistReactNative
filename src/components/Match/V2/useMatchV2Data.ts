@@ -104,7 +104,7 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
       if ( !userId || !taxonId ) return false;
       return fetchHasUserObservedTaxon( userId, taxonId, optsWithAuth );
     },
-    { ...MATCH_QUERY_OPTIONS, enabled: hasUserObservedTaxonEnabled },
+    { ...MATCH_QUERY_OPTIONS, enabled: hasUserObservedTaxonEnabled, gcTime: 0 },
   );
 
   const data: MatchV2Data = {

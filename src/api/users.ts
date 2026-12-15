@@ -223,7 +223,7 @@ const fetchHasUserObservedTaxon = async (
   try {
     const response = await inatjs.users.taxaObserved(
       {
-        id: userId, taxon_id: taxonId, per_page: 1, fields: { count: true },
+        id: userId, taxon_id: taxonId, per_page: 1, fields: { count: true }, ttl: -1,
       },
       opts,
     );
