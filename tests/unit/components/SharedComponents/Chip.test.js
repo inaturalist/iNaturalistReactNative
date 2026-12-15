@@ -30,6 +30,7 @@ describe( "Chip", ( ) => {
     ["dark", <Chip variant="dark" icon="iconic-plantae" iconSize={13} text="PLANT" />],
     ["warning", <Chip variant="warning" icon="triangle-exclamation" text="MISSING DATA" />],
     ["neutral", <Chip variant="neutral" text="THREATENED" />],
+    ["success", <Chip variant="success" icon="sparkle" iconSize={9} text="NEW" />],
   ] )( "renders the %s variant", ( _variant, chip ) => {
     render( chip );
     expect( screen ).toMatchSnapshot( );
