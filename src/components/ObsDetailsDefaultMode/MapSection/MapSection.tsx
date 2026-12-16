@@ -1,5 +1,6 @@
 import DetailsMapHeader from "components/ObsDetailsSharedComponents/DetailsTab/DetailsMapHeader";
 import {
+  Body3,
   DetailsMap,
   Map,
   Modal,
@@ -28,11 +29,13 @@ interface Props {
     user: { id: number };
   };
   taxon?: { id?: number };
+  // Match V2: pill that opens the full-screen map
+  showExpandPill?: boolean;
 }
 
 const DETAILS_MAP_MODAL_STYLE = { margin: 0 };
 
-const MapSection = ( { observation, taxon }: Props ) => {
+const MapSection = ( { observation, taxon, showExpandPill = false }: Props ) => {
   const currentUser = useCurrentUser( );
   const [showMapModal, setShowMapModal] = useState( false );
   const latitude = observation.privateLatitude || observation.latitude;
@@ -88,7 +91,16 @@ const MapSection = ( { observation, taxon }: Props ) => {
         withObsTiles={tileMapParams !== null}
         zoomEnabled={false}
         zoomTapEnabled={false}
-      />
+      >
+        {showExpandPill && (
+          <View
+            className="absolute top-0 right-0 m-2.5 justify-center bg-white rounded-lg px-2.5 py-2"
+            pointerEvents="none"
+          >
+            <Body3>{t( "Expand-map" )}</Body3>
+          </View>
+        )}
+      </Map>
       <Modal
         animationIn="fadeIn"
         animationOut="fadeOut"

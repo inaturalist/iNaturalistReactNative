@@ -40,6 +40,7 @@ const WhereSeen = ( ) => {
       <MapSection
         observation={mapObservation}
         taxon={taxon}
+        showExpandPill
       />
     </View>
   );
