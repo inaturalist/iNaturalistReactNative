@@ -13,7 +13,7 @@ import type { UserPojo } from "realmModels/User";
 
 // Place and coordinates come from ObservationLocation. user is only on an
 // obscured observation, which is when ObscurationExplanation reads it.
-type DetailsMapHeaderObservation = ObservationLocationObservation
+export type DetailsMapHeaderObservation = ObservationLocationObservation
   & ObscurationExplanationObservation;
 
 interface Props {

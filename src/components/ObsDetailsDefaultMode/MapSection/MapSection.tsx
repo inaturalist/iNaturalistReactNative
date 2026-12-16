@@ -1,3 +1,5 @@
+import type { DetailsMapHeaderObservation }
+  from "components/ObsDetailsSharedComponents/DetailsTab/DetailsMapHeader";
 import DetailsMapHeader from "components/ObsDetailsSharedComponents/DetailsTab/DetailsMapHeader";
 import {
   Body3,
@@ -5,29 +7,20 @@ import {
   Map,
   Modal,
 } from "components/SharedComponents";
+import type { MapObservation } from "components/SharedComponents/Map/Map";
 import { View } from "components/styledComponents";
 import { t } from "i18next";
 import React, { useCallback, useMemo, useState } from "react";
-import type { Geoprivacy } from "realmModels/geoprivacy";
 import { useCurrentUser } from "sharedHooks";
 
+// Map and the full-screen header read these fields. taxon is read here.
+// user stays only on an obscured observation, from DetailsMapHeaderObservation.
+type MapSectionObservation = MapObservation & DetailsMapHeaderObservation & {
+  taxon?: { id: number };
+};
+
 interface Props {
-  observation: {
-    geoprivacy?: Geoprivacy;
-    latitude?: number | null;
-    longitude?: number | null;
-    obscured?: boolean | null;
-    place_guess?: string | null;
-    placeGuess?: string | null;
-    positional_accuracy?: number | null;
-    private_place_guess?: string | null;
-    privateLatitude?: number | null;
-    privateLongitude?: number | null;
-    privatePlaceGuess?: string | null;
-    taxon?: { id: number };
-    taxon_geoprivacy?: Geoprivacy;
-    user: { id: number };
-  };
+  observation: MapSectionObservation;
   taxon?: { id?: number };
   // Match V2: pill that opens the full-screen map
   showExpandPill?: boolean;
