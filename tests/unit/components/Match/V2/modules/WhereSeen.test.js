@@ -81,11 +81,12 @@ describe( "WhereSeen", ( ) => {
       .toContain( `taxon_id=${GENUS.taxon.id}` );
   } );
 
-  it( "pins the observation and lets people pan and zoom the map", ( ) => {
+  it( "pins the observation on a static map", ( ) => {
     showModule( );
-    const map = screen.getByTestId( "MatchV2.whereSeen.map" );
-    expect( map ).toHaveProp( "scrollEnabled", true );
-    expect( map ).toHaveProp( "zoomEnabled", true );
+    const map = screen.getByTestId( "Map.MapView" );
+    expect( map ).toHaveProp( "scrollEnabled", false );
+    expect( map ).toHaveProp( "zoomEnabled", false );
+    expect( map ).toHaveProp( "zoomTapEnabled", false );
     expect( map ).toHaveProp( "region", expect.objectContaining( {
       latitude: LOCATION.latitude,
       longitude: LOCATION.longitude,
@@ -104,7 +105,7 @@ describe( "WhereSeen", ( ) => {
 
   it( "offline, shows the map without the heading", ( ) => {
     showModule( { stateOverrides: { match: SPECIES, isOffline: true } } );
-    expect( screen.getByTestId( "MatchV2.whereSeen.map" ) ).toBeVisible( );
+    expect( screen.getByTestId( "MapSection" ) ).toBeVisible( );
     expect( screen.queryByText( "Where & when it’s seen" ) ).not.toBeOnTheScreen( );
   } );
 

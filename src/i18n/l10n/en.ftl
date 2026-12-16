@@ -1751,8 +1751,6 @@ Opens-add-comment-form = Opens add comment form.
 Opens-AI-camera = Opens AI camera.
 # Accessibility hint for a button that opens a form for editing a comment
 Opens-edit-comment-form = Opens edit comment form.
-# Accessibility hint for a button that opens a full-screen map
-Opens-full-screen-map = Opens full-screen map.
 # Accessibility hint for buttons that ask for location permission (Projects,
 # Explore, suggestions)
 Opens-location-permission-prompt = Opens location permission prompt
