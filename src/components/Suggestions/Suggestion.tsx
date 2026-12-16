@@ -1,22 +1,16 @@
+import type { ApiTaxon } from "api/types";
 import calculateConfidence from "components/Match/calculateConfidence";
 import {
   TaxonResult,
 } from "components/SharedComponents";
 import React from "react";
+import type { RealmTaxon } from "realmModels/types";
+import type { UseSuggestionsSuggestion } from "sharedHooks/useSuggestions/types";
 
 interface Props {
   accessibilityHint: string;
-  onTaxonChosen: ( ) => void;
-  suggestion: {
-    taxon: {
-      id: number;
-      name: string;
-      preferred_common_name?: string;
-      rank?: string;
-      iconic_taxon_name?: string;
-    };
-    combined_score: number;
-  };
+  onTaxonChosen: ( taxon?: RealmTaxon | ApiTaxon ) => void;
+  suggestion: UseSuggestionsSuggestion;
 }
 
 const Suggestion = ( {
