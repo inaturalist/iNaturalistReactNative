@@ -1,5 +1,5 @@
-import { useNavigation } from "@react-navigation/native";
-import useArriveHomeAfterOnboarding from "components/Onboarding/useArriveHomeAfterOnboarding";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { logFirstObsPromptView } from "components/Onboarding/onboardingAnalytics";
 import { AccountCreationCard } from "components/OnboardingModal/PivotCards";
 import {
   HeaderUser,
@@ -30,7 +30,7 @@ interface Props {
 const MyObservationsEmptySimple = ( { currentUser, isConnected, justFinishedSignup }:
   Props ) => {
   const { t } = useTranslation();
-  useArriveHomeAfterOnboarding( false );
+  useFocusEffect( logFirstObsPromptView );
   const navigation = useNavigation<
     MyObservationsStackScreenProps<"MyObservationsResults">["navigation"]
   >( );

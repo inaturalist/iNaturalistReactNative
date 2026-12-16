@@ -1,8 +1,8 @@
 import { logEvent } from "@react-native-firebase/analytics";
 import {
-  arriveHomeAfterOnboarding,
   leaveOnboardingRun,
   logExitSheetAnswer,
+  logFirstObsPromptView,
   logOnboardingLogin,
   startOnboardingRun,
 } from "components/Onboarding/onboardingAnalytics";
@@ -20,11 +20,11 @@ describe( "onboardingAnalytics", ( ) => {
   } );
 
   it(
-    "completes the run on the first arrival at an empty My Observations, and only then",
+    "completes the run the first time the first-observation prompt shows, and only then",
     ( ) => {
       leaveOnboardingRun( );
-      arriveHomeAfterOnboarding( false );
-      arriveHomeAfterOnboarding( false );
+      logFirstObsPromptView( );
+      logFirstObsPromptView( );
       expect( loggedEvents( ) ).toEqual( [
         ["onboarding_screen_view", { screen_id: "home_first_obs", position: 12 }],
         ["onboarding_finish", { outcome: "completed", last_screen_id: "home_first_obs" }],
@@ -32,21 +32,11 @@ describe( "onboardingAnalytics", ( ) => {
     },
   );
 
-  it(
-    "logs nothing on arriving at a My Observations with observations, or on any arrival after",
-    ( ) => {
-      leaveOnboardingRun( );
-      arriveHomeAfterOnboarding( true );
-      arriveHomeAfterOnboarding( false );
-      expect( loggedEvents( ) ).toEqual( [] );
-    },
-  );
-
   it( "finishes a run as dismissed at the first exit, and never again", ( ) => {
     logExitSheetAnswer( "community_id", "demo", "exit" );
     logExitSheetAnswer( "signup_email", "signup", "exit" );
     leaveOnboardingRun( );
-    arriveHomeAfterOnboarding( false );
+    logFirstObsPromptView( );
     expect( loggedEvents( ) ).toEqual( [
       ["onboarding_dialog_result", { dialog: "demo", choice: "exit" }],
       ["onboarding_finish", { outcome: "dismissed", last_screen_id: "community_id" }],

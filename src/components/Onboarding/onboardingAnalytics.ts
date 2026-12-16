@@ -64,12 +64,11 @@ export const leaveOnboardingRun = ( ) => {
   run.arrivingHome = true;
 };
 
-// My Observations is showing, just after onboarding. Only an empty one is the
-// first-observation prompt that completes the run.
-export const arriveHomeAfterOnboarding = ( hasObservations: boolean ) => {
+// The first-observation prompt on My Observations is showing. Seeing it just
+// after onboarding completes the run.
+export const logFirstObsPromptView = ( ) => {
   if ( !run.arrivingHome ) return;
   run.arrivingHome = false;
-  if ( hasObservations ) return;
   logScreenView( HOME_FIRST_OBS, HOME_FIRST_OBS_POSITION );
   finishRun( "completed", HOME_FIRST_OBS );
 };
