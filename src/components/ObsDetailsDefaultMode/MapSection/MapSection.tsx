@@ -78,9 +78,9 @@ const MapSection = ( { observation, taxon }: Props ) => {
   }
 
   return (
-    <View testID="MapSection" className="h-[200px]">
+    <View testID="MapSection" className="h-[250px]">
       <Map
-        mapHeight={200}
+        mapHeight={250}
         observation={observation}
         openMapScreen={openMapScreen}
         scrollEnabled={false}
