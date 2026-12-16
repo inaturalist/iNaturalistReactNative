@@ -5,7 +5,7 @@ import { View } from "components/styledComponents";
 import React from "react";
 import colors from "styles/tailwindColors";
 
-export type ChipVariant = "dark" | "warning" | "neutral";
+export type ChipVariant = "dark" | "warning" | "neutral" | "success";
 
 interface VariantStyle {
   container: string;
@@ -33,6 +33,10 @@ const VARIANT_STYLES: Record<ChipVariant, VariantStyle> = {
   neutral: {
     container: classnames( "bg-white border-lightGray", OUTLINED_PADDING ),
     iconColor: colors.darkGray,
+  },
+  success: {
+    container: classnames( "bg-white border-inatGreen", OUTLINED_PADDING ),
+    iconColor: colors.inatGreen,
   },
 };
 

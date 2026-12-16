@@ -213,8 +213,33 @@ const fetchTaxaObserved = async ( params: ApiUntypedParams = {}, opts: ApiOpts =
   }
 };
 
+// Whether the user has an uploaded observation of the taxon or a taxon below
+// it. taxa_observed's taxon_id includes descendants
+const fetchHasUserObservedTaxon = async (
+  userId: number,
+  taxonId: number,
+  opts: ApiOpts = {},
+): Promise<boolean> => {
+  try {
+    const response = await inatjs.users.taxaObserved(
+      {
+        id: userId, taxon_id: taxonId, per_page: 1, fields: { count: true }, ttl: -1,
+      },
+      opts,
+    );
+    return response.total_results > 0;
+  } catch ( e ) {
+    // handleError throws unless passed `throw: false`
+    throw await handleError(
+      e as ErrorWithResponse,
+      { context: { functionName: "fetchHasUserObservedTaxon", userId, taxonId } },
+    );
+  }
+};
+
 export {
   blockUser,
+  fetchHasUserObservedTaxon,
   fetchRemoteUser,
   fetchTaxaObserved,
   fetchUserEmailAvailable,
