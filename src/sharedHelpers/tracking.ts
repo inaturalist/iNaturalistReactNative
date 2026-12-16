@@ -3,9 +3,11 @@ import {
   logEvent,
   logScreenView,
   setAnalyticsCollectionEnabled,
+  setUserProperties,
 } from "@react-native-firebase/analytics";
 import { getPerformance } from "@react-native-firebase/perf";
 import type { AnalyticsEventName, AnalyticsEvents } from "sharedHelpers/analyticsEvents";
+import { getAnalyticsUserProperties } from "sharedHelpers/analyticsState";
 import { log } from "sharedHelpers/logger";
 
 const logger = log.extend( "tracking.ts" );
@@ -26,12 +28,25 @@ export const logFirebaseEvent = <EventName extends AnalyticsEventName>(
   }
 };
 
-export const setFirebaseDataCollectionEnabled = ( enabled: boolean ) => {
+// Firebase attaches user properties to every later event, and setting them
+// again is harmless
+export const syncFirebaseUserProperties = ( ) => {
   try {
-    setAnalyticsCollectionEnabled( getAnalytics(), enabled );
+    setUserProperties( getAnalytics( ), getAnalyticsUserProperties( ) ).catch( error => {
+      logger.error( "Error setting firebase user properties", JSON.stringify( error ) );
+    } );
+  } catch ( error ) {
+    logger.error( "Error setting firebase user properties", JSON.stringify( error ) );
+  }
+};
+
+export const setFirebaseDataCollectionEnabled = async ( enabled: boolean ) => {
+  try {
+    await setAnalyticsCollectionEnabled( getAnalytics(), enabled );
     // This looks unusual but is actually the preferred solution
     // https://github.com/invertase/react-native-firebase/blob/81a0f1910955a0295b6b308d5c08c17af0384b04/packages/perf/lib/index.d.ts#L459
     getPerformance().dataCollectionEnabled = enabled;
+    if ( enabled ) syncFirebaseUserProperties( );
   } catch ( error ) {
     logger.error( "Error setting firebase data collection", JSON.stringify( error ) );
   }
