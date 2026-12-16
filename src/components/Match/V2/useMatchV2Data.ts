@@ -1,6 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { fetchSimilarSpecies } from "api/identifications";
 import { fetchMatchTaxon } from "api/taxa";
+import { fetchHasUserObservedTaxon } from "api/users";
 import i18n from "i18next";
 import { RealmContext } from "providers/contexts";
 import { useEffect, useRef, useState } from "react";
@@ -16,6 +17,7 @@ const { useRealm } = RealmContext;
 export const NO_MATCH_V2_DATA: MatchV2Data = {
   taxon: { status: "idle" },
   similarSpecies: { status: "idle" },
+  hasUserObservedTaxon: { status: "idle" },
   failed: false,
 };
 
@@ -87,11 +89,31 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
     { ...MATCH_QUERY_OPTIONS, enabled: similarSpeciesEnabled },
   );
 
+  // Whether the person has observed the species, for showing the 'New' chip.
+  // Only a signed-in person has observations to look up, and the chip doesn't show
+  // for a human
+  const userId = currentUser?.id;
+  const hasUserObservedTaxonEnabled = online
+    && !!userId
+    && state?.kind === "species"
+    && !state.isHuman
+    && !!taxonId;
+  const hasUserObservedTaxonQuery = useAuthenticatedQuery(
+    ["fetchHasUserObservedTaxon", userId, taxonId],
+    async optsWithAuth => {
+      if ( !userId || !taxonId ) return false;
+      return fetchHasUserObservedTaxon( userId, taxonId, optsWithAuth );
+    },
+    { ...MATCH_QUERY_OPTIONS, enabled: hasUserObservedTaxonEnabled, gcTime: 0 },
+  );
+
   const data: MatchV2Data = {
     taxon: toLoadable( taxonEnabled, taxonQuery ),
     similarSpecies: toLoadable( similarSpeciesEnabled, similarSpeciesQuery ),
+    hasUserObservedTaxon: toLoadable( hasUserObservedTaxonEnabled, hasUserObservedTaxonQuery ),
     failed: ( taxonEnabled && taxonQuery.isError )
-      || ( similarSpeciesEnabled && similarSpeciesQuery.isError ),
+      || ( similarSpeciesEnabled && similarSpeciesQuery.isError )
+      || ( hasUserObservedTaxonEnabled && hasUserObservedTaxonQuery.isError ),
   };
 
   // Retry reruns the AI too, so the refetch waits for its answer: fetching at
@@ -101,12 +123,14 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
   const refetchesDone = useRef( 0 );
   const { refetch: refetchTaxon } = taxonQuery;
   const { refetch: refetchSimilarSpecies } = similarSpeciesQuery;
+  const { refetch: refetchHasUserObservedTaxon } = hasUserObservedTaxonQuery;
   const aiAnswering = !!state?.isLoading;
   useEffect( ( ) => {
     if ( refetchesDone.current === refetchRequests || aiAnswering ) return;
     refetchesDone.current = refetchRequests;
     if ( taxonEnabled ) refetchTaxon( { cancelRefetch: false } );
     if ( similarSpeciesEnabled ) refetchSimilarSpecies( { cancelRefetch: false } );
+    if ( hasUserObservedTaxonEnabled ) refetchHasUserObservedTaxon( { cancelRefetch: false } );
   }, [
     refetchRequests,
     aiAnswering,
@@ -114,6 +138,8 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
     refetchTaxon,
     similarSpeciesEnabled,
     refetchSimilarSpecies,
+    hasUserObservedTaxonEnabled,
+    refetchHasUserObservedTaxon,
   ] );
 
   // Refetches everything, loaded or not: retry refreshes the whole screen

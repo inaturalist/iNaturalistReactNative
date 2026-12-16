@@ -1,4 +1,3 @@
-// @flow
 import {
   faveObservation,
   unfaveObservation,
@@ -8,20 +7,38 @@ import {
   ActivityIndicator,
   INatIconButton,
 } from "components/SharedComponents";
-import type { Node } from "react";
 import React, { useCallback, useMemo, useState } from "react";
 import { Alert } from "react-native";
+import type { UserPojo } from "realmModels/User";
 import {
   useAuthenticatedMutation,
   useTranslation,
 } from "sharedHooks";
 import colors from "styles/tailwindColors";
 
-type Props = {
-  observation: Object,
-  currentUser?: Object,
-  afterToggleFave: Function,
-  top?: boolean
+interface Props {
+  observation: {
+    uuid: string;
+    // Realm schema has vote_scope "string?"; faves are votes without a scope
+    votes?: {
+      user_id: number;
+      vote_scope?: string | null;
+    }[];
+  };
+  currentUser?: UserPojo | null;
+  afterToggleFave: ( faved: boolean ) => void;
+  top?: boolean;
+}
+
+interface FaveParams {
+  uuid: string;
+}
+
+interface FaveError {
+  json?: {
+    errors: { message: string }[];
+  };
+  status?: number;
 }
 
 const FaveButton = ( {
@@ -29,7 +46,7 @@ const FaveButton = ( {
   currentUser,
   afterToggleFave = ( ) => undefined,
   top = false,
-}: Props ): Node => {
+}: Props ) => {
   const { t } = useTranslation( );
   const uuid = observation?.uuid;
   const [loading, setLoading] = useState( false );
@@ -50,7 +67,7 @@ const FaveButton = ( {
 
   const [isFaved, setIsFaved] = useState( observationFaved || false );
 
-  const showErrorAlert = error => {
+  const showErrorAlert = ( error: FaveError ) => {
     let msg = error?.json?.errors.map( err => err.message ).join( "; " );
     if ( error.status === 401 ) {
       msg = t( "You-need-log-in-to-do-that" );
@@ -64,7 +81,10 @@ const FaveButton = ( {
   };
 
   const { mutate: createUnfaveMutate } = useAuthenticatedMutation(
-    ( faveOrUnfaveParams, optsWithAuth ) => unfaveObservation( faveOrUnfaveParams, optsWithAuth ),
+    ( faveOrUnfaveParams: FaveParams, optsWithAuth ) => unfaveObservation(
+      faveOrUnfaveParams,
+      optsWithAuth,
+    ),
     {
       onSuccess: ( ) => {
         afterToggleFave( false );
@@ -79,7 +99,10 @@ const FaveButton = ( {
   );
 
   const { mutate: createFaveMutate } = useAuthenticatedMutation(
-    ( faveOrUnfaveParams, optsWithAuth ) => faveObservation( faveOrUnfaveParams, optsWithAuth ),
+    ( faveOrUnfaveParams: FaveParams, optsWithAuth ) => faveObservation(
+      faveOrUnfaveParams,
+      optsWithAuth,
+    ),
     {
       onSuccess: ( ) => {
         afterToggleFave( true );

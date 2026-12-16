@@ -13,20 +13,29 @@ import { View } from "components/styledComponents";
 import React from "react";
 import { useTranslation } from "sharedHooks";
 
+import ConservationStatusChip, {
+  getConservationStatus,
+  showsStatusRow,
+} from "./ConservationStatusChip";
 import HeaderChips from "./HeaderChips";
 import IconicTaxonChip, { getIconicTaxonChipGroup } from "./IconicTaxonChip";
+import NewChip, { showsNewChip } from "./NewChip";
 
 const Header = ( ) => {
   const { t } = useTranslation( );
-  const { state, actions } = useMatchV2( );
+  const { state, data, actions } = useMatchV2( );
   const { kind, match, taxon } = state;
   const iconicTaxonChipGroup = getIconicTaxonChipGroup( state );
+  const conservationStatus = data.taxon.status === "success"
+    ? getConservationStatus( data.taxon.data )
+    : undefined;
   return (
     <View testID="MatchV2.module.header" className="bg-white rounded-t-[20px] p-[15px] gap-[10px]">
       {/* Decide here whether the chip shows: HeaderChips counts its children to
       pick a layout, so a chip that renders null would leave an empty gap */}
       <HeaderChips>
         {iconicTaxonChipGroup && <IconicTaxonChip group={iconicTaxonChipGroup} />}
+        {showsNewChip( state, data.hasUserObservedTaxon ) && <NewChip />}
       </HeaderChips>
       {taxon && (
         <View className="flex-row items-center gap-[10px]">
@@ -57,6 +66,13 @@ const Header = ( ) => {
               <Body4>{t( "Match--label" )}</Body4>
             </View>
           )}
+        </View>
+      )}
+      {showsStatusRow( state ) && (
+        // the row keeps its height while the taxon loads and when it
+        // has no status, so the screen doesn't jump when a chip arrives
+        <View testID="MatchV2.statusRow" className="h-[23px] mt-[4px] flex-row">
+          {conservationStatus && <ConservationStatusChip status={conservationStatus} />}
         </View>
       )}
     </View>

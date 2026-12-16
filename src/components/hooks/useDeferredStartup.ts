@@ -28,6 +28,7 @@ import { log } from "sharedHelpers/logger";
 import { logSentinelFiles } from "sharedHelpers/sentinelFiles";
 import getStorageMetrics from "sharedHelpers/storageMetrics";
 import syncJoinedProjects from "sharedHelpers/syncJoinedProjects";
+import { syncFirebaseUserProperties } from "sharedHelpers/tracking";
 import { useTranslation } from "sharedHooks";
 
 const { useRealm } = RealmContext;
@@ -125,6 +126,10 @@ const useDeferredStartup = ( ) => {
       }
       await syncJoinedProjects( realm, currentUserId );
     }, 30000 );
+    const id12 = deferTask( "syncFirebaseUserProperties", async ( ) => {
+      syncFirebaseUserProperties( );
+    }, 30000 );
+
     return ( ) => {
       cancelIdleCallback( id0 );
       cancelIdleCallback( id1 );
@@ -138,6 +143,7 @@ const useDeferredStartup = ( ) => {
       cancelIdleCallback( id9 );
       cancelIdleCallback( id10 );
       cancelIdleCallback( id11 );
+      cancelIdleCallback( id12 );
     };
   }, [i18n, realm] );
 };

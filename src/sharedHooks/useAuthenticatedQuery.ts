@@ -50,6 +50,69 @@ const authenticatedRetry = (
   };
 };
 
+// Whether the user is signed in, or null until the check finishes
+export const useUserLoggedIn = ( ): boolean | null => {
+  const [userLoggedIn, setUserLoggedIn] = useState<boolean | null>( LOGGED_IN_UNKNOWN );
+
+  useEffect( ( ) => {
+    const checkAuth = async ( ) => {
+      try {
+        const result = await isLoggedIn( );
+        setUserLoggedIn( result );
+      } catch ( error ) {
+        console.warn( "Auth check failed:", error );
+        setUserLoggedIn( false );
+      }
+    };
+
+    checkAuth( );
+  }, [] );
+
+  return userLoggedIn;
+};
+
+// Turns one authenticated query into useQuery options, for useQuery or an
+// entry in useQueries
+export const authenticatedQueryOptions = <TQueryFnData, TData>(
+  queryKey: QueryKey,
+  queryFunction: QueryFunction<TQueryFnData>,
+  queryOptions: AuthenticatedQueryOptions<TQueryFnData, TData>,
+  userLoggedIn: boolean | null,
+): UseQueryOptions<TQueryFnData, Error, TData> => {
+  const {
+    allowAnonymousJWT,
+    enabled,
+    retry,
+    retryDelay,
+    ...options
+  } = queryOptions;
+
+  return {
+    ...options,
+    // The results will probably be different depending on whether the user is
+    // signed in or we wouldn't be using useAuthenticatedQuery in the first
+    // place, so we need to redo this request if the auth state changed
+    queryKey: authenticatedQueryKey( queryKey, {
+      allowAnonymousJWT,
+      userLoggedIn,
+    } ),
+    queryFn: async ( ) => {
+      // Note, getJWT() takes care of fetching a new token if the existing
+      // one is expired. We *could* store the token in state with useState if
+      // fetching from RNSInfo becomes a performance issue
+      const apiToken = await getJWT( allowAnonymousJWT );
+      return queryFunction( { api_token: apiToken } );
+    },
+    retry: authenticatedRetry( retry, queryKey ),
+    retryDelay: retryDelay ?? handleRetryDelay,
+    // Authenticated queries should not run until we know whether or not the
+    // user is signed in
+    enabled: userLoggedIn === LOGGED_IN_UNKNOWN
+      ? false
+      : enabled,
+  };
+};
+
 // Should work like React Query's useQuery except it calls the queryFunction
 // with an object that includes the JWT.
 // Overloads rather than a TData = TQueryFnData default, which leaves TData
@@ -70,56 +133,10 @@ function useAuthenticatedQuery<TQueryFnData, TData>(
   queryFunction: QueryFunction<TQueryFnData>,
   queryOptions: AuthenticatedQueryOptions<TQueryFnData, TData> = {},
 ): UseQueryResult<TData, Error> {
-  const [userLoggedIn, setUserLoggedIn] = useState<boolean | null>( LOGGED_IN_UNKNOWN );
-
-  useEffect( ( ) => {
-    const checkAuth = async ( ) => {
-      try {
-        const result = await isLoggedIn( );
-        setUserLoggedIn( result );
-      } catch ( error ) {
-        console.warn( "Auth check failed:", error );
-        setUserLoggedIn( false );
-      }
-    };
-
-    checkAuth( );
-  }, [] );
-
-  const {
-    allowAnonymousJWT,
-    enabled,
-    retry,
-    retryDelay,
-    ...options
-  } = queryOptions;
-
-  // The results will probably be different depending on whether the user is
-  // signed in or we wouldn't be using useAuthenticatedQuery in the first
-  // place, so we need to redo this request if the auth state changed
-  const authQueryKey = authenticatedQueryKey( queryKey, {
-    allowAnonymousJWT,
-    userLoggedIn,
-  } );
-
-  return useQuery( {
-    ...options,
-    queryKey: authQueryKey,
-    queryFn: async ( ) => {
-      // Note, getJWT() takes care of fetching a new token if the existing
-      // one is expired. We *could* store the token in state with useState if
-      // fetching from RNSInfo becomes a performance issue
-      const apiToken = await getJWT( allowAnonymousJWT );
-      return queryFunction( { api_token: apiToken } );
-    },
-    retry: authenticatedRetry( retry, queryKey ),
-    retryDelay: retryDelay ?? handleRetryDelay,
-    // Authenticated queries should not run until we know whether or not the
-    // user is signed in
-    enabled: userLoggedIn === LOGGED_IN_UNKNOWN
-      ? false
-      : enabled,
-  } );
+  const userLoggedIn = useUserLoggedIn( );
+  return useQuery(
+    authenticatedQueryOptions( queryKey, queryFunction, queryOptions, userLoggedIn ),
+  );
 }
 
 export default useAuthenticatedQuery;
