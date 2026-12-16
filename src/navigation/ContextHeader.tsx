@@ -1,32 +1,36 @@
-// @flow
 import { getHeaderTitle } from "@react-navigation/elements";
+import type { NativeStackHeaderProps } from "@react-navigation/native-stack";
 import classNames from "classnames";
 import { Heading1, Heading4 } from "components/SharedComponents";
 import BackButton from "components/SharedComponents/Buttons/BackButton";
 import { View } from "components/styledComponents";
-import type { Node } from "react";
 import React from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { dropShadow } from "styles/global";
 import colors from "styles/tailwindColors";
 
-type Props = {
-  navigation: Object,
-  route: Object,
-  options: Object,
-};
+// Custom options set by screens that use this header
+interface ContextHeaderOptions {
+  headerSubtitle?: string;
+  alignStart?: boolean;
+}
+
+interface Props extends Omit<NativeStackHeaderProps, "options"> {
+  options: NativeStackHeaderProps["options"] & ContextHeaderOptions;
+}
 
 const ContextHeader = ( {
   navigation, route, options,
-}: Props ): Node => {
+}: Props ) => {
   const insets = useSafeAreaInsets();
 
-  const customTitleComponent = typeof options.headerTitle === "function";
+  const { headerTitle } = options;
+  const customTitleComponent = typeof headerTitle === "function";
   const subtitle = options.headerSubtitle;
 
   const getTitle = () => {
-    if ( options.headerTitle && !customTitleComponent ) {
-      return options.headerTitle;
+    if ( headerTitle && !customTitleComponent ) {
+      return headerTitle;
     }
 
     if ( options.title ) {
@@ -69,11 +73,11 @@ const ContextHeader = ( {
   return (
     <View
       className="bg-white"
-      style={{
-        ...options.headerStyle,
-        ...( options.headerShadowVisible && dropShadow ),
-        paddingTop: insets.top,
-      }}
+      style={[
+        options.headerStyle,
+        options.headerShadowVisible && dropShadow,
+        { paddingTop: insets.top },
+      ]}
     >
       <View
         className={classNames(
@@ -102,7 +106,7 @@ const ContextHeader = ( {
           </View>
           {customTitleComponent
             ? (
-              options.headerTitle()
+              headerTitle()
             )
             : (
               <View className="w-3/4">

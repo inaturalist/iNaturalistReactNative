@@ -1,3 +1,4 @@
+import isTestFlight from "sharedHelpers/isTestFlight";
 import type { StateCreator } from "zustand";
 
 // This state slice supports application code's consumption of feature flags, namely:
@@ -9,7 +10,9 @@ import type { StateCreator } from "zustand";
 // 2. the value returned by the API's `/v2/feature_flags`, which is driven by Flipper on the web
 //    (/admin/feature_flags/flipper). Fetched on app start and when the signed-in user changes
 // 3. the hard-coded entry in `hardcodedFeatureFlagDefaults`. Used whenever the API didn't
-//    return the flag: offline, request failed, or the flag doesn't exist in Flipper
+//    return the flag: offline, request failed, or the flag doesn't exist in Flipper. A default
+//    can differ for TestFlight builds; creating the flag in production Flipper then overrides it
+//    for TestFlight users too, since a disabled Flipper flag comes back as `false`
 
 // To add a new feature flag, add entries below, following the example of `MyFeatureFlagEnabled`.
 // The enum value is the flag's base name in snake_case, named for the feature. Its scope in
@@ -65,7 +68,7 @@ export const hardcodedFeatureFlagDefaults: Record<FeatureFlag, boolean> = {
   // [FeatureFlag.MyFeatureFlagEnabled]: false,
   [FeatureFlag.TraditionalProjectsEnabled]: false,
   [FeatureFlag.MyObservationsSmallGridViewEnabled]: false,
-  [FeatureFlag.OnboardingV2Enabled]: false,
+  [FeatureFlag.OnboardingV2Enabled]: isTestFlight( ),
   [FeatureFlag.PhotoEditingEnabled]: false,
   [FeatureFlag.MatchV2Enabled]: false,
   [FeatureFlag.MatchCommunityNotesEnabled]: false,

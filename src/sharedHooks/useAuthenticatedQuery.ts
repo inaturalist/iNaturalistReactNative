@@ -1,4 +1,8 @@
-import type { QueryKey, UseQueryOptions } from "@tanstack/react-query";
+import type {
+  QueryKey,
+  UseQueryOptions,
+  UseQueryResult,
+} from "@tanstack/react-query";
 import { useQuery } from "@tanstack/react-query";
 import { getJWT, isLoggedIn } from "components/LoginSignUp/AuthenticationService";
 import { useEffect, useState } from "react";
@@ -6,14 +10,11 @@ import { handleRetryDelay, reactQueryRetry } from "sharedHelpers/logging";
 
 const LOGGED_IN_UNKNOWN = null;
 
-export type AuthenticatedQueryOptions<Response> = Omit<
-  UseQueryOptions<Response>,
-  "queryKey" | "queryFn" | "enabled" | "retry"
+export type AuthenticatedQueryOptions<TQueryFnData, TData = TQueryFnData> = Omit<
+  UseQueryOptions<TQueryFnData, Error, TData>,
+  "queryKey" | "queryFn"
 > & {
   allowAnonymousJWT?: boolean;
-  enabled?: boolean;
-  retry?: boolean;
-  refetchInterval?: number;
 }
 
 // The cache key useAuthenticatedQuery actually uses. Exported so code that writes to the cache
@@ -29,13 +30,46 @@ export const authenticatedQueryKey = (
 export type QueryFunction<Response>
   = ( options: { api_token: string | null } ) => Promise<Response>;
 
-// Should work like React Query's useQuery except it calls the queryFunction
-// with an object that includes the JWT
-const useAuthenticatedQuery = <Response>(
+type Retry = UseQueryOptions<unknown, Error>["retry"];
+
+// A caller's retry rule can only rule retries out; reactQueryRetry still has
+// the final say (e.g. no retrying a 404 or a 503)
+const authenticatedRetry = (
+  retry: Retry,
   queryKey: QueryKey,
-  queryFunction: QueryFunction<Response>,
-  queryOptions: AuthenticatedQueryOptions<Response> = {},
-) => {
+): Retry => {
+  if ( retry === false ) return false;
+  return ( failureCount: number, error: Error ) => {
+    let callerAllows = true;
+    if ( typeof retry === "function" ) {
+      callerAllows = retry( failureCount, error );
+    } else if ( typeof retry === "number" ) {
+      callerAllows = failureCount < retry;
+    }
+    return callerAllows && reactQueryRetry( failureCount, error, { queryKey } );
+  };
+};
+
+// Should work like React Query's useQuery except it calls the queryFunction
+// with an object that includes the JWT.
+// Overloads rather than a TData = TQueryFnData default, which leaves TData
+// unresolved whenever a call already fails type checking
+function useAuthenticatedQuery<TQueryFnData>(
+  queryKey: QueryKey,
+  queryFunction: QueryFunction<TQueryFnData>,
+  queryOptions?: AuthenticatedQueryOptions<TQueryFnData>,
+): UseQueryResult<TQueryFnData, Error>;
+function useAuthenticatedQuery<TQueryFnData, TData>(
+  queryKey: QueryKey,
+  queryFunction: QueryFunction<TQueryFnData>,
+  queryOptions: AuthenticatedQueryOptions<TQueryFnData, TData>
+    & { select: ( data: TQueryFnData ) => TData },
+): UseQueryResult<TData, Error>;
+function useAuthenticatedQuery<TQueryFnData, TData>(
+  queryKey: QueryKey,
+  queryFunction: QueryFunction<TQueryFnData>,
+  queryOptions: AuthenticatedQueryOptions<TQueryFnData, TData> = {},
+): UseQueryResult<TData, Error> {
   const [userLoggedIn, setUserLoggedIn] = useState<boolean | null>( LOGGED_IN_UNKNOWN );
 
   useEffect( ( ) => {
@@ -52,37 +86,40 @@ const useAuthenticatedQuery = <Response>(
     checkAuth( );
   }, [] );
 
+  const {
+    allowAnonymousJWT,
+    enabled,
+    retry,
+    retryDelay,
+    ...options
+  } = queryOptions;
+
   // The results will probably be different depending on whether the user is
   // signed in or we wouldn't be using useAuthenticatedQuery in the first
   // place, so we need to redo this request if the auth state changed
   const authQueryKey = authenticatedQueryKey( queryKey, {
-    allowAnonymousJWT: queryOptions.allowAnonymousJWT,
+    allowAnonymousJWT,
     userLoggedIn,
   } );
 
   return useQuery( {
+    ...options,
     queryKey: authQueryKey,
     queryFn: async ( ) => {
       // Note, getJWT() takes care of fetching a new token if the existing
       // one is expired. We *could* store the token in state with useState if
       // fetching from RNSInfo becomes a performance issue
-      const apiToken = await getJWT( queryOptions.allowAnonymousJWT );
-      const options = {
-        api_token: apiToken,
-      };
-      return queryFunction( options );
+      const apiToken = await getJWT( allowAnonymousJWT );
+      return queryFunction( { api_token: apiToken } );
     },
-    ...queryOptions,
-    retry: queryOptions.retry !== false
-      ? ( failureCount, error ) => reactQueryRetry( failureCount, error, {
-        queryKey,
-      } )
-      : false,
-    retryDelay: ( failureCount, error ) => handleRetryDelay( failureCount, error ),
+    retry: authenticatedRetry( retry, queryKey ),
+    retryDelay: retryDelay ?? handleRetryDelay,
     // Authenticated queries should not run until we know whether or not the
     // user is signed in
-    enabled: userLoggedIn !== LOGGED_IN_UNKNOWN && queryOptions.enabled,
+    enabled: userLoggedIn === LOGGED_IN_UNKNOWN
+      ? false
+      : enabled,
   } );
-};
+}
 
 export default useAuthenticatedQuery;

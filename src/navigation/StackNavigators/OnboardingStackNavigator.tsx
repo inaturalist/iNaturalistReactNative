@@ -1,6 +1,7 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import SignUpCredentialsStep from "components/LoginSignUp/SignUpCredentialsStep";
 import SignUpEmailStep from "components/LoginSignUp/SignUpEmailStep";
+import SignUpUsernameStep from "components/LoginSignUp/SignUpUsernameStep";
 import OnboardingCarousel from "components/Onboarding/OnboardingCarousel";
 import type { OnboardingStepId } from "components/Onboarding/onboardingSteps";
 import { ONBOARDING_STEPS } from "components/Onboarding/onboardingSteps";
@@ -28,6 +29,7 @@ const STEP_COMPONENTS: Record<OnboardingStepId, ComponentType> = {
   impact: ImpactStep,
   signup_email: SignUpEmailStep,
   signup_credentials: SignUpCredentialsStep,
+  signup_username: SignUpUsernameStep,
   location_explainer: LocationExplainerStep,
 };
 

@@ -118,7 +118,7 @@ interface Props extends PropsWithChildren {
   selectable?: boolean;
   selected?: boolean;
   source?: {
-    uri: string;
+    uri: string | null;
   };
   style?: ViewStyle;
   testID?: string;

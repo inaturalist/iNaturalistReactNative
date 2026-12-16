@@ -1,6 +1,7 @@
 import { tailwindFontBold } from "appConstants/fontFamilies";
 import { ActivityIndicator, Heading4, INatIcon } from "components/SharedComponents";
 import { Pressable, View } from "components/styledComponents";
+import type { ReactElement } from "react";
 import React, { useRef, useState } from "react";
 import type { AccessibilityRole, GestureResponderEvent, ViewStyle } from "react-native";
 import colors from "styles/tailwindColors";
@@ -14,7 +15,7 @@ interface ButtonProps {
   className?: string;
   disabled?: boolean;
   forceDark?: boolean;
-  icon?: string;
+  icon?: ReactElement;
   iconPosition?: string;
   level?: string;
   loading?: boolean;
