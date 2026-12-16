@@ -94,11 +94,13 @@ describe( "WhereSeen", ( ) => {
     expect( within( map ).getByTestId( "Map.LocationIndicator" ) ).toBeOnTheScreen( );
   } );
 
-  it( "opens the full-screen map from Expand map", async ( ) => {
+  it( "opens the full-screen map from a tap on the map", async ( ) => {
     showModule( );
+    expect( screen.getByText( "Expand map" ) ).toBeVisible( );
     // DetailsMap's floating buttons only exist on the full-screen map
     expect( screen.queryByLabelText( "Share map" ) ).not.toBeOnTheScreen( );
-    await userEvent.setup( ).press( screen.getByLabelText( "Expand map" ) );
+    // The pill is visual only; the map itself opens the modal
+    await userEvent.setup( ).press( screen.getByTestId( "Map.MapView" ) );
     // On the screen rather than visible: the modal is still fading in
     expect( await screen.findByLabelText( "Share map" ) ).toBeOnTheScreen( );
   } );
