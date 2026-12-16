@@ -12,6 +12,7 @@ import { useDebugMode, useTranslation } from "sharedHooks";
 import type {
   OnlineSuggestionsQueryResponse,
 } from "sharedHooks/useSuggestions/onlineSuggestions";
+import type { TopSuggestionType, UseSuggestionsSuggestion } from "sharedHooks/useSuggestions/types";
 import type { OfflineStatus, OnlineStatus } from "sharedHooks/useSuggestions/useSuggestions";
 
 interface Props {
@@ -23,16 +24,12 @@ interface Props {
     onlineSuggestions?: OnlineSuggestionsQueryResponse;
     selectedPhotoUri: string | null;
     shouldUseEvidenceLocation: boolean;
-    topSuggestionType: string;
+    topSuggestionType: TopSuggestionType;
     usingOfflineSuggestions: boolean;
     suggestions: {
-      otherSuggestions: {
-        taxon: {
-          id: number;
-          name: string;
-        };
-        combined_score: number;
-      }[];
+      otherSuggestions: UseSuggestionsSuggestion[];
+      topSuggestion: UseSuggestionsSuggestion | undefined;
+      topSuggestionType: TopSuggestionType;
     };
   };
   handleSkip: ( ) => void;
