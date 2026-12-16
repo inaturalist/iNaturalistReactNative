@@ -8,30 +8,18 @@ import {
   DisplayTaxonName,
   Heading2,
   Heading3,
-  INatIcon,
   Map,
   Modal,
 } from "components/SharedComponents";
 import { Pressable, View } from "components/styledComponents";
 import React, { useCallback, useMemo, useState } from "react";
-import { I18nManager } from "react-native";
 import { useTranslation } from "sharedHooks";
 import { getShadow } from "styles/global";
-import colors from "styles/tailwindColors";
 
 import { isIdentified } from "./visibility";
 
 const MODAL_STYLE = { margin: 0 };
 const PILL_SHADOW = getShadow( );
-// There's no right arrow in the icon font, so the up arrow turns toward the
-// reading direction
-const ARROW_STYLE = {
-  transform: [{
-    rotate: I18nManager.isRTL
-      ? "-90deg"
-      : "90deg",
-  }],
-};
 
 const WhereSeen = ( ) => {
   const { t } = useTranslation( );
@@ -89,9 +77,6 @@ const WhereSeen = ( ) => {
               style={PILL_SHADOW}
             >
               <Body3>{t( "Expand-map" )}</Body3>
-              <View style={ARROW_STYLE}>
-                <INatIcon name="arrow-up" size={12} color={colors.darkGray} />
-              </View>
             </View>
           </Pressable>
         </Map>
