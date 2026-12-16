@@ -1,10 +1,9 @@
-import monotonePath from "components/Match/V2/modules/monotonePath";
+import cardinalPath from "components/Match/V2/modules/cardinalPath";
 
 const toPoints = ( ys: number[] ) => ys.map( ( y, index ) => ( { x: index * 30, y } ) );
 
-// Every y in the path: where the curve starts, its control points and where it
-// lands. A Bézier curve stays inside its control points, so if these are within
-// a range then the curve is too
+// Every y in the path: where each curve starts, its control points and where it
+// lands
 const segmentsOf = ( path: string ) => {
   const [start, ...curves] = path.slice( 1 ).split( "C" ).map( part => (
     part.split( "," ).map( Number )
@@ -19,29 +18,29 @@ const segmentsOf = ( path: string ) => {
   } );
 };
 
-describe( "monotonePath", ( ) => {
+describe( "cardinalPath", ( ) => {
   it( "passes through every point", ( ) => {
     const points = toPoints( [90, 20, 45, 90] );
-    const path = monotonePath( points );
+    const path = cardinalPath( points );
     expect( path.startsWith( "M0,90C" ) ).toBe( true );
     expect( segmentsOf( path ).map( ( { to, toX } ) => ( { x: toX, y: to } ) ) )
       .toEqual( points.slice( 1 ) );
   } );
 
-  it.each( [
-    ["one sharp peak", [97, 97, 97, 8, 97, 97]],
-    ["a steep climb after a flat stretch", [97, 96, 95, 10, 8, 60]],
-  ] )( "never goes past the points on either side with %s", ( _label, ys ) => {
-    segmentsOf( monotonePath( toPoints( ys ) ) ).forEach( ( { from, to, controls } ) => {
-      controls.forEach( control => {
-        expect( control ).toBeGreaterThanOrEqual( Math.min( from, to ) );
-        expect( control ).toBeLessThanOrEqual( Math.max( from, to ) );
-      } );
-    } );
+  it( "draws the same curve as d3's curveCardinal", ( ) => {
+    expect( cardinalPath( toPoints( [90, 20, 45, 90] ) ) ).toBe(
+      "M0,90C0,90,20,27.5,30,20C40,12.5,50,33.33,60,45C70,56.67,90,90,90,90",
+    );
+  } );
+
+  it( "rises above two equally high points", ( ) => {
+    const [, between] = segmentsOf( cardinalPath( toPoints( [90, 30, 30, 90] ) ) );
+    // y counts down from the top
+    expect( between.controls ).toEqual( [20, 20] );
   } );
 
   it( "has no corner where two curves meet", ( ) => {
-    const segments = segmentsOf( monotonePath( toPoints( [97, 90, 60, 20, 8, 45, 80] ) ) );
+    const segments = segmentsOf( cardinalPath( toPoints( [97, 90, 60, 20, 8, 45, 80] ) ) );
     segments.slice( 1 ).forEach( ( next, index ) => {
       const previous = segments[index];
       // The points are evenly spaced, so equal rises mean equal slopes
@@ -54,7 +53,7 @@ describe( "monotonePath", ( ) => {
   it( "draws the same curve mirrored when the points run right to left", ( ) => {
     const ys = [90, 20, 45, 90];
     const mirrored = ys.map( ( y, index ) => ( { x: 90 - index * 30, y } ) );
-    expect( segmentsOf( monotonePath( mirrored ) ).map( ( { controls } ) => controls ) )
-      .toEqual( segmentsOf( monotonePath( toPoints( ys ) ) ).map( ( { controls } ) => controls ) );
+    expect( segmentsOf( cardinalPath( mirrored ) ).map( ( { controls } ) => controls ) )
+      .toEqual( segmentsOf( cardinalPath( toPoints( ys ) ) ).map( ( { controls } ) => controls ) );
   } );
 } );

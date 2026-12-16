@@ -4,18 +4,22 @@ import { View } from "components/styledComponents";
 import React, { useState } from "react";
 import type { LayoutChangeEvent } from "react-native";
 import { I18nManager } from "react-native";
-import Svg, { Circle, Line, Path } from "react-native-svg";
+import Svg, {
+  Circle, ClipPath, Defs, G, Line, Path, Rect,
+} from "react-native-svg";
 import { formatMonthName } from "sharedHelpers/dateAndTime";
 import useTranslation from "sharedHooks/useTranslation";
 import colors from "styles/tailwindColors";
 
-import monotonePath from "./monotonePath";
+import cardinalPath from "./cardinalPath";
 
 const PLOT_HEIGHT = 100;
 const DOT_RADIUS = 2.5;
 const LINE_WIDTH = 2;
-// Room for half a dot above the tallest month and below an empty one
-const TOP = 8;
+// Room for the curve to rise above the tallest month, which it does most when
+// two months in a row tie for it
+const TOP = 12;
+// Room for half a dot below an empty month
 const BASELINE = PLOT_HEIGHT - DOT_RADIUS;
 
 interface Props {
@@ -49,7 +53,8 @@ const SeasonalityChart = ( { counts }: Props ) => {
         : BASELINE - ( count / max ) * ( BASELINE - TOP ),
     };
   } );
-  const curve = monotonePath( points );
+  const curve = cardinalPath( points );
+  const area = `${curve}L${points[points.length - 1].x},${BASELINE}L${points[0].x},${BASELINE}Z`;
   const currentMonth = new Date( ).getMonth( );
 
   return (
@@ -65,26 +70,34 @@ const SeasonalityChart = ( { counts }: Props ) => {
       <View style={{ height: PLOT_HEIGHT }}>
         {width > 0 && (
           <Svg width={width} height={PLOT_HEIGHT}>
-            <Path
-              d={`${curve}L${points[points.length - 1].x},${BASELINE}L${points[0].x},${BASELINE}Z`}
-              fill={colors.inatGreen}
-              fillOpacity={0.15}
-            />
-            <Line
-              x1={0}
-              x2={width}
-              y1={BASELINE}
-              y2={BASELINE}
-              stroke={colors.mediumGray}
-              strokeWidth={1}
-            />
-            <Path
-              testID="SeasonalityChart.curve"
-              d={curve}
-              fill="none"
-              stroke={colors.inatGreen}
-              strokeWidth={LINE_WIDTH}
-            />
+            <Defs>
+              {/* The curve can dip below empty months next to a busy one */}
+              <ClipPath id="aboveBaseline">
+                <Rect width={width} height={BASELINE + LINE_WIDTH / 2} />
+              </ClipPath>
+            </Defs>
+            <G clipPath="url(#aboveBaseline)">
+              <Path
+                d={area}
+                fill={colors.inatGreen}
+                fillOpacity={0.15}
+              />
+              <Line
+                x1={0}
+                x2={width}
+                y1={BASELINE}
+                y2={BASELINE}
+                stroke={colors.mediumGray}
+                strokeWidth={1}
+              />
+              <Path
+                testID="SeasonalityChart.curve"
+                d={curve}
+                fill="none"
+                stroke={colors.inatGreen}
+                strokeWidth={LINE_WIDTH}
+              />
+            </G>
             {points.map( ( { x, y } ) => (
               <Circle key={x} cx={x} cy={y} r={DOT_RADIUS} fill={colors.inatGreen} />
             ) )}

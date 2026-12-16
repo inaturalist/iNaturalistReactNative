@@ -101,6 +101,20 @@ describe( "SeasonalityChart", ( ) => {
       expect( quarter ).toBeCloseTo( ( empty + half ) / 2, 1 );
     } );
 
+    it( "has room for the curve to rise between two months that tie for busiest", ( ) => {
+      render( <SeasonalityChart counts={[0, 0, 0, 0, 9, 9, 0, 0, 0, 0, 0, 0]} /> );
+      layOut( 360 );
+      const month = curvePoints( )[4];
+      const toJune = screen.getByTestId( "SeasonalityChart.curve" ).props.d.split( "C" )[5];
+      const controlY = Number( toJune.split( "," )[1] );
+      // Halfway along, a symmetrical Bezier is three quarters of the way to its
+      // control points
+      const highest = month.y + 0.75 * ( controlY - month.y );
+      expect( highest ).toBeLessThan( month.y );
+      // Half the width of the line
+      expect( highest ).toBeGreaterThanOrEqual( 1 );
+    } );
+
     it( "puts the busiest month at the same height however many observations it has", ( ) => {
       render( <SeasonalityChart counts={COUNTS} /> );
       layOut( 360 );
