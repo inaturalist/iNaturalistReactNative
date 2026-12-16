@@ -26,6 +26,7 @@ interface Props {
   hideLocationToggleButton: boolean;
   hideSkip?: boolean;
   improveWithLocationButtonOnPress: () => void;
+  improveWithLocationButtonOnPress: ( ) => void;
   isLoading: boolean;
   shouldUseEvidenceLocation: boolean;
   onCropPhoto?: ( ) => void;
