@@ -4,16 +4,22 @@ import React from "react";
 import type { UserPojo } from "realmModels/User";
 import { useTranslation } from "sharedHooks";
 
+interface ObscuredObservation {
+  obscured: true;
+  privateLatitude?: number | null;
+  user: {
+    id: number;
+  };
+}
+
+interface UnobscuredObservation {
+  obscured?: false | null;
+}
+
 interface Props {
   textClassName?: string;
   currentUser: UserPojo | null;
-  observation: {
-    obscured?: boolean | null;
-    privateLatitude?: number | null;
-    user: {
-      id: number;
-    };
-  };
+  observation: ObscuredObservation | UnobscuredObservation;
 }
 
 const ObscurationExplanation = ( { textClassName, currentUser, observation }: Props ) => {
