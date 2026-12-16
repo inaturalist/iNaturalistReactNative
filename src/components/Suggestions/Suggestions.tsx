@@ -11,14 +11,13 @@ import type { SectionListData, SectionListRenderItem } from "react-native";
 import { SectionList } from "react-native";
 import type { RealmTaxon } from "realmModels/types";
 import { useTranslation } from "sharedHooks";
+import type { TopSuggestionType, UseSuggestionsSuggestion } from "sharedHooks/useSuggestions/types";
 
 import useObservers from "./hooks/useObservers";
 import Suggestion from "./Suggestion";
 import SuggestionsEmpty from "./SuggestionsEmpty";
 import SuggestionsFooter from "./SuggestionsFooter";
 import SuggestionsHeader from "./SuggestionsHeader";
-
-type SuggestionItem = ComponentProps<typeof Suggestion>["suggestion"];
 
 interface Props {
   debugData: ComponentProps<typeof SuggestionsFooter>["debugData"];
@@ -37,8 +36,9 @@ interface Props {
   selectedPhotoUri: string;
   showImproveWithLocationButton: boolean;
   suggestions: {
-    otherSuggestions: SuggestionItem[];
-    topSuggestion?: SuggestionItem;
+    topSuggestion: UseSuggestionsSuggestion | undefined;
+    topSuggestionType: TopSuggestionType;
+    otherSuggestions: UseSuggestionsSuggestion[];
   };
   toggleLocation: ( options: { showLocation: boolean } ) => void;
   urlWillCrashOffline: boolean;
@@ -78,7 +78,7 @@ const Suggestions = ( {
 
   // Only "other" suggestions reach this, and they are never null; the top
   // section, whose data can hold null, has its own renderItem
-  const renderSuggestion = useCallback<SectionListRenderItem<SuggestionItem | null>>( (
+  const renderSuggestion = useCallback<SectionListRenderItem<UseSuggestionsSuggestion | null>>( (
     { item: suggestion },
   ) => suggestion && (
     <Suggestion
@@ -141,7 +141,7 @@ const Suggestions = ( {
   ] );
 
   const renderSectionHeader = (
-    { section }: { section: SectionListData<SuggestionItem | null, { title: string }> },
+    { section }: { section: SectionListData<UseSuggestionsSuggestion | null, { title: string }> },
   ) => {
     if ( section?.data.length === 0 || isLoading ) {
       return null;
@@ -151,7 +151,7 @@ const Suggestions = ( {
     );
   };
 
-  const renderTopSuggestion = ( { item }: { item: SuggestionItem | null } ) => {
+  const renderTopSuggestion = ( { item }: { item: UseSuggestionsSuggestion | null } ) => {
     if ( isLoading ) { return null; }
     if ( !item ) {
       return (
