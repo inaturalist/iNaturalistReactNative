@@ -60,7 +60,7 @@ const getDefaultRegion = ( initialLatitude?: number, initialLongitude?: number )
 } );
 
 // Fields read by Map, then passed on to LocationIndicator and ObscuredLocationIndicator
-interface MapObservation {
+export interface MapObservation {
   latitude?: number | null;
   longitude?: number | null;
   obscured?: boolean | null;
