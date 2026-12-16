@@ -14,12 +14,10 @@ import {
 import { Pressable, View } from "components/styledComponents";
 import React, { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "sharedHooks";
-import { getShadow } from "styles/global";
 
 import { isIdentified } from "./visibility";
 
 const MODAL_STYLE = { margin: 0 };
-const PILL_SHADOW = getShadow( );
 
 const WhereSeen = ( ) => {
   const { t } = useTranslation( );
@@ -55,26 +53,23 @@ const WhereSeen = ( ) => {
       )}
       {/* Map fills its parent, so the height goes on a wrapper, as in
           ObsDetails' MapSection */}
-      <View className="h-[200px]">
+      <View className="h-[250px]">
         <Map
           testID="MatchV2.whereSeen.map"
           observation={pin}
           tileMapParams={tileMapParams}
           withObsTiles
         >
-          {/* The pill's tap area is 44px high in the top right corner. The rest
-              of the map pans and zooms */}
           <Pressable
             testID="MatchV2.whereSeen.expand"
             accessibilityRole="button"
             accessibilityLabel={t( "Expand-map" )}
             accessibilityHint={t( "Opens-full-screen-map" )}
             onPress={openMap}
-            className="absolute top-0 right-0 h-[44px] px-2 justify-center"
+            className="absolute top-0 right-0 p-2.5 justify-center"
           >
             <View
-              className="flex-row items-center gap-1 bg-white rounded-full px-3 py-1"
-              style={PILL_SHADOW}
+              className="bg-white rounded-lg px-2.5 py-2"
             >
               <Body3>{t( "Expand-map" )}</Body3>
             </View>
