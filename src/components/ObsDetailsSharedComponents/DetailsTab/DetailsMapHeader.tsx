@@ -1,35 +1,24 @@
+import type { ObscurationExplanationObservation }
+  from "components/ObsDetailsSharedComponents/DetailsTab/ObscurationExplanation";
 import ObscurationExplanation
   from "components/ObsDetailsSharedComponents/DetailsTab/ObscurationExplanation";
 import {
   ObservationLocation,
 } from "components/SharedComponents";
+import type { ObservationLocationObservation }
+  from "components/SharedComponents/ObservationLocation";
 import { View } from "components/styledComponents";
 import React from "react";
-import type { Geoprivacy } from "realmModels/geoprivacy";
 import type { UserPojo } from "realmModels/User";
+
+// Place and coordinates come from ObservationLocation. user is only on an
+// obscured observation, which is when ObscurationExplanation reads it.
+type DetailsMapHeaderObservation = ObservationLocationObservation
+  & ObscurationExplanationObservation;
 
 interface Props {
   currentUser: UserPojo | null;
-  observation: {
-    // Read by DetailsMapHeader and ObscurationExplanation
-    obscured?: boolean | null;
-    privateLatitude?: number | null;
-    user: {
-      id: number;
-    };
-    // Read by ObservationLocation
-    geoprivacy?: Geoprivacy;
-    taxon_geoprivacy?: Geoprivacy;
-    // checkCamelAndSnakeCase looks up both casings
-    placeGuess?: string | null;
-    place_guess?: string | null;
-    privatePlaceGuess?: string | null;
-    private_place_guess?: string | null;
-    latitude?: number | null;
-    longitude?: number | null;
-    privateLongitude?: number | null;
-    positional_accuracy?: number | null;
-  };
+  observation: DetailsMapHeaderObservation;
 }
 
 const DetailsMapHeader = ( {

@@ -16,10 +16,14 @@ interface UnobscuredObservation {
   obscured?: false | null;
 }
 
+export type ObscurationExplanationObservation =
+  | ObscuredObservation
+  | UnobscuredObservation;
+
 interface Props {
   textClassName?: string;
   currentUser: UserPojo | null;
-  observation: ObscuredObservation | UnobscuredObservation;
+  observation: ObscurationExplanationObservation;
 }
 
 const ObscurationExplanation = ( { textClassName, currentUser, observation }: Props ) => {
