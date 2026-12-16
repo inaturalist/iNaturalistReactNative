@@ -24,7 +24,6 @@ interface Props {
   handleSkip: ( ) => void;
   hideLocationToggleButton: boolean;
   hideSkip?: boolean;
-  improveWithLocationButtonOnPress: () => void;
   improveWithLocationButtonOnPress: ( ) => void;
   isLoading: boolean;
   shouldUseEvidenceLocation: boolean;
