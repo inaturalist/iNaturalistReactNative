@@ -17,7 +17,6 @@ import type {
   UserLocationChangeEvent,
 } from "react-native-maps";
 import MapView, { UrlTile } from "react-native-maps";
-import type Observation from "realmModels/Observation";
 import fetchCoarseUserLocation from "sharedHelpers/fetchCoarseUserLocation";
 import mapTracker from "sharedHelpers/mapPerformanceTracker";
 import { useDebugMode, useDeviceOrientation } from "sharedHooks";
@@ -60,6 +59,16 @@ const getDefaultRegion = ( initialLatitude?: number, initialLongitude?: number )
     : 100,
 } );
 
+// Fields read by Map, then passed on to LocationIndicator and ObscuredLocationIndicator
+interface MapObservation {
+  latitude?: number | null;
+  longitude?: number | null;
+  obscured?: boolean | null;
+  positional_accuracy?: number | null;
+  privateLatitude?: number | null;
+  privateLongitude?: number | null;
+}
+
 interface Props {
   children?: React.ReactNode;
   className?: string;
@@ -68,7 +77,7 @@ interface Props {
   isLoading?: boolean;
   mapHeight?: DimensionValue; // allows for height to be defined as px or percentage
   mapViewClassName?: string;
-  observation?: Observation;
+  observation?: MapObservation;
   onCurrentLocationPress?: () => void;
   onMapReady?: () => void;
   onPanDrag?: () => void;
