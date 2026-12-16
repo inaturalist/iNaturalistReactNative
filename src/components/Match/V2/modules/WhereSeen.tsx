@@ -6,14 +6,13 @@ import MapSection from "components/ObsDetailsDefaultMode/MapSection/MapSection";
 import { Heading3 } from "components/SharedComponents";
 import { View } from "components/styledComponents";
 import React, { useMemo } from "react";
-import { useCurrentUser, useTranslation } from "sharedHooks";
+import { useTranslation } from "sharedHooks";
 
 import { isIdentified } from "./visibility";
 
 const WhereSeen = ( ) => {
   const { t } = useTranslation( );
   const { state, observation } = useMatchV2( );
-  const currentUser = useCurrentUser( );
   const { location } = observation;
   const { taxon } = state;
 
@@ -23,9 +22,8 @@ const WhereSeen = ( ) => {
       latitude: location.latitude,
       longitude: location.longitude,
       placeGuess: location.placeGuess,
-      user: { id: currentUser?.id ?? 0 },
     }
-    : null ), [location, currentUser?.id] );
+    : null ), [location] );
 
   // Without a location there's no pin and nowhere to center the map
   if ( !mapObservation || !taxon?.id ) return null;
