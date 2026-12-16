@@ -28,7 +28,7 @@ interface Props {
   improveWithLocationButtonOnPress: () => void;
   isLoading: boolean;
   shouldUseEvidenceLocation: boolean;
-  onCropPhoto?: () => void;
+  onCropPhoto?: ( ) => void;
   onPressPhoto: ( uri: string ) => void;
   onTaxonChosen: ( taxon?: RealmTaxon | ApiTaxon ) => void;
   photoUris: string[];
