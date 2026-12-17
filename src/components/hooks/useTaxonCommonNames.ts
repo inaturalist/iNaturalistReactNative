@@ -5,12 +5,16 @@ import type { ApiSpeciesCountVerboseSummary } from "api/types";
 import { RealmContext } from "providers/contexts";
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
+import { UpdateMode } from "realm";
 import Taxon from "realmModels/Taxon";
+import { log } from "sharedHelpers/logger";
 import safeRealmWrite from "sharedHelpers/safeRealmWrite";
 import { useAuthenticatedQuery } from "sharedHooks";
 
 import type { UserLocation } from "../../sharedHelpers/fetchCoarseUserLocation";
 import fetchCoarseUserLocation from "../../sharedHelpers/fetchCoarseUserLocation";
+
+const logger = log.extend( "useTaxonCommonNames" );
 
 const { useRealm } = RealmContext;
 
@@ -68,40 +72,45 @@ const useTaxonCommonNames = ( ) => {
   }, [hasLocation] );
 
   useEffect( ( ) => {
-    if ( data?.results ) {
-      data.results.forEach( ( { taxon } ) => {
-        const taxonId = taxon?.id;
-        const localTaxon = taxonId && realm.objectForPrimaryKey( "Taxon", taxonId );
-        const missingName = localTaxon
-          ? ( !localTaxon.preferred_common_name || !localTaxon.name )
-          : false;
-        const outOfDate = localTaxon
-          ? ( localTaxon._synced_at && ( Date.now( ) - localTaxon._synced_at > ONE_WEEK_MS ) )
-          : false;
-        const localTaxonNeedsSync = (
-          // Definitely sync if there's no local copy
-          !localTaxon
-            // Sync if the local copy hasn't been synced in a week
-            || outOfDate
-            // Sync if missing a common name or name
-            || missingName
-        );
+    if ( !data || !( "results" in data ) || !data.results ) return;
+    const taxaToSave = data.results.flatMap( ( { taxon } ) => {
+      if ( !taxon ) return [];
+      const localTaxon = realm.objectForPrimaryKey( "Taxon", taxon.id );
+      const missingAttributes = localTaxon
+        ? (
+          !localTaxon.preferred_common_name
+          || !localTaxon.name
+          || !localTaxon.rank_level
+        )
+        : false;
+      const outOfDate = localTaxon
+        ? ( localTaxon._synced_at && ( Date.now( ) - localTaxon._synced_at > ONE_WEEK_MS ) )
+        : false;
+      const localTaxonNeedsSync = (
+        // Definitely sync if there's no local copy
+        !localTaxon
+          // Sync if the local copy hasn't been synced in a week
+          || outOfDate
+          // Sync if missing a common name, name or rank
+          || missingAttributes
+      );
+      return localTaxonNeedsSync
+        ? [taxon]
+        : [];
+    } );
+    if ( taxaToSave.length === 0 ) return;
 
-        const mappedTaxon = taxon
-          ? Taxon.mapApiToRealm( taxon, realm )
-          : null;
-
-        if ( localTaxonNeedsSync ) {
-          safeRealmWrite( realm, ( ) => {
-            realm.create(
-              "Taxon",
-              Taxon.forUpdate( mappedTaxon ),
-              "modified",
-            );
-          }, "saving taxon in useTaxonCommonNames" );
+    safeRealmWrite( realm, ( ) => {
+      taxaToSave.forEach( taxon => {
+        // One taxon we can't save shouldn't keep the rest from being saved
+        try {
+          const mappedTaxon = Taxon.mapApiToRealm( taxon, realm );
+          realm.create( "Taxon", Taxon.forUpdate( mappedTaxon ), UpdateMode.Modified );
+        } catch ( saveError ) {
+          logger.error( `Failed to save taxon ${taxon.id}`, saveError );
         }
       } );
-    }
+    }, "saving taxa in useTaxonCommonNames" );
   }, [data, realm] );
 
   return null;
