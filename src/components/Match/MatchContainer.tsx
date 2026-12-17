@@ -434,8 +434,7 @@ const MatchContainer = ( ) => {
     openTaxonDetails,
     addLocation: handleAddLocationPressed,
     openLocationPicker: navToLocationPicker,
-    // TODO(MOB-2020): user-selected ID
-    openTaxonSearch: notBuiltYet,
+    openTaxonSearch: ( ) => navigation.navigate( "MatchTaxonSearchScreen" ),
     // TODO(MOB-2016)
     openMediaViewer: notBuiltYet,
     addMedia: notBuiltYet,

@@ -1,18 +1,21 @@
 import { useNavigation } from "@react-navigation/native";
-import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { ApiTaxon } from "api/types";
 import {
   TaxonResult,
   TaxonSearch,
 } from "components/SharedComponents";
+import type { NoBottomTabStackScreenProps, TabStackScreenProps } from "navigation/types";
 import { RealmContext } from "providers/contexts";
 import React, {
   useCallback,
   useEffect,
   useState,
 } from "react";
+import { Keyboard } from "react-native";
 import saveObservation from "sharedHelpers/saveObservation";
 import { useTaxonSearch, useTranslation } from "sharedHooks";
+import useFeatureFlag from "sharedHooks/useFeatureFlag";
+import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import useStore from "stores/useStore";
 
 const { useRealm } = RealmContext;
@@ -24,8 +27,10 @@ const MatchTaxonSearchScreen = ( ) => {
   const { t } = useTranslation( );
   const realm = useRealm( );
   const navigation = useNavigation<
-    NativeStackNavigationProp<Record<string, { screen: string; params: {screen: string} }>>
+    NoBottomTabStackScreenProps<"MatchTaxonSearchScreen">["navigation"] &
+    TabStackScreenProps<"MatchTaxonSearchScreen">["navigation"]
   >( );
+  const matchV2Enabled = useFeatureFlag( FeatureFlag.MatchV2Enabled );
 
   const getCurrentObservation = useStore( state => state.getCurrentObservation );
   const cameraRollUris = useStore( state => state.cameraRollUris );
@@ -58,6 +63,17 @@ const MatchTaxonSearchScreen = ( ) => {
     updateObservationKeys,
   ] );
 
+  // Match V2 shows the person's pick before they save it
+  const chooseTaxon = useCallback( ( taxon: ApiTaxon ) => {
+    if ( !matchV2Enabled ) {
+      setSelectedTaxon( taxon );
+      return;
+    }
+    // Android can leave the keyboard covering the screen it returns to
+    Keyboard.dismiss( );
+    navigation.popTo( "Match", { userSelectedTaxonId: taxon.id }, { merge: true } );
+  }, [matchV2Enabled, navigation] );
+
   const renderTaxonResult = useCallback(
     // no-unused-prop-types failing for components defined at runtime seems to
     // be a bug. These props are clearly used
@@ -67,13 +83,13 @@ const MatchTaxonSearchScreen = ( ) => {
         accessibilityHint={t( "Chooses-taxon" )}
         fetchRemote={false}
         first={index === 0}
-        handleTaxonOrEditPress={() => setSelectedTaxon( taxon )}
+        handleTaxonOrEditPress={() => chooseTaxon( taxon )}
         hideNavButtons
         taxon={taxon}
         testID={`Search.taxa.${taxon.id}`}
       />
     ),
-    [setSelectedTaxon, t],
+    [chooseTaxon, t],
   );
 
   return (
