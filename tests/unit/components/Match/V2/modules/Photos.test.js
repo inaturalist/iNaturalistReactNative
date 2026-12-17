@@ -86,7 +86,6 @@ const showPhotos = ( {
   data = taxonData( "success", matchTaxon ),
   actions = {
     openTaxonDetails: jest.fn( ),
-    addMedia: jest.fn( ),
   },
 } = {} ) => {
   const obs = { ...observation, ...observationOverrides };
@@ -124,7 +123,7 @@ describe( "Photos", ( ) => {
 
   it( "opens taxon details when a reference photo is pressed", async ( ) => {
     const openTaxonDetails = jest.fn( );
-    showPhotos( { actions: { openTaxonDetails, addMedia: jest.fn( ) } } );
+    showPhotos( { actions: { openTaxonDetails } } );
 
     await waitFor( ( ) => {
       expect( screen.getByTestId( "TaxonDetails.photo.40" ) ).toBeVisible( );
@@ -196,18 +195,6 @@ describe( "Photos", ( ) => {
       expect( screen.getByTestId( "MatchScreen.ObsPhoto" ) ).toBeVisible( );
     } );
     expect( screen.queryByTestId( "photo-count" ) ).toBeFalsy( );
-  } );
-
-  it( "calls addMedia from the plus button", async ( ) => {
-    const addMedia = jest.fn( );
-    showPhotos( { actions: { openTaxonDetails: jest.fn( ), addMedia } } );
-
-    await waitFor( ( ) => {
-      expect( screen.getByTestId( "PhotosSection.addMedia" ) ).toBeVisible( );
-    } );
-    fireEvent.press( screen.getByTestId( "PhotosSection.addMedia" ) );
-
-    expect( addMedia ).toHaveBeenCalledTimes( 1 );
   } );
 
   it( "keeps the Match V2 photos test ID", async ( ) => {

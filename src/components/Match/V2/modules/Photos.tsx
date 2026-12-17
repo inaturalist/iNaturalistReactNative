@@ -47,7 +47,6 @@ const Photos = ( ) => {
         count={observation.mediaCount}
         hideTaxonPhotos={!showTaxonPhotos}
         navToTaxonDetails={photo => actions.openTaxonDetails( { photo } )}
-        onAddMedia={actions.addMedia}
       />
     </View>
   );
