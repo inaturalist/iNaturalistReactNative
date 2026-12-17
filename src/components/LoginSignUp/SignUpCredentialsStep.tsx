@@ -1,6 +1,7 @@
 import { useNavigation, useRoute } from "@react-navigation/native";
 import useOnboardingExitSheet from "components/Onboarding/useOnboardingExitSheet";
 import useOnboardingFlow from "components/Onboarding/useOnboardingFlow";
+import useOnboardingScreenView from "components/Onboarding/useOnboardingScreenView";
 import type { OnboardingStackScreenProps } from "navigation/types";
 import React, { useState } from "react";
 
@@ -16,6 +17,7 @@ const SignUpCredentialsStep = ( ) => {
   const { params } = useRoute<ScreenProps["route"]>( );
   const { stepId, signedIn } = useOnboardingFlow( );
   const { exitSheetElement, openExitSheet } = useOnboardingExitSheet( stepId );
+  useOnboardingScreenView( stepId );
   const [creatingAccount, setCreatingAccount] = useState( false );
 
   // The account exists, so leave Login on top of the email step: closing
