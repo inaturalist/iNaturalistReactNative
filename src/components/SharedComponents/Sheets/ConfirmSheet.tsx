@@ -10,6 +10,7 @@ interface Props {
   cancelText: string;
   confirmText: string;
   headerText: string;
+  hidden?: boolean;
   // Called for CANCEL and for any other dismissal (backdrop tap, swipe down)
   onCancel: ( ) => void;
   onConfirm: ( ) => void;
@@ -23,6 +24,7 @@ const ConfirmSheet = ( {
   cancelText,
   confirmText,
   headerText,
+  hidden,
   onCancel,
   onConfirm,
   testID,
@@ -46,6 +48,7 @@ const ConfirmSheet = ( {
   return (
     <BottomSheet
       onPressClose={onCancel}
+      hidden={hidden}
       hideCloseButton
       containerClass="pt-[27px]"
     >

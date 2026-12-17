@@ -103,6 +103,8 @@ If you don't have the iOS simulator the e2e tests are [configured](https://githu
 
 If you have built the app already for a previous test, and just want to run an updated test without changing the app code, you can run `npm run e2e:test`.
 
+The iOS e2e builds in `.detoxrc.js` pass `ARCHS=arm64` to `xcodebuild`, so they only build for Apple Silicon Macs. On an Intel Mac the simulator can't run that build. Change `ARCHS=arm64` to `ARCHS=x86_64` in your local copy of `.detoxrc.js`, and don't commit that change.
+
 If you are running into some issues after the tests have been working for some time, try updating `applesimutils` with `brew update && brew upgrade applesimutils`.
 
 If you want to run the Android tests you need to prepare your environment. Before you dive into the [setup](https://wix.github.io/Detox/docs/19.x/introduction/android-dev-env), know that alternatively you might find it easier setting up the required local emulator, preferrably an AOSP (Android Open Source Project) version, using Android Studio. Make sure the emulator has the same name as in the `.detoxrc.js` file.

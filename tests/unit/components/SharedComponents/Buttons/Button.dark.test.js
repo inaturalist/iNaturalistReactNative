@@ -20,7 +20,7 @@ jest.mock( "nativewind", () => {
   };
 } );
 
-describe.each( [["primary"], ["warning"], ["focus"], ["neutral"]] )(
+describe.each( [["primary"], ["warning"], ["focus"], ["neutral"], ["neutral-light"]] )(
   "Button %s in dark mode",
   level => {
     it( "should render correctly", () => {

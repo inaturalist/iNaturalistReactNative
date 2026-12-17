@@ -13,8 +13,10 @@ import { RealmContext } from "providers/contexts";
 import React, { useEffect, useRef, useState } from "react";
 import type { TextInput } from "react-native";
 import { TouchableWithoutFeedback } from "react-native";
+import { logFirebaseEvent, setFirebaseDataCollectionEnabled } from "sharedHelpers/tracking";
 import useStore from "stores/useStore";
 
+import type { NewUser } from "./AuthenticationService";
 import {
   authenticateUser,
   registerUser,
@@ -66,8 +68,6 @@ const SignUpConfirmationForm = ( ) => {
   const register = async ( ) => {
     if ( loading ) { return; }
     setLoading( true );
-    const processedUser = { ...user };
-    processedUser.login = username;
     // If password is less than 6 characters set error and return
     if ( password.length < 6 ) {
       setError( t( "Please-make-sure-your-password-is-at-least-6-characters" ) );
@@ -80,25 +80,33 @@ const SignUpConfirmationForm = ( ) => {
       setLoading( false );
       return;
     }
-    processedUser.password = password;
-    // Because checked === true, the following items are considered to be consented too
-    processedUser.pi_consent = true;
-    processedUser.data_transfer_consent = true;
-    processedUser.preferred_observation_license = "CC-BY-NC";
-    processedUser.preferred_photo_license = "CC-BY-NC";
-    processedUser.preferred_sound_license = "CC-BY-NC";
-    const registrationError = await registerUser( processedUser );
-    if ( registrationError ) {
+    const newUser: NewUser = {
+      ...user,
+      login: username,
+      password,
+      // Because checked === true, the following items are considered to be consented too
+      pi_consent: true,
+      data_transfer_consent: true,
+      preferred_observation_license: "CC-BY-NC",
+      preferred_photo_license: "CC-BY-NC",
+      preferred_sound_license: "CC-BY-NC",
+    };
+    const registrationError = await registerUser( newUser );
+    // Only null means the account was created: it's undefined when the
+    // request failed without a server message, e.g. when offline
+    if ( registrationError !== null ) {
       // Currently the error is a string coming directly from the server
       if ( registrationError === "Username has already been taken" ) {
         setError( t( "That-username-is-unavailable" ) );
       } else {
-        setError( registrationError );
+        setError( registrationError || t( "Connection-problem-Please-try-again-later" ) );
       }
       setLoading( false );
       return;
     }
-    const result = await authenticateUser( processedUser.login, processedUser.password, realm );
+    await setFirebaseDataCollectionEnabled( true );
+    logFirebaseEvent( "sign_up", { method: "email" } );
+    const result = await authenticateUser( newUser.login, newUser.password, realm );
     setLoading( false );
     if ( !result.success ) {
       navigation.navigate( "Login" );

@@ -1,5 +1,6 @@
 import { tailwindFontBold } from "appConstants/fontFamilies";
 import classnames from "classnames";
+import { logOnboardingStepView } from "components/Onboarding/onboardingAnalytics";
 import useOnboardingFlow from "components/Onboarding/useOnboardingFlow";
 import Button from "components/SharedComponents/Buttons/Button";
 import Body1 from "components/SharedComponents/Typography/Body1";
@@ -11,10 +12,12 @@ import {
   Image, LinearGradient, Text, View,
 } from "components/styledComponents";
 import INatLogo from "images/svg/inat_logo_color.svg";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import type { ImageRequireSource } from "react-native";
 import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { hasAnalyticsConsent, setAnalyticsConsent } from "sharedHelpers/analyticsState";
+import { setFirebaseDataCollectionEnabled } from "sharedHelpers/tracking";
 import useTranslation from "sharedHooks/useTranslation";
 import { getShadow } from "styles/global";
 
@@ -49,6 +52,23 @@ const WelcomeStep = ( ) => {
   const {
     stepId, proceedToNext, logIn, learnMore,
   } = useOnboardingFlow( );
+  // Collection is off until either button agrees to the terms, so the view
+  // is logged on that tap instead of on focus
+  const continuing = useRef( false );
+  const agreeToTermsThen = ( next: ( ) => void ) => async ( ) => {
+    if ( continuing.current ) return;
+    continuing.current = true;
+    try {
+      if ( !hasAnalyticsConsent( ) ) {
+        setAnalyticsConsent( );
+        await setFirebaseDataCollectionEnabled( true );
+      }
+      logOnboardingStepView( stepId );
+      next( );
+    } finally {
+      continuing.current = false;
+    }
+  };
 
   return (
     <ScreenShell
@@ -120,7 +140,7 @@ const WelcomeStep = ( ) => {
           <Button
             level="focus"
             text={t( "GET-STARTED" )}
-            onPress={proceedToNext}
+            onPress={agreeToTermsThen( proceedToNext )}
             style={getShadow( )}
             testID={`Onboarding.${stepId}.next`}
           />
@@ -128,7 +148,7 @@ const WelcomeStep = ( ) => {
             level="neutral"
             className="border-0"
             text={t( "I-ALREADY-HAVE-AN-ACCOUNT" )}
-            onPress={logIn}
+            onPress={agreeToTermsThen( logIn )}
             style={getShadow( )}
             testID={`Onboarding.${stepId}.logIn`}
           />

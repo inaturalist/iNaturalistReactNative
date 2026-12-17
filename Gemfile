@@ -14,6 +14,8 @@ gem "xcodeproj", "< 1.26.0"
 gem "benchmark"
 gem "bigdecimal"
 gem "logger"
+gem "mutex_m"
+gem "nkf"
 
 gem "fastlane"
 

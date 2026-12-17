@@ -155,6 +155,20 @@ export interface ApiTaxon {
   defaultPhoto?: ApiPhoto;
 }
 
+// An identification picked out as a good example for its taxon, as
+// fetchExemplarIdentifications returns it
+export interface ApiExemplarIdentification {
+  id: number;
+  identification?: {
+    body?: string | null;
+    user?: {
+      icon_url?: string | null;
+      id?: number;
+      login?: string;
+    };
+  };
+}
+
 export interface ApiRecord {
   created_at?: string;
   id?: number;
@@ -219,6 +233,23 @@ export interface ApiTaxonPersistable {
   preferred_common_name: string | null;
   rank: string;
   rank_level: number;
+}
+
+export interface ApiMatchTaxon extends ApiTaxonPersistable {
+  conservation_status: {
+    authority: string | null;
+    iucn: number;
+    status: string;
+  } | null;
+  taxon_photos: {
+    photo: {
+      hidden: boolean;
+      id: number;
+      url: string | null;
+    } | null;
+  }[];
+  wikipedia_summary: string | null;
+  wikipedia_url: string | null;
 }
 
 // users/me when using REMOTE_USER_FIELDS. Nullability follows iNaturalistAPI's
@@ -347,9 +378,15 @@ export interface ApiComment {
 
 export interface ApiIdentification {
   body?: string;
+  current?: boolean;
   taxon?: ApiTaxon;
   user?: ApiUser;
   hidden?: boolean;
+}
+
+export interface ApiSubscription {
+  id?: number;
+  user_id?: number;
 }
 
 export interface ApiNotification {
@@ -405,6 +442,11 @@ export interface ApiRelationship extends ApiRecord {
 export interface ApiSuggestion {
   taxon: ApiTaxon;
   combined_score: number;
+}
+
+export interface ApiSimilarSpecies {
+  count: number;
+  taxon: ApiTaxonPersistable;
 }
 
 export interface ApiTotalBounds {
