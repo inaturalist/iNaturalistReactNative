@@ -8,7 +8,7 @@ import useTranslation from "sharedHooks/useTranslation";
 
 // Props Trans doesn't use go to the Text it renders as (initI18next's
 // defaultTransParent), so they're Text props
-type Props = TransProps<
+type Props = Omit<TransProps<
   string,
   Namespace,
   undefined,
@@ -16,7 +16,7 @@ type Props = TransProps<
   { context: undefined },
   string,
   TextProps & { className?: string }
->;
+>, "t">;
 
 // Use this instead of react-i18next's Trans, which reads i18next without
 // subscribing to it. The React Compiler caches a Trans whose props don't
@@ -26,7 +26,7 @@ type Props = TransProps<
 const Trans = ( props: Props ) => {
   const { t } = useTranslation( );
   // eslint-disable-next-line react/jsx-props-no-spreading
-  return <I18nextTrans t={t} {...props} />;
+  return <I18nextTrans {...props} t={t} />;
 };
 
 export default Trans;
