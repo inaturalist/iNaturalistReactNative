@@ -1,0 +1,7 @@
+FIXED
+* Bug fixes and performance improvements
+* Spam Projects appearing in project search
+* Hide an inactive zoom button
+
+UPDATED
+* Immediately start an upload from the match screen
