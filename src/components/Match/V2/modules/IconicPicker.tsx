@@ -1,3 +1,4 @@
+import classnames from "classnames";
 import { useMatchV2 } from "components/Match/V2/MatchV2Context";
 import type { MatchV2Module } from "components/Match/V2/modules";
 import type { MatchV2State } from "components/Match/V2/types";
@@ -39,13 +40,19 @@ const IconicPicker = ( ) => {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerClassName="px-[15px] gap-[15px]"
+        contentContainerClassName={classnames(
+          "px-[15px]",
+          state.isOffline
+            ? "gap-2"
+            : "gap-[15px]",
+        )}
       >
         {iconicTaxa.map( taxon => (
           <IconicPickerCard
             key={taxon.id}
             taxon={taxon}
             selected={state.selectedIconicTaxon?.id === taxon.id}
+            isOffline={state.isOffline}
             onPress={actions.selectIconicTaxon}
           />
         ) )}

@@ -1,4 +1,6 @@
-import { render, screen, userEvent } from "@testing-library/react-native";
+import {
+  render, screen, userEvent, within,
+} from "@testing-library/react-native";
 import deriveMatchState from "components/Match/V2/deriveMatchState";
 import { MatchV2Provider } from "components/Match/V2/MatchV2Context";
 import MatchV2Screen from "components/Match/V2/MatchV2Screen";
@@ -127,6 +129,16 @@ describe( "Match V2 iconic taxon picker", ( ) => {
       showScreen( stateWith( ) );
       expect( screen.getByTestId( `MatchV2.iconicPicker.${PLANTAE.id}.photo` ).props.source )
         .toEqual( { uri: `https://static.inaturalist.org/photos/${PLANTAE.id}/medium.jpg` } );
+    } );
+
+    it( "shows each group's icon instead of its photo offline", ( ) => {
+      showScreen( stateWith( { isOffline: true } ) );
+      expect( picker( ) ).toBeVisible( );
+      expect( screen.queryByTestId( /^MatchV2\.iconicPicker\.\d+\.photo$/ ) ).toBeNull( );
+      [PLANTAE, INSECTA, AVES].forEach( taxon => {
+        expect( within( card( taxon ) ).getByTestId( "IconicTaxonName.iconicTaxonIcon" ) )
+          .toBeVisible( );
+      } );
     } );
 
     it( "selects the group that's pressed", async ( ) => {
