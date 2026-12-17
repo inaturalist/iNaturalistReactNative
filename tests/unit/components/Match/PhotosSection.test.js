@@ -125,4 +125,36 @@ describe( "PhotosSection", () => {
     expect( screen.getByTestId( "TaxonDetails.photo.2" ) ).toBeVisible();
     expect( screen.queryByTestId( "TaxonDetails.photo.3" ) ).toBeFalsy();
   } );
+
+  it( "does not show the add-media control without onAddMedia", async () => {
+    renderComponent(
+      <PhotosSection
+        {...defaultProps}
+      />,
+    );
+
+    await waitFor( () => {
+      expect( screen.getByTestId( "MatchScreen.ObsPhoto" ) ).toBeVisible();
+    } );
+    expect( screen.queryByTestId( "PhotosSection.addMedia" ) ).toBeFalsy();
+  } );
+
+  it( "calls onAddMedia without opening the media viewer", async () => {
+    const onAddMedia = jest.fn();
+
+    renderComponent(
+      <PhotosSection
+        {...defaultProps}
+        onAddMedia={onAddMedia}
+      />,
+    );
+
+    await waitFor( () => {
+      expect( screen.getByTestId( "PhotosSection.addMedia" ) ).toBeVisible();
+    } );
+    fireEvent.press( screen.getByTestId( "PhotosSection.addMedia" ) );
+
+    expect( onAddMedia ).toHaveBeenCalledTimes( 1 );
+    expect( screen.queryByTestId( "MediaViewer" ) ).toBeFalsy();
+  } );
 } );

@@ -13,6 +13,7 @@ import React, { useEffect, useState } from "react";
 import { Image as RNImage } from "react-native";
 import Photo from "realmModels/Photo";
 import type { RealmPhoto, RealmTaxon } from "realmModels/types";
+import { useTranslation } from "sharedHooks";
 
 // Fields PhotosSection and MediaViewerModal read from each observation photo
 interface ObsPhoto {
@@ -33,6 +34,8 @@ interface Props {
   // Offers rotate and crop in the media viewer for photos not yet uploaded
   onEditPhoto?: ( uri: string, newLocalFilePath: string ) => void;
   onMediaViewerClosed?: ( ) => void;
+  // When set, shows the add-media control on the observation photo
+  onAddMedia?: ( ) => void;
 }
 
 const PhotosSection = ( {
@@ -44,7 +47,9 @@ const PhotosSection = ( {
   hideTaxonPhotos,
   onEditPhoto,
   onMediaViewerClosed,
+  onAddMedia,
 }: Props ) => {
+  const { t } = useTranslation( );
   const [displayPortraitLayout, setDisplayPortraitLayout] = useState<boolean | null>( null );
   const [mediaViewerVisible, setMediaViewerVisible] = useState( false );
 
@@ -150,6 +155,9 @@ const PhotosSection = ( {
 
   const layoutClasses = getLayoutClasses();
 
+  // When a single reference photo overlays the corner, sit just left of it
+  const addMediaBesideCornerPhoto = !hideTaxonPhotos && bestTaxonPhotos.length === 1;
+
   const renderObservationPhoto = ( ) => (
     <Pressable
       accessibilityRole="button"
@@ -171,7 +179,23 @@ const PhotosSection = ( {
           <PhotoCount count={count} />
         </View>
       )}
-
+      {onAddMedia && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t( "Add-evidence" )}
+          accessibilityHint={t( "Shows-options-for-adding-photos-or-sounds" )}
+          onPress={onAddMedia}
+          testID="PhotosSection.addMedia"
+          className={classnames(
+            "absolute bottom-5 z-10",
+            addMediaBesideCornerPhoto
+              ? "right-1/3"
+              : "right-5",
+          )}
+        >
+          <PhotoCount add />
+        </Pressable>
+      )}
     </Pressable>
   );
 

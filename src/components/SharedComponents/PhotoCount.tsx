@@ -12,17 +12,19 @@ import colors from "styles/tailwindColors";
 const BASE_DIM = 24;
 
 interface Props {
-  count: number;
+  count?: number;
+  // Same stacked-photo glyph with a plus instead of a number (add media)
+  add?: boolean;
 }
 
-const PhotoCount = ( { count }: Props ) => {
+const PhotoCount = ( { count = 0, add }: Props ) => {
   const { t } = useTranslation( );
   const { isRTL } = I18nManager;
   const theme = useTheme( );
   const fontScale = PixelRatio.getFontScale();
   const dim = fontScale * BASE_DIM;
   const maxFontScale = Math.ceil( fontScale );
-  if ( count === 0 ) {
+  if ( !add && count === 0 ) {
     return <INatIcon name="noevidence" size={dim} color={theme.colors.inverseOnSurface} />;
   }
 
@@ -34,7 +36,9 @@ const PhotoCount = ( { count }: Props ) => {
   return (
     <View
       style={dropShadow}
-      testID="photo-count"
+      testID={add
+        ? "photo-count-add"
+        : "photo-count"}
     >
       <Body3
         className={classnames(
@@ -51,7 +55,9 @@ const PhotoCount = ( { count }: Props ) => {
         }}
         maxFontSizeMultiplier={maxFontScale}
       >
-        {t( "Intl-number", { val: photoCount } )}
+        {add
+          ? "+"
+          : t( "Intl-number", { val: photoCount } )}
       </Body3>
       <Svg
         height={dim}
