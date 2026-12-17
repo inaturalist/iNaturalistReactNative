@@ -66,11 +66,12 @@ const OtherMatchesSection = ( ) => {
   );
 };
 
-// Keyed on the taxon the screen is about, so choosing another match starts
-// the section over, open or closed for the new kind of match
+// Keyed on the taxon the screen is about and the kind of match, so choosing
+// another match or their own ID starts the section over, open or closed for
+// the new kind
 const OtherMatches = ( ) => {
   const { state } = useMatchV2( );
-  return <OtherMatchesSection key={state.taxon?.id} />;
+  return <OtherMatchesSection key={`${state.kind}-${state.taxon?.id}`} />;
 };
 
 // MOB-2019

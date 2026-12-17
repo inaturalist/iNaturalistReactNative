@@ -117,6 +117,13 @@ describe( "Other possible matches", ( ) => {
     expect( chooseOwnId( ) ).toBeNull( );
   } );
 
+  it( "closes when the person picks the AI's own match in search", ( ) => {
+    const { rerender } = render( moduleWith( stateWith( { match: GENUS } ) ) );
+    expect( card( OTHER_SPECIES.taxon.id ) ).toBeVisible( );
+    rerender( moduleWith( stateWith( { match: GENUS, userSelectedTaxon: GENUS.taxon } ) ) );
+    expect( card( OTHER_SPECIES.taxon.id ) ).toBeNull( );
+  } );
+
   it( "makes a tapped card the match", async ( ) => {
     const user = userEvent.setup( );
     render( moduleWith( stateWith( { match: GENUS } ) ) );
