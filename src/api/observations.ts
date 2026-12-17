@@ -326,6 +326,7 @@ const deleteRemoteObservation = async (
 export interface SpeciesCountsParams extends ApiParams {
   lat?: number;
   lng?: number;
+  locale?: string;
   order?: SortDirection;
   order_by?: "count";
   project_id?: number;

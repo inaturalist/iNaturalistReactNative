@@ -161,12 +161,11 @@ const TaxonDetails = ( ) => {
 
   const localTaxon = realm.objectForPrimaryKey( "Taxon", id );
 
-  // Use locale in case there is no user session
   const locale = i18n?.language ?? "en";
 
   const taxonFetchParams = {
     place_id: remoteUser?.place_id,
-    ...( !currentUser && { locale } ),
+    locale,
   };
 
   // Note that we want to authenticate this to localize names, desc language, etc.
@@ -176,7 +175,7 @@ const TaxonDetails = ( ) => {
     refetch,
     error,
   } = useAuthenticatedQuery(
-    ["fetchTaxon", id],
+    ["fetchTaxon", id, locale],
     optsWithAuth => fetchTaxonAndSave( id, realm, taxonFetchParams, optsWithAuth ),
   );
 

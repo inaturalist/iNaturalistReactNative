@@ -1,6 +1,7 @@
 import Geolocation from "@react-native-community/geolocation";
 import { act, waitFor } from "@testing-library/react-native";
 import initI18next from "i18n/initI18next";
+import i18next from "i18next";
 import inatjs from "inaturalistjs";
 import { AppState } from "react-native";
 import * as ReactNativePermissions from "react-native-permissions";
@@ -8,7 +9,7 @@ import safeRealmWrite from "sharedHelpers/safeRealmWrite";
 import factory, { makeResponse } from "tests/factory";
 import { queryClient, renderApp } from "tests/helpers/render";
 import setupUniqueRealm from "tests/helpers/uniqueRealm";
-import { signOut } from "tests/helpers/user";
+import { signIn, signOut } from "tests/helpers/user";
 
 // UNIQUE REALM SETUP
 const mockRealmIdentifier = __filename;
@@ -51,6 +52,18 @@ const compassPlant = factory( "RemoteTaxon", {
 const commonNameRequests = ( ) => inatjs.observations.speciesCounts.mock.calls
   .filter( ( [params] ) => params.per_page === 500 );
 
+const respondWithCupPlantNamed = namesByLocale => {
+  inatjs.observations.speciesCounts.mockImplementation( async params => {
+    const name = namesByLocale[params.locale];
+    return makeResponse( [{
+      count: 1,
+      taxon: name
+        ? { ...cupPlant, preferred_common_name: name }
+        : cupPlant,
+    }] );
+  } );
+};
+
 const chicago = { latitude: 41.88, longitude: -87.63 };
 
 const locationPermissionIs = status => jest.spyOn( ReactNativePermissions, "checkMultiple" )
@@ -81,10 +94,11 @@ describe( "useTaxonCommonNames", ( ) => {
     await initI18next( );
   } );
 
-  beforeEach( ( ) => {
+  beforeEach( async ( ) => {
     queryClient.clear( );
     inatjs.observations.speciesCounts.mockClear( );
     AppState.addEventListener.mockClear( );
+    await i18next.changeLanguage( "en" );
     locationPermissionIs( "granted" );
     Geolocation.getCurrentPosition.mockImplementation( onSuccess => onSuccess( {
       coords: { ...chicago, accuracy: 2000 },
@@ -216,6 +230,33 @@ describe( "useTaxonCommonNames", ( ) => {
     } );
   } );
 
+  it( "asks for names in the app's language when nobody is signed in", async ( ) => {
+    await i18next.changeLanguage( "de" );
+
+    renderApp( );
+
+    await waitFor( ( ) => {
+      expect( commonNameRequests( ) ).not.toHaveLength( 0 );
+    } );
+    commonNameRequests( ).forEach( ( [params] ) => {
+      expect( params.locale ).toEqual( "de" );
+    } );
+  } );
+
+  it( "asks for names in the app's language when someone is signed in", async ( ) => {
+    await signIn( factory( "LocalUser" ), { realm: global.mockRealms[mockRealmIdentifier] } );
+    await i18next.changeLanguage( "de" );
+
+    renderApp( );
+
+    await waitFor( ( ) => {
+      expect( commonNameRequests( ) ).not.toHaveLength( 0 );
+    } );
+    commonNameRequests( ).forEach( ( [params] ) => {
+      expect( params.locale ).toEqual( "de" );
+    } );
+  } );
+
   it( "asks for each taxon's rank and ancestors", async ( ) => {
     renderApp( );
 
@@ -237,9 +278,7 @@ describe( "useTaxonCommonNames", ( ) => {
       preferred_common_name: "Cup Plant",
       iconic_taxon_name: cupPlant.iconic_taxon_name,
     } );
-    inatjs.observations.speciesCounts.mockResolvedValue( makeResponse( [
-      { count: 1, taxon: { ...cupPlant, preferred_common_name: "Cup Plant" } },
-    ] ) );
+    respondWithCupPlantNamed( { en: "Cup Plant" } );
 
     renderApp( );
 
@@ -263,5 +302,56 @@ describe( "useTaxonCommonNames", ( ) => {
       expect( savedTaxon( savedAfter.id )?.preferred_common_name ).toEqual( "Compass Plant" );
     } );
     expect( savedTaxon( withoutAncestors.id ) ).toBeNull( );
+  } );
+
+  it( "keeps a recently saved taxon as it is when the language has not changed", async ( ) => {
+    saveTaxon( { ...cupPlant, preferred_common_name: "Cup Plant" } );
+    const syncedAt = savedTaxon( cupPlant.id )._synced_at;
+    inatjs.observations.speciesCounts.mockResolvedValue( makeResponse( [
+      { count: 2, taxon: { ...cupPlant, preferred_common_name: "Cup Plant" } },
+      { count: 1, taxon: compassPlant },
+    ] ) );
+
+    renderApp( );
+
+    await waitFor( ( ) => {
+      expect( savedTaxon( compassPlant.id ) ).not.toBeNull( );
+    } );
+    expect( savedTaxon( cupPlant.id )._synced_at ).toEqual( syncedAt );
+  } );
+
+  it( "replaces a recently saved name when the app's language changes", async ( ) => {
+    saveTaxon( { ...cupPlant, preferred_common_name: "Cup Plant" } );
+    respondWithCupPlantNamed( { en: "Cup Plant", de: "Durchwachsene Silphie" } );
+    renderApp( );
+    await waitFor( ( ) => {
+      expect( commonNameRequests( ) ).not.toHaveLength( 0 );
+    } );
+
+    await act( async ( ) => {
+      await i18next.changeLanguage( "de" );
+    } );
+
+    await waitFor( ( ) => {
+      expect( savedTaxon( cupPlant.id ).preferred_common_name )
+        .toEqual( "Durchwachsene Silphie" );
+    } );
+  } );
+
+  it( "removes a saved name when the new language has no name for the taxon", async ( ) => {
+    saveTaxon( { ...cupPlant, preferred_common_name: "Cup Plant" } );
+    respondWithCupPlantNamed( { en: "Cup Plant" } );
+    renderApp( );
+    await waitFor( ( ) => {
+      expect( commonNameRequests( ) ).not.toHaveLength( 0 );
+    } );
+
+    await act( async ( ) => {
+      await i18next.changeLanguage( "ja" );
+    } );
+
+    await waitFor( ( ) => {
+      expect( savedTaxon( cupPlant.id ).preferred_common_name ).toBeNull( );
+    } );
   } );
 } );

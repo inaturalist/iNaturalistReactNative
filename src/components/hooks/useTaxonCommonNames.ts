@@ -3,13 +3,14 @@ import type { SpeciesCountsParams } from "api/observations";
 import { fetchSpeciesCounts } from "api/observations";
 import type { ApiSpeciesCountVerboseSummary } from "api/types";
 import { RealmContext } from "providers/contexts";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { UpdateMode } from "realm";
 import Taxon from "realmModels/Taxon";
 import { log } from "sharedHelpers/logger";
 import safeRealmWrite from "sharedHelpers/safeRealmWrite";
 import { useAuthenticatedQuery } from "sharedHooks";
+import useTranslation from "sharedHooks/useTranslation";
 
 import type { UserLocation } from "../../sharedHelpers/fetchCoarseUserLocation";
 import fetchCoarseUserLocation from "../../sharedHelpers/fetchCoarseUserLocation";
@@ -32,10 +33,14 @@ const useTaxonCommonNames = ( ) => {
   // undefined until we've looked for a location, null if there isn't one
   const [userLocation, setUserLocation] = useState<UserLocation | null | undefined>( );
   const hasLocation = !!userLocation;
+  const { i18n } = useTranslation( );
+  const locale = i18n.language;
+  const previousLocale = useRef( locale );
 
   const params: SpeciesCountsParams = {
     per_page: 500,
     fields: SPECIES_COUNTS_VERBOSE_SUMMARY_FIELDS,
+    locale,
     // Without a location, this requests the most observed taxa worldwide
     ...( userLocation && {
       lat: userLocation.latitude,
@@ -45,7 +50,7 @@ const useTaxonCommonNames = ( ) => {
 
   const realm = useRealm( );
   const { data } = useAuthenticatedQuery(
-    ["fetchSpeciesCounts", userLocation],
+    ["fetchSpeciesCounts", userLocation, locale],
     optsWithAuth => fetchSpeciesCounts<ApiSpeciesCountVerboseSummary>(
       params,
       optsWithAuth,
@@ -70,6 +75,14 @@ const useTaxonCommonNames = ( ) => {
     } );
     return ( ) => subscription.remove( );
   }, [hasLocation] );
+
+  useEffect( ( ) => {
+    if ( previousLocale.current === locale ) return;
+    previousLocale.current = locale;
+    safeRealmWrite( realm, ( ) => {
+      realm.objects( "Taxon" ).update( "_synced_at", new Date( 0 ) );
+    }, "expiring taxa after language change in useTaxonCommonNames" );
+  }, [locale, realm] );
 
   useEffect( ( ) => {
     if ( !data || !( "results" in data ) || !data.results ) return;
@@ -104,7 +117,10 @@ const useTaxonCommonNames = ( ) => {
       taxaToSave.forEach( taxon => {
         // One taxon we can't save shouldn't keep the rest from being saved
         try {
-          const mappedTaxon = Taxon.mapApiToRealm( taxon, realm );
+          const mappedTaxon = {
+            ...Taxon.mapApiToRealm( taxon, realm ),
+            preferred_common_name: taxon.preferred_common_name ?? null,
+          };
           realm.create( "Taxon", Taxon.forUpdate( mappedTaxon ), UpdateMode.Modified );
         } catch ( saveError ) {
           logger.error( `Failed to save taxon ${taxon.id}`, saveError );
