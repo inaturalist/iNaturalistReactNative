@@ -444,7 +444,7 @@ const MatchContainer = ( ) => {
               observation={matchV2Observation}
               actions={matchV2Actions}
             >
-              <MatchV2Screen />
+              <MatchV2Screen scrollRef={scrollRef} />
             </MatchV2Provider>
           )
           : (
