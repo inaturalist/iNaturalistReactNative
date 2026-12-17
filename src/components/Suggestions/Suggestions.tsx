@@ -6,8 +6,8 @@ import {
 import { ScreenShell } from "components/SharedComponents/ViewWrapper";
 import { View } from "components/styledComponents";
 import type { ComponentProps } from "react";
-import React, { useCallback, useMemo } from "react";
-import type { SectionListData, SectionListRenderItem } from "react-native";
+import React, { useMemo } from "react";
+import type { SectionListData } from "react-native";
 import { SectionList } from "react-native";
 import type { RealmTaxon } from "realmModels/types";
 import { useTranslation } from "sharedHooks";
@@ -75,17 +75,13 @@ const Suggestions = ( {
   const isEmptyList = !topSuggestion && otherSuggestions?.length === 0;
   const showOfflineText = !isLoading && usingOfflineSuggestions && !isEmptyList;
 
-  // Only "other" suggestions reach this, and they are never null; the top
-  // section, whose data can hold null, has its own renderItem
-  const renderSuggestion = useCallback<SectionListRenderItem<UseSuggestionsSuggestion | null>>( (
-    { item: suggestion },
-  ) => suggestion && (
+  const renderSuggestion = ( { item }: { item: UseSuggestionsSuggestion } ) => (
     <Suggestion
       accessibilityHint={t( "Chooses-taxon" )}
-      suggestion={suggestion}
+      suggestion={item}
       onTaxonChosen={onTaxonChosen}
     />
-  ), [onTaxonChosen, t] );
+  );
 
   const renderEmptyList = useMemo( ( ) => (
     <SuggestionsEmpty
@@ -187,6 +183,7 @@ const Suggestions = ( {
     }, {
       title: t( "OTHER-SUGGESTIONS" ),
       data: otherSuggestions,
+      renderItem: renderSuggestion,
     }];
   };
 
@@ -198,7 +195,6 @@ const Suggestions = ( {
         ListEmptyComponent={renderEmptyList}
         ListFooterComponent={renderFooter}
         ListHeaderComponent={renderHeader}
-        renderItem={renderSuggestion}
         renderSectionHeader={renderSectionHeader}
         sections={sections}
         stickySectionHeadersEnabled={false}
