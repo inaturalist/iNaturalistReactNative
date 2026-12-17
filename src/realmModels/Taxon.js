@@ -89,6 +89,11 @@ class Taxon extends Realm.Object {
       _searchableName: Taxon.compileSearchableName( taxon ),
       _synced_at: new Date( ),
     };
+    // Most saves come from requests without taxon photos, and Realm keeps the
+    // old list for those, so the list needs its own sync time
+    if ( Array.isArray( taxon.taxonPhotos ) ) {
+      taxonForUpdate._taxon_photos_synced_at = new Date( );
+    }
     // This doesn't seem like the best place to do validation, but IDK where
     // else. If we assign `undefined` to ancestor_ids, Realm seems to insert
     // an empty array for no reason.
@@ -163,6 +168,7 @@ class Taxon extends Realm.Object {
         optional: true,
       },
       _synced_at: "date?",
+      _taxon_photos_synced_at: "date?",
       ancestor_ids: "int[]",
       default_photo: {
         type: "object",

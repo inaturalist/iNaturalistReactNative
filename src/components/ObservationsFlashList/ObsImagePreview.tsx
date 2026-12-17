@@ -3,7 +3,7 @@ import classNames from "classnames";
 import { INatIcon, PhotoCount } from "components/SharedComponents";
 import { LinearGradient, View } from "components/styledComponents";
 import type { PropsWithChildren } from "react";
-import React from "react";
+import React, { useState } from "react";
 import type { ViewStyle } from "react-native";
 import { getShadow } from "styles/global";
 import colors from "styles/tailwindColors";
@@ -168,11 +168,22 @@ const ObsImagePreview = ( {
 
   const shouldRenderGradient = !hideGradientOverlay && !isSmall;
 
+  // A small preview with no observation photos shows a taxon photo. Keep the
+  // placeholder's border until the photo has loaded: without it, a white icon
+  // over the AI camera's feed is hard to see while the photo downloads. The
+  // border is drawn over the preview because changing the container's border
+  // when the photo loads makes the preview vanish on Android
+  const isTaxonPreview = isSmall && obsPhotosCount === 0;
+  const [loadedUri, setLoadedUri] = useState<string>( );
+  const showPlaceholderBorder = isTaxonPreview
+    && ( !source?.uri || loadedUri !== source.uri );
+  const roundedClassName = className?.split( " " ).find( name => name.startsWith( "rounded" ) )
+    ?? borderRadius;
+
   let content;
 
-  if ( isSmall && ( obsPhotosCount === 0 && !source?.uri ) ) {
-    imageClassNames.push( "justify-center", "items-center", "border-2" );
-    if ( white ) imageClassNames.push( "border-white" );
+  if ( isTaxonPreview ) {
+    imageClassNames.push( "justify-center", "items-center" );
   }
 
   if ( isSmall && obsPhotosCount === 0 && hasSound ) {
@@ -184,6 +195,9 @@ const ObsImagePreview = ( {
           uri={source}
           opaque={opaque}
           iconicTaxonName={iconicTaxonName}
+          onLoad={isTaxonPreview
+            ? setLoadedUri
+            : undefined}
           white={white}
           isBackground={isBackground}
           iconicTaxonIconSize={
@@ -232,6 +246,16 @@ const ObsImagePreview = ( {
       testID={testID}
     >
       {content}
+      {showPlaceholderBorder && (
+        <View
+          className={classNames(
+            "absolute w-full h-full border-2",
+            roundedClassName,
+            { "border-white": white },
+          )}
+          testID="ObsImagePreview.placeholderBorder"
+        />
+      )}
     </View>
   );
 };
