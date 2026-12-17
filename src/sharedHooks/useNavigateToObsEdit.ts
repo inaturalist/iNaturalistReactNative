@@ -24,11 +24,12 @@ function useNavigateToObsEdit() {
     localObservation: RealmObservationPojo,
     lastScreen?: "Match",
     taxon?: ApiTaxon | RealmTaxon,
+    fromVision = true,
   ) {
     prepareObsEdit( localObservation );
     if ( taxon ) {
       updateObservationKeys( {
-        owners_identification_from_vision: true,
+        owners_identification_from_vision: fromVision,
         taxon,
       }, false );
     }
