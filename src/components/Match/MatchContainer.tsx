@@ -1,8 +1,11 @@
 import NetInfo, { useNetInfo } from "@react-native-community/netinfo";
 import { useNavigation } from "@react-navigation/native";
 import type { ApiPhoto, ApiSuggestion } from "api/types";
+import { MAX_PHOTOS_ALLOWED } from "components/Camera/StandardCamera/StandardCamera";
+import AddEvidenceSheet from "components/ObsEdit/Sheets/AddEvidenceSheet";
 import { Body3, Heading4 } from "components/SharedComponents";
 import { BottomInsetViewWrapper } from "components/SharedComponents/ViewWrapper";
+import { MAX_SOUNDS_ALLOWED } from "components/SoundRecorder/SoundRecorder";
 import { View } from "components/styledComponents";
 import orderBy from "lodash/orderBy";
 import type {
@@ -69,6 +72,7 @@ const MatchContainer = ( ) => {
   const { isDefaultMode } = useLayoutPrefs( );
   const photoEditingEnabled = useFeatureFlag( FeatureFlag.PhotoEditingEnabled );
   const matchV2Enabled = useFeatureFlag( FeatureFlag.MatchV2Enabled );
+  const [showAddEvidenceSheet, setShowAddEvidenceSheet] = useState( false );
   // isConnected is null until NetInfo's first check, which finishes long
   // before Match opens
   const { isConnected } = useNetInfo( );
@@ -409,9 +413,9 @@ const MatchContainer = ( ) => {
     openLocationPicker: navToLocationPicker,
     // TODO(MOB-2020): user-selected ID
     openTaxonSearch: notBuiltYet,
-    // TODO(MOB-2016)
+    // PhotosSection opens its own viewer; editing stays with MOB-2117
     openMediaViewer: notBuiltYet,
-    addMedia: notBuiltYet,
+    addMedia: ( ) => setShowAddEvidenceSheet( true ),
     // TODO(MOB-2029)
     openDatePicker: notBuiltYet,
     setCaptive: notBuiltYet,
@@ -432,6 +436,10 @@ const MatchContainer = ( ) => {
   useLayoutEffect( ( ) => {
     navigation.setOptions( { headerShown: !matchV2Enabled } );
   }, [navigation, matchV2Enabled] );
+
+  const obsSounds = currentObservation?.observationSounds;
+  const disableAddingMoreEvidence = ( obsPhotos?.length || 0 ) >= MAX_PHOTOS_ALLOWED
+    || ( obsSounds?.length || 0 ) >= MAX_SOUNDS_ALLOWED;
 
   return (
     <>
@@ -469,6 +477,12 @@ const MatchContainer = ( ) => {
               onMediaViewerClosed={identifyEditedPhoto}
             />
           )}
+        {showAddEvidenceSheet && (
+          <AddEvidenceSheet
+            disableAddingMoreEvidence={disableAddingMoreEvidence}
+            onClose={( ) => setShowAddEvidenceSheet( false )}
+          />
+        )}
         {renderPermissionsGate( {
           // If the user grants location permission while on this screen,
           // we want to start watching the location no matter how the observation
