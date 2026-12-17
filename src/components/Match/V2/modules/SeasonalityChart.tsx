@@ -1,7 +1,7 @@
 import { tailwindFontBold } from "appConstants/fontFamilies";
 import Body4 from "components/SharedComponents/Typography/Body4";
 import { View } from "components/styledComponents";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import type { LayoutChangeEvent } from "react-native";
 import { I18nManager } from "react-native";
 import Svg, {
@@ -32,6 +32,7 @@ interface Props {
 const SeasonalityChart = ( { counts }: Props ) => {
   const { t, i18n } = useTranslation( );
   const [width, setWidth] = useState( 0 );
+  const [currentMonth] = useState( ( ) => new Date( ).getMonth( ) );
   const { isRTL } = I18nManager;
 
   const onLayout = ( { nativeEvent }: LayoutChangeEvent ) => {
@@ -39,23 +40,30 @@ const SeasonalityChart = ( { counts }: Props ) => {
   };
 
   const max = Math.max( ...counts );
-  const columnWidth = width / counts.length;
-  const points = counts.map( ( count, index ) => {
-    const x = columnWidth * ( index + 0.5 );
+  const { points, curve, area } = useMemo( ( ) => {
+    const columnWidth = width / counts.length;
+    const monthPoints = counts.map( ( count, index ) => {
+      const x = columnWidth * ( index + 0.5 );
+      return {
+        // The row of labels flips by itself in right-to-left languages, but
+        // an SVG doesn't
+        x: isRTL
+          ? width - x
+          : x,
+        y: max === 0
+          ? BASELINE
+          : BASELINE - ( count / max ) * ( BASELINE - TOP ),
+      };
+    } );
+    const line = cardinalPath( monthPoints );
+    const firstX = monthPoints[0].x;
+    const lastX = monthPoints[monthPoints.length - 1].x;
     return {
-      // The row of labels flips by itself in right-to-left languages, but
-      // an SVG doesn't
-      x: isRTL
-        ? width - x
-        : x,
-      y: max === 0
-        ? BASELINE
-        : BASELINE - ( count / max ) * ( BASELINE - TOP ),
+      points: monthPoints,
+      curve: line,
+      area: `${line}L${lastX},${BASELINE}L${firstX},${BASELINE}Z`,
     };
-  } );
-  const curve = cardinalPath( points );
-  const area = `${curve}L${points[points.length - 1].x},${BASELINE}L${points[0].x},${BASELINE}Z`;
-  const currentMonth = new Date( ).getMonth( );
+  }, [counts, isRTL, max, width] );
 
   return (
     <View
