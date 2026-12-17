@@ -23,12 +23,17 @@ import { requestMultiple, RESULTS } from "react-native-permissions";
 import Observation from "realmModels/Observation";
 import { store as analyticsStore } from "sharedHelpers/analyticsState";
 import { LOCATION_PERMISSIONS } from "sharedHelpers/permissions";
-import { FeatureFlag, featureFlagApiKey } from "stores/createFeatureFlagSlice";
+import syncFeatureFlags from "sharedHelpers/syncFeatureFlags";
+import {
+  FeatureFlag,
+  featureFlagApiKey,
+  hardcodedFeatureFlagDefaults,
+} from "stores/createFeatureFlagSlice";
 import useStore from "stores/useStore";
 import factory from "tests/factory";
 import { renderApp, renderAppWithComponent } from "tests/helpers/render";
 import setStoreStateFeatureFlags from "tests/helpers/setStoreStateFeatureFlags";
-import { signIn, signOut } from "tests/helpers/user";
+import { signIn, signOut, TEST_JWT } from "tests/helpers/user";
 
 // We're explicitly testing navigation here so we want react-navigation
 // working normally
@@ -89,6 +94,23 @@ const closeCarousel = async ( ) => {
   await actor.press( await screen.findByLabelText( i18next.t( "Close" ) ) );
 };
 
+const mockGetFlags = jest.mocked( inatjs.feature_flags.get );
+const ONBOARDING_V2_KEY = featureFlagApiKey( FeatureFlag.OnboardingV2Enabled );
+
+// Leaves the flags request unanswered until respondWith or fail is called
+const holdFlagsRequest = ( ) => {
+  let respond;
+  let reject;
+  mockGetFlags.mockReturnValue( new Promise( ( resolve, rejectRequest ) => {
+    respond = resolve;
+    reject = rejectRequest;
+  } ) );
+  return {
+    respondWith: flags => act( async ( ) => { respond( { flags, experiments: {} } ); } ),
+    fail: ( ) => act( async ( ) => { reject( new Error( "Network request failed" ) ); } ),
+  };
+};
+
 describe( "Onboarding", ( ) => {
   beforeAll( async ( ) => {
     await initI18next( );
@@ -143,29 +165,12 @@ describe( "Onboarding", ( ) => {
 } );
 
 describe( "Onboarding before feature flags have loaded", ( ) => {
-  const mockGetFlags = jest.mocked( inatjs.feature_flags.get );
-  const ONBOARDING_V2_KEY = featureFlagApiKey( FeatureFlag.OnboardingV2Enabled );
-
   const clearLoadedFlags = ( ) => act( ( ) => {
     useStore.setState( {
       featureFlagApiValues: {},
       featureFlagApiStatus: { state: "idle" },
     } );
   } );
-
-  // Leaves the flags request unanswered until respondWith or fail is called
-  const holdFlagsRequest = ( ) => {
-    let respond;
-    let reject;
-    mockGetFlags.mockReturnValue( new Promise( ( resolve, rejectRequest ) => {
-      respond = resolve;
-      reject = rejectRequest;
-    } ) );
-    return {
-      respondWith: flags => act( async ( ) => { respond( { flags, experiments: {} } ); } ),
-      fail: ( ) => act( async ( ) => { reject( new Error( "Network request failed" ) ); } ),
-    };
-  };
 
   beforeAll( async ( ) => {
     await initI18next( );
@@ -250,6 +255,72 @@ describe( "Onboarding before feature flags have loaded", ( ) => {
     ).toBeVisible( );
     expect( screen.queryByTestId( "OnboardingHold" ) ).toBeNull( );
     expect( screen.queryByTestId( "OnboardingCarousel" ) ).toBeNull( );
+  } );
+
+  // TestFlight builds default the flag on. The slice reads isTestFlight once, at
+  // import, so mocking it would turn the default on for this whole file
+  describe( "when the flag is on by default", ( ) => {
+    let defaultOn;
+
+    beforeEach( ( ) => {
+      defaultOn = jest.replaceProperty(
+        hardcodedFeatureFlagDefaults,
+        FeatureFlag.OnboardingV2Enabled,
+        true,
+      );
+      analyticsStore.clearAll( );
+      setUserProperties.mockClear( );
+    } );
+
+    afterEach( ( ) => {
+      defaultOn.restore( );
+    } );
+
+    it( "shows a first launch the carousel, with no v2 run, when the flag loads off", async ( ) => {
+      const flagsRequest = holdFlagsRequest( );
+      renderApp( );
+      expect( await screen.findByTestId( "OnboardingHold" ) ).toBeVisible( );
+
+      await flagsRequest.respondWith( { [ONBOARDING_V2_KEY]: false } );
+      expect( await screen.findByTestId( "OnboardingCarousel" ) ).toBeVisible( );
+      expect( screen.queryByTestId( "Onboarding.welcome" ) ).toBeNull( );
+      const flowVersions = setUserProperties.mock.calls.map( ( [, props] ) => props.flow_version );
+      expect( flowVersions ).not.toContain( "onboarding_v2" );
+    } );
+
+    describe( "for a signed-out install that finished the old onboarding", ( ) => {
+      beforeEach( ( ) => {
+        mockOnboarding.shown = true;
+      } );
+
+      it( "opens on my observations and stays there when the flag loads off", async ( ) => {
+        const flagsRequest = holdFlagsRequest( );
+        renderApp( );
+        expect(
+          await screen.findByText( i18next.t( "Use-iNaturalist-to-identify-any-living-thing" ) ),
+        ).toBeVisible( );
+        expect( screen.queryByTestId( "OnboardingHold" ) ).toBeNull( );
+        expect( screen.queryByTestId( "Onboarding.welcome" ) ).toBeNull( );
+
+        await flagsRequest.respondWith( { [ONBOARDING_V2_KEY]: false } );
+        await act( async ( ) => { jest.runOnlyPendingTimers( ); } );
+        expect(
+          screen.getByText( i18next.t( "Use-iNaturalist-to-identify-any-living-thing" ) ),
+        ).toBeVisible( );
+        expect( screen.queryByTestId( "Onboarding.welcome" ) ).toBeNull( );
+      } );
+
+      it( "moves to the welcome step once the flag loads on", async ( ) => {
+        const flagsRequest = holdFlagsRequest( );
+        renderApp( );
+        expect(
+          await screen.findByText( i18next.t( "Use-iNaturalist-to-identify-any-living-thing" ) ),
+        ).toBeVisible( );
+
+        await flagsRequest.respondWith( { [ONBOARDING_V2_KEY]: true } );
+        expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
+      } );
+    } );
   } );
 } );
 
@@ -976,6 +1047,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     } );
 
     afterEach( async ( ) => {
+      mockGetFlags.mockResolvedValue( { flags: {}, experiments: {} } );
       await signOut( );
     } );
 
@@ -1082,6 +1154,26 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       expect( await screen.findByTestId( "CustomTabBar" ) ).toBeVisible( );
       expect( queryMounted( "Onboarding.location_explainer" ) ).toBeNull( );
       expect( mockOnboarding.v2Shown ).toBe( true );
+    } );
+
+    it( "keeps the steps while logging in re-fetches the flags, and when that fails", async ( ) => {
+      setStoreStateFeatureFlags( { } );
+      mockGetFlags.mockResolvedValue( { flags: { [ONBOARDING_V2_KEY]: true }, experiments: {} } );
+      let refetch;
+      authenticateUser.mockImplementationOnce( async ( ) => {
+        await signIn( mockUser );
+        refetch = holdFlagsRequest( );
+        syncFeatureFlags( TEST_JWT );
+        return { success: true };
+      } );
+      renderApp( );
+      await logInFrom( "welcome" );
+      await logIn( );
+      expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
+
+      await refetch.fail( );
+      await act( async ( ) => { jest.runOnlyPendingTimers( ); } );
+      expect( screen.getByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
     } );
 
     it( "doesn't show onboarding when signed in", async ( ) => {

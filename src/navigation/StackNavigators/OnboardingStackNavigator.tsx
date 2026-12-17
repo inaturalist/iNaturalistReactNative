@@ -38,9 +38,11 @@ const STEP_COMPONENTS: Record<OnboardingStepId, ComponentType> = {
   location_explainer: LocationExplainerStep,
 };
 
-const OnboardingStackNavigator = ( ) => {
+// Not rendered during the hold: the flag is only its hard-coded default then,
+// and the first time it reads on, stepsShown keeps the steps for good and the
+// analytics run starts
+const OnboardingStack = ( ) => {
   const flagEnabled = useFeatureFlag( FeatureFlag.OnboardingV2Enabled );
-  const flagPending = useOnboardingFlagPending( );
   // Signing in re-fetches flags per user, and a failed fetch clears them, so
   // the flag can turn off mid-flow. Once the steps have shown, keep them.
   const [stepsShown, setStepsShown] = useState( flagEnabled );
@@ -64,11 +66,6 @@ const OnboardingStackNavigator = ( ) => {
   const initialRouteName = onboardingV2Enabled && currentUser
     ? "location_explainer"
     : undefined;
-
-  // Only a first launch reaches here before the flags settle. It holds until the
-  // flag says which onboarding to open on, rather than starting the carousel
-  // and swapping it out
-  if ( flagPending ) return <OnboardingHold />;
 
   return (
     <Stack.Navigator
@@ -99,6 +96,16 @@ const OnboardingStackNavigator = ( ) => {
         )}
     </Stack.Navigator>
   );
+};
+
+const OnboardingStackNavigator = ( ) => {
+  const [onboardingShown] = useOnboardingShown( );
+  const flagPending = useOnboardingFlagPending( );
+
+  // A first launch holds until the flag says which onboarding to open on
+  if ( !onboardingShown && flagPending ) return <OnboardingHold />;
+
+  return <OnboardingStack />;
 };
 
 export default OnboardingStackNavigator;

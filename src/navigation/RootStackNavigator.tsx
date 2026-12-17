@@ -10,7 +10,8 @@ import User from "realmModels/User";
 import { useOnboardingShown, useOnboardingV2Shown } from "sharedHelpers/installData";
 import useCurrentUser from "sharedHooks/useCurrentUser";
 import useFeatureFlag from "sharedHooks/useFeatureFlag";
-import { FeatureFlag } from "stores/createFeatureFlagSlice";
+import { FeatureFlag, selectFeatureFlagsSettled } from "stores/createFeatureFlagSlice";
+import useStore from "stores/useStore";
 
 import BottomTabNavigator from "./BottomTabNavigator";
 import { hideHeader, preventSwipeToGoBack } from "./navigationOptions";
@@ -27,6 +28,7 @@ const RootStackNavigator = ( ) => {
   const [onboardingShown] = useOnboardingShown( );
   const [onboardingV2Shown] = useOnboardingV2Shown( );
   const onboardingV2Enabled = useFeatureFlag( FeatureFlag.OnboardingV2Enabled );
+  const flagsSettled = useStore( selectFeatureFlagsSettled );
   const realm = useRealm( );
   // Read once so logging in partway through onboarding doesn't remove the
   // steps still to come. Signing out restarts the app, so this stays accurate
@@ -36,10 +38,19 @@ const RootStackNavigator = ( ) => {
 
   // Signed-out installs that finished the old onboarding go through v2 once,
   // since its first step is where people agree to the terms
-  const needsOnboardingV2 = onboardingShown
+  const startsOnboardingV2 = onboardingShown
+    && flagsSettled
     && onboardingV2Enabled
     && signedOutAtLaunch
     && !onboardingV2Shown;
+  // This is for the return-to-onboarding for existing signed-out users. Since it relies
+  // on feature flags that can be refetched and change after they make an account, we have
+  // to latch it here like we do in the onboarding stack
+  const [onboardingV2Started, setOnboardingV2Started] = useState( startsOnboardingV2 );
+  useEffect( ( ) => {
+    if ( startsOnboardingV2 ) setOnboardingV2Started( true );
+  }, [startsOnboardingV2] );
+  const needsOnboardingV2 = onboardingV2Started && !onboardingV2Shown;
 
   const showOnboarding = !onboardingShown || needsOnboardingV2;
 
