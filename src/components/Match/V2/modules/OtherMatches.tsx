@@ -22,8 +22,6 @@ const OtherMatchesSection = ( ) => {
   // likely needs to compare
   const [isExpanded, setIsExpanded] = useState( kind === "higherRank" );
 
-  // TODO(MOB-2020): after the person picks their own ID, choosing a match here
-  // also has to clear their pick, or the screen stays on it
   const renderItem: ListRenderItem<ApiSuggestion> = useCallback( ( { item } ) => {
     const { id } = item.taxon;
     if ( id === undefined ) return null;

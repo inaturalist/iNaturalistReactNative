@@ -137,14 +137,17 @@ export type SharedStackParamList = {
   // }
   // From SoundRecorder
   // { lastScreen: "SoundRecorder" }
+  // From ObsEditHeader, with no params
   Match: {
     entryScreen?: "CameraWithDevice" | "GroupPhotos";
-    lastScreen: "CameraWithDevice"
+    lastScreen?: "CameraWithDevice"
       | "PhotoLibrary"
       | "PhotoSharing"
       | "GroupPhotos"
       | "SoundRecorder";
-  };
+    // From MatchTaxonSearchScreen, consumed once by MatchContainer
+    userSelectedTaxonId?: number;
+  } | undefined;
   // From usePrepareStoreAndNavigate.ts
   // {
   //   entryScreen: "CameraWithDevice";

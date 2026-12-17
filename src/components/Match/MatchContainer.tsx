@@ -1,6 +1,6 @@
 import NetInfo, { useNetInfo } from "@react-native-community/netinfo";
-import { useNavigation } from "@react-navigation/native";
-import type { ApiPhoto, ApiSuggestion } from "api/types";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import type { ApiPhoto, ApiSuggestion, ApiTaxon } from "api/types";
 import { Body3, Heading4 } from "components/SharedComponents";
 import { BottomInsetViewWrapper } from "components/SharedComponents/ViewWrapper";
 import { View } from "components/styledComponents";
@@ -17,6 +17,7 @@ import React, {
 } from "react";
 import type { ScrollView } from "react-native";
 import Photo from "realmModels/Photo";
+import Taxon from "realmModels/Taxon";
 import type { RealmPhoto, RealmTaxon } from "realmModels/types";
 import fetchPlaceName from "sharedHelpers/fetchPlaceName";
 import saveObservation from "sharedHelpers/saveObservation";
@@ -77,6 +78,11 @@ const MatchContainer = ( ) => {
     NoBottomTabStackScreenProps<"Match">["navigation"] &
     TabStackScreenProps<"Match">["navigation"]
   >( );
+  const { params } = useRoute<
+    NoBottomTabStackScreenProps<"Match">["route"] &
+    TabStackScreenProps<"Match">["route"]
+  >( );
+  const userSelectedTaxonId = params?.userSelectedTaxonId;
 
   const {
     hasPermissions,
@@ -139,6 +145,9 @@ const MatchContainer = ( ) => {
 
   const [hasRefetchedSuggestions, setHasRefetchedSuggestions] = useState( false );
   const [selectedSuggestionId, setSelectedSuggestionId] = useState<number | undefined>( undefined );
+
+  // Picked in taxon search (MOB-2020)
+  const [userSelectedTaxon, setUserSelectedTaxon] = useState<ApiTaxon>( );
 
   const orderedSuggestions = useMemo( () => {
     if ( !suggestions || suggestions.length === 0 ) return [];
@@ -236,8 +245,20 @@ const MatchContainer = ( ) => {
 
   const chooseAlternative = useCallback( ( taxonIdChosen: number ) => {
     setSelectedSuggestionId( taxonIdChosen );
+    setUserSelectedTaxon( undefined );
     scrollToTop( );
   }, [scrollToTop] );
+
+  // Moved out of the params because coming back from ObsEdit clears them
+  useEffect( ( ) => {
+    if ( userSelectedTaxonId === undefined ) return;
+    const picked = realm.objectForPrimaryKey( "Taxon", userSelectedTaxonId );
+    if ( picked ) {
+      setUserSelectedTaxon( Taxon.mapRealmToPojo( picked ) );
+      scrollToTop( );
+    }
+    navigation.setParams( { userSelectedTaxonId: undefined } );
+  }, [navigation, realm, scrollToTop, userSelectedTaxonId] );
 
   const onSuggestionChosen = useCallback( ( selection: ApiSuggestion ) => {
     setSelectedSuggestionId( selection.taxon.id );
@@ -315,8 +336,8 @@ const MatchContainer = ( ) => {
   const handleSaveOrDiscardPress = async ( action: MatchButtonAction ) => {
     if ( action === "save" ) {
       updateObservationKeys( {
-        taxon: taxon || iconicTaxon,
-        owners_identification_from_vision: !!taxon,
+        taxon: userSelectedTaxon || taxon || iconicTaxon,
+        owners_identification_from_vision: !userSelectedTaxon && !!taxon,
       } );
       const savedObservation = await saveObservation(
         getCurrentObservation( ),
@@ -374,6 +395,7 @@ const MatchContainer = ( ) => {
     observation: matchV2Observation,
     match: topSuggestionWithLocalTaxon,
     otherMatches: suggestionsWithLocalTaxonPhotos,
+    userSelectedTaxon,
     selectedIconicTaxon: iconicTaxon,
     isLoading: suggestionsLoading,
     isOffline: offlineAtLastLoad ?? isConnected === false,
@@ -399,7 +421,12 @@ const MatchContainer = ( ) => {
     goBack: ( ) => navigation.goBack( ),
     editObservation: ( ) => {
       if ( currentObservation ) {
-        navigateToObsEdit( currentObservation, "Match", taxonForObsEdit );
+        navigateToObsEdit(
+          currentObservation,
+          "Match",
+          userSelectedTaxon || taxonForObsEdit,
+          !userSelectedTaxon,
+        );
       }
     },
     chooseAlternative,
