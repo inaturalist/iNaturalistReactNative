@@ -68,6 +68,22 @@ describe( "deriveMatchState", ( ) => {
     } );
 
     it.each( [
+      ["the AI's match", GENUS, [SUBSPECIES, OTHER_SPECIES]],
+      ["another match", OTHER_SPECIES, [SUBSPECIES, GENUS]],
+    ] )( "leaves the person's own pick out of the other matches when it was %s", (
+      _description,
+      picked,
+      expected,
+    ) => {
+      const state = derive( {
+        match: GENUS,
+        otherMatches: [SUBSPECIES, OTHER_SPECIES],
+        userSelectedTaxon: picked.taxon,
+      } );
+      expect( state.otherMatches ).toEqual( expected );
+    } );
+
+    it.each( [
       ["Homo sapiens", HUMAN],
       ["the genus Homo", HOMO],
     ] )( "is species for a match on %s, and isHuman is set", ( _name, match ) => {
