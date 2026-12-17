@@ -1,5 +1,10 @@
 import type {
-  ApiMatchTaxon, ApiPhoto, ApiSimilarSpecies, ApiSuggestion, ApiTaxon,
+  ApiExemplarIdentification,
+  ApiMatchTaxon,
+  ApiPhoto,
+  ApiSimilarSpecies,
+  ApiSuggestion,
+  ApiTaxon,
 } from "api/types";
 import type { RealmPhoto, RealmTaxon } from "realmModels/types";
 
@@ -80,6 +85,8 @@ export interface MatchV2Data {
   // Whether the signed-in person has uploaded an observation of the taxon, or
   // of one below it, for the New chip (MOB-2046)
   hasUserObservedTaxon: Loadable<boolean>;
+  // Exemplar identifications of the species matched, for Community notes (MOB-2024)
+  exemplarIdentifications: Loadable<ApiExemplarIdentification[]>;
   // Some of it didn't load, so the retry banner shows (MOB-2043)
   failed: boolean;
 }
