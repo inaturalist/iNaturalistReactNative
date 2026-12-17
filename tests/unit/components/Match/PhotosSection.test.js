@@ -10,6 +10,7 @@ describe( "PhotosSection", () => {
   const defaultProps = {
     representativePhoto: { ...factory( "RemotePhoto" ), ...{ id: 4 } },
     obsPhotos: [factory( "LocalObservationPhoto" )],
+    count: 1,
     navToTaxonDetails: mockNavToTaxonDetails,
     taxon: factory( "LocalTaxon", {
       taxonPhotos: [
@@ -20,7 +21,7 @@ describe( "PhotosSection", () => {
     } ),
   };
 
-  it( "displays photo count when multiple observation photos exist", async () => {
+  it( "displays the count when it is greater than 1", async () => {
     const multipleObsPhotos = [
       factory( "LocalObservationPhoto" ),
       factory( "LocalObservationPhoto" ),
@@ -31,6 +32,7 @@ describe( "PhotosSection", () => {
       <PhotosSection
         {...defaultProps}
         obsPhotos={multipleObsPhotos}
+        count={3}
       />,
     );
 
@@ -38,6 +40,27 @@ describe( "PhotosSection", () => {
       expect( screen.getByTestId( "MatchScreen.ObsPhoto" ) ).toBeVisible();
     } );
     expect( screen.getByText( "3" ) ).toBeVisible();
+  } );
+
+  it( "hides the count when it is 1 even if obsPhotos has more photos", async () => {
+    const multipleObsPhotos = [
+      factory( "LocalObservationPhoto" ),
+      factory( "LocalObservationPhoto" ),
+      factory( "LocalObservationPhoto" ),
+    ];
+
+    renderComponent(
+      <PhotosSection
+        {...defaultProps}
+        obsPhotos={multipleObsPhotos}
+        count={1}
+      />,
+    );
+
+    await waitFor( () => {
+      expect( screen.getByTestId( "MatchScreen.ObsPhoto" ) ).toBeVisible();
+    } );
+    expect( screen.queryByTestId( "photo-count" ) ).toBeFalsy();
   } );
 
   it( "hides taxon photos when hideTaxonPhotos is true", async () => {

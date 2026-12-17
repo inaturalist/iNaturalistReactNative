@@ -95,6 +95,7 @@ const Match = ( {
           <PhotosSection
             taxon={taxon}
             obsPhotos={obsPhotos}
+            count={obsPhotos?.length || 0}
             navToTaxonDetails={navToTaxonDetails}
             onEditPhoto={onEditPhoto}
             onMediaViewerClosed={onMediaViewerClosed}
@@ -158,6 +159,7 @@ const Match = ( {
           <PhotosSection
             taxon={taxon}
             obsPhotos={obsPhotos}
+            count={obsPhotos?.length || 0}
             navToTaxonDetails={navToTaxonDetails}
             onEditPhoto={onEditPhoto}
             onMediaViewerClosed={onMediaViewerClosed}
@@ -207,6 +209,7 @@ const Match = ( {
           representativePhoto={topSuggestion?.taxon?.representative_photo}
           taxon={taxon}
           obsPhotos={obsPhotos}
+          count={obsPhotos?.length || 0}
           navToTaxonDetails={navToTaxonDetails}
           onEditPhoto={onEditPhoto}
           onMediaViewerClosed={onMediaViewerClosed}
