@@ -1,4 +1,6 @@
-import { logEvent } from "@react-native-firebase/analytics";
+import {
+  logEvent, setAnalyticsCollectionEnabled, setUserProperties,
+} from "@react-native-firebase/analytics";
 import { NavigationContainerRefContext } from "@react-navigation/native";
 import {
   act, fireEvent, screen, userEvent, waitFor, within,
@@ -6,15 +8,19 @@ import {
 import {
   authenticateUser,
   emailAvailable,
+  isCurrentUser,
   registerUser,
 } from "components/LoginSignUp/AuthenticationService";
 import { signInWithGoogle } from "components/LoginSignUp/loginFormHelpers";
 import initI18next from "i18n/initI18next";
 import i18next from "i18next";
+import inatjs from "inaturalistjs";
 import RootStackNavigator from "navigation/RootStackNavigator";
 import React, { useContext } from "react";
 import { Alert, BackHandler, Image } from "react-native";
 import { requestMultiple, RESULTS } from "react-native-permissions";
+import Observation from "realmModels/Observation";
+import { store as analyticsStore } from "sharedHelpers/analyticsState";
 import { LOCATION_PERMISSIONS } from "sharedHelpers/permissions";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import useStore from "stores/useStore";
@@ -27,28 +33,32 @@ import { signIn, signOut } from "tests/helpers/user";
 // working normally
 jest.unmock( "@react-navigation/native" );
 
-// Shared across every caller, like the real MMKV-backed hook, so the root
-// navigator sees the carousel set the flag
-const mockOnboarding = { shown: false, listeners: new Set( ) };
+// Shared across every caller, like the real MMKV-backed hooks, so the root
+// navigator sees the onboarding steps set them
+const mockOnboarding = { shown: false, v2Shown: false, listeners: new Set( ) };
 jest.mock( "sharedHelpers/installData", ( ) => {
   const actual = jest.requireActual( "sharedHelpers/installData" );
   const { useCallback, useEffect, useState } = jest.requireActual( "react" );
+  // Not named use*, so the React Compiler leaves it alone: its output
+  // references a helper jest.mock factories aren't allowed to touch
+  const mockBooleanHook = key => ( ) => {
+    const [value, setValue] = useState( mockOnboarding[key] );
+    useEffect( ( ) => {
+      const listener = ( ) => setValue( mockOnboarding[key] );
+      mockOnboarding.listeners.add( listener );
+      listener( );
+      return ( ) => { mockOnboarding.listeners.delete( listener ); };
+    }, [] );
+    const setMockBoolean = useCallback( newValue => {
+      mockOnboarding[key] = newValue;
+      mockOnboarding.listeners.forEach( listener => listener( ) );
+    }, [] );
+    return [value, setMockBoolean];
+  };
   return {
     ...actual,
-    useOnboardingShown: ( ) => {
-      const [shown, setShown] = useState( mockOnboarding.shown );
-      useEffect( ( ) => {
-        const listener = ( ) => setShown( mockOnboarding.shown );
-        mockOnboarding.listeners.add( listener );
-        listener( );
-        return ( ) => { mockOnboarding.listeners.delete( listener ); };
-      }, [] );
-      const setOnboardingShown = useCallback( value => {
-        mockOnboarding.shown = value;
-        mockOnboarding.listeners.forEach( listener => listener( ) );
-      }, [] );
-      return [shown, setOnboardingShown];
-    },
+    useOnboardingShown: mockBooleanHook( "shown" ),
+    useOnboardingV2Shown: mockBooleanHook( "v2Shown" ),
     getInstallID: jest.fn( ( ) => "fake-installation-id" ),
     getEnvironmentOverride: jest.fn( ( ) => undefined ),
     setEnvironmentOverride: jest.fn( ( ) => { } ),
@@ -87,6 +97,8 @@ describe( "Onboarding", ( ) => {
   beforeEach( ( ) => {
     jest.useFakeTimers( );
     mockOnboarding.shown = false;
+    mockOnboarding.v2Shown = false;
+    analyticsStore.clearAll( );
   } );
 
   afterEach( ( ) => {
@@ -126,6 +138,14 @@ describe( "Onboarding", ( ) => {
     expect(
       await screen.findByText( i18next.t( "Use-iNaturalist-to-identify-any-living-thing" ) ),
     ).toBeVisible( );
+  } );
+  it( "doesn't show onboarding again to a signed-out user who finished it", async ( ) => {
+    mockOnboarding.shown = true;
+    renderApp( );
+    expect(
+      await screen.findByText( i18next.t( "Use-iNaturalist-to-identify-any-living-thing" ) ),
+    ).toBeVisible( );
+    expect( screen.queryByTestId( "OnboardingCarousel" ) ).toBeNull( );
   } );
 } );
 
@@ -258,6 +278,20 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     LOCATION_PERMISSIONS.map( permission => [permission, status] ),
   );
 
+  const eventsNamed = ( ...eventNames ) => logEvent.mock.calls
+    .filter( ( [, eventName] ) => eventNames.includes( eventName ) )
+    .map( ( [, eventName, params] ) => [eventName, params] );
+
+  const lastUserProperties = ( ) => setUserProperties.mock.lastCall?.[1];
+
+  const screenViews = ( ) => eventsNamed( "onboarding_screen_view" )
+    .map( ( [, params] ) => params );
+
+  const screenView = ( screenId, position ) => ( {
+    screen_id: screenId,
+    position,
+  } );
+
   // BackHandler is a no-op outside Android, so record listeners and dispatch
   // to them the way Android does: newest first, stopping at the first one
   // that handles the press. Returns false when nothing handled it, which on
@@ -292,6 +326,8 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
   beforeEach( ( ) => {
     jest.useFakeTimers( );
     mockOnboarding.shown = false;
+    mockOnboarding.v2Shown = false;
+    analyticsStore.clearAll( );
     setStoreStateFeatureFlags( { [FeatureFlag.OnboardingV2Enabled]: true } );
     requestMultiple.mockReset( );
     requestMultiple.mockImplementation(
@@ -301,7 +337,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     registerUser.mockClear( );
     authenticateUser.mockClear( );
     signInWithGoogle.mockReset( );
-    signInWithGoogle.mockResolvedValue( { success: true } );
+    signInWithGoogle.mockResolvedValue( { success: true, isNewAccount: false } );
   } );
 
   afterEach( ( ) => {
@@ -315,6 +351,15 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     renderApp( );
     expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
     expect( screen.queryByTestId( "OnboardingCarousel" ) ).toBeNull( );
+  } );
+
+  it( "records a fresh install as the onboarding_v2 flow version", async ( ) => {
+    setUserProperties.mockClear( );
+    renderApp( );
+    expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
+    expect( lastUserProperties( ) ).toEqual( expect.objectContaining( {
+      flow_version: "onboarding_v2",
+    } ) );
   } );
 
   it(
@@ -425,24 +470,55 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     } );
   } );
 
-  it( "logs a screen view each time an education step becomes visible", async ( ) => {
+  it( "logs a screen view each time a step becomes visible, including on going back", async ( ) => {
     logEvent.mockClear( );
     const { navigationContainer } = renderAppWithNavigationContainer( );
-    const screenViews = ( ) => logEvent.mock.calls
-      .filter( ( [, eventName] ) => eventName === "onboarding_screen_view" )
-      .map( ( [, , params] ) => params );
     await continueTo( "impact" );
     expect( screenViews( ) ).toEqual( [
-      { screen_id: "obs_story", position: 2 },
-      { screen_id: "community_id", position: 6 },
-      { screen_id: "research_grade", position: 7 },
-      { screen_id: "impact", position: 8 },
+      screenView( "welcome", 1 ),
+      screenView( "obs_story", 2 ),
+      screenView( "community_id", 6 ),
+      screenView( "research_grade", 7 ),
+      screenView( "impact", 8 ),
     ] );
 
     act( ( ) => navigationContainer.current.goBack( ) );
     expect( screen.getByTestId( "Onboarding.research_grade" ) ).toBeVisible( );
-    expect( screenViews( ) ).toHaveLength( 5 );
-    expect( screenViews( )[4] ).toEqual( { screen_id: "research_grade", position: 7 } );
+    expect( screenViews( ) ).toHaveLength( 6 );
+    expect( screenViews( )[5] ).toEqual( screenView( "research_grade", 7 ) );
+  } );
+
+  describe( "analytics", ( ) => {
+    beforeEach( ( ) => {
+      logEvent.mockClear( );
+      setAnalyticsCollectionEnabled.mockClear( );
+    } );
+
+    it(
+      "logs nothing on welcome until a button agrees to the terms, then turns on collection "
+      + "and logs the view",
+      async ( ) => {
+        renderApp( );
+        await screen.findByTestId( "Onboarding.welcome" );
+        expect( screenViews( ) ).toEqual( [] );
+        expect( setAnalyticsCollectionEnabled ).not.toHaveBeenCalled( );
+
+        await continueFrom( "welcome" );
+        await screen.findByTestId( "Onboarding.obs_story" );
+        expect( setAnalyticsCollectionEnabled ).toHaveBeenLastCalledWith( undefined, true );
+        expect( screenViews( ) ).toEqual( [
+          screenView( "welcome", 1 ),
+          screenView( "obs_story", 2 ),
+        ] );
+      },
+    );
+
+    it( "turns on collection and logs welcome when I already have an account", async ( ) => {
+      renderApp( );
+      await logInFrom( "welcome" );
+      expect( setAnalyticsCollectionEnabled ).toHaveBeenLastCalledWith( undefined, true );
+      expect( screenViews( ) ).toEqual( [screenView( "welcome", 1 )] );
+    } );
   } );
 
   it( "shows an impact story photo's attribution from its copyright button", async ( ) => {
@@ -597,6 +673,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
 
     it( "closes Login after logging in once onboarding is done", async ( ) => {
       mockOnboarding.shown = true;
+      mockOnboarding.v2Shown = true;
       renderApp( );
       await findMyObservations( );
       await actor.press( screen.getByText( i18next.t( "Already-have-an-iNaturalist-account" ) ) );
@@ -634,6 +711,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
 
     beforeEach( ( ) => {
       mockOnboarding.shown = true;
+      mockOnboarding.v2Shown = true;
     } );
 
     it( "opens a sign-up email screen without onboarding's exits", async ( ) => {
@@ -783,6 +861,137 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         await act( async ( ) => finishSignIn( { success: false } ) );
         expect( screen.getByTestId( "SignUpEmailScreen" ) ).toBeVisible( );
       } );
+    } );
+  } );
+
+  describe( "for an install that finished the old onboarding", ( ) => {
+    const mockUser = factory( "LocalUser" );
+
+    beforeEach( ( ) => {
+      mockOnboarding.shown = true;
+    } );
+
+    afterEach( async ( ) => {
+      await signOut( );
+    } );
+
+    it( "shows the welcome step when signed out", async ( ) => {
+      renderApp( );
+      expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
+    } );
+
+    // The redirect pushes onboarding instead of resetting the root to it only
+    // so these tests can pass. In jest, a root reset that removes a navigator
+    // gets reverted: React Navigation's unmount cleanup for that navigator
+    // writes back a stale copy of the root state. Cause unknown (jest setup or
+    // React Navigation); on the iOS simulator the reset sticks. Switching the
+    // redirect to a reset fails these tests for that reason alone
+    it(
+      "records the onboarding_v2_existing flow version when the flag turns on after launch",
+      async ( ) => {
+        setUserProperties.mockClear( );
+        setStoreStateFeatureFlags( { } );
+        renderApp( );
+        await findMyObservations( );
+        setStoreStateFeatureFlags( { [FeatureFlag.OnboardingV2Enabled]: true } );
+        expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
+        expect( lastUserProperties( ) ).toEqual( expect.objectContaining( {
+          flow_version: "onboarding_v2_existing",
+        } ) );
+      },
+    );
+
+    it( "moves to the welcome step when the flag turns on after launch", async ( ) => {
+      setStoreStateFeatureFlags( { } );
+      renderApp( );
+      await findMyObservations( );
+      setStoreStateFeatureFlags( { [FeatureFlag.OnboardingV2Enabled]: true } );
+      expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
+      expect( screen.queryByTestId( "CustomTabBar" ) ).toBeNull( );
+    } );
+
+    it( "closes the app on Android back from the welcome step opened after launch", async ( ) => {
+      const pressHardwareBack = mockHardwareBack( );
+      const exitApp = jest.spyOn( BackHandler, "exitApp" ).mockImplementation( ( ) => { } );
+      setStoreStateFeatureFlags( { } );
+      renderApp( );
+      await findMyObservations( );
+      setStoreStateFeatureFlags( { [FeatureFlag.OnboardingV2Enabled]: true } );
+      expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
+      act( ( ) => { pressHardwareBack( ); } );
+      expect( exitApp ).toHaveBeenCalled( );
+      expect( screen.getByTestId( "Onboarding.welcome" ) ).toBeVisible( );
+      exitApp.mockRestore( );
+    } );
+
+    it( "moves from Login to the welcome step when the flag turns on", async ( ) => {
+      setStoreStateFeatureFlags( { } );
+      renderApp( );
+      await findMyObservations( );
+      await actor.press( screen.getByText( i18next.t( "Already-have-an-iNaturalist-account" ) ) );
+      expect( await screen.findByTestId( "Login.email" ) ).toBeVisible( );
+      setStoreStateFeatureFlags( { [FeatureFlag.OnboardingV2Enabled]: true } );
+      expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
+      expect( screen.queryByTestId( "Login.email" ) ).toBeNull( );
+    } );
+
+    it( "doesn't move to onboarding when the flag turns on after logging in", async ( ) => {
+      setStoreStateFeatureFlags( { } );
+      authenticateUser.mockImplementationOnce( async ( ) => {
+        await signIn( mockUser );
+        return { success: true };
+      } );
+      renderApp( );
+      await findMyObservations( );
+      await actor.press( screen.getByText( i18next.t( "Already-have-an-iNaturalist-account" ) ) );
+      await logIn( );
+      expect( await screen.findByTestId( "CustomTabBar" ) ).toBeVisible( );
+      setStoreStateFeatureFlags( { [FeatureFlag.OnboardingV2Enabled]: true } );
+      await act( async ( ) => { jest.runOnlyPendingTimers( ); } );
+      expect( screen.getByTestId( "CustomTabBar" ) ).toBeVisible( );
+      expect( queryMounted( "Onboarding.welcome" ) ).toBeNull( );
+    } );
+
+    it( "keeps local observations through the steps to my observations", async ( ) => {
+      const observation = factory( "LocalObservation" );
+      await Observation.saveLocalObservationForUpload( observation, global.realm );
+      renderApp( );
+      await continueToLocationStep( );
+      await continueFrom( "location_explainer" );
+      expect( await screen.findByTestId( "CustomTabBar" ) ).toBeVisible( );
+      expect( queryMounted( "Onboarding.welcome" ) ).toBeNull( );
+      // The global test realm's useQuery returns nothing, so the list can't
+      // show it
+      expect( global.realm.objectForPrimaryKey( "Observation", observation.uuid ) ).not.toBeNull( );
+      expect( mockOnboarding.v2Shown ).toBe( true );
+    } );
+
+    it( "finishes the steps after logging in from welcome", async ( ) => {
+      authenticateUser.mockImplementationOnce( async ( ) => {
+        await signIn( mockUser );
+        return { success: true };
+      } );
+      renderApp( );
+      await logInFrom( "welcome" );
+      await logIn( );
+      await continueFrom( "location_explainer" );
+      expect( await screen.findByTestId( "CustomTabBar" ) ).toBeVisible( );
+      expect( queryMounted( "Onboarding.location_explainer" ) ).toBeNull( );
+      expect( mockOnboarding.v2Shown ).toBe( true );
+    } );
+
+    it( "doesn't show onboarding when signed in", async ( ) => {
+      await signIn( mockUser );
+      renderApp( );
+      expect( await screen.findByTestId( "CustomTabBar" ) ).toBeVisible( );
+      expect( queryMounted( "Onboarding.welcome" ) ).toBeNull( );
+    } );
+
+    it( "doesn't show onboarding again once the new onboarding is finished", async ( ) => {
+      mockOnboarding.v2Shown = true;
+      renderApp( );
+      expect( await findMyObservations( ) ).toBeVisible( );
+      expect( queryMounted( "Onboarding.welcome" ) ).toBeNull( );
     } );
   } );
 
@@ -943,7 +1152,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       beforeEach( ( ) => {
         signInWithGoogle.mockImplementation( async ( ) => {
           await signIn( factory( "LocalUser" ) );
-          return { success: true };
+          return { success: true, isNewAccount: false };
         } );
       } );
 
@@ -964,7 +1173,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         signInWithGoogle.mockImplementationOnce( async ( ) => {
           await signIn( factory( "LocalUser" ) );
           setStoreStateFeatureFlags( { } );
-          return { success: true };
+          return { success: true, isNewAccount: false };
         } );
         renderApp( );
         await continueTo( "signup_email" );
@@ -1206,6 +1415,196 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         await act( async ( ) => finishSignIn( { success: false } ) );
         expect( screen.getByTestId( "Onboarding.signup_email" ) ).toBeVisible( );
         expect( queryMounted( "Login.email" ) ).toBeNull( );
+      },
+    );
+  } );
+
+  describe( "username step after Apple or Google creates an account", ( ) => {
+    const GENERATED_LOGIN = "naturalist4821";
+    // Shaped like the inaturalistjs HTTP error for a taken login, before
+    // handleError parses it
+    const TAKEN_ERROR = Object.assign( new Error( "HTTP 422" ), {
+      status: 422,
+      response: {
+        status: 422,
+        url: "https://api.inaturalist.org/v1/users/1",
+        json: async ( ) => ( {
+          status: "422",
+          errors: [{
+            errorCode: 422,
+            message: JSON.stringify( { errors: { login: ["has already been taken"] } } ),
+            from: "externalAPI",
+            stack: null,
+          }],
+        } ),
+      },
+    } );
+
+    const usernameField = testID => screen.getByTestId( `${testID}.username` );
+    const createButton = testID => screen.getByTestId( `${testID}.next` );
+
+    const userUpdates = ( ) => inatjs.users.update.mock.calls.map( ( [params] ) => params );
+
+    const signInWithGoogleFrom = async scope => {
+      await actor.press( within( scope ).getByTestId( "ThirdPartySignIn.google" ) );
+    };
+
+    const finishUsernameStep = async ( testID, newLogin ) => {
+      await screen.findByTestId( testID );
+      if ( newLogin ) {
+        await actor.clear( usernameField( testID ) );
+        await actor.type( usernameField( testID ), newLogin );
+      }
+      await agreeToTerms( testID );
+      await actor.press( createButton( testID ) );
+    };
+
+    beforeEach( ( ) => {
+      logEvent.mockClear( );
+      inatjs.users.update.mockReset( );
+      inatjs.users.update.mockResolvedValue( { id: 1 } );
+      signInWithGoogle.mockImplementation( async ( ) => {
+        await signIn( factory( "LocalUser", { login: GENERATED_LOGIN } ) );
+        return { success: true, isNewAccount: true };
+      } );
+    } );
+
+    afterEach( async ( ) => {
+      await signOut( );
+    } );
+
+    it(
+      "shows the username step from the email step, keeps the generated name, and records "
+      + "the agreement",
+      async ( ) => {
+        renderApp( );
+        await signInWithGoogleFrom( await continueTo( "signup_email" ) );
+        const testID = "Onboarding.signup_username";
+        expect( await screen.findByTestId( testID ) ).toBeVisible( );
+        expect( usernameField( testID ) ).toHaveDisplayValue( GENERATED_LOGIN );
+        expect( createButton( testID ) ).toBeDisabled( );
+        expect( screenViews( ) ).toContainEqual( screenView( "signup_username", 10 ) );
+
+        await finishUsernameStep( testID );
+        expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
+        expect( userUpdates( ) ).toEqual( [
+          { id: expect.any( Number ), user: { pi_consent: true, data_transfer_consent: true } },
+        ] );
+        expect( useStore.getState( ).layout.justFinishedSignup ).toBe( true );
+        expect( mockOnboarding.shown ).toBe( false );
+      },
+    );
+
+    it( "renames the account to the name the user chose", async ( ) => {
+      renderApp( );
+      await signInWithGoogleFrom( await continueTo( "signup_email" ) );
+      await finishUsernameStep( "Onboarding.signup_username", "my-own-name" );
+      expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
+      expect( userUpdates( ) ).toEqual( [{
+        id: expect.any( Number ),
+        user: { pi_consent: true, data_transfer_consent: true, login: "my-own-name" },
+      }] );
+      expect( global.realm.objects( "User" ).filtered( "signedIn == true" )[0].login )
+        .toEqual( "my-own-name" );
+      expect( await isCurrentUser( "my-own-name" ) ).toBe( true );
+    } );
+
+    it( "keeps the name as the server saved it, which is lowercase", async ( ) => {
+      inatjs.users.update.mockResolvedValue( { id: 1, login: "my-own-name" } );
+      renderApp( );
+      await signInWithGoogleFrom( await continueTo( "signup_email" ) );
+      await finishUsernameStep( "Onboarding.signup_username", "My-Own-Name" );
+      expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
+      expect( userUpdates( )[0].user.login ).toEqual( "My-Own-Name" );
+      expect( global.realm.objects( "User" ).filtered( "signedIn == true" )[0].login )
+        .toEqual( "my-own-name" );
+      expect( await isCurrentUser( "my-own-name" ) ).toBe( true );
+    } );
+
+    it( "says a taken name is unavailable and stays, leaving the account's name", async ( ) => {
+      inatjs.users.update.mockRejectedValue( TAKEN_ERROR );
+      renderApp( );
+      await signInWithGoogleFrom( await continueTo( "signup_email" ) );
+      await finishUsernameStep( "Onboarding.signup_username", "taken" );
+      expect( await screen.findByText( "That username is unavailable" ) ).toBeVisible( );
+      expect( screen.getByTestId( "Onboarding.signup_username" ) ).toBeVisible( );
+      expect( global.realm.objects( "User" ).filtered( "signedIn == true" )[0].login )
+        .toEqual( GENERATED_LOGIN );
+    } );
+
+    it( "has no way back from the username step", async ( ) => {
+      const pressHardwareBack = mockHardwareBack( );
+      const { navigationContainer } = renderAppWithNavigationContainer( );
+      await signInWithGoogleFrom( await continueTo( "signup_email" ) );
+      expect( await screen.findByTestId( "Onboarding.signup_username" ) ).toBeVisible( );
+      expect( screen.queryByTestId( "Onboarding.signup_username.back" ) ).toBeNull( );
+      expect( screen.queryByTestId( "Onboarding.signup_username.close" ) ).toBeNull( );
+      expect( navigationContainer.current.getCurrentOptions( ).gestureEnabled ).toBe( false );
+      expect( pressHardwareBack( ) ).toBe( true );
+      expect( screen.getByTestId( "Onboarding.signup_username" ) ).toBeVisible( );
+    } );
+
+    it( "shows the onboarding username step from Login opened on welcome", async ( ) => {
+      renderApp( );
+      await logInFrom( "welcome" );
+      await signInWithGoogleFrom( screen.getByTestId( "Login.container" ) );
+      expect( await screen.findByTestId( "Onboarding.signup_username" ) ).toBeVisible( );
+      expect( queryMounted( "Login.email" ) ).toBeNull( );
+      expect( screenViews( ) ).toContainEqual( screenView( "signup_username", 10 ) );
+      await finishUsernameStep( "Onboarding.signup_username" );
+      expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
+    } );
+
+    it(
+      "shows Login's username screen with no way back once onboarding is done, then my "
+      + "observations",
+      async ( ) => {
+        mockOnboarding.shown = true;
+        mockOnboarding.v2Shown = true;
+        const pressHardwareBack = mockHardwareBack( );
+        const { navigationContainer } = renderAppWithNavigationContainer( );
+        await findMyObservations( );
+        await actor.press( screen.getByText( i18next.t( "Already-have-an-iNaturalist-account" ) ) );
+        await signInWithGoogleFrom( await screen.findByTestId( "Login.container" ) );
+        const testID = "SignUpUsernameScreen";
+        expect( await screen.findByTestId( testID ) ).toBeVisible( );
+        expect( screen.queryByTestId( `${testID}.back` ) ).toBeNull( );
+        expect( navigationContainer.current.getCurrentOptions( ).gestureEnabled ).toBe( false );
+        expect( pressHardwareBack( ) ).toBe( true );
+        expect( screen.getByTestId( testID ) ).toBeVisible( );
+        expect( screenViews( ) ).toEqual( [] );
+
+        await finishUsernameStep( testID );
+        expect( await findMyObservations( ) ).toBeVisible( );
+        expect( useStore.getState( ).layout.justFinishedSignup ).toBe( true );
+        expect( navigationContainer.current.getRootState( ).routes.map( route => route.name ) )
+          .toEqual( ["TabNavigator"] );
+      },
+    );
+
+    it(
+      "shows Login's username screen from Login's sign-up screen once onboarding is done, "
+      + "then my observations",
+      async ( ) => {
+        mockOnboarding.shown = true;
+        mockOnboarding.v2Shown = true;
+        const { navigationContainer } = renderAppWithNavigationContainer( );
+        await findMyObservations( );
+        await actor.press( screen.getByText( i18next.t( "Already-have-an-iNaturalist-account" ) ) );
+        await signUpFromLogin( );
+        await signInWithGoogleFrom( await screen.findByTestId( "SignUpEmailScreen" ) );
+        const testID = "SignUpUsernameScreen";
+        expect( await screen.findByTestId( testID ) ).toBeVisible( );
+        expect( usernameField( testID ) ).toHaveDisplayValue( GENERATED_LOGIN );
+
+        await finishUsernameStep( testID );
+        expect( await findMyObservations( ) ).toBeVisible( );
+        expect( userUpdates( ) ).toEqual( [
+          { id: expect.any( Number ), user: { pi_consent: true, data_transfer_consent: true } },
+        ] );
+        expect( useStore.getState( ).layout.justFinishedSignup ).toBe( true );
+        expect( navigationContainer.current.getRootState( ).routes.map( route => route.name ) )
+          .toEqual( ["TabNavigator"] );
       },
     );
   } );

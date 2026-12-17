@@ -1,5 +1,3 @@
-// @flow
-
 import { useQueryClient } from "@tanstack/react-query";
 import {
   adjustIconicTaxaObservationCount,
@@ -8,8 +6,8 @@ import {
   WarningSheet,
 } from "components/SharedComponents";
 import { RealmContext } from "providers/contexts";
-import type { Node } from "react";
 import React, { useCallback } from "react";
+import type { RealmObservation, RealmObservationPojo } from "realmModels/types";
 import { iconicTaxaGroupForTaxonName } from "sharedHelpers/iconicTaxaGroupOrder";
 import safeRealmWrite from "sharedHelpers/safeRealmWrite";
 import { useCurrentUser, useTranslation } from "sharedHooks";
@@ -17,12 +15,14 @@ import useStore from "stores/useStore";
 
 const { useRealm } = RealmContext;
 
-type Props = {
-  currentObservation: Object,
-  onPressClose: Function,
-  observations: Object[],
-  onDelete?: Function,
-  updateObservations: Function
+interface Props {
+  currentObservation: {
+    uuid: string;
+  };
+  onPressClose: ( ) => void;
+  observations: RealmObservationPojo[];
+  onDelete?: ( ) => void;
+  updateObservations: ( updatedObservations: RealmObservationPojo[] ) => void;
 }
 
 const DeleteObservationSheet = ( {
@@ -31,7 +31,7 @@ const DeleteObservationSheet = ( {
   observations,
   onDelete,
   updateObservations,
-}: Props ): Node => {
+}: Props ) => {
   const { t } = useTranslation( );
   const realm = useRealm( );
   const queryClient = useQueryClient( );
@@ -42,7 +42,7 @@ const DeleteObservationSheet = ( {
   const multipleObservations = observations.length > 1;
 
   const addObservationToDeletionQueue = useCallback( ( ) => {
-    const localObsToDelete = realm.objectForPrimaryKey( "Observation", uuid );
+    const localObsToDelete = realm.objectForPrimaryKey<RealmObservation>( "Observation", uuid );
     if ( localObsToDelete ) {
       safeRealmWrite( realm, ( ) => {
         localObsToDelete._deleted_at = new Date( );
@@ -88,6 +88,7 @@ const DeleteObservationSheet = ( {
       secondButtonText={t( "CANCEL" )}
       confirm={addObservationToDeletionQueue}
       buttonText={t( "DELETE" )}
+      loading={false}
     />
   );
 };

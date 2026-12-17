@@ -135,9 +135,15 @@ export type SharedStackParamList = {
   //   entryScreen: "GroupPhotos",
   //   lastScreen: "GroupPhotos",
   // }
+  // From SoundRecorder
+  // { lastScreen: "SoundRecorder" }
   Match: {
     entryScreen?: "CameraWithDevice" | "GroupPhotos";
-    lastScreen: "CameraWithDevice" | "PhotoLibrary" | "PhotoSharing" | "GroupPhotos";
+    lastScreen: "CameraWithDevice"
+      | "PhotoLibrary"
+      | "PhotoSharing"
+      | "GroupPhotos"
+      | "SoundRecorder";
   };
   // From usePrepareStoreAndNavigate.ts
   // {
@@ -468,6 +474,8 @@ export type LoginStackParamList = {
       email: string;
     };
   };
+  // After Apple or Google sign-in creates an account
+  SignUpUsername: undefined;
   FullPageWebView: undefined;
 };
 

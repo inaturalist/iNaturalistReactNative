@@ -66,6 +66,14 @@ export const ONBOARDING_STEPS = [
     exitSheet: "signup",
     blocksBack: false,
   },
+  // Only after Apple or Google sign-in creates an account, shown in place of
+  // signup_credentials, so it shares that step's position
+  {
+    id: "signup_username",
+    position: 10,
+    showsProgress: false,
+    blocksBack: true,
+  },
   {
     id: "location_explainer",
     position: 11,
@@ -110,9 +118,14 @@ export const getStepBlocksBack = ( id: OnboardingStepId ): boolean => (
   ONBOARDING_STEPS[stepIndex( id )].blocksBack
 );
 
+// Steps shown in place of one another share a position, so they count once
+const STEP_POSITIONS: readonly number[] = [
+  ...new Set( ONBOARDING_STEPS.map( step => step.position ) ),
+];
+
 // Fraction of the flow completed on arriving at this step
 export const getStepProgress = ( id: OnboardingStepId ): number | null => {
-  const index = stepIndex( id );
-  if ( !ONBOARDING_STEPS[index].showsProgress ) return null;
-  return index / ONBOARDING_STEPS.length;
+  const step = ONBOARDING_STEPS[stepIndex( id )];
+  if ( !step.showsProgress ) return null;
+  return STEP_POSITIONS.indexOf( step.position ) / STEP_POSITIONS.length;
 };

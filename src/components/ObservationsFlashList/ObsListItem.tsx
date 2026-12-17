@@ -1,4 +1,4 @@
-// @flow
+import type { ApiTaxon } from "api/types";
 import classnames from "classnames";
 import checkCamelAndSnakeCase from "components/ObsDetails/helpers/checkCamelAndSnakeCase";
 import {
@@ -9,37 +9,59 @@ import {
   INatIcon,
   ObservationLocation,
 } from "components/SharedComponents";
+import type {
+  ObservationLocationObservation,
+} from "components/SharedComponents/ObservationLocation";
 import { View } from "components/styledComponents";
-import type { Node } from "react";
 import React, { useMemo } from "react";
 import Photo from "realmModels/Photo";
+import type { RealmTaxon } from "realmModels/types";
+import type { UserPojo } from "realmModels/User";
 import { useDebugMode, useTranslation } from "sharedHooks";
 import { UPLOAD_IN_PROGRESS } from "stores/createUploadObservationsSlice";
 import useStore from "stores/useStore";
 import colors from "styles/tailwindColors";
 
 import ObsImagePreview from "./ObsImagePreview";
+import type { ObsUploadStatusObservation } from "./ObsUploadStatus";
 import ObsUploadStatus from "./ObsUploadStatus";
+import type { ObservationMedia } from "./util";
 import {
   observationHasSound,
   photoCountFromObservation,
   photoFromObservation,
 } from "./util";
 
-type Props = {
-  currentUser: Object,
-  explore: boolean,
-  hideMetadata?: boolean,
-  hideRGLabel?: boolean,
-  onUploadButtonPress: Function,
-  observation: Object,
-  queued: boolean,
-  uploadProgress?: number,
-  unsynced: boolean,
-  hideObsUploadStatus?: boolean,
-  hideObsStatus?: boolean,
-  isSimpleObsStatus?: boolean
-};
+// ObsUploadStatusObservation covers uuid, missing_basics and quality grade (also read here);
+// ObservationLocationObservation covers geoprivacy and taxon_geoprivacy (also read here);
+// ObservationMedia covers the photo and sound helpers
+interface ObsListItemObservation extends
+  ObsUploadStatusObservation, ObservationLocationObservation, ObservationMedia {
+  taxon?: RealmTaxon | ApiTaxon | null;
+  // ObsListItem claims below it is handling nulls here
+  user?: { login?: string | null } | null;
+  needs_sync?: boolean;
+  uploadErrorMessage?: string | null;
+  time_observed_at?: string | null;
+  observed_on_string?: string | null;
+  observed_on?: string | null;
+  observed_time_zone?: string | null;
+}
+
+interface Props {
+  currentUser: UserPojo | null;
+  explore: boolean;
+  hideMetadata?: boolean;
+  hideRGLabel?: boolean;
+  onUploadButtonPress: ( ) => void;
+  observation: ObsListItemObservation;
+  queued: boolean;
+  uploadProgress?: number;
+  unsynced: boolean;
+  hideObsUploadStatus?: boolean;
+  hideObsStatus?: boolean;
+  isSimpleObsStatus?: boolean;
+}
 
 const ObsListItem = ( {
   currentUser,
@@ -54,7 +76,7 @@ const ObsListItem = ( {
   hideObsUploadStatus,
   hideObsStatus = false,
   isSimpleObsStatus,
-}: Props ): Node => {
+}: Props ) => {
   const { t } = useTranslation();
   const uploadStatus = useStore( state => state.uploadStatus );
   const { isDebug } = useDebugMode( );
@@ -66,7 +88,6 @@ const ObsListItem = ( {
   // to be explicit here about different treatment on MyObservations vs. Explore
   const belongsToCurrentUser = observation?.user?.login === currentUser?.login || !explore;
 
-  const isObscured = observation?.obscured && !belongsToCurrentUser;
   const geoprivacy = observation?.geoprivacy;
   const taxonGeoprivacy = observation?.taxon_geoprivacy;
   const missingBasics = (
@@ -127,10 +148,11 @@ const ObsListItem = ( {
           <>
             <ObservationLocation
               observation={observation}
-              obscured={isObscured}
               classNameMargin="mt-1"
             />
             <DateDisplay
+              // TS errors: DateDisplay's props don't accept null or a missing date.
+              // Fix when next touching DateDisplay; its date formatters already accept null.
               dateString={
                 observation.time_observed_at
                 || observation.observed_on_string

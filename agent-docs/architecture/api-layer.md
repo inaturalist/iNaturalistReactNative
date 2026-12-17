@@ -17,6 +17,7 @@ Wrapper-based API abstraction built on `inaturalistjs`, combined with React Quer
 | `src/api/types.d.ts` | TypeScript interfaces for API responses |
 | `src/api/log/index.ts` | `iNatLogstashTransport` — posts logs to the iNaturalist API log endpoint (surfaced downstream in Grafana) |
 | `src/sharedHooks/useAuthenticatedQuery.ts` | React Query wrapper with JWT injection |
+| `src/sharedHooks/useAuthenticatedQueries.ts` | `useQueries` version of `useAuthenticatedQuery` |
 | `src/sharedHooks/useAuthenticatedMutation.ts` | Mutation wrapper with JWT + 401/429 handling |
 | `src/sharedHooks/useAuthenticatedInfiniteQuery.ts` | Infinite query wrapper for pagination |
 | `src/sharedHooks/useQuery.ts` | Non-authenticated query wrapper |
@@ -61,6 +62,24 @@ const { data, error, isLoading, refetch } = useAuthenticatedQuery(
 - Injects JWT via `getJWT(allowAnonymousJWT)`
 - Includes auth state in query key for cache separation
 - Custom retry logic per status code
+
+### useAuthenticatedQueries
+```typescript
+// Module level, so React Query sees the same combine every render
+const toTaxa = ( results: UseQueryResult<ApiTaxon>[] ) => results.map( r => r.data );
+
+const taxa = useAuthenticatedQueries( {
+  queries: taxonIds.map( taxonId => ( {
+    queryKey: ["fetchTaxon", taxonId],
+    queryFn: optsWithAuth => fetchTaxon( taxonId, params, optsWithAuth ),
+  } ) ),
+  combine: toTaxa,
+} );
+```
+- One options object, like `useQueries`; each entry takes the same options as `useAuthenticatedQuery` (`allowAnonymousJWT`, `enabled`, `retry`, ...) plus `queryKey` and `queryFn`
+- Same token, retry and query-key handling as `useAuthenticatedQuery`; a caller's `retry` (boolean, number, or function) can only rule retries out, per entry
+- Checks login state once for all entries; none run until it's known
+- `combine` receives every entry's result; keep it stable (module level or `useCallback`) so React Query can skip re-running it
 
 ### useAuthenticatedMutation
 ```typescript

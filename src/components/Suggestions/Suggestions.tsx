@@ -1,15 +1,17 @@
-// @flow
-
+import type { ApiTaxon } from "api/types";
 import {
   Body1,
   Heading4,
 } from "components/SharedComponents";
 import { ScreenShell } from "components/SharedComponents/ViewWrapper";
 import { View } from "components/styledComponents";
-import type { Node } from "react";
-import React, { useCallback, useMemo } from "react";
+import type { ComponentProps } from "react";
+import React, { useMemo } from "react";
+import type { SectionListData } from "react-native";
 import { SectionList } from "react-native";
+import type { RealmTaxon } from "realmModels/types";
 import { useTranslation } from "sharedHooks";
+import type { TopSuggestionType, UseSuggestionsSuggestion } from "sharedHooks/useSuggestions/types";
 
 import useObservers from "./hooks/useObservers";
 import Suggestion from "./Suggestion";
@@ -17,26 +19,30 @@ import SuggestionsEmpty from "./SuggestionsEmpty";
 import SuggestionsFooter from "./SuggestionsFooter";
 import SuggestionsHeader from "./SuggestionsHeader";
 
-type Props = {
-  debugData: Object,
-  handleSkip: Function,
-  hideLocationToggleButton: boolean,
-  hideSkip?: boolean,
-  improveWithLocationButtonOnPress: () => void,
-  isLoading: boolean,
-  shouldUseEvidenceLocation: boolean,
-  onCropPhoto?: () => void,
-  onPressPhoto: Function,
-  onTaxonChosen: Function,
-  photoUris: string[],
-  reloadSuggestions: Function,
-  selectedPhotoUri: string,
-  showImproveWithLocationButton: boolean,
-  suggestions: Object,
-  toggleLocation: Function,
-  urlWillCrashOffline: boolean,
-  usingOfflineSuggestions: boolean
-};
+interface Props {
+  debugData: ComponentProps<typeof SuggestionsFooter>["debugData"];
+  handleSkip: ( ) => void;
+  hideLocationToggleButton: boolean;
+  hideSkip?: boolean;
+  improveWithLocationButtonOnPress: ( ) => void;
+  isLoading: boolean;
+  shouldUseEvidenceLocation: boolean;
+  onCropPhoto?: ( ) => void;
+  onPressPhoto: ( uri: string ) => void;
+  onTaxonChosen: ( taxon?: RealmTaxon | ApiTaxon ) => void;
+  photoUris: string[];
+  reloadSuggestions: ( ) => void;
+  selectedPhotoUri: string;
+  showImproveWithLocationButton: boolean;
+  suggestions: {
+    topSuggestion: UseSuggestionsSuggestion | undefined;
+    topSuggestionType: TopSuggestionType;
+    otherSuggestions: UseSuggestionsSuggestion[];
+  };
+  toggleLocation: ( options: { showLocation: boolean } ) => void;
+  urlWillCrashOffline: boolean;
+  usingOfflineSuggestions: boolean;
+}
 
 const Suggestions = ( {
   debugData,
@@ -57,7 +63,7 @@ const Suggestions = ( {
   toggleLocation,
   urlWillCrashOffline,
   usingOfflineSuggestions,
-}: Props ): Node => {
+}: Props ) => {
   const { t } = useTranslation( );
   const {
     otherSuggestions,
@@ -69,13 +75,13 @@ const Suggestions = ( {
   const isEmptyList = !topSuggestion && otherSuggestions?.length === 0;
   const showOfflineText = !isLoading && usingOfflineSuggestions && !isEmptyList;
 
-  const renderSuggestion = useCallback( ( { item: suggestion } ) => (
+  const renderSuggestion = ( { item }: { item: UseSuggestionsSuggestion } ) => (
     <Suggestion
       accessibilityHint={t( "Chooses-taxon" )}
-      suggestion={suggestion}
+      suggestion={item}
       onTaxonChosen={onTaxonChosen}
     />
-  ), [onTaxonChosen, t] );
+  );
 
   const renderEmptyList = useMemo( ( ) => (
     <SuggestionsEmpty
@@ -129,7 +135,9 @@ const Suggestions = ( {
     showOfflineText,
   ] );
 
-  const renderSectionHeader = ( { section } ) => {
+  const renderSectionHeader = (
+    { section }: { section: SectionListData<UseSuggestionsSuggestion | null, { title: string }> },
+  ) => {
     if ( section?.data.length === 0 || isLoading ) {
       return null;
     }
@@ -138,7 +146,7 @@ const Suggestions = ( {
     );
   };
 
-  const renderTopSuggestion = ( { item } ) => {
+  const renderTopSuggestion = ( { item }: { item: UseSuggestionsSuggestion | null } ) => {
     if ( isLoading ) { return null; }
     if ( !item ) {
       return (
@@ -175,6 +183,7 @@ const Suggestions = ( {
     }, {
       title: t( "OTHER-SUGGESTIONS" ),
       data: otherSuggestions,
+      renderItem: renderSuggestion,
     }];
   };
 
@@ -186,7 +195,6 @@ const Suggestions = ( {
         ListEmptyComponent={renderEmptyList}
         ListFooterComponent={renderFooter}
         ListHeaderComponent={renderHeader}
-        renderItem={renderSuggestion}
         renderSectionHeader={renderSectionHeader}
         sections={sections}
         stickySectionHeadersEnabled={false}

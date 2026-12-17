@@ -32,6 +32,7 @@ const LoginSignUpInputField = ( {
   secureTextEntry = false,
   testID,
   textContentType,
+  value,
 }: Props ) => (
   <View className="mx-2 mt-[20px]">
     <Heading4 className="color-white mb-[12px]">
@@ -58,6 +59,7 @@ const LoginSignUpInputField = ( {
       spellCheck={false}
       testID={testID}
       textContentType={textContentType}
+      value={value}
     />
   </View>
 );

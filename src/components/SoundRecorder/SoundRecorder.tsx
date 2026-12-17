@@ -28,7 +28,11 @@ import AudioRecorderPlayer, {
 } from "react-native-audio-recorder-player";
 import Observation from "realmModels/Observation";
 import ObservationSound from "realmModels/ObservationSound";
+import useFeatureFlag from "sharedHooks/useFeatureFlag";
+import useLayoutPrefs from "sharedHooks/useLayoutPrefs";
 import useTranslation from "sharedHooks/useTranslation";
+import { FeatureFlag } from "stores/createFeatureFlagSlice";
+import { SCREEN_AFTER_PHOTO_EVIDENCE } from "stores/createLayoutSlice";
 import useStore from "stores/useStore";
 import colors from "styles/tailwindColors";
 
@@ -78,6 +82,8 @@ const SoundRecorder = ( ) => {
   const observations = useStore( state => state.observations );
   const currentObservationIndex = useStore( state => state.currentObservationIndex );
   const updateObservations = useStore( state => state.updateObservations );
+  const { isDefaultMode, screenAfterPhotoEvidence } = useLayoutPrefs( );
+  const matchV2Enabled = useFeatureFlag( FeatureFlag.MatchV2Enabled );
 
   const [status, setStatus] = useState<RecorderStatus>( NOT_STARTED );
 
@@ -150,10 +156,20 @@ const SoundRecorder = ( ) => {
     }
   }, [audioRecorderPlayer, sound] );
 
-  const navToObsEdit = async ( ) => {
+  // A new sound observation goes to Match V2 wherever the camera would go to
+  // Match. Otherwise it goes to ObsEdit.
+  const goesToMatch = !params.addEvidence
+    && matchV2Enabled
+    && ( isDefaultMode || screenAfterPhotoEvidence === SCREEN_AFTER_PHOTO_EVIDENCE.MATCH );
+
+  const navToNextScreen = async ( ) => {
     await stopRecording( );
     await addSound( );
-    navigation.navigate( "ObsEdit" );
+    if ( goesToMatch ) {
+      navigation.push( "Match", { lastScreen: "SoundRecorder" } );
+    } else {
+      navigation.navigate( "ObsEdit" );
+    }
   };
 
   const renderCaptureButton = ( ) => {
@@ -285,7 +301,7 @@ const SoundRecorder = ( ) => {
         </View>
       ) }
       <MediaNavButtons
-        onConfirm={navToObsEdit}
+        onConfirm={navToNextScreen}
         onClose={( ) => {
           if ( uri ) {
             setExitWarningShown( true );
