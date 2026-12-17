@@ -2294,7 +2294,8 @@ SEARCH = SEARCH
 Search = Search
 # Label for the button that submits a search on the universal search screen
 SEARCH--button = SEARCH
-# Placeholder for the location field in universal search
+# Placeholder and accessibility label for the location field in universal search;
+# also the accessibility label for the place search field in the location picker
 Search-for-a-location = Search for a location
 # Placeholder text in the search field on the Projects screen
 Search-for-a-project = Search for a project

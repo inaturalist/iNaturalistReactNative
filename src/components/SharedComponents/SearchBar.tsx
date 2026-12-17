@@ -15,6 +15,7 @@ import colors from "styles/tailwindColors";
 const DROP_SHADOW = getShadow( );
 
 interface Props {
+  accessibilityLabel?: string;
   autoFocus?: boolean;
   clearSearch?: () => void;
   containerClass?: string;
@@ -30,6 +31,7 @@ interface Props {
 // Ensure this component is placed outside of scroll views
 
 const SearchBar = ( {
+  accessibilityLabel,
   autoFocus = true,
   clearSearch,
   containerClass,
@@ -102,7 +104,7 @@ const SearchBar = ( {
     <View className={classNames( "flex justify-center", containerClass )}>
       <TextInput
         ref={input}
-        accessibilityLabel={t( "Search-for-a-taxon" )}
+        accessibilityLabel={accessibilityLabel ?? t( "Search-for-a-taxon" )}
         activeUnderlineColor={colors.darkGray}
         autoFocus={autoFocus}
         dense
