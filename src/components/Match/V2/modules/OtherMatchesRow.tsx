@@ -55,7 +55,7 @@ const OtherMatchesRow = ( {
 }: Props ) => {
   const { t } = useTranslation( );
   const label = t( "X-other-possible-matches", { count: otherMatches.length } );
-  const thumbnails = showThumbnails
+  const thumbnailMatches = showThumbnails
     ? otherMatches.slice( 0, MAX_THUMBNAILS )
     : [];
 
@@ -70,16 +70,16 @@ const OtherMatchesRow = ( {
       className="flex-row items-center justify-between px-[15px] py-[12.5px]"
     >
       <View className="flex-1 flex-row items-center gap-[11px]">
-        {thumbnails.length > 0 && (
+        {thumbnailMatches.length > 0 && (
           <View className="flex-row -m-[3px]">
-            {thumbnails.map( ( suggestion, index ) => (
+            {thumbnailMatches.map( ( suggestion, index ) => (
               // Each overlaps the one after it, so the best match sits on top
               <View
                 key={suggestion.taxon.id}
                 className={index > 0
                   ? "-ml-[9px]"
                   : undefined}
-                style={{ zIndex: thumbnails.length - index }}
+                style={{ zIndex: thumbnailMatches.length - index }}
               >
                 <Thumbnail suggestion={suggestion} />
               </View>
