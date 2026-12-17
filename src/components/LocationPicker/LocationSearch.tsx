@@ -6,9 +6,10 @@ import {
   SearchBar,
 } from "components/SharedComponents";
 import { Pressable, View } from "components/styledComponents";
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import type { TextInput } from "react-native";
 import { Keyboard } from "react-native";
+import { useTranslation } from "sharedHooks";
 import useAuthenticatedQuery from "sharedHooks/useAuthenticatedQuery";
 import { getShadow } from "styles/global";
 
@@ -26,11 +27,14 @@ interface Props {
 const LocationSearch = ( {
   locationName = "", updateLocationName, selectPlaceResult, hidePlaceResults,
 }: Props ) => {
+  const { t } = useTranslation( );
   const queryClient = useQueryClient( );
   const locationInput = useRef<TextInput>( undefined );
 
   // this seems necessary for clearing the cache between searches
-  queryClient.invalidateQueries( { queryKey: ["fetchSearchResults"] } );
+  useEffect( ( ) => {
+    queryClient.invalidateQueries( { queryKey: ["fetchSearchResults"] } );
+  }, [queryClient, locationName] );
 
   const {
     data: placeResults,
@@ -46,6 +50,7 @@ const LocationSearch = ( {
   return (
     <>
       <SearchBar
+        accessibilityLabel={t( "Search-for-a-location" )}
         autoFocus={false}
         handleTextChange={locationText => {
           // only update location name when a user is typing,
@@ -60,24 +65,26 @@ const LocationSearch = ( {
         hasShadow
         input={locationInput}
       />
-      <View
-        className="absolute top-[65px] right-[26px] left-[26px] bg-white rounded-lg z-100"
-        style={DROP_SHADOW}
-      >
-        {!hidePlaceResults && placeResults?.map( ( place: LocationPickerPlace ) => (
-          <Pressable
-            accessibilityRole="button"
-            key={place.id}
-            className="p-2 border-[0.5px] border-lightGray"
-            onPress={( ) => {
-              selectPlaceResult( place );
-              Keyboard.dismiss( );
-            }}
-          >
-            <Body3>{place.display_name}</Body3>
-          </Pressable>
-        ) )}
-      </View>
+      {!hidePlaceResults && placeResults?.length > 0 && (
+        <View
+          className="absolute top-[65px] right-[26px] left-[26px] bg-white rounded-lg z-100"
+          style={DROP_SHADOW}
+        >
+          {placeResults.map( ( place: LocationPickerPlace ) => (
+            <Pressable
+              accessibilityRole="button"
+              key={place.id}
+              className="p-2 border-[0.5px] border-lightGray"
+              onPress={( ) => {
+                selectPlaceResult( place );
+                Keyboard.dismiss( );
+              }}
+            >
+              <Body3>{place.display_name}</Body3>
+            </Pressable>
+          ) )}
+        </View>
+      )}
     </>
   );
 };
