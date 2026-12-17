@@ -2,8 +2,9 @@ import type { Namespace } from "i18next";
 import React from "react";
 import type { TransProps } from "react-i18next";
 // eslint-disable-next-line no-restricted-imports
-import { Trans as I18nextTrans, useTranslation } from "react-i18next";
+import { Trans as I18nextTrans } from "react-i18next";
 import type { TextProps } from "react-native";
+import useTranslation from "sharedHooks/useTranslation";
 
 // Props Trans doesn't use go to the Text it renders as (initI18next's
 // defaultTransParent), so they're Text props
