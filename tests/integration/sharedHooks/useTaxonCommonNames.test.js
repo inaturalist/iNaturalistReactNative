@@ -1,0 +1,192 @@
+import Geolocation from "@react-native-community/geolocation";
+import { act, waitFor } from "@testing-library/react-native";
+import initI18next from "i18n/initI18next";
+import inatjs from "inaturalistjs";
+import { AppState } from "react-native";
+import * as ReactNativePermissions from "react-native-permissions";
+import { makeResponse } from "tests/factory";
+import { queryClient, renderApp } from "tests/helpers/render";
+import setupUniqueRealm from "tests/helpers/uniqueRealm";
+import { signOut } from "tests/helpers/user";
+
+// UNIQUE REALM SETUP
+const mockRealmIdentifier = __filename;
+const { mockRealmModelsIndex, uniqueRealmBeforeAll, uniqueRealmAfterAll } = setupUniqueRealm(
+  mockRealmIdentifier,
+);
+jest.mock( "realmModels/index", ( ) => mockRealmModelsIndex );
+jest.mock( "providers/contexts", ( ) => {
+  const originalModule = jest.requireActual( "providers/contexts" );
+  return {
+    __esModule: true,
+    ...originalModule,
+    RealmContext: {
+      ...originalModule.RealmContext,
+      useRealm: ( ) => global.mockRealms[mockRealmIdentifier],
+      useQuery: ( ) => [],
+    },
+  };
+} );
+beforeAll( uniqueRealmBeforeAll );
+afterAll( uniqueRealmAfterAll );
+// /UNIQUE REALM SETUP
+
+const commonNameRequests = ( ) => inatjs.observations.speciesCounts.mock.calls
+  .filter( ( [params] ) => params.per_page === 500 );
+
+const chicago = { latitude: 41.88, longitude: -87.63 };
+
+const locationPermissionIs = status => jest.spyOn( ReactNativePermissions, "checkMultiple" )
+  .mockResolvedValue( { "ios.permission.LOCATION_WHEN_IN_USE": status } );
+
+const returnToApp = ( ) => act( async ( ) => {
+  AppState.addEventListener.mock.calls
+    .filter( ( [type] ) => type === "change" )
+    .forEach( ( [, listener] ) => listener( "active" ) );
+} );
+
+// Gives any extra request time to go out before we count them
+const settle = ( ) => act( async ( ) => {
+  await new Promise( resolve => { setTimeout( resolve, 100 ); } );
+} );
+
+describe( "useTaxonCommonNames", ( ) => {
+  beforeAll( async ( ) => {
+    await initI18next( );
+  } );
+
+  beforeEach( ( ) => {
+    queryClient.clear( );
+    inatjs.observations.speciesCounts.mockClear( );
+    AppState.addEventListener.mockClear( );
+    locationPermissionIs( "granted" );
+    Geolocation.getCurrentPosition.mockImplementation( onSuccess => onSuccess( {
+      coords: { ...chicago, accuracy: 2000 },
+    } ) );
+  } );
+
+  afterEach( async ( ) => {
+    inatjs.observations.speciesCounts.mockReset( );
+    inatjs.observations.speciesCounts.mockResolvedValue( makeResponse( ) );
+    Geolocation.getCurrentPosition.mockReset( );
+    jest.restoreAllMocks( );
+    await signOut( { realm: global.mockRealms[mockRealmIdentifier] } );
+  } );
+
+  it( "asks for the taxa observed around the user", async ( ) => {
+    renderApp( );
+
+    await waitFor( ( ) => {
+      expect( commonNameRequests( ) ).not.toHaveLength( 0 );
+    } );
+    commonNameRequests( ).forEach( ( [params] ) => {
+      expect( params ).toMatchObject( { lat: chicago.latitude, lng: chicago.longitude } );
+    } );
+  } );
+
+  it( "asks only once, after the location is known", async ( ) => {
+    let provideLocation;
+    Geolocation.getCurrentPosition.mockImplementation( onSuccess => {
+      provideLocation = ( ) => onSuccess( { coords: { ...chicago, accuracy: 2000 } } );
+    } );
+    renderApp( );
+    await waitFor( ( ) => {
+      expect( provideLocation ).toBeDefined( );
+    } );
+    await settle( );
+    expect( commonNameRequests( ) ).toHaveLength( 0 );
+
+    await act( async ( ) => provideLocation( ) );
+    await settle( );
+
+    expect( commonNameRequests( ) ).toHaveLength( 1 );
+    expect( commonNameRequests( )[0][0] ).toMatchObject( {
+      lat: chicago.latitude,
+      lng: chicago.longitude,
+    } );
+  } );
+
+  it( "asks only once when two location lookups overlap", async ( ) => {
+    const pendingLookups = [];
+    Geolocation.getCurrentPosition.mockImplementation( onSuccess => {
+      pendingLookups.push( onSuccess );
+    } );
+    renderApp( );
+    await waitFor( ( ) => {
+      expect( pendingLookups ).toHaveLength( 1 );
+    } );
+    await returnToApp( );
+    await waitFor( ( ) => {
+      expect( pendingLookups ).toHaveLength( 2 );
+    } );
+
+    await act( async ( ) => pendingLookups[0]( { coords: { ...chicago, accuracy: 2000 } } ) );
+    await settle( );
+    await act( async ( ) => pendingLookups[1]( {
+      coords: { latitude: 41.89, longitude: -87.64, accuracy: 2000 },
+    } ) );
+    await settle( );
+
+    expect( commonNameRequests( ) ).toHaveLength( 1 );
+  } );
+
+  it( "asks once for the most observed taxa worldwide without location permission", async ( ) => {
+    locationPermissionIs( "denied" );
+    renderApp( );
+
+    await waitFor( ( ) => {
+      expect( commonNameRequests( ) ).toHaveLength( 1 );
+    } );
+    const [params] = commonNameRequests( )[0];
+    expect( params ).not.toHaveProperty( "lat" );
+    expect( params ).not.toHaveProperty( "lng" );
+
+    await returnToApp( );
+    await settle( );
+    expect( commonNameRequests( ) ).toHaveLength( 1 );
+  } );
+
+  it( "asks for nearby taxa on return to the app after permission is granted", async ( ) => {
+    locationPermissionIs( "denied" );
+    renderApp( );
+    await waitFor( ( ) => {
+      expect( commonNameRequests( ) ).toHaveLength( 1 );
+    } );
+
+    locationPermissionIs( "granted" );
+    await returnToApp( );
+
+    await waitFor( ( ) => {
+      expect( commonNameRequests( ) ).toHaveLength( 2 );
+    } );
+    expect( commonNameRequests( )[1][0] ).toMatchObject( {
+      lat: chicago.latitude,
+      lng: chicago.longitude,
+    } );
+  } );
+
+  it( "asks for taxa worldwide, then nearby, when the first location lookup fails", async ( ) => {
+    Geolocation.getCurrentPosition.mockImplementation( ( _onSuccess, onError ) => onError( {
+      code: 3,
+      message: "Location request timed out",
+    } ) );
+    renderApp( );
+    await waitFor( ( ) => {
+      expect( commonNameRequests( ) ).toHaveLength( 1 );
+    } );
+    expect( commonNameRequests( )[0][0] ).not.toHaveProperty( "lat" );
+
+    Geolocation.getCurrentPosition.mockImplementation( onSuccess => onSuccess( {
+      coords: { ...chicago, accuracy: 2000 },
+    } ) );
+    await returnToApp( );
+
+    await waitFor( ( ) => {
+      expect( commonNameRequests( ) ).toHaveLength( 2 );
+    } );
+    expect( commonNameRequests( )[1][0] ).toMatchObject( {
+      lat: chicago.latitude,
+      lng: chicago.longitude,
+    } );
+  } );
+} );
