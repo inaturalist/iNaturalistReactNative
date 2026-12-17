@@ -1,12 +1,15 @@
 import { SPECIES_COUNTS_VERBOSE_SUMMARY_FIELDS } from "api/fields";
+import type { SpeciesCountsParams } from "api/observations";
 import { fetchSpeciesCounts } from "api/observations";
 import type { ApiSpeciesCountVerboseSummary } from "api/types";
 import { RealmContext } from "providers/contexts";
 import { useEffect, useState } from "react";
+import { AppState } from "react-native";
 import Taxon from "realmModels/Taxon";
 import safeRealmWrite from "sharedHelpers/safeRealmWrite";
-import { useAuthenticatedQuery, useLocationPermission } from "sharedHooks";
+import { useAuthenticatedQuery } from "sharedHooks";
 
+import type { UserLocation } from "../../sharedHelpers/fetchCoarseUserLocation";
 import fetchCoarseUserLocation from "../../sharedHelpers/fetchCoarseUserLocation";
 
 const { useRealm } = RealmContext;
@@ -22,18 +25,19 @@ const ONE_WEEK_MS = (
 );
 
 const useTaxonCommonNames = ( ) => {
-  const { hasPermissions } = useLocationPermission( );
-  const [userLocation, setUserLocation] = useState( null );
+  // undefined until we've looked for a location, null if there isn't one
+  const [userLocation, setUserLocation] = useState<UserLocation | null | undefined>( );
+  const hasLocation = !!userLocation;
 
-  const params = {
+  const params: SpeciesCountsParams = {
     per_page: 500,
     fields: SPECIES_COUNTS_VERBOSE_SUMMARY_FIELDS,
+    // Without a location, this requests the most observed taxa worldwide
+    ...( userLocation && {
+      lat: userLocation.latitude,
+      lng: userLocation.longitude,
+    } ),
   };
-
-  if ( userLocation?.latitude ) {
-    params.lat = userLocation.latitude;
-    params.lng = userLocation.longitude;
-  }
 
   const realm = useRealm( );
   const { data } = useAuthenticatedQuery(
@@ -43,19 +47,25 @@ const useTaxonCommonNames = ( ) => {
       optsWithAuth,
     ),
     {
-      enabled: hasPermissions !== null,
+      enabled: userLocation !== undefined,
     },
   );
 
   useEffect( ( ) => {
     const fetchLocation = async ( ) => {
+      if ( hasLocation ) return;
       const location = await fetchCoarseUserLocation( );
-      setUserLocation( location );
+      // Lookups can overlap, so keep the first location found
+      setUserLocation( current => current || location );
     };
-    if ( hasPermissions ) {
-      fetchLocation( );
-    }
-  }, [hasPermissions] );
+    fetchLocation( );
+    const subscription = AppState.addEventListener( "change", nextAppState => {
+      if ( nextAppState === "active" ) {
+        fetchLocation( );
+      }
+    } );
+    return ( ) => subscription.remove( );
+  }, [hasLocation] );
 
   useEffect( ( ) => {
     if ( data?.results ) {
