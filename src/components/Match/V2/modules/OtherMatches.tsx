@@ -6,8 +6,10 @@ import React, { useCallback, useState } from "react";
 import type { ListRenderItem } from "react-native";
 import { FlatList } from "react-native";
 
+import ChooseOwnIdButton from "./ChooseOwnIdButton";
 import OtherMatchCard from "./OtherMatchCard";
 import OtherMatchesRow from "./OtherMatchesRow";
+import { isIdentified, showsOtherMatches } from "./visibility";
 
 const CARD_GAP = 8;
 
@@ -55,6 +57,11 @@ const OtherMatchesSection = ( ) => {
           initialNumToRender={3}
         />
       )}
+      {isExpanded && isIdentified( state ) && !state.isHuman && (
+        <View className="pb-[15px]">
+          <ChooseOwnIdButton />
+        </View>
+      )}
     </View>
   );
 };
@@ -66,10 +73,10 @@ const OtherMatches = ( ) => {
   return <OtherMatchesSection key={state.taxon?.id} />;
 };
 
-// MOB-2019; hidden in no ID, even when the AI had unconfident matches
+// MOB-2019
 const otherMatchesModule: MatchV2Module = {
   key: "otherMatches",
-  isVisible: state => state.kind !== "noId" && state.otherMatches.length > 0,
+  isVisible: showsOtherMatches,
   Component: OtherMatches,
 };
 
