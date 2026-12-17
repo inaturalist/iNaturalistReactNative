@@ -5,9 +5,9 @@ import useOnboardingExitSheet from "components/Onboarding/useOnboardingExitSheet
 import useOnboardingFlow from "components/Onboarding/useOnboardingFlow";
 import useOnboardingScreenView from "components/Onboarding/useOnboardingScreenView";
 import Body1 from "components/SharedComponents/Typography/Body1";
+import Trans from "components/SharedComponents/Typography/Trans";
 import type { OnboardingStepParamList } from "navigation/types";
 import React from "react";
-import { Trans } from "react-i18next";
 import { Pressable } from "react-native";
 
 import SignUpEmailForm from "./SignUpEmailForm";
