@@ -4,7 +4,8 @@ import initI18next from "i18n/initI18next";
 import inatjs from "inaturalistjs";
 import { AppState } from "react-native";
 import * as ReactNativePermissions from "react-native-permissions";
-import { makeResponse } from "tests/factory";
+import safeRealmWrite from "sharedHelpers/safeRealmWrite";
+import factory, { makeResponse } from "tests/factory";
 import { queryClient, renderApp } from "tests/helpers/render";
 import setupUniqueRealm from "tests/helpers/uniqueRealm";
 import { signOut } from "tests/helpers/user";
@@ -31,6 +32,22 @@ beforeAll( uniqueRealmBeforeAll );
 afterAll( uniqueRealmAfterAll );
 // /UNIQUE REALM SETUP
 
+const cupPlant = factory( "RemoteTaxon", {
+  id: 745,
+  name: "Silphium perfoliatum",
+  iconic_taxon_name: "Plantae",
+  rank: "species",
+  rank_level: 10,
+} );
+const compassPlant = factory( "RemoteTaxon", {
+  id: 746,
+  name: "Silphium laciniatum",
+  preferred_common_name: "Compass Plant",
+  iconic_taxon_name: "Plantae",
+  rank: "species",
+  rank_level: 10,
+} );
+
 const commonNameRequests = ( ) => inatjs.observations.speciesCounts.mock.calls
   .filter( ( [params] ) => params.per_page === 500 );
 
@@ -49,6 +66,15 @@ const returnToApp = ( ) => act( async ( ) => {
 const settle = ( ) => act( async ( ) => {
   await new Promise( resolve => { setTimeout( resolve, 100 ); } );
 } );
+
+const saveTaxon = taxon => {
+  const realm = global.mockRealms[mockRealmIdentifier];
+  safeRealmWrite( realm, ( ) => {
+    realm.create( "Taxon", { ...taxon, _synced_at: new Date( ) }, "modified" );
+  }, "write taxon, useTaxonCommonNames test" );
+};
+
+const savedTaxon = id => global.mockRealms[mockRealmIdentifier].objectForPrimaryKey( "Taxon", id );
 
 describe( "useTaxonCommonNames", ( ) => {
   beforeAll( async ( ) => {
@@ -188,5 +214,54 @@ describe( "useTaxonCommonNames", ( ) => {
       lat: chicago.latitude,
       lng: chicago.longitude,
     } );
+  } );
+
+  it( "asks for each taxon's rank and ancestors", async ( ) => {
+    renderApp( );
+
+    await waitFor( ( ) => {
+      expect( commonNameRequests( ) ).not.toHaveLength( 0 );
+    } );
+    const [params] = commonNameRequests( )[0];
+    expect( params.fields.taxon ).toMatchObject( {
+      ancestor_ids: true,
+      rank: true,
+      rank_level: true,
+    } );
+  } );
+
+  it( "adds the rank to a taxon that was saved without one", async ( ) => {
+    saveTaxon( {
+      id: cupPlant.id,
+      name: cupPlant.name,
+      preferred_common_name: "Cup Plant",
+      iconic_taxon_name: cupPlant.iconic_taxon_name,
+    } );
+    inatjs.observations.speciesCounts.mockResolvedValue( makeResponse( [
+      { count: 1, taxon: { ...cupPlant, preferred_common_name: "Cup Plant" } },
+    ] ) );
+
+    renderApp( );
+
+    await waitFor( ( ) => {
+      expect( savedTaxon( cupPlant.id ).rank_level ).toEqual( 10 );
+    } );
+    expect( savedTaxon( cupPlant.id ).rank ).toEqual( "species" );
+  } );
+
+  it( "saves the other taxa when one has no ancestors", async ( ) => {
+    const withoutAncestors = { ...compassPlant, id: 747, ancestor_ids: [] };
+    const savedAfter = { ...compassPlant, id: 748 };
+    inatjs.observations.speciesCounts.mockResolvedValue( makeResponse( [
+      { count: 2, taxon: withoutAncestors },
+      { count: 1, taxon: savedAfter },
+    ] ) );
+
+    renderApp( );
+
+    await waitFor( ( ) => {
+      expect( savedTaxon( savedAfter.id )?.preferred_common_name ).toEqual( "Compass Plant" );
+    } );
+    expect( savedTaxon( withoutAncestors.id ) ).toBeNull( );
   } );
 } );
