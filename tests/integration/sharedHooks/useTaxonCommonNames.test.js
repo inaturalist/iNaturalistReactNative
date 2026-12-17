@@ -320,6 +320,21 @@ describe( "useTaxonCommonNames", ( ) => {
     expect( savedTaxon( cupPlant.id )._synced_at ).toEqual( syncedAt );
   } );
 
+  it( "keeps a recently saved taxon when the language is set after the first render", async ( ) => {
+    saveTaxon( { ...cupPlant, preferred_common_name: "Cup Plant" } );
+    const syncedAt = savedTaxon( cupPlant.id )._synced_at;
+    i18next.language = undefined;
+    renderApp( );
+    await settle( );
+
+    await act( async ( ) => {
+      await i18next.changeLanguage( "en" );
+    } );
+    await settle( );
+
+    expect( savedTaxon( cupPlant.id )._synced_at ).toEqual( syncedAt );
+  } );
+
   it( "replaces a recently saved name when the app's language changes", async ( ) => {
     saveTaxon( { ...cupPlant, preferred_common_name: "Cup Plant" } );
     respondWithCupPlantNamed( { en: "Cup Plant", de: "Durchwachsene Silphie" } );

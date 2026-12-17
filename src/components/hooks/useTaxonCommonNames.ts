@@ -78,7 +78,10 @@ const useTaxonCommonNames = ( ) => {
 
   useEffect( ( ) => {
     if ( previousLocale.current === locale ) return;
+    // i18next may not have set its language by the first render
+    const isFirstLocale = !previousLocale.current;
     previousLocale.current = locale;
+    if ( isFirstLocale ) return;
     safeRealmWrite( realm, ( ) => {
       realm.objects( "Taxon" ).update( "_synced_at", new Date( 0 ) );
     }, "expiring taxa after language change in useTaxonCommonNames" );
