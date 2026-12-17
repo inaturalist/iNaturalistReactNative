@@ -12,12 +12,20 @@ import compact from "lodash/compact";
 import React, { useEffect, useState } from "react";
 import { Image as RNImage } from "react-native";
 import Photo from "realmModels/Photo";
-import type { RealmObservationPhoto, RealmPhoto, RealmTaxon } from "realmModels/types";
+import type { RealmPhoto, RealmTaxon } from "realmModels/types";
+
+// Fields PhotosSection and MediaViewerModal read from each observation photo
+interface ObsPhoto {
+  photo?: {
+    url?: string | null;
+    localFilePath?: string | null;
+  } | null;
+}
 
 interface Props {
   representativePhoto?: ApiPhoto;
   taxon?: ApiTaxon | RealmTaxon;
-  obsPhotos: RealmObservationPhoto[];
+  obsPhotos: ObsPhoto[];
   navToTaxonDetails: ( photo: ApiPhoto | RealmPhoto ) => void;
   hideTaxonPhotos?: boolean;
   // Offers rotate and crop in the media viewer for photos not yet uploaded
