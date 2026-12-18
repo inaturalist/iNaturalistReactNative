@@ -29,7 +29,7 @@ const Photos = ( ) => {
     ?? state.taxon?.iconic_taxon_name;
 
   const observationPhotos = observation.photos.map( photo => ( {
-    url: photo.uri,
+    localFilePath: photo.uri,
   } ) );
 
   return (
