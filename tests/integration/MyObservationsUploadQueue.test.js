@@ -427,11 +427,7 @@ describe( "MyObservations upload queue", ( ) => {
     );
 
     it( "counts only the uploads that succeeded", async ( ) => {
-      inatjs.observations.create.mockImplementation( params => (
-        inatjs.observations.create.mock.calls.length === 1
-          ? Promise.reject( new TypeError( "Network request failed" ) )
-          : Promise.resolve( successfulCreateResponse( params.observation.uuid ) )
-      ) );
+      inatjs.observations.create.mockRejectedValueOnce( new TypeError( "Network request failed" ) );
       await uploadAll( );
       expect( uploadCompleteEvents( ) ).toEqual( [{ count: 2, includes_first_obs: 1 }] );
       await waitForUploadStateReset( );
