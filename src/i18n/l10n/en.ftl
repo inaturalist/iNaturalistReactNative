@@ -1688,6 +1688,10 @@ Observations = Observations
 Observations-added-least-recently-appear-first = Observations added least recently appear first
 # Description for observations sort order
 Observations-added-recently-appear-first = Observations added recently appear first
+# Screen reader description of a chart of how many observations of a species or
+# group there are in each month. $month is the full name of the month with the
+# most observations
+Observations-by-month--chart = Observations by month, with the most in { $month }.
 # Notice on My Observations, next to a pencil icon, about observations missing
 # location or date
 Observations-need-location-date--warning = iNaturalist observations need a location and date to be useful to scientists. Please check observations with this icon before uploading.
@@ -2929,6 +2933,9 @@ Whats-more-by-recording = What's more, by recording and sharing your observation
 # Onboarding observation story screen: label for the row showing when the
 # sample observation was made
 When = When
+# Heading on the Match screen above a chart of when in the year the identified
+# species or group is seen, shown when there's no map above the chart
+When-its-seen = When it’s seen
 # Label in Advanced Settings above options for what the green observation button
 # opens; followed by a list of choices
 When-tapping-the-green-observation-button = When tapping the green observation button, open:

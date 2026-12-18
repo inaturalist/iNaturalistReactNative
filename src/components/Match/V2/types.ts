@@ -82,6 +82,9 @@ export interface MatchV2Data {
   // Look-alikes of the taxon the screen is about, for Often mistaken for
   // (MOB-2028). Null when the response had no results
   similarSpecies: Loadable<ApiSimilarSpecies[] | null>;
+  // How many observations of the taxon there are in each month, January first,
+  // for When it's seen (MOB-2027). Null when the response had no results
+  monthCounts: Loadable<number[] | null>;
   // Whether the signed-in person has uploaded an observation of the taxon, or
   // of one below it, for the New chip (MOB-2046)
   hasUserObservedTaxon: Loadable<boolean>;

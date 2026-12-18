@@ -146,6 +146,7 @@ export interface RealmTaxon extends RealmObject {
   iconic_taxon_name?: string;
   ancestor_ids?: number[];
   _synced_at?: Date;
+  _taxon_photos_synced_at?: Date;
   taxonPhotos?: RealmTaxonPhoto[];
 }
 

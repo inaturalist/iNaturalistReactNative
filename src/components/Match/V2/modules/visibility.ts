@@ -11,3 +11,9 @@ export const isIdentified = ( state: MatchV2State ) => (
 export const showsOtherMatches = ( state: MatchV2State ) => (
   state.kind !== "noId" && state.otherMatches.length > 0
 );
+
+// When it's seen, and the query behind it. Not for humans, whose observations
+// aren't verifiable, so every month would be zero
+export const showsSeasonality = ( state: MatchV2State ) => (
+  isIdentified( state ) && !state.isHuman && !state.isOffline
+);
