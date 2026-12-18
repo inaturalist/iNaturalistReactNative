@@ -13,14 +13,18 @@ const WildStatusToggle = ( { captive, onChange }: Props ) => {
   const { t } = useTranslation( );
   const options = [
     { value: false, label: t( "Wild" ), testID: "MatchV2.wildStatus.wild" },
-    { value: true, label: t( "Captive-cultivated" ), testID: "MatchV2.wildStatus.captive" },
+    {
+      value: true,
+      label: t( "Captive-cultivated--wild-status-toggle" ),
+      testID: "MatchV2.wildStatus.captive",
+    },
   ];
 
   return (
     <View
       className="flex-row gap-0.5 p-0.5 rounded-lg bg-white border border-lightGray"
       accessibilityRole="radiogroup"
-      accessibilityLabel={t( "Wild-status" )}
+      accessibilityLabel={t( "Wild-status--match" )}
     >
       {options.map( ( { value, label, testID } ) => {
         const selected = value === captive;
