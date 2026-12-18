@@ -7,6 +7,7 @@ import ObsEdit from "components/ObsEdit/ObsEdit";
 import TaxonDetails from "components/TaxonDetails/TaxonDetails";
 import initI18next from "i18n/initI18next";
 import inatjs from "inaturalistjs";
+import Taxon from "realmModels/Taxon";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import useStore from "stores/useStore";
 import factory, { makeResponse } from "tests/factory";
@@ -228,15 +229,7 @@ describe( "choosing your own ID on Match V2", ( ) => {
 
   it( "picks a taxon stored on the device while offline", async ( ) => {
     realm( ).write( ( ) => {
-      realm( ).create( "Taxon", {
-        id: MONARCH.id,
-        name: MONARCH.name,
-        preferred_common_name: MONARCH.preferred_common_name,
-        rank: MONARCH.rank,
-        rank_level: MONARCH.rank_level,
-        ancestor_ids: MONARCH.ancestor_ids,
-        _searchableName: `${MONARCH.name}; ${MONARCH.preferred_common_name}`,
-      } );
+      realm( ).create( "Taxon", Taxon.forUpdate( MONARCH ), "modified" );
     } );
     const { currentRoute, uuid } = await showMatch( );
     await world.setNetwork( false );

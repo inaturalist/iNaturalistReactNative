@@ -63,7 +63,7 @@ describe( "Choose your own ID", ( ) => {
     ["the AI found nothing", { }],
     ["the person picked a group", { selectedIconicTaxon: { id: 47126, name: "Plantae" } }],
     ["the AI only had unconfident matches", { otherMatches: [OTHER_SPECIES] }],
-    ["the person chose an ID", { match: SPECIES, userSelectedTaxon: OWN_ID }],
+    ["the person chose an ID after the AI found nothing", { userSelectedTaxon: OWN_ID }],
     ["the person chose an ID and there are other matches", {
       match: SPECIES, otherMatches: [OTHER_SPECIES], userSelectedTaxon: OWN_ID,
     }],
