@@ -11,13 +11,13 @@ import React, { useEffect, useState } from "react";
 import { Image as RNImage } from "react-native";
 import Photo from "realmModels/Photo";
 
-interface PhotosLayoutObsPhoto {
+export interface PhotosLayoutObsPhoto {
   url?: string;
   localFilePath?: string;
 }
 
 // Already ordered and capped; layout only places them
-interface PhotosLayoutTaxonPhoto {
+export interface PhotosLayoutTaxonPhoto {
   id?: number;
   url?: string;
 }
