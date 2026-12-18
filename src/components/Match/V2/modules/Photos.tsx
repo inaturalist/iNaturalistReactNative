@@ -18,10 +18,6 @@ const Photos = ( ) => {
     && !state.isOffline
     && !!matchTaxon;
 
-  const observationPhotos = observation.photos.map( photo => ( {
-    url: photo.uri,
-  } ) );
-
   const localTaxonPhotos = matchTaxon?.taxon_photos;
   const taxonPhotos = compact(
     localTaxonPhotos
@@ -31,6 +27,10 @@ const Photos = ( ) => {
 
   const iconicTaxonName = matchTaxon?.iconic_taxon_name
     ?? state.taxon?.iconic_taxon_name;
+
+  const observationPhotos = observation.photos.map( photo => ( {
+    url: photo.uri,
+  } ) );
 
   return (
     <View testID="MatchV2.module.photos">
