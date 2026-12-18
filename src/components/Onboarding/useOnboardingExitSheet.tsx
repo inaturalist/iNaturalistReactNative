@@ -7,6 +7,7 @@ import { Keyboard } from "react-native";
 import useTranslation from "sharedHooks/useTranslation";
 
 import { logExitSheetAnswer } from "./onboardingAnalytics";
+import { useCloseOnboardingReplay } from "./onboardingReplay";
 import type { OnboardingExitSheet, OnboardingStepId } from "./onboardingSteps";
 import { EXIT_SHEET_DESTINATIONS, getExitSheet } from "./onboardingSteps";
 
@@ -30,6 +31,7 @@ const getExitSheetCopy = ( sheet: OnboardingExitSheet, t: TFunction ) => (
 const useOnboardingExitSheet = ( stepId: OnboardingStepId ) => {
   const { t } = useTranslation( );
   const navigation = useNavigation<OnboardingStackScreenProps<OnboardingStepId>["navigation"]>( );
+  const closeReplay = useCloseOnboardingReplay( );
   const [exitSheetOpen, setExitSheetOpen] = useState( false );
   const exitSheet = getExitSheet( stepId );
 
@@ -50,13 +52,17 @@ const useOnboardingExitSheet = ( stepId: OnboardingStepId ) => {
         confirmText={copy.buttonText}
         cancelText={t( "CANCEL" )}
         onCancel={( ) => {
-          logExitSheetAnswer( stepId, exitSheet, "cancel" );
+          if ( !closeReplay ) logExitSheetAnswer( stepId, exitSheet, "cancel" );
           closeExitSheet( );
         }}
         onConfirm={( ) => {
-          logExitSheetAnswer( stepId, exitSheet, "exit" );
+          if ( !closeReplay ) logExitSheetAnswer( stepId, exitSheet, "exit" );
           closeExitSheet( );
-          navigation.navigate( EXIT_SHEET_DESTINATIONS[exitSheet] );
+          if ( closeReplay ) {
+            closeReplay( );
+          } else {
+            navigation.navigate( EXIT_SHEET_DESTINATIONS[exitSheet] );
+          }
         }}
         testID={`Onboarding.${stepId}.exitSheet`}
       />

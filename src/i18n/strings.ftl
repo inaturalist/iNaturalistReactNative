@@ -1128,6 +1128,9 @@ iNaturalist-Blog = iNaturalist Blog
 iNaturalist-can-use-your-location-to-give-you-better-identification-suggestions = iNaturalist can use your location to give you better identification suggestions. We also use it to help you find species seen nearby. Sharing your location makes it easier to create useful data for science.
 # All-caps section header on the About iNaturalist screen
 INATURALIST-COMMUNITY = INATURALIST COMMUNITY
+# All-caps section header on the Settings screen, above a button that replays
+# the introduction to iNaturalist shown when the app is first opened
+INATURALIST-DEMO = INATURALIST DEMO
 # All-caps section header and button label on the Help screen; button opens the
 # iNaturalist forum website
 INATURALIST-FORUM = INATURALIST FORUM
@@ -2204,6 +2207,9 @@ Removes-this-observations-taxon = Removes this observation's taxon
 Removes-your-vote-of-agreement = Removes your vote of agreement
 # Hint for a button that removes a vote of disagreement
 Removes-your-vote-of-disagreement = Removes your vote of disagreement
+# Button on the Settings screen that replays the introduction to iNaturalist
+# shown when the app is first opened; all caps as a button style
+REPLAY-DEMO = REPLAY DEMO
 # All-caps label on a chip above a species name on the Match screen, for a
 # species in reptiles (Reptilia)
 REPTILE = REPTILE

@@ -105,6 +105,7 @@ The app uses React Navigation 7 with `@react-navigation/native-stack` and `@reac
      - `NotificationsTab` → TabStackNavigator (initialRouteName: "Notifications")
    - **NoBottomTabStackNavigator** - Camera, PhotoLibrary, GroupPhotos, SoundRecorder, plus SharedStackScreens
    - **LoginStackNavigator** - Login, SignUp, ForgotPassword, etc.
+   - **OnboardingReplayStackNavigator** - The onboarding education steps replayed from Settings
 
 Key design patterns:
 - All four bottom tabs share the **same `TabStackNavigator` component** (`src/navigation/StackNavigators/TabStackNavigator.tsx`) with different `initialRouteName` values, giving every tab access to the full screen catalog.

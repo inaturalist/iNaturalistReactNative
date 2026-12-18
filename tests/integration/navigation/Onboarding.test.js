@@ -699,6 +699,117 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     } );
   } );
 
+  describe( "replaying the demo from Settings", ( ) => {
+    const DEMO_STEP_IDS = ["obs_story", "community_id", "research_grade", "impact"];
+
+    const openSettings = async ( ) => {
+      await findMyObservations( );
+      await actor.press( screen.getByTestId( "Menu" ) );
+      await actor.press( await screen.findByLabelText( i18next.t( "SETTINGS" ) ) );
+      return screen.findByText( i18next.t( "ADVANCED-SETTINGS" ) );
+    };
+
+    const startReplay = async ( ) => {
+      await openSettings( );
+      await actor.press( screen.getByText( i18next.t( "REPLAY-DEMO" ) ) );
+      return screen.findByTestId( "Onboarding.obs_story" );
+    };
+
+    const expectBackInSettings = async ( ) => {
+      expect( await screen.findByText( i18next.t( "REPLAY-DEMO" ) ) ).toBeVisible( );
+      DEMO_STEP_IDS.forEach( stepId => {
+        expect( queryMounted( `Onboarding.${stepId}` ) ).toBeNull( );
+      } );
+      expect( queryMounted( "Onboarding.signup_email" ) ).toBeNull( );
+    };
+
+    beforeEach( ( ) => {
+      mockOnboarding.shown = true;
+      mockOnboarding.v2Shown = true;
+    } );
+
+    it( "plays the education steps, then returns to Settings", async ( ) => {
+      renderApp( );
+      await startReplay( );
+      // eslint-disable-next-line no-restricted-syntax
+      for ( const [index, stepId] of DEMO_STEP_IDS.entries( ) ) {
+        const step = screen.getByTestId( `Onboarding.${stepId}` );
+        expect( step ).toBeVisible( );
+        expect( within( step ).getByTestId( "Onboarding.progress" ) ).toHaveProp(
+          "accessibilityValue",
+          { min: 0, max: 100, now: ( index + 1 ) * 25 },
+        );
+        // eslint-disable-next-line no-await-in-loop
+        await continueFrom( stepId );
+      }
+      await expectBackInSettings( );
+    } );
+
+    it( "returns to Settings when the demo is exited", async ( ) => {
+      renderApp( );
+      await startReplay( );
+      await continueFrom( "obs_story" );
+      await confirmExit( "community_id", "YES-EXIT" );
+      await expectBackInSettings( );
+    } );
+
+    it( "goes back a step, then to Settings on the first step, with Android back", async ( ) => {
+      const pressHardwareBack = mockHardwareBack( );
+      renderApp( );
+      await startReplay( );
+      await continueFrom( "obs_story" );
+      expect( await screen.findByTestId( "Onboarding.community_id" ) ).toBeVisible( );
+      pressHardwareBack( );
+      expect( screen.getByTestId( "Onboarding.obs_story" ) ).toBeVisible( );
+      pressHardwareBack( );
+      await expectBackInSettings( );
+    } );
+
+    it( "goes back to the menu from Settings after the replay", async ( ) => {
+      const { navigationContainer } = renderAppWithNavigationContainer( );
+      await startReplay( );
+      await confirmExit( "obs_story", "YES-EXIT" );
+      await expectBackInSettings( );
+      act( ( ) => navigationContainer.current.goBack( ) );
+      expect( await screen.findByTestId( "menu-header" ) ).toBeVisible( );
+    } );
+
+    it( "doesn't log screen or story views", async ( ) => {
+      renderApp( );
+      await openSettings( );
+      logEvent.mockClear( );
+      await actor.press( screen.getByText( i18next.t( "REPLAY-DEMO" ) ) );
+      // eslint-disable-next-line no-restricted-syntax
+      for ( const stepId of DEMO_STEP_IDS ) {
+        // eslint-disable-next-line no-await-in-loop
+        await continueFrom( stepId );
+      }
+      await expectBackInSettings( );
+      const loggedEvents = logEvent.mock.calls.map( ( [, eventName] ) => eventName );
+      expect( loggedEvents ).not.toContain( "onboarding_screen_view" );
+      expect( loggedEvents ).not.toContain( "impact_story_view" );
+    } );
+
+    it( "doesn't log exit sheet answers or finish a run", async ( ) => {
+      renderApp( );
+      await openSettings( );
+      logEvent.mockClear( );
+      await actor.press( screen.getByText( i18next.t( "REPLAY-DEMO" ) ) );
+      const sheet = await openExitSheet( "obs_story" );
+      await actor.press( within( sheet ).getByText( i18next.t( "CANCEL" ) ) );
+      await confirmExit( "obs_story", "YES-EXIT" );
+      await expectBackInSettings( );
+      expect( eventsNamed( "onboarding_dialog_result", "onboarding_finish" ) ).toEqual( [] );
+    } );
+
+    it( "isn't offered in Settings while the flag is off", async ( ) => {
+      setStoreStateFeatureFlags( { [FeatureFlag.OnboardingV2Enabled]: false } );
+      renderApp( );
+      await openSettings( );
+      expect( screen.queryByText( i18next.t( "REPLAY-DEMO" ) ) ).toBeNull( );
+    } );
+  } );
+
   describe( "logging in and signing up", ( ) => {
     it.each( ["welcome", "signup_email"] )(
       "returns to the %s step when Login opened there is closed",
