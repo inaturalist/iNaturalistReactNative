@@ -10,7 +10,6 @@ describe( "PhotosSection", () => {
   const defaultProps = {
     representativePhoto: { ...factory( "RemotePhoto" ), ...{ id: 4 } },
     obsPhotos: [factory( "LocalObservationPhoto" )],
-    count: 1,
     navToTaxonDetails: mockNavToTaxonDetails,
     taxon: factory( "LocalTaxon", {
       taxonPhotos: [
@@ -21,7 +20,7 @@ describe( "PhotosSection", () => {
     } ),
   };
 
-  it( "displays the count when it is greater than 1", async () => {
+  it( "displays the count when there is more than one observation photo", async () => {
     const multipleObsPhotos = [
       factory( "LocalObservationPhoto" ),
       factory( "LocalObservationPhoto" ),
@@ -32,7 +31,6 @@ describe( "PhotosSection", () => {
       <PhotosSection
         {...defaultProps}
         obsPhotos={multipleObsPhotos}
-        count={3}
       />,
     );
 
@@ -42,18 +40,10 @@ describe( "PhotosSection", () => {
     expect( screen.getByText( "3" ) ).toBeVisible();
   } );
 
-  it( "hides the count when it is 1 even if obsPhotos has more photos", async () => {
-    const multipleObsPhotos = [
-      factory( "LocalObservationPhoto" ),
-      factory( "LocalObservationPhoto" ),
-      factory( "LocalObservationPhoto" ),
-    ];
-
+  it( "hides the count when there is only one observation photo", async () => {
     renderComponent(
       <PhotosSection
         {...defaultProps}
-        obsPhotos={multipleObsPhotos}
-        count={1}
       />,
     );
 

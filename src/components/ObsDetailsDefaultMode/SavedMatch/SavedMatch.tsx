@@ -35,7 +35,6 @@ const SavedMatch = ( {
       <PhotosSection
         taxon={taxon}
         obsPhotos={observation.observationPhotos}
-        count={observation.observationPhotos?.length || 0}
         navToTaxonDetails={navToTaxonDetails}
         hideTaxonPhotos={!isConnected}
       />

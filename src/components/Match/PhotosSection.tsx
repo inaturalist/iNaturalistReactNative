@@ -17,8 +17,6 @@ interface Props {
   representativePhoto?: ApiPhoto;
   taxon?: ApiTaxon | RealmTaxon;
   obsPhotos: ObsPhoto[];
-  // Shown when greater than 1; the caller decides what to count (photos, or media)
-  count: number;
   navToTaxonDetails: ( photo: ApiPhoto | RealmPhoto ) => void;
   hideTaxonPhotos?: boolean;
   // Offers rotate and crop in the media viewer for photos not yet uploaded
@@ -30,12 +28,12 @@ const PhotosSection = ( {
   representativePhoto,
   taxon,
   obsPhotos,
-  count,
   navToTaxonDetails,
   hideTaxonPhotos,
   onEditPhoto,
   onMediaViewerClosed,
 }: Props ) => {
+  const count = obsPhotos?.length || 0;
   const localTaxonPhotos = taxon?.taxonPhotos;
 
   const taxonPhotos = compact(
