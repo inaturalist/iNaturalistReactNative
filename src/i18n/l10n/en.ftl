@@ -2295,15 +2295,19 @@ Search = Search
 # Label for the button that submits a search on the universal search screen
 SEARCH--button = SEARCH
 # Placeholder and accessibility label for the location field in universal search;
-# also the accessibility label for the place search field in the location picker
+# also the accessibility label for the location search fields in the location
+# picker and Explore
 Search-for-a-location = Search for a location
-# Placeholder text in the search field on the Projects screen
+# Placeholder text in the search field on the Projects screen; also the
+# accessibility label for project search fields
 Search-for-a-project = Search for a project
 # Button in Explore advanced search that opens taxon search to filter results by
 # a taxon
 SEARCH-FOR-A-TAXON = SEARCH FOR A TAXON
 # Accessibility label for the taxon search text field
 Search-for-a-taxon = Search for a taxon
+# Accessibility label for the user search text field in Explore
+Search-for-a-user = Search for a user
 # Placeholder for the taxon/user/project field in universal search
 Search-for-species-user-or-project = Search for species, user, or project
 # Header of the Explore screen for searching for a location to filter by

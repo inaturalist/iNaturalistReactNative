@@ -349,6 +349,7 @@ const Misc = ( ) => {
         <ActivityItem item={exampleId} currentUserId={userId} />
         <Heading2 className="my-2">Search Bar</Heading2>
         <SearchBar
+          accessibilityLabel={t( "Search-for-a-taxon" )}
           value="search is a really great thing that we should all love"
           handleTextChange={() => {}}
         />

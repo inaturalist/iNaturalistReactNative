@@ -15,7 +15,7 @@ import colors from "styles/tailwindColors";
 const DROP_SHADOW = getShadow( );
 
 interface Props {
-  accessibilityLabel?: string;
+  accessibilityLabel: string;
   autoFocus?: boolean;
   clearSearch?: () => void;
   containerClass?: string;
@@ -104,7 +104,7 @@ const SearchBar = ( {
     <View className={classNames( "flex justify-center", containerClass )}>
       <TextInput
         ref={input}
-        accessibilityLabel={accessibilityLabel ?? t( "Search-for-a-taxon" )}
+        accessibilityLabel={accessibilityLabel}
         activeUnderlineColor={colors.darkGray}
         autoFocus={autoFocus}
         dense
