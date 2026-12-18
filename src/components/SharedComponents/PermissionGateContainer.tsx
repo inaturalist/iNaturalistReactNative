@@ -35,10 +35,9 @@ interface Props extends PropsWithChildren {
   onPermissionDenied?: () => void;
   onPermissionGranted?: () => void;
   onPermissionLimited?: () => void;
+  onPermissionRequested?: ( results: MultiResult ) => void;
   permissionNeeded?: boolean;
   permissions: Permission[];
-  // Replaces the plain request for permissions, e.g. to log the answer
-  requestPermissions?: ( ) => Promise<MultiResult>;
   testID?: string;
   title?: string;
   titleDenied?: string;
@@ -64,9 +63,9 @@ const PermissionGateContainer = ( {
   onPermissionDenied,
   onPermissionGranted,
   onPermissionLimited,
+  onPermissionRequested,
   permissionNeeded = true,
   permissions,
-  requestPermissions,
   testID,
   title,
   titleDenied,
@@ -79,11 +78,10 @@ const PermissionGateContainer = ( {
   const navigation = useNavigation();
 
   const requestPermission = useCallback( async ( ) => {
-    const requestResult = requestPermissions
-      ? await requestPermissions( )
-      : await requestMultiple( permissions );
+    const requestResult = await requestMultiple( permissions );
+    onPermissionRequested?.( requestResult );
     setResult( permissionResultFromMultiple( requestResult ) );
-  }, [permissions, requestPermissions] );
+  }, [onPermissionRequested, permissions] );
 
   const checkPermission = useCallback( async ( ) => {
     const checkResult = await checkMultiple( permissions );

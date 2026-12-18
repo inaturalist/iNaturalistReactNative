@@ -134,12 +134,12 @@ const isPreciseLocation = async ( results: MultiResult ) => {
   }
 };
 
-// Requests location permission and logs location_permission_result with the
-// permission it ends up with, whether or not the OS prompt appeared
-export async function requestLocationPermissions(
+// Logs location_permission_result with the permission a request ended up
+// with, whether or not the OS prompt appeared
+export async function logLocationPermissionResult(
+  results: MultiResult,
   context: LocationPermissionContext,
-): Promise<MultiResult> {
-  const results = await requestMultiple( LOCATION_PERMISSIONS );
+) {
   const granted = permissionResultFromMultiple( results ) === RESULTS.GRANTED;
   const params: AnalyticsEvents["location_permission_result"] = {
     status: granted
@@ -156,6 +156,13 @@ export async function requestLocationPermissions(
       : 0;
   }
   logFirebaseEvent( "location_permission_result", params );
+}
+
+export async function requestLocationPermissions(
+  context: LocationPermissionContext,
+): Promise<MultiResult> {
+  const results = await requestMultiple( LOCATION_PERMISSIONS );
+  await logLocationPermissionResult( results, context );
   return results;
 }
 
