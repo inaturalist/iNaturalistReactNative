@@ -62,4 +62,10 @@ describe( "MapSection", ( ) => {
     const tiles = screen.queryByTestId( "Map.UrlTile" );
     expect( tiles ).toBeFalsy( );
   } );
+
+  test( "should not show Expand map by default", ( ) => {
+    renderComponent( <MapSection observation={mockObservation} /> );
+
+    expect( screen.queryByText( "Expand map" ) ).toBeNull( );
+  } );
 } );
