@@ -356,10 +356,18 @@ const MatchContainer = ( ) => {
   );
 
   // Whether data was missing when the result first appeared, kept for the
-  // rest of the visit
+  // rest of the visit. A location still loading doesn't count as missing, so
+  // wait until it arrives or loading stops. Loading stops one
+  // render before the effect above saves the location, so a received but
+  // unsaved location still counts as loading
   const [startedWithMissingData, setStartedWithMissingData] = useState<boolean>( );
   if ( startedWithMissingData === undefined && !suggestionsLoading && matchV2Observation ) {
-    setStartedWithMissingData( hasMissingData( getMissingData( matchV2Observation ) ) );
+    const locationPending = !matchV2Observation.location
+      && ( isFetchingLocation || !!userLocation?.latitude );
+    const missingNow = hasMissingData( getMissingData( matchV2Observation, locationPending ) );
+    if ( missingNow || !locationPending ) {
+      setStartedWithMissingData( missingNow );
+    }
   }
 
   // The connection when the result first appeared, then at each retry. Held
