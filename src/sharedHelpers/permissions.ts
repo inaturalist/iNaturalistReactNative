@@ -12,6 +12,7 @@ import {
   RESULTS,
 } from "react-native-permissions";
 import type { AnalyticsEvents, LocationPermissionContext } from "sharedHelpers/analyticsEvents";
+import { NO, YES } from "sharedHelpers/analyticsEvents";
 import { log } from "sharedHelpers/logger";
 import { logFirebaseEvent } from "sharedHelpers/tracking";
 
@@ -152,8 +153,8 @@ export async function logLocationPermissionResult(
     : null;
   if ( precise !== null ) {
     params.precise = precise
-      ? 1
-      : 0;
+      ? YES
+      : NO;
   }
   logFirebaseEvent( "location_permission_result", params );
 }

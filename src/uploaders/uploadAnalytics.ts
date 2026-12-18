@@ -1,4 +1,5 @@
 import type Realm from "realm";
+import { NO, YES } from "sharedHelpers/analyticsEvents";
 import { logFirebaseEvent } from "sharedHelpers/tracking";
 
 // Uploads that have succeeded since the last obs_upload_complete. Held here
@@ -47,8 +48,8 @@ export const logUploadsFinished = ( ) => {
   logFirebaseEvent( "obs_upload_complete", {
     count: unreported.count,
     includes_first_obs: unreported.includesFirstObs
-      ? 1
-      : 0,
+      ? YES
+      : NO,
   } );
   unreported.count = 0;
   unreported.includesFirstObs = false;

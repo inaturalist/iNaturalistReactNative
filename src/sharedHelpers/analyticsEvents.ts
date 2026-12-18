@@ -8,9 +8,13 @@ import type {
 // in this file.
 //
 // For new events: snake_case names and parameters, a fixed set of string
-// values where there is one, yes/no values as 1 or 0, and no personal data.
+// values where there is one, yes/no values as YES or NO (1 or 0), and no
+// personal data.
 
-type YesNo = 0 | 1;
+export type YesNo = 0 | 1;
+
+export const YES: YesNo = 1;
+export const NO: YesNo = 0;
 
 export type SignInMethod = "email" | "apple" | "google";
 
