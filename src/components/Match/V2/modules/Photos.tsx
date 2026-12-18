@@ -1,14 +1,15 @@
-import type { ApiTaxon } from "api/types";
-import PhotosSection from "components/Match/PhotosSection";
+import PhotosLayout from "components/Match/PhotosLayout";
 import { useMatchV2 } from "components/Match/V2/MatchV2Context";
 import type { MatchV2Module } from "components/Match/V2/modules";
 import { View } from "components/styledComponents";
+import compact from "lodash/compact";
 import React from "react";
 
 import { always } from "./visibility";
 
-// Maps Match V2 context into PhotosSection. Reference photos come from the
-// taxon request (snake_case) plus the suggestion's representative_photo
+// Match V2 logic container: derives display props for PhotosLayout from
+// context. Reference photos come from the taxon request (snake_case) plus
+// the suggestion's representative_photo
 const Photos = ( ) => {
   const {
     state, data, observation, actions,
@@ -20,33 +21,45 @@ const Photos = ( ) => {
     && !state.isOffline
     && !!matchTaxon;
 
-  const obsPhotos = observation.photos.map( photo => ( {
-    photo: { url: photo.uri },
+  const observationPhotos = observation.photos.map( photo => ( {
+    url: photo.uri,
   } ) );
 
-  // PhotosSection reads taxonPhotos / defaultPhoto (camelCase). The match
-  // taxon request returns taxon_photos / default_photo
-  let taxon: ApiTaxon | undefined;
-  if ( showTaxonPhotos && matchTaxon ) {
-    taxon = {
-      taxonPhotos: matchTaxon.taxon_photos ?? undefined,
-      defaultPhoto: matchTaxon.default_photo ?? undefined,
-      iconic_taxon_name: matchTaxon.iconic_taxon_name
-        ?? state.taxon?.iconic_taxon_name,
-    };
-  } else if ( state.taxon ) {
-    taxon = { iconic_taxon_name: state.taxon.iconic_taxon_name };
+  const representativePhoto = state.match?.taxon?.representative_photo;
+  const localTaxonPhotos = matchTaxon?.taxon_photos;
+  const taxonPhotos = compact(
+    localTaxonPhotos
+      ? localTaxonPhotos.map( taxonPhoto => ( { ...taxonPhoto.photo } ) )
+      : [matchTaxon?.default_photo],
+  );
+
+  // If the representative photo is already included in taxonPhotos, don't add it but move
+  // it to the start of the list.
+  let firstPhoto;
+  if ( representativePhoto && taxonPhotos.some( photo => photo.id === representativePhoto.id ) ) {
+    const repPhotoIndex = taxonPhotos.findIndex( photo => photo.id === representativePhoto.id );
+    firstPhoto = taxonPhotos.splice( repPhotoIndex, 1 )[0];
+  } else if ( representativePhoto ) {
+    // Representative photo can be from a different taxon (e.g. children of common ancestors)
+    firstPhoto = { ...representativePhoto, isRepresentativeButOtherTaxon: true };
   }
+  const bestTaxonPhotos = compact( [
+    firstPhoto,
+    ...taxonPhotos,
+  ] ).slice( 0, 3 );
+
+  const iconicTaxonName = matchTaxon?.iconic_taxon_name
+    ?? state.taxon?.iconic_taxon_name;
 
   return (
     <View testID="MatchV2.module.photos">
-      <PhotosSection
-        representativePhoto={state.match?.taxon?.representative_photo}
-        taxon={taxon}
-        obsPhotos={obsPhotos}
+      <PhotosLayout
+        observationPhotos={observationPhotos}
+        taxonPhotos={bestTaxonPhotos}
         count={observation.mediaCount}
-        hideTaxonPhotos={!showTaxonPhotos}
-        navToTaxonDetails={photo => actions.openTaxonDetails( { photo } )}
+        showTaxonPhotos={showTaxonPhotos}
+        iconicTaxonName={iconicTaxonName}
+        onTaxonPhotoPress={photo => actions.openTaxonDetails( { photo } )}
       />
     </View>
   );
