@@ -149,6 +149,7 @@ const ExploreUserSearch = ( { closeModal, updateUser, onSelectUnobserved }: Prop
         style={DROP_SHADOW}
       >
         <SearchBar
+          accessibilityLabel={t( "Search-for-a-user" )}
           handleTextChange={setUserQuery}
           value={userQuery}
           testID="SearchUser"

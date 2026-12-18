@@ -159,6 +159,7 @@ const ExploreLocationSearch = ( {
       >
         <View className="px-6">
           <SearchBar
+            accessibilityLabel={t( "Search-for-a-location" )}
             handleTextChange={locationText => setLocationName( locationText )}
             value={locationName}
             testID="ExploreLocationSearch.locationSearch"
