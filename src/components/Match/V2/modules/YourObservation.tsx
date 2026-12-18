@@ -187,7 +187,7 @@ const YourObservation = ( ) => {
             <RowIcon>
               <INatIcon name="pot-outline" size={14} color={colors.darkGray} />
             </RowIcon>
-            <Body2 className="flex-1">{t( "Wild-status" )}</Body2>
+            <Body2 className="flex-1">{t( "Wild-status--match" )}</Body2>
           </View>
           <WildStatusToggle captive={observation.captive} onChange={actions.setCaptive} />
         </View>
