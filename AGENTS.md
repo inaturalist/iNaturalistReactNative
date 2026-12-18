@@ -178,7 +178,7 @@ The upload system (`src/uploaders/`) handles offline-first observation uploads:
 The AI Camera uses on-device computer vision models:
 - Vision Camera plugin: `vision-camera-plugin-inatvision`
 - Model files: `.tflite` (Android) and `.mlmodel` (iOS) for species prediction
-- Taxonomy files: `taxonomy.csv` (Android) / `taxonomy.json` (iOS)
+- Taxonomy file: `taxonomy.csv` (same file on Android and iOS)
 - Geomodel files for location-based filtering
 - Model file paths configured in `.env` via `ANDROID_MODEL_FILE_NAME`, `IOS_MODEL_FILE_NAME`, etc.
 - Models not in repo - downloaded via `npm run add-example-model` or from releases in `inaturalist/model-files` repo
