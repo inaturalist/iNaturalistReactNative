@@ -1,12 +1,14 @@
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, usePreventRemove } from "@react-navigation/native";
 import INatIconButton from "components/SharedComponents/Buttons/INatIconButton";
 import {
   Image, LinearGradient, ScrollView, View,
 } from "components/styledComponents";
 import type { PropsWithChildren, ReactNode } from "react";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import type { ImageSourcePropType } from "react-native";
-import { Keyboard, StatusBar, useWindowDimensions } from "react-native";
+import {
+  BackHandler, Keyboard, StatusBar, useWindowDimensions,
+} from "react-native";
 import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import useTranslation from "sharedHooks/useTranslation";
@@ -26,8 +28,14 @@ const CONTENT_SLIDE_DURATION = 250;
 
 interface Props extends PropsWithChildren {
   backgroundSource: ImageSourcePropType;
+  // Hides the back button and disables swiping back and Android back, for a
+  // step the user can only leave forward
+  blocksBack?: boolean;
   // Pinned to the bottom of the screen, below the scrolling content
   footer?: ReactNode;
+  // Disables the back and close buttons, swiping back and Android back, e.g.
+  // while an account is being created
+  leavingDisabled?: boolean;
   // Shows a close button when set
   onClose?: ( ) => void;
   // Also prefixes the back and close buttons' testIDs
@@ -37,12 +45,24 @@ interface Props extends PropsWithChildren {
 // Frame for the sign-up screens: a dark photo background, a back button, and
 // an optional close button
 const SignUpStepLayout = ( {
-  backgroundSource, children, footer, onClose, testID,
+  backgroundSource, blocksBack = false, children, footer, leavingDisabled = false, onClose, testID,
 }: Props ) => {
   const { t } = useTranslation( );
   const navigation = useNavigation( );
   const insets = useSafeAreaInsets( );
   const { width } = useWindowDimensions( );
+  useEffect( ( ) => {
+    navigation.setOptions( { gestureEnabled: !leavingDisabled && !blocksBack } );
+  }, [navigation, leavingDisabled, blocksBack] );
+  usePreventRemove( leavingDisabled, ( ) => {} );
+  // Not usePreventRemove: that would also stop the step's own way forward
+  // when it closes the stack the step is in
+  useFocusEffect(
+    useCallback( ( ) => {
+      const backHandler = BackHandler.addEventListener( "hardwareBackPress", ( ) => blocksBack );
+      return ( ) => backHandler.remove( );
+    }, [blocksBack] ),
+  );
   const backgroundHeight = width * BACKGROUND_ASPECT_RATIO;
   const backgroundStyle = { width, height: backgroundHeight };
   // Raised as soon as an input is focused, so the form moves with the keyboard
@@ -92,14 +112,19 @@ const SignUpStepLayout = ( {
         className="flex-row justify-between items-center"
         style={{ height: HEADER_HEIGHT }}
       >
-        <INatIconButton
-          icon="chevron-left"
-          size={22}
-          color={colors.white}
-          accessibilityLabel={t( "Go-back" )}
-          onPress={( ) => navigation.goBack( )}
-          testID={`${testID}.back`}
-        />
+        {blocksBack
+          ? <View />
+          : (
+            <INatIconButton
+              icon="chevron-left"
+              size={22}
+              color={colors.white}
+              accessibilityLabel={t( "Go-back" )}
+              disabled={leavingDisabled}
+              onPress={( ) => navigation.goBack( )}
+              testID={`${testID}.back`}
+            />
+          )}
         {onClose && (
           <INatIconButton
             icon="close"
@@ -107,6 +132,7 @@ const SignUpStepLayout = ( {
             color={colors.white}
             accessibilityLabel={t( "Close" )}
             accessibilityHint={t( "Asks-whether-to-exit" )}
+            disabled={leavingDisabled}
             onPress={onClose}
             testID={`${testID}.close`}
           />

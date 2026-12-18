@@ -1,4 +1,11 @@
-import type { ApiPhoto, ApiSuggestion, ApiTaxon } from "api/types";
+import type {
+  ApiExemplarIdentification,
+  ApiMatchTaxon,
+  ApiPhoto,
+  ApiSimilarSpecies,
+  ApiSuggestion,
+  ApiTaxon,
+} from "api/types";
 import type { RealmPhoto, RealmTaxon } from "realmModels/types";
 
 // The four layouts in the design
@@ -8,6 +15,8 @@ export type MatchKind = "species" | "higherRank" | "noId" | "userSelected";
 export type NoIdReason = "soundOnly" | "noResults" | "notConfident";
 
 export interface MissingData {
+  photoOrSound: boolean;
+  // should not be counted as missing while the location is still being fetched
   location: boolean;
   date: boolean;
 }
@@ -56,9 +65,41 @@ export interface MatchV2State {
   startedWithMissingData: boolean;
 }
 
+// Data fetched for a module. "idle" when nothing is fetched: offline, or
+// nothing to fetch
+export interface Loadable<T> {
+  status: "idle" | "loading" | "success" | "error";
+  data?: T;
+}
+
+// Online data the modules show, all fetched by useMatchV2Data so retry
+// refetches it together. A module that needs more adds a field here and its
+// query there
+export interface MatchV2Data {
+  // The taxon the screen is about, for photos (MOB-2016), the status chip
+  // (MOB-1546) and About (MOB-2023). Null when the API has no such taxon
+  taxon: Loadable<ApiMatchTaxon | null>;
+  // Look-alikes of the taxon the screen is about, for Often mistaken for
+  // (MOB-2028). Null when the response had no results
+  similarSpecies: Loadable<ApiSimilarSpecies[] | null>;
+  // How many observations of the taxon there are in each month, January first,
+  // for When it's seen (MOB-2027). Null when the response had no results
+  monthCounts: Loadable<number[] | null>;
+  // Whether the signed-in person has uploaded an observation of the taxon, or
+  // of one below it, for the New chip (MOB-2046)
+  hasUserObservedTaxon: Loadable<boolean>;
+  // Exemplar identifications of the species matched, for Community notes (MOB-2024)
+  exemplarIdentifications: Loadable<ApiExemplarIdentification[]>;
+  // Some of it didn't load, so the retry banner shows (MOB-2043)
+  failed: boolean;
+}
+
 export interface OpenTaxonDetailsOptions {
   taxonId?: number;
   photo?: ApiPhoto | RealmPhoto;
+  // False for a taxon the person chose, such as a look-alike. Unset for the
+  // match itself, which TaxonDetails treats as a vision identification
+  usesVision?: boolean;
 }
 
 export interface MatchV2Actions {

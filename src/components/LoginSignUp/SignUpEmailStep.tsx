@@ -1,11 +1,13 @@
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { showUsernameStep } from "components/Onboarding/onboardingNavigation";
 import useOnboardingExitSheet from "components/Onboarding/useOnboardingExitSheet";
 import useOnboardingFlow from "components/Onboarding/useOnboardingFlow";
+import useOnboardingScreenView from "components/Onboarding/useOnboardingScreenView";
 import Body1 from "components/SharedComponents/Typography/Body1";
+import Trans from "components/SharedComponents/Typography/Trans";
 import type { OnboardingStepParamList } from "navigation/types";
 import React from "react";
-import { Trans } from "react-i18next";
 import { Pressable } from "react-native";
 
 import SignUpEmailForm from "./SignUpEmailForm";
@@ -17,6 +19,7 @@ const SignUpEmailStep = ( ) => {
   const navigation = useNavigation<NativeStackNavigationProp<OnboardingStepParamList>>( );
   const { stepId, logIn, signedIn } = useOnboardingFlow( );
   const { exitSheetElement, openExitSheet } = useOnboardingExitSheet( stepId );
+  useOnboardingScreenView( stepId );
 
   return (
     <>
@@ -43,7 +46,11 @@ const SignUpEmailStep = ( ) => {
       >
         <SignUpEmailForm
           onAvailable={email => navigation.navigate( "signup_credentials", { email } )}
-          onSignedIn={signedIn}
+          onSignedIn={isNewAccount => (
+            isNewAccount
+              ? showUsernameStep( navigation )
+              : signedIn( )
+          )}
           testID={TEST_ID}
         />
       </SignUpStepLayout>

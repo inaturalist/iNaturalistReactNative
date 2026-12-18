@@ -1,11 +1,15 @@
 import { useNavigation, useRoute } from "@react-navigation/native";
 import classnames from "classnames";
 import { authenticateUser, signOut } from "components/LoginSignUp/AuthenticationService";
-import { showLocationStep, showSignUpStep } from "components/Onboarding/onboardingNavigation";
+import { logOnboardingLogin } from "components/Onboarding/onboardingAnalytics";
+import {
+  showLocationStep, showSignUpStep, showUsernameStep,
+} from "components/Onboarding/onboardingNavigation";
 import {
   Body1, Body2, Button, CloseButton, INatIcon, List2,
   WarningSheet,
 } from "components/SharedComponents";
+import Trans from "components/SharedComponents/Typography/Trans";
 import { View } from "components/styledComponents";
 import { t } from "i18next";
 import type { LoginStackScreenProps } from "navigation/types";
@@ -13,11 +17,12 @@ import { RealmContext } from "providers/contexts";
 import React, {
   useCallback, useEffect, useRef, useState,
 } from "react";
-import { Trans } from "react-i18next";
 import type { ScrollView, TextInput } from "react-native";
 import { TouchableWithoutFeedback } from "react-native";
 import { useCurrentUser } from "sharedHooks";
+import useFeatureFlag from "sharedHooks/useFeatureFlag";
 import useKeyboardInfo from "sharedHooks/useKeyboardInfo";
+import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import colors from "styles/tailwindColors";
 
 import Error from "./Error";
@@ -44,6 +49,7 @@ const LoginForm = ( {
   const loginAgain = !!currentUser && !!currentUser?.login;
   const realm = useRealm( );
   const applySignInPrefs = useApplySignInPrefs( );
+  const onboardingV2Enabled = useFeatureFlag( FeatureFlag.OnboardingV2Enabled );
   const firstInputFieldRef = useRef( null );
   const usernameRef = useRef<TextInput>( null );
   const passwordRef = useRef<TextInput>( null );
@@ -118,6 +124,16 @@ const LoginForm = ( {
     }
   }, [navigation, params] );
 
+  const navigateAfterThirdPartySignIn = ( isNewAccount: boolean ) => {
+    if ( isNewAccount && params?.fromOnboarding ) {
+      showUsernameStep( navigation );
+    } else if ( isNewAccount && onboardingV2Enabled ) {
+      navigation.navigate( "SignUpUsername" );
+    } else {
+      navigateAfterLogIn( );
+    }
+  };
+
   const logIn = async ( ) => {
     setLoading( true );
     const result = await authenticateUser(
@@ -134,6 +150,7 @@ const LoginForm = ( {
       return;
     }
 
+    logOnboardingLogin( "email" );
     applySignInPrefs( result.observationsCount );
     navigateAfterLogIn( );
   };
@@ -168,7 +185,7 @@ const LoginForm = ( {
         <ThirdPartySignInButtons
           disabled={loading}
           onBusyChange={setLoading}
-          onSignedIn={navigateAfterLogIn}
+          onSignedIn={navigateAfterThirdPartySignIn}
         />
       </View>
       <Trans

@@ -11,9 +11,11 @@ import React, { useMemo, useState } from "react";
 import Observation from "realmModels/Observation";
 import {
   useCurrentUser,
+  useFeatureFlag,
   useLocalObservation,
   useRemoteObservation,
 } from "sharedHooks";
+import { FeatureFlag } from "stores/createFeatureFlagSlice";
 
 const ObsDetailsScreen = () => {
   const { params } = useRoute<TabStackScreenProps<"ObsDetails">["route"]>( );
@@ -22,6 +24,7 @@ const ObsDetailsScreen = () => {
   } = params;
   const currentUser = useCurrentUser( );
   const isConnected = !!useNetInfo( ).isConnected;
+  const matchV2Enabled = useFeatureFlag( FeatureFlag.MatchV2Enabled );
 
   const [remoteObsWasDeleted, setRemoteObsWasDeleted] = useState( false );
 
@@ -57,12 +60,16 @@ const ObsDetailsScreen = () => {
 
   const showSavedMatch = useMemo( () => (
     // Saved match screen is used when:
-    // 1. It's the current user's observation (or an observation being created)
-    // 2. AND the observation hasn't been synced yet
-    !!( ( belongsToCurrentUser || !observation?.user )
+    // 1. Match V2 is off. with V2, Match is only for drafts, so a saved observation will never
+    //    show a Match look-alike, and any route that lands here should shows ObsDetails instead
+    // 2. AND it's the current user's observation (or an observation being created)
+    // 3. AND the observation hasn't been synced yet
+    // TODO(MOB-2070): delete this branch and SavedMatch when V1 is removed
+    !!( !matchV2Enabled
+      && ( belongsToCurrentUser || !observation?.user )
       && localObservation
       && !localObservation.wasSynced() )
-  ), [belongsToCurrentUser, localObservation, observation?.user] );
+  ), [belongsToCurrentUser, localObservation, matchV2Enabled, observation?.user] );
 
   if ( showSavedMatch ) {
     return (

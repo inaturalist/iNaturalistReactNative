@@ -18,6 +18,7 @@ import {
   requestMultiple,
   RESULTS,
 } from "react-native-permissions";
+import type { MultiResult } from "sharedHelpers/permissions";
 import { permissionResultFromMultiple } from "sharedHelpers/permissions";
 
 import PermissionGate from "./PermissionGate";
@@ -34,6 +35,7 @@ interface Props extends PropsWithChildren {
   onPermissionDenied?: () => void;
   onPermissionGranted?: () => void;
   onPermissionLimited?: () => void;
+  onPermissionRequested?: ( results: MultiResult ) => void;
   permissionNeeded?: boolean;
   permissions: Permission[];
   testID?: string;
@@ -61,6 +63,7 @@ const PermissionGateContainer = ( {
   onPermissionDenied,
   onPermissionGranted,
   onPermissionLimited,
+  onPermissionRequested,
   permissionNeeded = true,
   permissions,
   testID,
@@ -76,8 +79,9 @@ const PermissionGateContainer = ( {
 
   const requestPermission = useCallback( async ( ) => {
     const requestResult = await requestMultiple( permissions );
+    onPermissionRequested?.( requestResult );
     setResult( permissionResultFromMultiple( requestResult ) );
-  }, [permissions] );
+  }, [onPermissionRequested, permissions] );
 
   const checkPermission = useCallback( async ( ) => {
     const checkResult = await checkMultiple( permissions );

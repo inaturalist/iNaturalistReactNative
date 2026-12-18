@@ -42,6 +42,7 @@ const ProjectsContainer = ( ) => {
 
   if ( searchInput.length > 0 ) {
     apiParams.q = searchInput;
+    apiParams.spam = false;
   } else if ( currentTabId === TAB_ID.FEATURED ) {
     apiParams.featured = true;
   } else if ( currentTabId === TAB_ID.NEARBY && userLocation ) {

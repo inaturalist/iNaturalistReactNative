@@ -1,4 +1,4 @@
-import { useNetInfo } from "@react-native-community/netinfo";
+import NetInfo, { useNetInfo } from "@react-native-community/netinfo";
 import { useNavigation } from "@react-navigation/native";
 import type { ApiPhoto, ApiSuggestion } from "api/types";
 import { Body3, Heading4 } from "components/SharedComponents";
@@ -13,7 +13,7 @@ import type {
 import { RealmContext } from "providers/contexts";
 import React, {
   useCallback,
-  useEffect, useMemo, useRef, useState,
+  useEffect, useLayoutEffect, useMemo, useRef, useState,
 } from "react";
 import type { ScrollView } from "react-native";
 import Photo from "realmModels/Photo";
@@ -22,7 +22,11 @@ import fetchPlaceName from "sharedHelpers/fetchPlaceName";
 import saveObservation from "sharedHelpers/saveObservation";
 import shouldFetchObservationLocation from "sharedHelpers/shouldFetchObservationLocation";
 import {
-  useExitObservationFlow, useLocationPermission, useNavigateToObsEdit,
+  useCurrentUser,
+  useExitObservationFlow,
+  useLayoutPrefs,
+  useLocationPermission,
+  useNavigateToObsEdit,
 } from "sharedHooks";
 import useDebugMode from "sharedHooks/useDebugMode";
 import useFeatureFlag from "sharedHooks/useFeatureFlag";
@@ -30,6 +34,7 @@ import useObservationLocation from "sharedHooks/useObservationLocation";
 import useSuggestions from "sharedHooks/useSuggestions/useSuggestions";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import { FIREBASE_TRACE_ATTRIBUTES, FIREBASE_TRACES } from "stores/createFirebaseTraceSlice";
+import { UPLOAD_IN_PROGRESS } from "stores/createUploadObservationsSlice";
 import useStore from "stores/useStore";
 
 import tryToReplaceWithLocalTaxon from "./helpers/tryToReplaceWithLocalTaxon";
@@ -41,8 +46,9 @@ import deriveMatchState, {
   toMatchV2Observation,
 } from "./V2/deriveMatchState";
 import { MatchV2Provider } from "./V2/MatchV2Context";
-import MatchV2Placeholder from "./V2/MatchV2Placeholder";
+import MatchV2Screen from "./V2/MatchV2Screen";
 import type { MatchV2Actions, OpenTaxonDetailsOptions } from "./V2/types";
+import useMatchV2Data from "./V2/useMatchV2Data";
 
 export type MatchButtonAction = "save" | "discard";
 
@@ -56,6 +62,11 @@ const MatchContainer = ( ) => {
   const cameraRollUris = useStore( state => state.cameraRollUris );
   const updateObservationKeys = useStore( state => state.updateObservationKeys );
   const replacePhotoInObservation = useStore( state => state.replacePhotoInObservation );
+  const addToUploadQueue = useStore( state => state.addToUploadQueue );
+  const addTotalToolbarIncrements = useStore( state => state.addTotalToolbarIncrements );
+  const setStartUploadObservations = useStore( state => state.setStartUploadObservations );
+  const currentUser = useCurrentUser( );
+  const { isDefaultMode } = useLayoutPrefs( );
   const photoEditingEnabled = useFeatureFlag( FeatureFlag.PhotoEditingEnabled );
   const matchV2Enabled = useFeatureFlag( FeatureFlag.MatchV2Enabled );
   // isConnected is null until NetInfo's first check, which finishes long
@@ -288,6 +299,9 @@ const MatchContainer = ( ) => {
   const openTaxonDetails = ( options?: OpenTaxonDetailsOptions ) => {
     const photo = options?.photo;
     const navParams: SharedStackParamList["TaxonDetails"] = { id: options?.taxonId ?? taxonId };
+    if ( options?.usesVision !== undefined ) {
+      navParams.usesVision = options.usesVision;
+    }
     if ( !photo?.isRepresentativeButOtherTaxon ) {
       navParams.firstPhotoID = photo?.id;
     } else {
@@ -304,7 +318,25 @@ const MatchContainer = ( ) => {
         taxon: taxon || iconicTaxon,
         owners_identification_from_vision: !!taxon,
       } );
-      await saveObservation( getCurrentObservation( ), cameraRollUris, realm );
+      const savedObservation = await saveObservation(
+        getCurrentObservation( ),
+        cameraRollUris,
+        realm,
+      );
+      // Same rule as sync: default mode skips observations missing a date or location
+      const shouldUpload = !!currentUser
+        && isConnected === true
+        && !!savedObservation
+        && !( isDefaultMode && savedObservation.missingBasics( ) );
+      if ( shouldUpload ) {
+        addTotalToolbarIncrements( savedObservation );
+        addToUploadQueue( savedObservation.uuid );
+        // If an upload is already running, add this observation to its queue instead
+        // of restarting it
+        if ( useStore.getState( ).uploadStatus !== UPLOAD_IN_PROGRESS ) {
+          setStartUploadObservations( );
+        }
+      }
     }
     exitObservationFlow( );
   };
@@ -350,6 +382,9 @@ const MatchContainer = ( ) => {
     isFetchingLocation,
     startedWithMissingData: !!startedWithMissingData,
   } );
+  const { data: matchV2Data, refetch: refetchMatchV2Data } = useMatchV2Data(
+    ( matchV2Enabled && matchV2State ) || undefined,
+  );
 
   // What V1 passes to ObsEdit from each layout: the match, the group when
   // there were no results at all, and nothing for an unconfident list
@@ -380,12 +415,23 @@ const MatchContainer = ( ) => {
     // TODO(MOB-2029)
     openDatePicker: notBuiltYet,
     setCaptive: notBuiltYet,
-    // TODO(MOB-2043): also refetch on-screen queries whose last fetch failed
-    retry: ( ) => {
-      setOfflineAtLastLoad( isConnected === false );
+    // Asks NetInfo when it runs, so a retry held from an earlier render
+    // doesn't act on that render's connection. Offline it only records that
+    // (MOB-2043: refresh only once a connection is back)
+    retry: async ( ) => {
+      const { isConnected: connected } = await NetInfo.refresh( );
+      const offline = connected === false;
+      setOfflineAtLastLoad( offline );
+      if ( offline ) return;
       retrySuggestions( );
+      refetchMatchV2Data( );
     },
   };
+
+  // V2 draws its own top bar over the photos
+  useLayoutEffect( ( ) => {
+    navigation.setOptions( { headerShown: !matchV2Enabled } );
+  }, [navigation, matchV2Enabled] );
 
   return (
     <>
@@ -394,10 +440,11 @@ const MatchContainer = ( ) => {
           ? matchV2State && matchV2Observation && (
             <MatchV2Provider
               state={matchV2State}
+              data={matchV2Data}
               observation={matchV2Observation}
               actions={matchV2Actions}
             >
-              <MatchV2Placeholder />
+              <MatchV2Screen />
             </MatchV2Provider>
           )
           : (

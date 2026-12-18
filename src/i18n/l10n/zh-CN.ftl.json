@@ -705,7 +705,7 @@
   "Please-try-again-when-you-are-online": "请在您上线时重试！",
   "Point-the-camera-at-an-animal-plant-or-fungus": "将相机对准动物、植物或真菌",
   "POTENTIAL-DISAGREEMENT": "潜在的不同意",
-  "Potential-disagreement-description": "<0>这一证据足够证明这是</0><1></1><0>吗？<0>",
+  "Potential-disagreement-description": "<0>这一证据足够证明这是</0><1></1><0>吗？</0>",
   "Potential-disagreement-disagree": "<0>不，但这属于</0><1></1>",
   "Potential-disagreement-unsure": "<0>我不知道，但我确信这是</0><1></1>",
   "Press-and-hold-to-view-more-options": "长按以查看更多选项",

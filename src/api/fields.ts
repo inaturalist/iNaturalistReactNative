@@ -24,6 +24,24 @@ export const TAXON_SUMMARY_FIELDS = {
   is_active: true,
 };
 
+export const MATCH_TAXON_FIELDS = {
+  ...TAXON_PERSISTABLE_FIELDS,
+  conservation_status: {
+    authority: true,
+    iucn: true,
+    status: true,
+  },
+  taxon_photos: {
+    photo: {
+      hidden: true,
+      id: true,
+      url: true,
+    },
+  },
+  wikipedia_summary: true,
+  wikipedia_url: true,
+};
+
 export const LIMITED_TAXON_FIELDS = {
   ...TAXON_SUMMARY_FIELDS,
   default_photo: {
@@ -148,6 +166,11 @@ export const ICONIC_TAXA_COUNTS_FIELDS = {
   taxon: {
     name: true,
   },
+};
+
+export const SIMILAR_SPECIES_FIELDS = {
+  count: true,
+  taxon: TAXON_PERSISTABLE_FIELDS,
 };
 
 export const SPECIES_COUNTS_SUMMARY_FIELDS = {

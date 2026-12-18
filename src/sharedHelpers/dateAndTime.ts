@@ -416,6 +416,23 @@ function formatMonthYearDate(
   return formatDateString( dateString, i18n.t( "date-format-month-year" ), i18n, options );
 }
 
+// A month's name on its own, with 0 for January
+function formatMonthName(
+  monthIndex: number,
+  i18n: i18next,
+  length: "short" | "long" = "long",
+): string {
+  // LLL and LLLL are the standalone forms, for languages that inflect a month
+  // inside a date
+  return format(
+    new Date( 2000, monthIndex, 1 ),
+    length === "short"
+      ? "LLL"
+      : "LLLL",
+    { locale: dateFnsLocale( i18n.language ) },
+  );
+}
+
 function formatLongDate(
   dateString: DateString,
   i18n: i18next,
@@ -549,6 +566,7 @@ export {
   formatISONoTimezone,
   formatLongDate,
   formatLongDatetime,
+  formatMonthName,
   formatMonthYearDate,
   formatObsFieldDate,
   formatObsFieldDatetime,

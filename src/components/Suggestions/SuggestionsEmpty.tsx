@@ -1,5 +1,6 @@
 import { useRoute } from "@react-navigation/native";
 import { Body1 } from "components/SharedComponents";
+import type { NoBottomTabStackScreenProps, TabStackScreenProps } from "navigation/types";
 import React from "react";
 import { useTranslation } from "sharedHooks";
 
@@ -22,7 +23,10 @@ const SuggestionsEmpty = ( {
   urlWillCrashOffline,
 }: Props ) => {
   const { t } = useTranslation( );
-  const { params } = useRoute( );
+  const { params } = useRoute<
+    NoBottomTabStackScreenProps<"Suggestions">["route"] &
+    TabStackScreenProps<"Suggestions">["route"]
+  >( );
   const { lastScreen } = params;
 
   const textClass = "mt-10 px-10 text-center";

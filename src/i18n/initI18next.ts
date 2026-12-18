@@ -54,9 +54,9 @@ const LOCALE = cleanLocaleName( getInatNextLocale( ) );
 export const I18NEXT_CONFIG: InitOptions = {
   // Added since otherwise Android would crash - see here: https://stackoverflow.com/a/70521614 and https://www.i18next.com/misc/migration-guide
   lng: LOCALE,
-  // Finish loading translations before anything renders. Screens that use the
-  // non-reactive `t` from i18next keep showing raw keys if they render first,
-  // e.g. Login after a cold launch from an email confirmation link
+  // Load translations during init instead of a tick later. index.js doesn't
+  // wait for init, so otherwise the first screen renders raw keys. Our
+  // backend's loader is a synchronous require, so this finishes in init
   initAsync: false,
   interpolation: {
     escapeValue: false, // react already safes from xss

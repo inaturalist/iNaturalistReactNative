@@ -10,7 +10,7 @@ import type {
   ParamListRoute,
 } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import type { OnboardingStepId } from "components/Onboarding/onboardingSteps";
+import type { DemoStepId, OnboardingStepId } from "components/Onboarding/onboardingSteps";
 import type {
   ExploreLocationState,
   ExploreSearch,
@@ -135,9 +135,15 @@ export type SharedStackParamList = {
   //   entryScreen: "GroupPhotos",
   //   lastScreen: "GroupPhotos",
   // }
+  // From SoundRecorder
+  // { lastScreen: "SoundRecorder" }
   Match: {
     entryScreen?: "CameraWithDevice" | "GroupPhotos";
-    lastScreen: "CameraWithDevice" | "PhotoLibrary" | "PhotoSharing" | "GroupPhotos";
+    lastScreen: "CameraWithDevice"
+      | "PhotoLibrary"
+      | "PhotoSharing"
+      | "GroupPhotos"
+      | "SoundRecorder";
   };
   // From usePrepareStoreAndNavigate.ts
   // {
@@ -217,6 +223,9 @@ export type OnboardingStackParamList = {
   // The carousel shown while FeatureFlag.OnboardingV2Enabled is off
   Onboarding: undefined;
 } & OnboardingStepParamList;
+
+// The education steps replayed from Settings
+export type OnboardingReplayStackParamList = Pick<OnboardingStepParamList, DemoStepId>;
 
 // Screens hosted by ExploreStackNavigator (Explore)
 // The type containing the mapping must be a type alias. It cannot be an interface.
@@ -358,7 +367,7 @@ export type TabStackParamList = BaseTabStackParamList & SharedStackParamList;
 // Params for TabStackNavigator when hosted inside BottomTabNavigator, including which
 // inner stack screen should be shown first (see BottomTabNavigator initialParams).
 interface TabParams {
-  initialRouteName: keyof BaseTabStackParamList;
+  initialRouteName?: keyof BaseTabStackParamList;
 }
 
 // Note from the documentation:
@@ -468,6 +477,8 @@ export type LoginStackParamList = {
       email: string;
     };
   };
+  // After Apple or Google sign-in creates an account
+  SignUpUsername: undefined;
   FullPageWebView: undefined;
 };
 
@@ -479,6 +490,8 @@ export type RootStackParamList = {
   TabNavigator: NavigatorScreenParams<BottomTabParamList>;
   NoBottomTabStackNavigator: NavigatorScreenParams<NoBottomTabStackParamList>;
   LoginStackNavigator: NavigatorScreenParams<LoginStackParamList>;
+  OnboardingReplayStackNavigator:
+    NavigatorScreenParams<OnboardingReplayStackParamList> | undefined;
 };
 
 export type RootStackScreenProps = NativeStackScreenProps<RootStackParamList>;

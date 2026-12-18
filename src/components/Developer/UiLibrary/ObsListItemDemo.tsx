@@ -6,6 +6,7 @@ import {
   ScrollViewWrapper,
 } from "components/SharedComponents";
 import { View } from "components/styledComponents";
+import type { ComponentProps } from "react";
 import React from "react";
 
 export function makeObservation( options: Record<string, unknown> = {} ) {
@@ -42,6 +43,22 @@ export function makeObservationSound( options: Record<string, unknown> = {} ) {
   };
 }
 
+type DemoProps = Pick<ComponentProps<typeof ObsListItem>, "observation" | "uploadProgress">
+  & { queued?: boolean };
+
+// ObsListItem requires these props; the demo only varies observation and upload state
+const DemoObsListItem = ( { observation, queued = false, uploadProgress }: DemoProps ) => (
+  <ObsListItem
+    currentUser={null}
+    explore={false}
+    observation={observation}
+    onUploadButtonPress={( ) => undefined}
+    queued={queued}
+    unsynced={false}
+    uploadProgress={uploadProgress}
+  />
+);
+
 /* eslint-disable i18next/no-literal-string */
 /* eslint-disable react/no-unescaped-entities */
 const ObsListItemDemo = ( ) => (
@@ -49,13 +66,13 @@ const ObsListItemDemo = ( ) => (
     <View className="p-2">
       <Heading1 className="my-2">Media Preview</Heading1>
       <Heading2 className="my-2">Photo</Heading2>
-      <ObsListItem
+      <DemoObsListItem
         observation={makeObservation( {
           observationPhotos: [makeObservationPhoto()],
         } )}
       />
       <Heading2 className="my-2">Photos</Heading2>
-      <ObsListItem
+      <DemoObsListItem
         observation={makeObservation( {
           observationPhotos: [
             makeObservationPhoto(),
@@ -64,14 +81,14 @@ const ObsListItemDemo = ( ) => (
         } )}
       />
       <Heading2 className="my-2">Sound + Photo</Heading2>
-      <ObsListItem
+      <DemoObsListItem
         observation={makeObservation( {
           observationPhotos: [makeObservationPhoto()],
           observationSounds: [makeObservationSound()],
         } )}
       />
       <Heading2 className="my-2">Sound + Photos</Heading2>
-      <ObsListItem
+      <DemoObsListItem
         observation={makeObservation( {
           observationPhotos: [
             makeObservationPhoto(),
@@ -81,16 +98,16 @@ const ObsListItemDemo = ( ) => (
         } )}
       />
       <Heading2 className="my-2">Sound</Heading2>
-      <ObsListItem
+      <DemoObsListItem
         observation={makeObservation( {
           observationSounds: [makeObservationSound()],
         } )}
       />
       <Heading2 className="my-2">No Media</Heading2>
-      <ObsListItem
+      <DemoObsListItem
         observation={makeObservation()}
       />
-      <ObsListItem
+      <DemoObsListItem
         observation={makeObservation( {
           taxon: {
             id: 123,
@@ -103,11 +120,11 @@ const ObsListItemDemo = ( ) => (
       />
       <Heading1 className="my-2">Upload statuses</Heading1>
       <Heading2 className="my-2">Synced</Heading2>
-      <ObsListItem
+      <DemoObsListItem
         observation={makeObservation( { _synced_at: new Date( ) } )}
       />
       <Heading2 className="my-2">Edit needed</Heading2>
-      <ObsListItem
+      <DemoObsListItem
         observation={makeObservation( {
           needsSync: () => true,
           missingBasics: () => true,
@@ -115,21 +132,21 @@ const ObsListItemDemo = ( ) => (
         uploadProgress={0}
       />
       <Heading2 className="my-2">Upload needed</Heading2>
-      <ObsListItem observation={makeObservation()} uploadProgress={0} />
+      <DemoObsListItem observation={makeObservation()} uploadProgress={0} />
       <Heading2 className="my-2">Upload Queued</Heading2>
-      <ObsListItem observation={makeObservation()} uploadProgress={0} queued />
+      <DemoObsListItem observation={makeObservation()} uploadProgress={0} queued />
       <Heading2 className="my-2">Upload in progress</Heading2>
-      <ObsListItem
+      <DemoObsListItem
         observation={makeObservation()}
         uploadProgress={0.4}
       />
       <Heading2 className="my-2">Upload complete, w/ animation</Heading2>
-      <ObsListItem
+      <DemoObsListItem
         observation={makeObservation()}
         uploadProgress={1}
       />
       <Heading2 className="my-2">Upload complete, w/ animation, w/ ID</Heading2>
-      <ObsListItem
+      <DemoObsListItem
         observation={makeObservation( {
           uuid: "the-uuid",
           identifications: [{ uuid: "another-uuid", current: true }],
@@ -137,15 +154,14 @@ const ObsListItemDemo = ( ) => (
         uploadProgress={1}
       />
       <Heading2 className="my-2">Upload complete, before animation</Heading2>
-      <ObsListItem
+      <DemoObsListItem
         observation={makeObservation()}
         uploadProgress={10}
       />
       <Heading2 className="my-2">Upload complete, overlay of animated elements</Heading2>
-      <ObsListItem
+      <DemoObsListItem
         observation={makeObservation()}
         uploadProgress={11}
-        showUploadStatus
       />
     </View>
   </ScrollViewWrapper>
