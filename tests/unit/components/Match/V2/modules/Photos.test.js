@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { photoUploadPath } from "appConstants/paths";
 import deriveMatchState from "components/Match/V2/deriveMatchState";
 import { MatchV2Provider } from "components/Match/V2/MatchV2Context";
 import photosModule from "components/Match/V2/modules/Photos";
@@ -7,6 +8,8 @@ import initI18next from "i18n/initI18next";
 import React from "react";
 import { Image } from "react-native";
 import { renderComponent } from "tests/helpers/render";
+
+const localPhotoUri = fileName => `file://${photoUploadPath}/${fileName}`;
 
 const suggestion = ( id, rankLevel, overrides = {} ) => ( {
   combined_score: 90,
@@ -27,7 +30,7 @@ const GENUS = suggestion( 2, 20, {
 
 const observation = {
   uuid: "obs-1",
-  photos: [{ uri: "https://example.com/obs.jpg" }],
+  photos: [{ uri: localPhotoUri( "obs.jpg" ) }],
   soundCount: 0,
   mediaCount: 1,
   location: { latitude: 41.5, longitude: -93.6, placeGuess: "Des Moines" },
@@ -175,8 +178,8 @@ describe( "Photos", ( ) => {
     showPhotos( {
       observationOverrides: {
         photos: [
-          { uri: "https://example.com/obs1.jpg" },
-          { uri: "https://example.com/obs2.jpg" },
+          { uri: localPhotoUri( "obs1.jpg" ) },
+          { uri: localPhotoUri( "obs2.jpg" ) },
         ],
         soundCount: 1,
         mediaCount: 3,
