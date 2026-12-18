@@ -108,9 +108,14 @@ const deriveMatchState = ( input: DeriveMatchStateInput ): MatchV2State => {
   const missing = getMissingData( observation, input.isFetchingLocation );
 
   // Once the person picks their own ID, the AI's match goes back in the list
-  // so they can switch to it again (MOB-2019)
-  const visibleOtherMatches = kind === "userSelected" && match
-    ? [match, ...otherMatches].sort( ( a, b ) => b.combined_score - a.combined_score )
+  // so they can switch to it again (MOB-2019). Their pick stays out of the list
+  // when the AI suggested it too
+  const visibleOtherMatches = userSelectedTaxon
+    ? [...( match
+      ? [match]
+      : [] ), ...otherMatches]
+      .filter( suggestion => suggestion.taxon.id !== userSelectedTaxon.id )
+      .sort( ( a, b ) => b.combined_score - a.combined_score )
     : otherMatches;
 
   return {

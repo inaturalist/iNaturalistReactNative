@@ -48,6 +48,7 @@ jest.mock( "@react-navigation/native", () => {
       push: jest.fn( ),
       setOptions: jest.fn( ),
     } ),
+    useRoute: ( ) => ( { params: undefined } ),
   };
 } );
 
