@@ -59,11 +59,10 @@ const PhotosSection = ( {
     firstPhoto = { ...representativePhoto, isRepresentativeButOtherTaxon: true };
   }
   // Add the representative photo at the start of the list of taxon bestTaxonPhotos.
-  const taxonPhotosWithRepPhoto = compact( [
+  const bestTaxonPhotos = compact( [
     firstPhoto,
     ...taxonPhotos,
-  ] );
-  const bestTaxonPhotos = taxonPhotosWithRepPhoto.slice( 0, 3 );
+  ] ).slice( 0, 3 );
 
   const observationPhotos = compact(
     obsPhotos
