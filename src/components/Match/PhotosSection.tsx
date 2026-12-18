@@ -68,7 +68,13 @@ const PhotosSection = ( {
     obsPhotos
       ? obsPhotos.map( obsPhoto => obsPhoto.photo )
       : [],
-  );
+  // TODO: at least according to our TS the display helpers that deal with urls do not accept null
+  // which is probably an overstatement, they seem to have guards against falsey values but updating
+  // them is more than I want to do in this PR, so mapping any null to undefined here
+  ).map( photo => ( {
+    url: photo.url ?? undefined,
+    localFilePath: photo.localFilePath ?? undefined,
+  } ) );
 
   return (
     <PhotosLayout
