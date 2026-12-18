@@ -138,7 +138,7 @@ const YourObservation = ( ) => {
           testID="MatchV2.yourObservation.media"
           icon={(
             <RowIcon>
-              <INatIcon name="photos-outline" size={15} color={iconColor( photoStatus )} />
+              <INatIcon name="photo-library" size={15} color={iconColor( photoStatus )} />
             </RowIcon>
           )}
           label={t( "Photo-or-sound" )}
