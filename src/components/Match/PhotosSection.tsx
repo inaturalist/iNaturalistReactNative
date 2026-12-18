@@ -42,7 +42,7 @@ const PhotosSection = ( {
       : [taxon?.defaultPhoto],
   );
   // don't show the iconic taxon photo which is a mashup of 9 bestTaxonPhotos
-  if ( taxon?.isIconic ) {
+  if ( taxon && "isIconic" in taxon && taxon.isIconic ) {
     taxonPhotos.splice( 0 );
   }
 
