@@ -409,9 +409,8 @@ const MatchContainer = ( ) => {
     openLocationPicker: navToLocationPicker,
     // TODO(MOB-2020): user-selected ID
     openTaxonSearch: notBuiltYet,
-    // PhotosSection opens its own viewer; editing stays with MOB-2117
+    // TODO(post MOB-2016 follow-up) do we actually need this, PhotosSection opens its own viewer
     openMediaViewer: notBuiltYet,
-    // TODO(MOB-2016): add-media control on photos + Add Evidence sheet
     addMedia: notBuiltYet,
     // TODO(MOB-2029)
     openDatePicker: notBuiltYet,
