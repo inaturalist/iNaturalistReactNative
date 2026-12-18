@@ -1,20 +1,11 @@
 import type { ApiPhoto, ApiTaxon } from "api/types";
-import classnames from "classnames";
-import MediaViewerModal from "components/MediaViewer/MediaViewerModal";
-import {
-  IconicTaxonIcon,
-  PhotoCount,
-} from "components/SharedComponents";
-import {
-  Image, Pressable, View,
-} from "components/styledComponents";
 import compact from "lodash/compact";
-import React, { useEffect, useState } from "react";
-import { Image as RNImage } from "react-native";
-import Photo from "realmModels/Photo";
+import React from "react";
 import type { RealmPhoto, RealmTaxon } from "realmModels/types";
 
-// Fields PhotosSection and MediaViewerModal read from each observation photo
+import PhotosLayout from "./PhotosLayout";
+
+// Fields PhotosSection reads from each observation photo
 interface ObsPhoto {
   photo?: {
     url?: string | null;
@@ -45,12 +36,7 @@ const PhotosSection = ( {
   onEditPhoto,
   onMediaViewerClosed,
 }: Props ) => {
-  const [displayPortraitLayout, setDisplayPortraitLayout] = useState<boolean | null>( null );
-  const [mediaViewerVisible, setMediaViewerVisible] = useState( false );
-
   const localTaxonPhotos = taxon?.taxonPhotos;
-  const observationPhoto = obsPhotos?.[0]?.photo?.url
-  || Photo.getLocalPhotoUri( obsPhotos?.[0]?.photo?.localFilePath );
 
   const taxonPhotos = compact(
     localTaxonPhotos
@@ -87,163 +73,17 @@ const PhotosSection = ( {
       : [],
   );
 
-  useEffect( ( ) => {
-    const checkImageOrientation = async ( ) => {
-      if ( observationPhoto ) {
-        const imageDimensions = await RNImage.getSize( observationPhoto );
-        if ( imageDimensions.width < imageDimensions.height ) {
-          setDisplayPortraitLayout( true );
-        } else {
-          setDisplayPortraitLayout( false );
-        }
-      }
-    };
-    checkImageOrientation( );
-  }, [observationPhoto] );
-
-  const getLayoutClasses = ( ) => {
-    // Basic layout: no taxon bestTaxonPhotos + obs photo a square
-    let containerClass = "flex-row";
-    let observationPhotoClass = "w-full h-full";
-    let taxonPhotosContainerClass;
-    let taxonPhotoClass;
-    if ( !hideTaxonPhotos ) {
-      // If there is only one taxon photo: obs photo a square,
-      // taxon photo a square in the lower right corner of the obs photo
-      if ( bestTaxonPhotos.length === 1 ) {
-        containerClass = "flex-row relative";
-        observationPhotoClass = "w-full h-full";
-        taxonPhotosContainerClass = "absolute bottom-0 right-0 w-1/3 h-1/3";
-        taxonPhotoClass = "w-full h-full border-l-[3px] border-t-[3px] border-white";
-      }
-      if ( bestTaxonPhotos.length > 1 ) {
-        if ( displayPortraitLayout ) {
-          containerClass = "flex-row";
-          observationPhotoClass = "w-2/3 h-full pr-[3px]";
-          if ( bestTaxonPhotos.length === 2 ) {
-            taxonPhotosContainerClass = "flex-col w-1/3 h-full gap-y-[3px]";
-            taxonPhotoClass = "w-full h-1/2";
-          } else {
-            taxonPhotosContainerClass = "flex-col w-1/3 h-full gap-y-[3px]";
-            taxonPhotoClass = "w-full h-1/3";
-          }
-        } else {
-          containerClass = "flex-col";
-          observationPhotoClass = "w-full h-2/3 pb-[3px]";
-          if ( bestTaxonPhotos.length === 2 ) {
-            taxonPhotosContainerClass = "flex-row w-full h-1/3 gap-x-[3px]";
-            taxonPhotoClass = "w-1/2 h-full";
-          } else {
-            taxonPhotosContainerClass = "flex-row w-full h-1/3 gap-x-[3px]";
-            taxonPhotoClass = "w-1/3 h-full";
-          }
-        }
-      }
-    }
-    return {
-      containerClass,
-      observationPhotoClass,
-      taxonPhotosContainerClass,
-      taxonPhotoClass,
-    };
-  };
-
-  const layoutClasses = getLayoutClasses();
-
-  const renderObservationPhoto = ( ) => (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => setMediaViewerVisible( true )}
-      accessibilityState={{ disabled: false }}
-      className={classnames(
-        "relative",
-        layoutClasses?.observationPhotoClass,
-      )}
-    >
-      <Image
-        testID="MatchScreen.ObsPhoto"
-        source={{ uri: Photo.displayLargePhoto( observationPhoto ) }}
-        className="w-full h-full"
-        accessibilityIgnoresInvertColors
-      />
-      {count > 1 && (
-        <View className="absolute bottom-5 left-5">
-          <PhotoCount count={count} />
-        </View>
-      )}
-    </Pressable>
-  );
-
-  const renderTaxonPhotos = ( ) => (
-    <View className={classnames(
-      "flex",
-      layoutClasses?.taxonPhotosContainerClass,
-    )}
-    >
-      {bestTaxonPhotos.map( photo => (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => navToTaxonDetails( photo )}
-          accessibilityState={{ disabled: false }}
-          key={photo.id}
-          className={classnames(
-            "relative",
-            layoutClasses?.taxonPhotoClass,
-          )}
-        >
-          <Image
-            testID={`TaxonDetails.photo.${photo.id}`}
-            className="w-full h-full"
-            source={{
-              uri: Photo.displayMediumPhoto( photo.url ),
-            }}
-            accessibilityIgnoresInvertColors
-          />
-        </Pressable>
-      ) )}
-    </View>
-  );
-
-  if ( observationPhotos.length === 0 ) {
-    return (
-      <View className="h-[390px]">
-        <IconicTaxonIcon
-          iconicTaxonName={taxon?.iconic_taxon_name}
-          imageClassName={[
-            "grow",
-            "aspect-square",
-            "bg-darkGray",
-            "border-0",
-          ]}
-          white
-          isBackground
-          size={120}
-        />
-      </View>
-    );
-  }
-
-  if ( displayPortraitLayout === null ) {
-    return (
-      <View className="h-[390px]" />
-    );
-  }
-
   return (
-    <View className={classnames( "h-[390px] overflow-hidden", layoutClasses.containerClass )}>
-      {renderObservationPhoto( )}
-      {!hideTaxonPhotos && bestTaxonPhotos.length > 0 && renderTaxonPhotos( )}
-      <MediaViewerModal
-        showModal={mediaViewerVisible}
-        onClose={( ) => {
-          setMediaViewerVisible( false );
-          onMediaViewerClosed?.( );
-        }}
-        onEditPhoto={onEditPhoto}
-        uri={observationPhoto}
-        photos={observationPhotos}
-      />
-    </View>
+    <PhotosLayout
+      observationPhotos={observationPhotos}
+      taxonPhotos={bestTaxonPhotos}
+      count={count}
+      showTaxonPhotos={!hideTaxonPhotos}
+      iconicTaxonName={taxon?.iconic_taxon_name}
+      onTaxonPhotoPress={navToTaxonDetails}
+      onEditPhoto={onEditPhoto}
+      onMediaViewerClosed={onMediaViewerClosed}
+    />
   );
 };
 
