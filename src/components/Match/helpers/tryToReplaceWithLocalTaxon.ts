@@ -1,6 +1,11 @@
 import type { ApiSuggestion } from "api/types";
+import pickBy from "lodash/pickBy";
 import type Taxon from "realmModels/Taxon";
 import type { RealmTaxon } from "realmModels/types";
+
+const hasValue = ( value: unknown ) => value !== null
+  && value !== undefined
+  && !( Array.isArray( value ) && value.length === 0 );
 
 const tryToReplaceWithLocalTaxon = (
   localTaxa: ( Taxon & RealmTaxon )[],
@@ -20,7 +25,7 @@ const tryToReplaceWithLocalTaxon = (
       ...suggestion,
       taxon: {
         ...suggestion?.taxon,
-        ...localTaxonData,
+        ...pickBy( localTaxonData, hasValue ),
       },
     };
   }

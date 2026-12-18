@@ -547,10 +547,13 @@ export interface ApiSpeciesCountSummary extends ApiRecord {
 // When using SPECIES_COUNTS_VERBOSE_SUMMARY_FIELDS
 export interface ApiSpeciesCountVerboseSummary extends ApiCount {
   taxon: {
+    ancestor_ids: number[];
     iconic_taxon_name: string | null;
     id: number;
     name: string;
     preferred_common_name: string | null;
+    rank: string;
+    rank_level: number;
   } | null;
 }
 

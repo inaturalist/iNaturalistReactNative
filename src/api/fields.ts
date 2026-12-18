@@ -181,10 +181,13 @@ export const SPECIES_COUNTS_SUMMARY_FIELDS = {
 
 export const SPECIES_COUNTS_VERBOSE_SUMMARY_FIELDS = {
   taxon: {
+    ancestor_ids: true,
     iconic_taxon_name: true,
     id: true,
     name: true,
     preferred_common_name: true,
+    rank: true,
+    rank_level: true,
   },
 };
 

@@ -6,10 +6,7 @@ import i18n from "i18next";
 import { RealmContext } from "providers/contexts";
 import Taxon from "realmModels/Taxon";
 import safeRealmWrite from "sharedHelpers/safeRealmWrite";
-import {
-  useAuthenticatedQuery,
-  useCurrentUser,
-} from "sharedHooks";
+import { useAuthenticatedQuery } from "sharedHooks";
 
 const { useRealm } = RealmContext;
 
@@ -53,13 +50,11 @@ const useTaxon = ( taxon: Object, fetchRemote = true, retryQuery = true ): Objec
   );
   const enabled = !!( canFetchTaxon && fetchRemote && localTaxonNeedsSync );
 
-  const currentUser = useCurrentUser();
-  // Use locale in case there is no user session
   const locale = i18n?.language ?? "en";
 
   const params = {
     fields: LIMITED_TAXON_FIELDS,
-    ...( !currentUser && { locale } ),
+    locale,
   };
 
   const {
@@ -68,7 +63,7 @@ const useTaxon = ( taxon: Object, fetchRemote = true, retryQuery = true ): Objec
     isLoading,
     refetch,
   } = useAuthenticatedQuery(
-    ["fetchTaxon", taxonId],
+    ["fetchTaxon", taxonId, locale],
     optsWithAuth => fetchTaxon( taxonId, params, optsWithAuth ),
     {
       enabled,
