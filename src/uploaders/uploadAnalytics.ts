@@ -11,30 +11,21 @@ const unreported = {
   includesFirstObs: false,
 };
 
-// Realm holds the account's recent observations once My Observations has
-// fetched them, so being the only synced observation stands in for being the
-// account's first, without asking the server. An upload can finish before
-// that fetch does, which is what the account's own count covers.
-const isOnlySyncedObservation = ( realm: Realm ) => (
-  realm.objects( "Observation" ).filtered( "_synced_at != null" ).length === 1
-);
-
-// The count comes from the account's profile, saved at sign-in. It's unknown
-// when that fetch failed, which leaves the Realm check to decide.
-const accountHadObservations = ( realm: Realm ) => {
-  const accountObservationsCount = User.currentUser( realm )?.observations_count;
-  return typeof accountObservationsCount === "number" && accountObservationsCount > 0;
-};
-
 // createdObservation is false when the upload was an edit to an observation
 // already on the server.
 export const recordObservationUploaded = ( realm: Realm, createdObservation: boolean ) => {
   unreported.count += 1;
-  if (
-    createdObservation
-    && !accountHadObservations( realm )
-    && isOnlySyncedObservation( realm )
-  ) {
+  if ( !createdObservation ) return;
+  // Saved from the account's profile at sign-in, and missing if that fetch
+  // failed, which leaves the Realm check to decide
+  const profileObservationsCount = User.currentUser( realm )?.observations_count ?? 0;
+  // Realm holds the account's recent observations once My Observations has
+  // fetched them, so being the only synced one stands in for being the
+  // account's first. An upload can finish before that fetch does, which is
+  // what the profile's count covers.
+  const syncedObservationsCount = realm.objects( "Observation" )
+    .filtered( "_synced_at != null" ).length;
+  if ( profileObservationsCount === 0 && syncedObservationsCount === 1 ) {
     unreported.includesFirstObs = true;
   }
 };
