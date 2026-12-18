@@ -337,6 +337,9 @@ Cancel = Cancel
 # Accessibility label for a button that closes the photo cropper without cropping
 Cancel-crop = Cancel crop
 Captive-Cultivated = Captive/Cultivated
+# Option in a toggle on the Match screen meaning the organism is captive or
+# cultivated, not wild
+Captive-cultivated = Captive/cultivated
 # Quality grade indicating observation does not quality for Needs ID or
 # Research Grade, e.g. missing media, voted out, etc.
 Casual--quality-grade = Casual
@@ -2962,6 +2965,9 @@ Wild = Wild
 # Tips how to take good photos
 Wild-animals-and-plants = Wild animals and plants
 WILD-STATUS = WILD STATUS
+# Label for the row on the Match screen that shows whether the organism is wild
+# or captive/cultivated
+Wild-status = Wild status
 # Label for a button that withdraws an identification
 Withdraw = Withdraw
 # Button to Withdraw identification made by user
