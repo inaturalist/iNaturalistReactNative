@@ -184,6 +184,7 @@ const MatchContainer = ( ) => {
   } = useObservationLocation( { shouldFetchLocation } );
 
   const navToLocationPicker = useCallback( ( ) => {
+    setNeedLocation( false );
     navigation.navigate( "LocationPicker" );
   }, [navigation] );
 

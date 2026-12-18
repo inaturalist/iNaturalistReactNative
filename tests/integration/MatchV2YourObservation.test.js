@@ -158,6 +158,32 @@ describe( "Match V2 Your observation actions", ( ) => {
     expect( screen.queryByTestId( "mock-date-picker-confirm" ) ).toBeNull( );
   } );
 
+  it( "keeps a location picked in the location picker when GPS reports again", async ( ) => {
+    world.setObservation( observationWithoutLocation( ) );
+    const { currentRoute, goBack } = renderMatch( );
+    await waitFor( ( ) => expect( world.gps.watching ).toBeGreaterThan( 0 ) );
+    await showResult( );
+    await world.deliverGpsFix( { latitude: 37.7, longitude: -122.4 } );
+    await waitFor( ( ) => expect( global.matchV2Probe.observation.location ).not.toBeNull( ) );
+
+    act( ( ) => global.matchV2Probe.actions.openLocationPicker( ) );
+    await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "LocationPicker" ) );
+    await world.pickLocation( { latitude: 10, longitude: 20 } );
+    await goBack( );
+    await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "Match" ) );
+    // Give a restarted watch time to start, as B-03 does
+    await world.advance( 1_000 );
+    expect( world.gps.watching ).toBe( 1 );
+
+    await world.deliverGpsFix( { latitude: 38.5, longitude: -123.2 } );
+    await world.advance( 1_000 );
+    expect( global.matchV2Probe.observation.location ).toEqual( {
+      latitude: 10,
+      longitude: 20,
+      placeGuess: "Picked place",
+    } );
+  } );
+
   it( "saves wild status on the observation", async ( ) => {
     world.setObservation( observationWithoutLocation( ) );
     renderMatch( );
