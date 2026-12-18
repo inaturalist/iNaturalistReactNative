@@ -46,7 +46,7 @@ npm run e2e:test         # Run tests without rebuilding
 
 ### Linting
 ```bash
-# Run all linters (eslint, flow, rubocop)
+# Run all linters (eslint, rubocop)
 npm run lint
 
 # Auto-fix linting issues
@@ -54,7 +54,6 @@ npm run lint:fix
 
 # Run individual linters
 npm run lint:eslint
-npm run lint:flow       # Flow type checking
 npm run lint:rubocop    # Ruby linting (fastlane)
 npm run lint:tsc        # TypeScript checking
 ```
@@ -260,7 +259,7 @@ Available aliases: `api`, `appConstants`, `components`, `dictionaries`, `i18n`, 
 - Prefer TypeScript for new files (partial adoption, not required)
 - Husky pre-commit hook (`.husky/pre-commit`) runs `lint-staged` (eslint `--fix` on staged files), regenerates i18n translations, and runs a GitGuardian (`ggshield`) secrets scan
 
-**Details:** TypeScript conventions (interface-vs-type, Flow coexistence) in `agent-docs/conventions/typescript.md`.
+**Details:** TypeScript conventions (interface-vs-type, leftover Flow-annotated `.js` files) in `agent-docs/conventions/typescript.md`.
 
 ## Authentication & OAuth
 
