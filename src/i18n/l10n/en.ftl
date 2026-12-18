@@ -78,6 +78,9 @@ Add-an-ID-Later = Add an ID Later
 # Button that opens a form to add a comment to an identification, in the ID
 # sheets on the observation detail screen
 ADD-COMMENT = ADD COMMENT
+# Label for the row on the Match screen that adds a date to an observation
+# without one
+Add-Date = Add Date
 # Placeholder in the observation editor's date field when the observation has no
 # date and time yet
 Add-Date-Time = Add Date/Time
@@ -621,6 +624,9 @@ DATE-UPLOADED-OLDEST = DATE UPLOADED - OLDEST TO NEWEST
 # Label before the date an observation was uploaded, in the Details section of
 # the observation detail screen
 Date-uploaded-on-header-short = Uploaded on:
+# Row on the Match screen showing when the organism was observed, e.g.
+# "Date: Dec 15, 2026 8:00 AM"
+Date-value = Date: { $date }
 # Used when displaying a relative time - in this case, X days ago (e.g. 3d = 3 days ago)
 datetime-difference-days = { $count }d
 # Used when displaying a relative time - in this case, X hours ago (e.g. 3h = 3 hours ago)
@@ -1352,6 +1358,9 @@ Location-permissions--project-rule = Location permissions
 # Title of the sheet in the observation editor explaining that the location
 # uncertainty is too large
 LOCATION-TOO-IMPRECISE = LOCATION TOO IMPRECISE
+# Row on the Match screen showing where the organism was observed, either a
+# place name or coordinates, e.g. "Location: Fort Ross, CA"
+Location-value = Location: { $location }
 # Button label that logs the user in or goes to the login screen (login form,
 # main menu, onboarding)
 LOG-IN = LOG IN
@@ -1807,6 +1816,9 @@ Photo-importer = Photo importer
 # Section heading and sheet title in Explore filters for filtering by photo
 # license
 PHOTO-LICENSING = PHOTO LICENSING
+# Label for the row on the Match screen that shows whether the observation has
+# a photo or sound
+Photo-or-sound = Photo or sound
 # Body of the camera tip "Back of the animal" for amphibians
 Photograph-it-from-above-to-show-its-pattern-and-skin-texture = Photograph it from above to show its pattern and skin texture.
 # Body of the camera tip "Keep it underwater" for echinoderms
@@ -3290,6 +3302,9 @@ Your-email-is-confirmed = Your email is confirmed! Please log in to continue.
 # Text in the Location Too Imprecise sheet in the observation editor; { $x } is
 # the maximum allowed uncertainty in kilometers
 Your-location-uncertainty-is-over-x-km = Your location uncertainty is over { $x } km, which is too high to be helpful to identifiers. Edit the location and zoom in until the accuracy circle turns green and is centered on where you observed the organism.
+# Heading for the section on the Match screen that lists the observation's
+# photo or sound, location, date and wild status
+Your-observation = Your observation
 # Onboarding Research Grade screen: introduces a checklist of the
 # requirements for an observation to become Research Grade
 Your-observation-can-become-Research-Grade-when = Your observation can become Research Grade when:
