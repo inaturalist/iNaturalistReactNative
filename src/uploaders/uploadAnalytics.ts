@@ -1,4 +1,5 @@
 import type Realm from "realm";
+import User from "realmModels/User";
 import { NO, YES } from "sharedHelpers/analyticsEvents";
 import { logFirebaseEvent } from "sharedHelpers/tracking";
 
@@ -20,22 +21,18 @@ const isOnlySyncedObservation = ( realm: Realm ) => (
 
 // The count comes from the account's profile, saved at sign-in. It's unknown
 // when that fetch failed, which leaves the Realm check to decide.
-const accountHadObservations = ( accountObservationsCount?: number | null ) => (
-  typeof accountObservationsCount === "number" && accountObservationsCount > 0
-);
+const accountHadObservations = ( realm: Realm ) => {
+  const accountObservationsCount = User.currentUser( realm )?.observations_count;
+  return typeof accountObservationsCount === "number" && accountObservationsCount > 0;
+};
 
 // createdObservation is false when the upload was an edit to an observation
-// already on the server. accountObservationsCount is the account's count from
-// before the upload started.
-export const recordObservationUploaded = (
-  realm: Realm,
-  createdObservation: boolean,
-  accountObservationsCount?: number | null,
-) => {
+// already on the server.
+export const recordObservationUploaded = ( realm: Realm, createdObservation: boolean ) => {
   unreported.count += 1;
   if (
     createdObservation
-    && !accountHadObservations( accountObservationsCount )
+    && !accountHadObservations( realm )
     && isOnlySyncedObservation( realm )
   ) {
     unreported.includesFirstObs = true;
