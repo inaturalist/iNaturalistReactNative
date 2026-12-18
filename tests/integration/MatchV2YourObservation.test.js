@@ -1,8 +1,13 @@
 // What Match V2's container does for Your observation (MOB-2029): where the
-// section sits
-import { waitFor } from "@testing-library/react-native";
+// section sits, and the date and wild status it saves
+import {
+  act, screen, userEvent, waitFor,
+} from "@testing-library/react-native";
 import initI18next from "i18n/initI18next";
 import inatjs from "inaturalistjs";
+import React from "react";
+import { Pressable as MockPressable } from "react-native";
+import { formatISONoSeconds } from "sharedHelpers/dateAndTime";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import useStore from "stores/useStore";
 import setStoreStateFeatureFlags from "tests/helpers/setStoreStateFeatureFlags";
@@ -33,6 +38,21 @@ jest.mock(
   ( ) => jest.requireActual( "tests/helpers/MatchV2Probe" ),
 );
 
+const mockPickedDate = new Date( "2026-12-15T09:30:00" );
+jest.mock( "components/SharedComponents/DateTimePicker", ( ) => function (
+  { isDateTimePickerVisible, onDatePicked },
+) {
+  return isDateTimePickerVisible
+    ? (
+      <MockPressable
+        accessibilityRole="button"
+        testID="mock-date-picker-confirm"
+        onPress={( ) => onDatePicked( mockPickedDate )}
+      />
+    )
+    : null;
+} );
+
 // UNIQUE REALM SETUP
 const mockRealmIdentifier = __filename;
 const { mockRealmModelsIndex, uniqueRealmBeforeAll, uniqueRealmAfterAll } = setupUniqueRealm(
@@ -56,6 +76,7 @@ afterAll( uniqueRealmAfterAll );
 // /UNIQUE REALM SETUP
 
 const world = makeWorld( );
+const actor = userEvent.setup( { advanceTimers: jest.advanceTimersByTime } );
 
 beforeAll( async ( ) => {
   await initI18next( );
@@ -118,5 +139,36 @@ describe( "Match V2 Your observation placement", ( ) => {
     await showResult( );
     expect( global.matchV2Probe.state.isFetchingLocation ).toBe( false );
     expect( global.matchV2Probe.state.startedWithMissingData ).toBe( true );
+  } );
+} );
+
+describe( "Match V2 Your observation actions", ( ) => {
+  it( "saves the date picked in the date picker", async ( ) => {
+    world.setObservation( observationWithoutLocation( ) );
+    renderMatch( );
+    await showResult( );
+    expect( screen.queryByTestId( "mock-date-picker-confirm" ) ).toBeNull( );
+
+    act( ( ) => global.matchV2Probe.actions.openDatePicker( ) );
+    await actor.press( screen.getByTestId( "mock-date-picker-confirm" ) );
+
+    const pickedDate = formatISONoSeconds( mockPickedDate );
+    expect( useStore.getState( ).currentObservation.observed_on_string ).toBe( pickedDate );
+    await waitFor( ( ) => expect( global.matchV2Probe.observation.observedOn ).toBe( pickedDate ) );
+    expect( screen.queryByTestId( "mock-date-picker-confirm" ) ).toBeNull( );
+  } );
+
+  it( "saves wild status on the observation", async ( ) => {
+    world.setObservation( observationWithoutLocation( ) );
+    renderMatch( );
+    await showResult( );
+    expect( global.matchV2Probe.observation.captive ).toBe( false );
+
+    act( ( ) => global.matchV2Probe.actions.setCaptive( true ) );
+    expect( useStore.getState( ).currentObservation.captive_flag ).toBe( true );
+    await waitFor( ( ) => expect( global.matchV2Probe.observation.captive ).toBe( true ) );
+
+    act( ( ) => global.matchV2Probe.actions.setCaptive( false ) );
+    await waitFor( ( ) => expect( global.matchV2Probe.observation.captive ).toBe( false ) );
   } );
 } );

@@ -1,7 +1,7 @@
 import NetInfo, { useNetInfo } from "@react-native-community/netinfo";
 import { useNavigation } from "@react-navigation/native";
 import type { ApiPhoto, ApiSuggestion } from "api/types";
-import { Body3, Heading4 } from "components/SharedComponents";
+import { Body3, DateTimePicker, Heading4 } from "components/SharedComponents";
 import { BottomInsetViewWrapper } from "components/SharedComponents/ViewWrapper";
 import { View } from "components/styledComponents";
 import orderBy from "lodash/orderBy";
@@ -18,6 +18,7 @@ import React, {
 import type { ScrollView } from "react-native";
 import Photo from "realmModels/Photo";
 import type { RealmPhoto, RealmTaxon } from "realmModels/types";
+import { formatISONoSeconds } from "sharedHelpers/dateAndTime";
 import fetchPlaceName from "sharedHelpers/fetchPlaceName";
 import saveObservation from "sharedHelpers/saveObservation";
 import shouldFetchObservationLocation from "sharedHelpers/shouldFetchObservationLocation";
@@ -370,6 +371,14 @@ const MatchContainer = ( ) => {
     }
   }
 
+  const [showDatePicker, setShowDatePicker] = useState( false );
+  const closeDatePicker = ( ) => setShowDatePicker( false );
+  // same as ObsEdit's DatePicker saves it
+  const handleDatePicked = ( value: Date ) => {
+    updateObservationKeys( { observed_on_string: formatISONoSeconds( value ) } );
+    closeDatePicker( );
+  };
+
   // The connection when the result first appeared, then at each retry. Held
   // in between so a flapping connection doesn't reshuffle the modules; the
   // person taps retry to refresh (MOB-2043)
@@ -420,9 +429,8 @@ const MatchContainer = ( ) => {
     // TODO(MOB-2016)
     openMediaViewer: notBuiltYet,
     addMedia: notBuiltYet,
-    // TODO(MOB-2029)
-    openDatePicker: notBuiltYet,
-    setCaptive: notBuiltYet,
+    openDatePicker: ( ) => setShowDatePicker( true ),
+    setCaptive: captive => updateObservationKeys( { captive_flag: captive } ),
     // Asks NetInfo when it runs, so a retry held from an earlier render
     // doesn't act on that render's connection. Offline it only records that
     // (MOB-2043: refresh only once a connection is back)
@@ -453,6 +461,15 @@ const MatchContainer = ( ) => {
               actions={matchV2Actions}
             >
               <MatchV2Screen />
+              <DateTimePicker
+                date={matchV2Observation.observedOn
+                  ? new Date( matchV2Observation.observedOn )
+                  : new Date( )}
+                mode="datetime"
+                isDateTimePickerVisible={showDatePicker}
+                onDatePicked={handleDatePicked}
+                toggleDateTimePicker={closeDatePicker}
+              />
             </MatchV2Provider>
           )
           : (
