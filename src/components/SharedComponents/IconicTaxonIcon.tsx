@@ -6,7 +6,7 @@ import React from "react";
 import colors from "styles/tailwindColors";
 
 interface Props {
-  iconicTaxonName?: string;
+  iconicTaxonName?: string | null;
   imageClassName?: ArgumentArray;
   isBackground?: boolean;
   size?: number;
