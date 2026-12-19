@@ -4,7 +4,7 @@ import {
   IconicTaxonIcon,
 } from "components/SharedComponents";
 import { Image, Pressable, View } from "components/styledComponents";
-import React from "react";
+import React, { useMemo } from "react";
 import Photo from "realmModels/Photo";
 import Taxon from "realmModels/Taxon";
 import type { RealmTaxon } from "realmModels/types";
@@ -26,7 +26,10 @@ const IconicPickerCard = ( {
   const currentUser = useCurrentUser( );
   // A live Realm taxon exposes its photo as default_photo, not the defaultPhoto
   // its type declares, so read it through the plain-object mapping
-  const photoUri = Photo.displayMediumPhoto( Taxon.mapRealmToPojo( taxon ).default_photo?.url );
+  const photoUri = useMemo(
+    ( ) => Photo.displayMediumPhoto( Taxon.mapRealmToPojo( taxon ).default_photo?.url ),
+    [taxon],
+  );
 
   const renderMedia = ( ) => {
     if ( isOffline ) {
