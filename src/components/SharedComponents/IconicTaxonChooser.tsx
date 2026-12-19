@@ -20,7 +20,7 @@ const STYLESHEET = {
   alignItems: "center",
 } as const;
 
-const ICONIC_TAXA = [
+export const ICONIC_TAXA = [
   "plantae",
   "insecta",
   "aves",

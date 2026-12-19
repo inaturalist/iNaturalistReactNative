@@ -2925,6 +2925,9 @@ Welcome-back = Welcome back!
 # Onboarding observation story screen: label for the row showing what was seen
 # in the sample observation
 What = What
+# Heading above the list of broad taxonomic groups (plants, insects, birds…) on the Match
+# screen when the AI has no ID, asking the user to pick one
+What-group-is-this-in = What group is this in?
 # Section heading on the About screen; all caps is a header style
 WHAT-IS-INATURALIST = WHAT IS INATURALIST?
 # Heading in the camera tips sheet above the tips for each group of organisms
