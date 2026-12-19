@@ -127,6 +127,12 @@ Added-to-X-Projects =
         [one] Project
        *[other] Projects
     }
+# Accessibility hint for the row on the Match screen that adds a date to an
+# observation that has none
+Adds-a-date-to-this-observation = Adds a date to this observation.
+# Accessibility hint for the row on the Match screen that adds a location to an
+# observation that has none
+Adds-a-location-to-this-observation = Adds a location to this observation.
 # Hint for a button that adds an identification
 Adds-ID = Adds ID
 # Hint for a button that adds a vote of agreement
@@ -389,6 +395,12 @@ Change-taxon = Change taxon
 Change-user = Change user
 # Label for a button that cycles through zoom levels for the camera
 Change-zoom = Change zoom
+# Accessibility hint for the row on the Match screen that changes the date of
+# an observation
+Changes-this-observations-date = Changes this observation's date.
+# Accessibility hint for the row on the Match screen that changes the location
+# of an observation
+Changes-this-observations-location = Changes this observation's location.
 # Notification that appears after pressing the reset password button
 CHECK-YOUR-EMAIL = CHECK YOUR EMAIL!
 # Placeholder for a date-type project field on the Add to Projects screen
@@ -1819,6 +1831,12 @@ PHOTO-LICENSING = PHOTO LICENSING
 # Label for the row on the Match screen that shows whether the observation has
 # a photo or sound
 Photo-or-sound = Photo or sound
+# Accessibility label for the row on the Match screen when the observation has
+# a photo or sound
+Photo-or-sound-added = Photo or sound added
+# Accessibility label for the row on the Match screen when the observation has
+# no photo or sound
+Photo-or-sound-missing = Photo or sound missing
 # Body of the camera tip "Back of the animal" for amphibians
 Photograph-it-from-above-to-show-its-pattern-and-skin-texture = Photograph it from above to show its pattern and skin texture.
 # Body of the camera tip "Keep it underwater" for echinoderms

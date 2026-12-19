@@ -99,4 +99,25 @@ describe( "YourObservation", ( ) => {
     await userEvent.press( screen.getByTestId( "MatchV2.wildStatus.captive" ) );
     expect( actions.setCaptive ).toHaveBeenCalledWith( true );
   } );
+
+  describe( "screen readers", ( ) => {
+    // The check and warning icons aren't read out, so the label has to say it
+    it.each( [
+      ["there", completeObservation, "Photo or sound added"],
+      ["missing", { ...completeObservation, photos: [], mediaCount: 0 }, "Photo or sound missing"],
+    ] )( "hear whether a photo or sound is %s", ( _description, observation, label ) => {
+      showYourObservation( { observation } );
+      expect( screen.getByTestId( "MatchV2.yourObservation.media" ) )
+        .toHaveAccessibleName( label );
+    } );
+
+    it.each( [
+      ["adds", withoutLocation, "Adds a location to this observation."],
+      ["changes", completeObservation, "Changes this observation's location."],
+    ] )( "hear that the location row %s the location", ( _description, observation, hint ) => {
+      showYourObservation( { observation } );
+      expect( screen.getByTestId( "MatchV2.addLocation" ) )
+        .toHaveProp( "accessibilityHint", hint );
+    } );
+  } );
 } );
