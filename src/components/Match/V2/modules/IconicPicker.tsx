@@ -6,7 +6,7 @@ import { Heading3 } from "components/SharedComponents";
 import { ICONIC_TAXA } from "components/SharedComponents/IconicTaxonChooser";
 import { ScrollView, View } from "components/styledComponents";
 import { RealmContext } from "providers/contexts";
-import React from "react";
+import React, { useMemo } from "react";
 import type { RealmTaxon } from "realmModels/types";
 import { useTranslation } from "sharedHooks";
 
@@ -16,16 +16,19 @@ const { useRealm } = RealmContext;
 
 // The iconic taxa saved on the device, in the order of Explore's iconic taxon
 // chooser. They're saved whenever the app is online (useIconicTaxa), so an install
-// that has never been online will have none
+// that has never been online will have none. Read once per visit, so the cards
+// get the same taxa on every render
 const useOrderedIconicTaxa = ( ): RealmTaxon[] => {
   const realm = useRealm( );
-  const iconicTaxa = realm.objects<RealmTaxon>( "Taxon" ).filtered( "isIconic = true" );
-  return ICONIC_TAXA.flatMap( name => {
-    const iconicTaxon = iconicTaxa.find( taxon => taxon.name?.toLowerCase( ) === name );
-    return iconicTaxon
-      ? [iconicTaxon]
-      : [];
-  } );
+  return useMemo( ( ) => {
+    const iconicTaxa = realm.objects<RealmTaxon>( "Taxon" ).filtered( "isIconic = true" );
+    return ICONIC_TAXA.flatMap( name => {
+      const iconicTaxon = iconicTaxa.find( taxon => taxon.name?.toLowerCase( ) === name );
+      return iconicTaxon
+        ? [iconicTaxon]
+        : [];
+    } );
+  }, [realm] );
 };
 
 const IconicPicker = ( ) => {
