@@ -452,6 +452,24 @@ function formatLongDatetime(
   return formatDateString( dateString, fmt, i18n, options );
 }
 
+// When an observation was made, as Observation Edit and Match show it. A date
+// with a time gets the time too. Without a time zone, the time is shown as
+// written
+function formatObservationDate(
+  dateString: DateString,
+  i18n: i18next,
+  timeZone?: string | null,
+) {
+  const options = {
+    literalTime: !timeZone,
+    timeZone: timeZone || undefined,
+    missing: null,
+  };
+  return String( dateString ).includes( "T" )
+    ? formatLongDatetime( dateString, i18n, options )
+    : formatLongDate( dateString, i18n, options );
+}
+
 function formatApiDatetime(
   dateString: DateString,
   i18n: i18next,
@@ -568,6 +586,7 @@ export {
   formatLongDatetime,
   formatMonthName,
   formatMonthYearDate,
+  formatObservationDate,
   formatObsFieldDate,
   formatObsFieldDatetime,
   formatObsFieldTime,
