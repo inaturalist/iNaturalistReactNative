@@ -2,18 +2,15 @@
 
 ## Partial adoption
 
-The codebase is **partway through a Flow → TypeScript migration** and both coexist:
+The codebase is **partway through a Flow → TypeScript migration**. Flow itself is gone (no `flow-bin`, no `.flowconfig`), but its annotations remain in the unconverted files:
 
 - New files should prefer `.ts` / `.tsx`.
-- Many existing files are still `.js` with Flow type annotations. **Do not strip Flow types from a file you aren't actively migrating** — leave them until the file is converted wholesale.
+- Some existing files are still `.js` with Flow type annotations (marked `// @flow`). Nothing type-checks them; Babel strips the annotations at build time. **Do not strip Flow types from a file you aren't actively migrating** — they are the starting point for its TypeScript types, so leave them until the file is converted wholesale.
 - There is a large pre-existing `tsc` error baseline (see the `lint:tsc` note in `AGENTS.md`). The bar is "add no new errors in files you touch," not "zero errors."
 
-## Type checkers
+## Type checker
 
-| Command | Checks |
-|---------|--------|
-| `npm run lint:tsc` | TypeScript (`tsconfig.json`) |
-| `npm run lint:flow` | Flow (`.js` files with `// @flow`) |
+`npm run lint:tsc` checks TypeScript (`tsconfig.json`). It is the only type checker.
 
 ## Honest types
 
