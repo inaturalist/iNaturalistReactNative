@@ -34,11 +34,13 @@ interface RowProps {
   label: string;
   status: Status;
   testID: string;
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
   onPress?: ( ) => void;
 }
 
 const Row = ( {
-  icon, label, status, testID, onPress,
+  icon, label, status, testID, accessibilityLabel, accessibilityHint, onPress,
 }: RowProps ) => {
   const content = (
     <>
@@ -56,7 +58,12 @@ const Row = ( {
   );
   if ( !onPress ) {
     return (
-      <View testID={testID} className="flex-row items-center gap-[10px]">
+      <View
+        testID={testID}
+        className="flex-row items-center gap-[10px]"
+        accessible
+        accessibilityLabel={accessibilityLabel || label}
+      >
         {content}
       </View>
     );
@@ -66,7 +73,8 @@ const Row = ( {
       testID={testID}
       className="flex-row items-center gap-[10px]"
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel || label}
+      accessibilityHint={accessibilityHint}
       onPress={onPress}
     >
       {content}
@@ -134,6 +142,9 @@ const YourObservation = ( ) => {
             </RowIcon>
           )}
           label={t( "Photo-or-sound" )}
+          accessibilityLabel={photoStatus === "missing"
+            ? t( "Photo-or-sound-missing" )
+            : t( "Photo-or-sound-added" )}
           status={photoStatus}
         />
         <Divider />
@@ -156,6 +167,9 @@ const YourObservation = ( ) => {
             </RowIcon>
           )}
           label={locationLabel}
+          accessibilityHint={location
+            ? t( "Changes-this-observations-location" )
+            : t( "Adds-a-location-to-this-observation" )}
           status={locationStatus}
           onPress={location
             ? actions.openLocationPicker
@@ -170,6 +184,9 @@ const YourObservation = ( ) => {
             </RowIcon>
           )}
           label={dateLabel}
+          accessibilityHint={missing.date
+            ? t( "Adds-a-date-to-this-observation" )
+            : t( "Changes-this-observations-date" )}
           status={dateStatus}
           onPress={actions.openDatePicker}
         />
