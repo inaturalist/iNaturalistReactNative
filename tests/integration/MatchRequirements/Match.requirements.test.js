@@ -968,11 +968,9 @@ describe( "Location", ( ) => {
     await waitFor( ( ) => expect( world.gps.watching ).toBe( 2 ) );
   } );
 
-  // SUSPECTED BUG: the GPS watch is a focus effect and `needLocation` never
-  // turns off, so coming back from the location picker starts GPS again and
-  // the next fix silently replaces the location the person just picked
-  it( "B-03 [bug] GPS failed, location picked by hand: coming back restarts GPS and the "
-    + "next fix replaces the pick", async ( ) => {
+  // Opening the location picker stops Match wanting a GPS location, so coming
+  // back doesn't start GPS again and replace the pick
+  it( "B-03 GPS failed, location picked by hand: coming back keeps the pick", async ( ) => {
     const observation = makeNewObservation( );
     const { impl, currentRoute, goBack } = await showMatchWith( observation, CONFIDENT_RESULTS );
     await world.failGps( );
@@ -983,28 +981,23 @@ describe( "Location", ( ) => {
     await goBack( );
     await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "Match" ) );
     expect( impl.read( ALL_TAXA ).map ).toBe( true );
-    // GPS starts again even though the observation now has a location
-    expect( world.gps.watching ).toBe( 2 );
+    await world.advance( 1_000 );
+    expect( world.gps.watching ).toBe( 1 );
 
     await world.deliverGpsFix( { latitude: 38.5, longitude: -123.2 } );
     await world.advance( 1_000 );
     expect( useStore.getState( ).currentObservation ).toMatchObject( {
-      latitude: 38.5,
-      longitude: -123.2,
-      // ...while the picked place's name stays, so the two now disagree
+      latitude: 10,
+      longitude: 20,
       place_guess: "Picked place",
     } );
-    // and the AI is asked again with the GPS position, not the pick
-    await waitFor( ( ) => expect( world.onlineCalls( ) ).toHaveLength( 2 ) );
-    expect( world.onlineCalls( )[1] ).toMatchObject( { lat: 38.5, lng: -123.2 } );
-    await world.respondOnline( CONFIDENT_RESULTS );
-    await waitFor( ( ) => expect( impl.read( ALL_TAXA ).analyzing ).toBe( false ) );
+    expect( world.onlineCalls( ) ).toHaveLength( 1 );
 
     await impl.pressSave( actor );
     await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "TabNavigator" ) );
     expect( savedObservation( observation.uuid ) ).toMatchObject( {
-      latitude: 38.5,
-      longitude: -123.2,
+      latitude: 10,
+      longitude: 20,
     } );
   } );
 } );

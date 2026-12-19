@@ -128,7 +128,7 @@ In `Match.requirements.test.js`.
 | R-LOC-17 |  | A GPS position more than a minute old is ignored |
 | R-LOC-18 |  | Location previously denied and blocked: the prompt points to settings |
 | R-LOC-19 |  | Blocked location, open Settings from the prompt, allow, come back: GPS starts |
-| B-03 | **bug** | GPS failed, location picked by hand: coming back restarts GPS and the next fix replaces the pick |
+| B-03 |  | GPS failed, location picked by hand: coming back keeps the pick |
 
 ## Map and Add location
 

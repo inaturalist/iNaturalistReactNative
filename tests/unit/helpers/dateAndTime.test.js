@@ -12,6 +12,7 @@ import {
   formatDifferenceForHumans,
   formatISONoSeconds,
   formatMonthName,
+  formatObservationDate,
   formatObsFieldDate,
   formatObsFieldDatetime,
   formatObsFieldTime,
@@ -148,6 +149,30 @@ describe( "formatApiDatetime", ( ) => {
       const date = "2022-11-02";
       expect( formatApiDatetime( date, i18next ) ).toEqual( "2/11/22" );
     } );
+  } );
+} );
+
+describe( "formatObservationDate", ( ) => {
+  beforeAll( async ( ) => {
+    await initI18next( { lng: "en" } );
+  } );
+
+  it( "shows a date with no time as a date", ( ) => {
+    expect( formatObservationDate( "2024-08-09", i18next ) ).toEqual( "Aug 9, 2024" );
+  } );
+
+  it( "shows the time as written when there's no time zone", ( ) => {
+    expect( formatObservationDate( "2024-08-09T12:21", i18next ) )
+      .toEqual( "08/09/2024, 12:21 PM" );
+  } );
+
+  it( "shows the time in the time zone when there is one", ( ) => {
+    expect( formatObservationDate( "2024-06-15T17:26:00-00:00", i18next, "America/New_York" ) )
+      .toEqual( "06/15/2024, 1:26 PM (EDT)" );
+  } );
+
+  it( "returns null when there's no date", ( ) => {
+    expect( formatObservationDate( null, i18next ) ).toBeNull( );
   } );
 } );
 
