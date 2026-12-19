@@ -470,6 +470,7 @@ export {
   normalize,
   normalizeFileNames,
   numericTags,
+  SUPPORTED_REGIONAL_LOCALES,
   supportedLocales,
   unbalancedTagsError,
   untranslatable,
