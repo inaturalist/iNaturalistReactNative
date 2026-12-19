@@ -8,10 +8,9 @@ import {
   INatIcon,
 } from "components/SharedComponents";
 import { Pressable, View } from "components/styledComponents";
-import type { i18n as I18n } from "i18next";
 import type { PropsWithChildren } from "react";
 import React from "react";
-import { formatLongDate, formatLongDatetime } from "sharedHelpers/dateAndTime";
+import { formatObservationDate } from "sharedHelpers/dateAndTime";
 import { useTranslation } from "sharedHooks";
 import colors from "styles/tailwindColors";
 
@@ -19,13 +18,6 @@ import { always } from "./visibility";
 import WildStatusToggle from "./WildStatusToggle";
 
 type Status = "passed" | "missing" | "pending";
-
-const formatObservedOn = ( observedOn: string | null, i18n: I18n ) => {
-  const opts = { literalTime: true, missing: null };
-  return String( observedOn ).includes( "T" )
-    ? formatLongDatetime( observedOn, i18n, opts )
-    : formatLongDate( observedOn, i18n, opts );
-};
 
 const StatusIndicator = ( { status }: { status: Status } ) => {
   if ( status === "passed" ) {
@@ -123,7 +115,7 @@ const YourObservation = ( ) => {
     : "passed";
   const dateLabel = missing.date
     ? t( "Add-Date" )
-    : t( "Date-value", { date: formatObservedOn( observation.observedOn, i18n ) } );
+    : t( "Date-value", { date: formatObservationDate( observation.observedOn, i18n ) } );
 
   return (
     <View
