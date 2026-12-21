@@ -1,0 +1,22 @@
+diff --git a/node_modules/react-native/Libraries/Renderer/implementations/ReactFabric-dev.js b/node_modules/react-native/Libraries/Renderer/implementations/ReactFabric-dev.js
+index daab0e3..4f709ad 100644
+--- a/node_modules/react-native/Libraries/Renderer/implementations/ReactFabric-dev.js
++++ b/node_modules/react-native/Libraries/Renderer/implementations/ReactFabric-dev.js
+@@ -2017,8 +2017,15 @@ __DEV__ &&
+           (isDeeplyEqual = !1));
+       for (var _key in next)
+         if (_key in prev) {
+-          var key = prev[_key];
+-          var nextValue = next[_key];
++          // https://github.com/realm/realm-js/issues/7086
++          // https://github.com/facebook/react/issues/35126
++          var key, nextValue;
++          try {
++            key = prev[_key];
++            nextValue = next[_key];
++          } catch (e) {
++            continue;
++          }
+           if (key !== nextValue) {
+             if (0 === indent && "children" === _key)
+               (isDeeplyEqual = "\u00a0\u00a0".repeat(indent) + _key),
