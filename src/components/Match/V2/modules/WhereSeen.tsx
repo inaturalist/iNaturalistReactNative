@@ -17,13 +17,17 @@ const WhereSeen = ( ) => {
   const { taxon } = state;
 
   // MapSection wants latitude / longitude on the observation, not nested
-  const mapObservation = useMemo( ( ) => ( location
-    ? {
-      latitude: location.latitude,
-      longitude: location.longitude,
-      placeGuess: location.placeGuess,
-    }
-    : null ), [location] );
+  const mapObservation = useMemo(
+    () => ( location
+      ? {
+        latitude: location.latitude,
+        longitude: location.longitude,
+        placeGuess: location.placeGuess,
+        positional_accuracy: location.positional_accuracy,
+      }
+      : null ),
+    [location],
+  );
 
   // Without a location there's no pin and nowhere to center the map
   if ( !mapObservation || !taxon?.id ) return null;
