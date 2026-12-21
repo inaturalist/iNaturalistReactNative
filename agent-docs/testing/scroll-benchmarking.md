@@ -17,8 +17,7 @@ Results get worse as Realm holds more observations, so record how many are in Re
 - **Release builds on physical hardware only.** The iOS Simulator runs JS on the Mac's CPU and inverts results, and emulated-GPU debug builds produce symptoms of their own (such as cells flashing).
 - **Use native flings (`adb shell input swipe`), not FlashList's `useBenchmark`.** `useBenchmark` scrolls with JS `scrollToOffset` jumps, which grow FlashList's pool of mounted cells in a way native scrolling doesn't. A single `useBenchmark` pass over a short list also lasts about half a second, so its average is noise.
 - **The Hermes sampling profiler shows native work on the JS thread as idle `[root]`.** That includes Realm and React Native's C++. To see where JS-thread time goes, use a system trace and `simpleperf` (see "Profiling").
-- **Thermals.** Back-to-back runs heat the device. Let it cool between runs you intend to compare, and run the comparison in an interleaved order (A, B, A, B) rather than all of A then all of B.
-- **One run isn't a result.** Run each configuration at least three times and report the median p10.
+- **One run isn't a result.** Back-to-back runs heat the device, so run each configuration at least three times in interleaved order (A, B, A, B), let it cool between runs, and report the median p10.
 
 ## Setup
 
@@ -31,13 +30,12 @@ Results get worse as Realm holds more observations, so record how many are in Re
    ANDROID_HOME=$HOME/Library/Android/sdk npm run android:release -- --no-packager
    ```
    Because both builds are signed with the debug key, this keeps your login.
-2. **An account with enough observations** for the screen to keep paging, such as a staging account with about 10k observations (switch environment on the Debug tools screen).
+2. **An account with enough observations** for the screen to keep paging, such as a staging account with about 10k observations. The environment switcher on the Debug screen only appears for admin accounts. Switching signs you out and deletes local observations, so switch before you settle on a build.
 3. **No startup dialogs.** A build without a computer vision model shows a "No model found" alert on every cold start, which interrupts the run. `add-example-model` installs the model for debug builds only by default, so install it for release before building:
    ```bash
    npm run add-example-model -- --androidFlavor release
    ```
-4. **The screen under test is showing** before the run starts. The run cold-starts the app, so it opens on whatever screen and layout were last used.
-5. **The sampler is pasted in** (next section).
+4. **The screen under test is showing** before the run starts. The run cold-starts the app, so it opens on whatever screen and layout were last used. The small grid sits behind the user-scoped `MyObservationsSmallGridViewEnabled` flag (default off in `createFeatureFlagSlice.ts`) and needs a signed-in user. With a search active, it renders `MyObservationsSmallGridSearchResults` instead of the grouped view.
 
 ## The sampler
 
@@ -95,7 +93,7 @@ const useFpsSampler = ( label: string, rowCount: number ) => {
 };
 ```
 
-Delete the sampler (and the signing change) once you're done.
+Delete the sampler, and revert the signing and manifest changes, once you're done.
 
 ## Running
 
@@ -156,14 +154,7 @@ print("  mean JS FPS by rows:", {k: round(statistics.mean(v), 1) for k, v in sor
 
 To find where JS-thread time goes rather than how much there is:
 
-- **System trace** with scheduling, to see what each thread is doing (running, runnable or blocked). Start it before the flings and stop it after:
-  ```bash
-  adb shell atrace --async_start -a org.inaturalist.iNaturalistMobile -b 16384 sched freq gfx view input dalvik binder_driver
-  # ... fling ...
-  adb shell atrace --async_stop -o /data/local/tmp/run.atrace
-  adb pull /data/local/tmp/run.atrace
-  ```
-  Open it in [Perfetto](https://ui.perfetto.dev).
+- **A Perfetto system trace** with `sched` shows whether the JS thread is running, runnable or blocked during the flings.
 - **`simpleperf`** for native stacks on the JS thread (Realm, React Native's C++). A release build isn't debuggable, so it needs `<profileable android:shell="true" />` inside `<application>` in `android/app/src/main/AndroidManifest.xml`, temporarily. Then record with the `app_profiler.py` script that ships in the Android NDK's `simpleperf` directory:
   ```bash
   python3 $ANDROID_NDK_HOME/simpleperf/app_profiler.py -p org.inaturalist.iNaturalistMobile -r "-g --duration 20"
