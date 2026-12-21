@@ -4,7 +4,7 @@ paths:
   - "**/tests/unit/components/Match/V2/**"
 ---
 
-# Match V2 modules — rationale in `agent-docs/architecture/match-v2.md`
+# Match V2 modules
 
 ## A module
 
@@ -24,4 +24,5 @@ paths:
   the query only when a module that shows it can be visible.
 - Spread `MATCH_QUERY_OPTIONS` into every query. Nothing fetches while `state.isOffline`, and
   nothing refetches on reconnect or focus; only retry does.
-- Key a query for what it fetches, not for Match, so other screens share the cache.
+- Key a query for what it fetches, not for Match, so other screens share the cache. If its
+  fields differ from another query under the same key, put the difference in the key.
