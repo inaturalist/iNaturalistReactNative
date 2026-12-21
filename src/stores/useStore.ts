@@ -102,6 +102,7 @@ const useStore = create<StoreState>()( persist(
   },
   {
     name: "persisted-zustand",
+    // Everything here survives a cold launch via JSON.stringify, so a Set or Map persists as {}
     partialize: state => ( {
       // Vestigial un-namespaced values in the layout slice
       isAdvancedUser: state.isAdvancedUser,

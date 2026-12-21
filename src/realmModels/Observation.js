@@ -594,6 +594,8 @@ class Observation extends Realm.Object {
   static schema = {
     name: "Observation",
     primaryKey: "uuid",
+    // Upload sends only the fields listed in mapObservationForUpload; a new field the server
+    // needs must be added there too
     properties: {
       _pending_deletion: "bool?",
       // datetime the observation was created on the device

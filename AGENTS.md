@@ -70,7 +70,7 @@ matching file is read; with another tool, read the matching rule before editing 
 
 | Rule | Applies to |
 | --- | --- |
-| `realm.md` | `src/realmModels/`, `src/stores/` |
+| `realm.md` | `src/realmModels/` |
 | `api.md` | `src/api/`, `src/sharedHooks/`, `src/uploaders/` |
 | `i18n.md` | `src/i18n/`, `src/components/` |
 | `nativewind.md` | `src/components/`, `src/navigation/`, `src/appConstants/` |
