@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports -- this is the wrapper
 import { useTranslation } from "react-i18next";
 
 // Wrap react-i18next's useTranslation to catch a mysterious exception that

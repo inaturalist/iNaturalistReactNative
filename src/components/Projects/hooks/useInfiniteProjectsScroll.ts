@@ -2,11 +2,11 @@ import type { PROJECT_SUMMARY_FIELDS } from "api/fields";
 import { searchProjects } from "api/projects";
 import type { ApiProjectSummary, ApiResponse } from "api/types";
 import flatten from "lodash/flatten";
-import { useTranslation } from "react-i18next";
 import sortByTitle from "sharedHelpers/sortByTitle";
 import {
   useAuthenticatedInfiniteQuery,
 } from "sharedHooks";
+import useTranslation from "sharedHooks/useTranslation";
 
 const ITEMS_PER_PAGE = 20;
 

@@ -18,7 +18,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { useTranslation } from "react-i18next";
 import {
   Image,
   Platform,
@@ -31,6 +30,7 @@ import Animated, { interpolate, useAnimatedStyle, useSharedValue } from "react-n
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useOnboardingShown } from "sharedHelpers/installData";
 import startupPerformanceTracker from "sharedHelpers/startupPerformanceTracker";
+import useTranslation from "sharedHooks/useTranslation";
 import colors from "styles/tailwindColors";
 
 // inline style instead of className: Animated.View doesn't like

@@ -21,7 +21,6 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { useTranslation } from "react-i18next";
 import type { ListRenderItem } from "react-native";
 import Project from "realmModels/Project";
 import type { RealmProject } from "realmModels/types";
@@ -32,6 +31,7 @@ import buildProjectObservationSelection, {
 import sortByTitle from "sharedHelpers/sortByTitle";
 import validateProjectFieldsForObservation from "sharedHelpers/validateProjectFieldsForObservation";
 import validateProjectRulesForObservation from "sharedHelpers/validateProjectRulesForObservation";
+import useTranslation from "sharedHooks/useTranslation";
 import useStore from "stores/useStore";
 import { getShadow } from "styles/global";
 import colors from "styles/tailwindColors";

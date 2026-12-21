@@ -100,6 +100,11 @@ module.exports = {
         importNames: ["Trans"],
         message: "Use components/SharedComponents/Typography/Trans, which updates when "
           + "translations load or the language changes",
+      }, {
+        name: "react-i18next",
+        importNames: ["useTranslation"],
+        message: "Use sharedHooks/useTranslation, whose Android variant guards an "
+          + "initialization crash",
       }],
     }],
     "operator-linebreak": [2, "before"],
