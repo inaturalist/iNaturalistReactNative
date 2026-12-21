@@ -1,5 +1,3 @@
-// @flow
-
 import classnames from "classnames";
 import { MAX_PHOTOS_ALLOWED } from "components/Camera/StandardCamera/StandardCamera";
 import {
@@ -8,8 +6,8 @@ import {
 } from "components/SharedComponents";
 import { MAX_SOUNDS_ALLOWED } from "components/SoundRecorder/SoundRecorder";
 import { Pressable, View } from "components/styledComponents";
-import type { Node } from "react";
 import React from "react";
+import type { RealmObservationPojo } from "realmModels/types";
 import useTranslation from "sharedHooks/useTranslation";
 import colors from "styles/tailwindColors";
 
@@ -17,23 +15,45 @@ import DatePicker from "./DatePicker";
 import EvidenceList from "./EvidenceList";
 import AddEvidenceSheet from "./Sheets/AddEvidenceSheet";
 
-type Props = {
-  currentObservation: Object,
-  isFetchingLocation: boolean,
-  locationTextClassNames: string[],
-  passesEvidenceTest: Function,
-  observationPhotos: Object[],
-  setShowAddEvidenceSheet: Function,
-  showAddEvidenceSheet: boolean,
+interface Props {
+  // Comes from the observation flow store, so it is always a POJO
+  currentObservation: ( Pick<
+    RealmObservationPojo,
+    | "latitude"
+    | "longitude"
+    | "observationPhotos"
+    | "observationSounds"
+    | "place_guess"
+    | "positional_accuracy"
+    | "privateLatitude"
+    | "privateLongitude"
+    // DatePicker
+    | "observed_on"
+    | "observed_on_string"
+    | "observed_time_zone"
+    | "time_observed_at"
+  > & {
+    // The store never sets these; left from when this took API observations
+    observation_photos?: ArrayLike<unknown>;
+    observation_sounds?: ArrayLike<unknown>;
+  } ) | null;
+  isFetchingLocation: boolean;
+  locationTextClassNames: string[];
+  passesEvidenceTest: ( ) => boolean | null;
+  observationPhotos: unknown[];
+  setShowAddEvidenceSheet: ( show: boolean ) => void;
+  showAddEvidenceSheet: boolean;
   observationSounds?: {
-    id?: number,
+    id?: number;
     sound: {
-      file_url: string,
-    },
-    uuid: string
-  }[],
-  onLocationPress: ( ) => void,
-  updateObservationKeys: Function
+      file_url: string;
+      // SoundContainer, via EvidenceList and MediaViewerModal
+      hidden: boolean;
+    };
+    uuid: string;
+  }[];
+  onLocationPress: ( ) => void;
+  updateObservationKeys: ( { observed_on_string }: { observed_on_string: string } ) => void;
 }
 
 const EvidenceSection = ( {
@@ -46,7 +66,7 @@ const EvidenceSection = ( {
   observationSounds,
   onLocationPress,
   updateObservationKeys,
-}: Props ): Node => {
+}: Props ) => {
   const { t } = useTranslation( );
   // TODO fix this hack, and not with a workaround like
   // checkCamelAndSnakeCase. This component should only ever receive a local
@@ -90,8 +110,8 @@ const EvidenceSection = ( {
       {showAddEvidenceSheet && (
         <AddEvidenceSheet
           disableAddingMoreEvidence={
-            obsPhotos?.length >= MAX_PHOTOS_ALLOWED
-            || obsSounds?.length >= MAX_SOUNDS_ALLOWED
+            ( obsPhotos?.length ?? 0 ) >= MAX_PHOTOS_ALLOWED
+            || ( obsSounds?.length ?? 0 ) >= MAX_SOUNDS_ALLOWED
           }
           onClose={( ) => setShowAddEvidenceSheet( false )}
         />
