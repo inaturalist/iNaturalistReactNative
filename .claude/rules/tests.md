@@ -5,9 +5,6 @@ paths:
 
 # Tests
 
-The reasons behind these, and what the global Jest setup does behind your back:
-`agent-docs/testing/test-core.md`.
-
 - Assert user-visible behavior, not implementation. A few meaningful cases beat coverage: a test
   that restates the implementation fails on every refactor and catches nothing. Keep to one or
   two comments per file.
@@ -21,7 +18,9 @@ The reasons behind these, and what the global Jest setup does behind your back:
 - Factory overrides go in the second argument and are deep-merged: arrays **append** and
   functions are **called**, so a `jest.fn()` override is stored as its return value. Spread the
   result to replace an array or a method stub.
-- If the code under test reads Realm through `useQuery`, use the `// UNIQUE REALM SETUP` block
-  with `makeRealmHooks( __filename )`. The global mock's `useQuery` returns `[]`, so a list
-  renders empty and an absence assertion passes vacuously.
+- If the code under test reads Realm through `useQuery`, copy the `// UNIQUE REALM SETUP` block
+  with `makeRealmHooks( __filename )` from `tests/integration/MyObservationsSimple.test.js`;
+  many copies of the block leave `useQuery` out. The global mock's `useQuery` returns `[]`, so a
+  list renders empty and an absence assertion passes vacuously. The block's `useQuery` does not
+  re-render on writes: write to Realm before rendering.
 - Set store state with `useStore.setState`; it resets after every test.

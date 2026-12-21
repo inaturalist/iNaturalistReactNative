@@ -7,9 +7,6 @@ paths:
 
 # API layer
 
-Why each of these holds: `agent-docs/architecture/api-layer.md`. Upload pipeline:
-`agent-docs/architecture/upload-system.md`.
-
 ## Requests
 
 - Pass an explicit `fields` object; reuse a set from `src/api/fields.ts` where one fits. Not
