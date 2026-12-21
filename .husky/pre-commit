@@ -13,6 +13,16 @@ else
   echo
 fi
 
+# Translations below are built from the working tree, so unstaged strings.ftl
+#    edits would be committed as l10n output without their source
+if ! git diff --quiet -- src/i18n/strings.ftl; then
+  echo
+  echo "src/i18n/strings.ftl has unstaged changes. This hook commits translations built"
+  echo "from the working tree, so stage those changes or set them aside, then commit again."
+  echo
+  exit 1
+fi
+
 # Run lint on staged files
 npm run lint:staged:fix
 

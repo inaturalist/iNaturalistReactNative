@@ -59,7 +59,8 @@ uploaded later, so a feature that only works online is a broken feature.
 - Issues live in Linear with `MOB-` identifiers. Branch as `mob-{number}-{short-description}`.
 - `.husky/pre-commit` runs a `ggshield` secret scan, `lint-staged` (ESLint `--fix`), and
   `npm run translate` — then stages the regenerated `src/i18n/l10n/` files. Expect your
-  commit to gain files.
+  commit to gain files. They are built from the working-tree `strings.ftl`, so the hook
+  refuses to commit while `strings.ftl` has unstaged changes: commit it with its output.
 
 ## Where else to look
 
