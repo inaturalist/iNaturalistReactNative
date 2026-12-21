@@ -2,6 +2,10 @@ import MediaViewerModal from "components/MediaViewer/MediaViewerModal";
 import MasonryLayout from "components/ObsDetails/MasonryLayout";
 import type { MediaPhotoItem } from "components/ObsDetailsSharedComponents/Media/PhotoContainer";
 import PhotoContainer from "components/ObsDetailsSharedComponents/Media/PhotoContainer";
+import {
+  isRenderablePhoto,
+  isRenderableSound,
+} from "components/ObsDetailsSharedComponents/Media/renderableMedia";
 import type { MediaSoundItem } from "components/ObsDetailsSharedComponents/Media/SoundContainer";
 import SoundContainer from "components/ObsDetailsSharedComponents/Media/SoundContainer";
 import { ActivityIndicator, Carousel, CarouselDots } from "components/SharedComponents";
@@ -11,9 +15,7 @@ import type { ListRenderItem } from "react-native";
 
 type ObsMediaItem = MediaPhotoItem | MediaSoundItem;
 
-const isSound = ( item: ObsMediaItem ): item is MediaSoundItem => (
-  "file_url" in item && !!item.file_url
-);
+const isSound = ( item: ObsMediaItem ): item is MediaSoundItem => "file_url" in item;
 
 interface Props {
   loading: boolean;
@@ -24,13 +26,15 @@ interface Props {
 
 const ObsMedia = ( {
   loading,
-  photos = [],
-  sounds = [],
+  photos: photosProp = [],
+  sounds: soundsProp = [],
   tablet = false,
 }: Props ) => {
   const [index, setIndex] = useState( 0 );
   const [mediaViewerVisible, setMediaViewerVisible] = useState( false );
 
+  const photos = useMemo( ( ) => photosProp.filter( isRenderablePhoto ), [photosProp] );
+  const sounds = useMemo( ( ) => soundsProp.filter( isRenderableSound ), [soundsProp] );
   const items = useMemo<ObsMediaItem[]>( ( ) => ( [...photos, ...sounds] ), [photos, sounds] );
 
   const CarouselSlide: ListRenderItem<ObsMediaItem> = useCallback(
@@ -74,6 +78,7 @@ const ObsMedia = ( {
         )}
       {items.length > 1 && (
         <View
+          testID="ObsMedia.carouselDots"
           className="flex absolute bottom-0 w-full justify-evenly items-center p-[15px]"
         >
           <CarouselDots length={items.length} index={index} />
