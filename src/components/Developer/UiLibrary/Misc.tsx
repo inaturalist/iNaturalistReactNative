@@ -31,6 +31,7 @@ import {
   ViewWrapper,
 } from "components/SharedComponents";
 import Chip from "components/SharedComponents/Chip";
+import SegmentedControl from "components/SharedComponents/SegmentedControl";
 import { ScrollView, View } from "components/styledComponents";
 import { RealmContext } from "providers/contexts";
 import React, { useState } from "react";
@@ -52,6 +53,7 @@ const Misc = ( ) => {
   const currentUser = useCurrentUser( );
   const userId = currentUser?.id;
   const [isChecked, setIsChecked] = useState( false );
+  const [segmentedValue, setSegmentedValue] = useState( "wild" );
   const realm = useRealm( );
   const exampleId = {
     body: "",
@@ -361,6 +363,20 @@ const Misc = ( ) => {
           <Chip variant="neutral" text="THREATENED" />
           <Chip variant="success" icon="sparkle" iconSize={9} text="NEW" />
         </View>
+        <Heading2 className="my-2">SegmentedControl</Heading2>
+        <SegmentedControl
+          options={[
+            { value: "wild", label: "Wild", testID: "UiLibrary.segmented.wild" },
+            {
+              value: "captive",
+              label: "Captive/cultivated",
+              testID: "UiLibrary.segmented.captive",
+            },
+          ]}
+          value={segmentedValue}
+          onChange={setSegmentedValue}
+          accessibilityLabel="Wild status"
+        />
         <Heading2 className="my-2">Iconic Taxon Chooser</Heading2>
         <IconicTaxonChooser
           chosen={["aves"]}

@@ -1,0 +1,275 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`SegmentedControl renders the captive selected state 1`] = `
+<View
+  accessibilityLabel="Wild status"
+  accessibilityRole="radiogroup"
+  style={
+    {
+      "backgroundColor": "rgba(255, 255, 255, 1)",
+      "borderColor": "rgba(232, 232, 232, 1)",
+      "borderRadius": 8,
+      "borderWidth": 1,
+      "columnGap": 2,
+      "flexDirection": "row",
+      "padding": 2,
+      "rowGap": 2,
+    }
+  }
+>
+  <View
+    accessibilityLabel="Wild"
+    accessibilityRole="radio"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": false,
+        "disabled": undefined,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    style={
+      {
+        "borderRadius": 9,
+        "paddingBottom": 6,
+        "paddingLeft": 10,
+        "paddingRight": 10,
+        "paddingTop": 6,
+      }
+    }
+    testID="SegmentedControl.wild"
+  >
+    <Text
+      maxFontSizeMultiplier={2}
+      style={
+        {
+          "color": "rgba(69, 69, 69, 1)",
+          "fontFamily": "Lato-Bold",
+          "fontSize": 13,
+          "lineHeight": 18,
+          "textAlign": "left",
+        }
+      }
+    >
+      Wild
+    </Text>
+  </View>
+  <View
+    accessibilityLabel="Captive/cultivated"
+    accessibilityRole="radio"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": true,
+        "disabled": undefined,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    style={
+      {
+        "backgroundColor": "rgba(69, 69, 69, 1)",
+        "borderRadius": 9,
+        "paddingBottom": 6,
+        "paddingLeft": 10,
+        "paddingRight": 10,
+        "paddingTop": 6,
+      }
+    }
+    testID="SegmentedControl.captive"
+  >
+    <Text
+      maxFontSizeMultiplier={2}
+      style={
+        {
+          "color": "rgba(255, 255, 255, 1)",
+          "fontFamily": "Lato-Bold",
+          "fontSize": 13,
+          "lineHeight": 18,
+          "textAlign": "left",
+        }
+      }
+    >
+      Captive/cultivated
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`SegmentedControl renders the wild selected state 1`] = `
+<View
+  accessibilityLabel="Wild status"
+  accessibilityRole="radiogroup"
+  style={
+    {
+      "backgroundColor": "rgba(255, 255, 255, 1)",
+      "borderColor": "rgba(232, 232, 232, 1)",
+      "borderRadius": 8,
+      "borderWidth": 1,
+      "columnGap": 2,
+      "flexDirection": "row",
+      "padding": 2,
+      "rowGap": 2,
+    }
+  }
+>
+  <View
+    accessibilityLabel="Wild"
+    accessibilityRole="radio"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": true,
+        "disabled": undefined,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    style={
+      {
+        "backgroundColor": "rgba(69, 69, 69, 1)",
+        "borderRadius": 9,
+        "paddingBottom": 6,
+        "paddingLeft": 10,
+        "paddingRight": 10,
+        "paddingTop": 6,
+      }
+    }
+    testID="SegmentedControl.wild"
+  >
+    <Text
+      maxFontSizeMultiplier={2}
+      style={
+        {
+          "color": "rgba(255, 255, 255, 1)",
+          "fontFamily": "Lato-Bold",
+          "fontSize": 13,
+          "lineHeight": 18,
+          "textAlign": "left",
+        }
+      }
+    >
+      Wild
+    </Text>
+  </View>
+  <View
+    accessibilityLabel="Captive/cultivated"
+    accessibilityRole="radio"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": false,
+        "disabled": undefined,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    style={
+      {
+        "borderRadius": 9,
+        "paddingBottom": 6,
+        "paddingLeft": 10,
+        "paddingRight": 10,
+        "paddingTop": 6,
+      }
+    }
+    testID="SegmentedControl.captive"
+  >
+    <Text
+      maxFontSizeMultiplier={2}
+      style={
+        {
+          "color": "rgba(69, 69, 69, 1)",
+          "fontFamily": "Lato-Bold",
+          "fontSize": 13,
+          "lineHeight": 18,
+          "textAlign": "left",
+        }
+      }
+    >
+      Captive/cultivated
+    </Text>
+  </View>
+</View>
+`;
