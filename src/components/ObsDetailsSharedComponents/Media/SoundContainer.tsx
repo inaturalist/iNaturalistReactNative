@@ -16,11 +16,10 @@ import { View } from "components/styledComponents";
 import React, {
   useCallback,
   useEffect,
-  useRef,
   useState,
 } from "react";
-import AudioRecorderPlayer from "react-native-audio-recorder-player";
 import { useTranslation } from "sharedHooks";
+import useNitroSound, { isIgnorableSoundError } from "sharedHooks/useNitroSound";
 import colors from "styles/tailwindColors";
 
 interface SoundSliderProps {
@@ -72,8 +71,7 @@ const SoundContainer = ( {
 }: SoundContainerProps ) => {
   const needsInternet = sound.file_url.includes( "https://" );
   const { isConnected } = useNetInfo( );
-  const playerRef = useRef( new AudioRecorderPlayer( ) );
-  const player = playerRef.current;
+  const player = useNitroSound( );
   const { t } = useTranslation( );
   // Track whether or not the sound is playing
   const [playing, setPlaying] = useState( false );
@@ -97,19 +95,25 @@ const SoundContainer = ( {
 
   const playSound = useCallback( ( position?: number ) => {
     async function playSoundAsync( ) {
-      await player.startPlayer( sound.file_url );
-      if ( position ) {
-        try {
+      try {
+        await player.startPlayer( sound.file_url );
+        if ( position ) {
           await player.seekToPlayer( position );
-        } catch ( seekPlayerError ) {
-          if ( seekPlayerError instanceof Error && seekPlayerError.message.match( /Player has already stopped/ ) ) {
-            // Something else might be wrong, but it's not really something to
-            // bother the user with
-            return;
-          }
-          throw seekPlayerError;
         }
+      } catch ( startPlayerError ) {
+        // A later play or pause replaced this start, or it was unmounted
+        if ( isIgnorableSoundError( startPlayerError ) ) return;
+        throw startPlayerError;
       }
+      player.addPlaybackEndListener( playbackEndEvent => {
+        setPlaying( false );
+        setPlayBackState( {
+          currentPosition: playbackEndEvent.duration,
+          duration: playbackEndEvent.duration,
+          formattedCurrentPosition: mmss( playbackEndEvent.duration ),
+          formattedDuration: mmss( playbackEndEvent.duration ),
+        } );
+      } );
       player.addPlayBackListener( playBackEvent => {
         setPlayBackState( {
           currentPosition: playBackEvent.currentPosition,
@@ -128,6 +132,7 @@ const SoundContainer = ( {
     playSoundAsync( );
     return ( ) => {
       player.removePlayBackListener( );
+      player.removePlaybackEndListener( );
     };
   }, [player, sound.file_url, mmss] );
 
@@ -137,14 +142,12 @@ const SoundContainer = ( {
     try {
       await player.pausePlayer( );
     } catch ( pausePlayerError ) {
-      if ( pausePlayerError instanceof Error && pausePlayerError.message.match( /Player has already stopped/ ) ) {
-        // Something else might be wrong, but it's not really something to
-        // bother the user with
-        return;
-      }
+      // Nothing has played yet, which is not something to bother the user with
+      if ( isIgnorableSoundError( pausePlayerError ) ) return;
       throw pausePlayerError;
     }
     player.removePlayBackListener( );
+    player.removePlaybackEndListener( );
   }, [
     isVisible,
     player,
@@ -271,10 +274,8 @@ const SoundContainer = ( {
             } );
             player.seekToPlayer( value )
               .catch( seekToPlayerError => {
-                if ( seekToPlayerError.message.match( /Player is null/ ) ) {
-                  // Occurs when player reaches end of audio and tries to seek.
-                  return;
-                }
+                // Occurs when seeking before playing or after the audio ended
+                if ( isIgnorableSoundError( seekToPlayerError ) ) return;
                 throw seekToPlayerError;
               } );
           }}
