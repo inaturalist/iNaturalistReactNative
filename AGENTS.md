@@ -75,7 +75,7 @@ matching file is read; with another tool, read the matching rule before editing 
 | `i18n.md` | `src/i18n/`, `src/components/` |
 | `nativewind.md` | `src/components/`, `src/navigation/`, `src/appConstants/` |
 | `accessibility.md` | `src/components/` |
-| `performance.md` | `src/components/`, `src/realmModels/` |
+| `performance.md` | `src/components/` |
 | `tests.md` | `tests/`, `e2e/` |
 | `match-v2.md` | `src/components/Match/V2/` and its unit tests |
 

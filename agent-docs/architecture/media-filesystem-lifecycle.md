@@ -68,6 +68,15 @@ Its 5GB overflow branch (delete largest-then-oldest once the kept files exceed
 the cap) **never runs**: `deletionPromises` is not awaited, so `totalSize` is
 still `0` at the comparison. Do not plan around it until it is fixed.
 
+## Every RNFS call shares one native thread
+
+`react-native-fs` is a TurboModule, and on Android every promise method does its IO
+inline on one shared native thread (`copyFile`, `downloadFile` and `uploadFiles` excepted).
+`Promise.all` over unlinks or stats therefore runs them one at a time, and any file
+work started meanwhile — saving a photo, writing a log line — waits for the whole batch.
+Calls that start together and resolve within milliseconds of each other are queueing,
+not a slow disk. `sharedHelpers/util.unlink` costs two trips (`exists`, then `unlink`).
+
 ## Deleting
 
 - Removing one photo or sound from an observation unlinks its file right away.
