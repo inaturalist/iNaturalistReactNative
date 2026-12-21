@@ -6,7 +6,7 @@ import { t } from "i18next";
 import React, { useState } from "react";
 
 interface Props {
-  current: boolean;
+  current?: boolean;
   currentUser: boolean;
   itemType: "Identification" | "Comment";
   setShowDeleteCommentSheet: ( show: boolean ) => void;

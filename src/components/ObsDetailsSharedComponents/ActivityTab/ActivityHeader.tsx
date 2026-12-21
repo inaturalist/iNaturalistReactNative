@@ -1,4 +1,4 @@
-// @flow
+import type { ApiUser } from "api/types";
 import classnames from "classnames";
 import ActivityHeaderKebabMenu from "components/ObsDetails/ActivityTab/ActivityHeaderKebabMenu";
 import WithdrawIDSheet from "components/ObsDetails/Sheets/WithdrawIDSheet";
@@ -11,26 +11,57 @@ import {
   View,
 } from "components/styledComponents";
 import { t } from "i18next";
-import type { Node } from "react";
 import React, { useCallback, useState } from "react";
+import type { Geoprivacy } from "realmModels/geoprivacy";
 import colors from "styles/tailwindColors";
 
-type Props = {
-  classNameMargin?: string,
-  currentUser: boolean,
-  deleteComment: Function,
-  flagged: boolean,
-  mentionSuggestions?: Object[],
-  idWithdrawn?: boolean,
-  isConnected?: boolean,
-  item: Object,
-  loading: boolean,
-  showStatus?: boolean,
-  updateCommentBody: Function,
-  updateIdentification: Function,
-  geoprivacy: string,
-  taxonGeoprivacy: string,
-  belongsToCurrentUser: boolean
+// An identification or a comment, either from Realm (as plain JSON) or from the API
+interface ActivityHeaderItem {
+  // ActivityHeader
+  body?: string | null;
+  // Only set on identifications
+  category?: string | null;
+  created_at?: string | null;
+  // Only the API returns this, Realm doesn't store it
+  updated_at?: string | null;
+  vision?: boolean | null;
+  // ActivityHeaderKebabMenu, only set on identifications
+  current?: boolean;
+  // DisplayTaxon and its children, via WithdrawIDSheet. Only set on identifications
+  taxon?: {
+    default_photo?: { url?: string | null } | null;
+    iconic_taxon_name?: string | null;
+    id?: number;
+    isIconic?: boolean | null;
+    name?: string | null;
+    preferred_common_name?: string | null;
+    rank?: string | null;
+    rank_level?: number | null;
+  } | null;
+  // InlineUser
+  user?: {
+    id: number;
+    icon_url?: string | null;
+    login?: string | null;
+  } | null;
+}
+
+interface Props {
+  classNameMargin?: string;
+  currentUser: boolean;
+  deleteComment: ( ) => void;
+  flagged?: boolean;
+  mentionSuggestions?: ApiUser[];
+  idWithdrawn?: boolean;
+  isConnected?: boolean;
+  item: ActivityHeaderItem;
+  loading: boolean;
+  showStatus?: boolean;
+  updateCommentBody: ( comment: string | undefined ) => void;
+  updateIdentification: ( identification: { current: boolean } ) => void;
+  geoprivacy?: Geoprivacy;
+  taxonGeoprivacy?: Geoprivacy;
+  belongsToCurrentUser: boolean;
 }
 
 const ActivityHeader = ( {
@@ -49,7 +80,7 @@ const ActivityHeader = ( {
   geoprivacy,
   taxonGeoprivacy,
   belongsToCurrentUser,
-}:Props ): Node => {
+}: Props ) => {
   const [showEditCommentSheet, setShowEditCommentSheet] = useState( false );
   const [showDeleteCommentSheet, setShowDeleteCommentSheet] = useState( false );
   const [showWithdrawIDSheet, setShowWithdrawIDSheet] = useState( false );
@@ -63,7 +94,7 @@ const ActivityHeader = ( {
     if ( idWithdrawn ) {
       return (
         <View className="opacity-50">
-          <INatIcon name="ban" color={colors.primary} size={22} />
+          <INatIcon name="ban" size={22} />
         </View>
       );
     }
@@ -127,6 +158,10 @@ const ActivityHeader = ( {
 
   return (
     <View className={classnames( "flex-row justify-between", classNameMargin )}>
+      {/*
+        TS error: InlineUser's user prop doesn't accept null or a missing user, which both
+        Realm and the API types allow. InlineUser's type was kept narrow on purpose in #4369.
+      */}
       <InlineUser user={user} isConnected={isConnected} />
       <View className="flex-row items-center gap-x-[15px] -mr-[15px]">
         {renderIcon()}
@@ -171,6 +206,8 @@ const ActivityHeader = ( {
         {( currentUser && showWithdrawIDSheet ) && (
           <WithdrawIDSheet
             onPressClose={() => setShowWithdrawIDSheet( false )}
+            // TS error: WithdrawIDSheet's taxon prop doesn't accept null or a missing taxon,
+            // though it handles both
             taxon={item.taxon}
             updateIdentification={updateIdentification}
           />
@@ -182,7 +219,7 @@ const ActivityHeader = ( {
             mentionSuggestions={mentionSuggestions}
             onPressClose={() => setShowEditCommentSheet( false )}
             headerText={t( "EDIT-COMMENT" )}
-            initialInput={item.body}
+            initialInput={item.body ?? undefined}
             confirm={textInput => updateCommentBody( textInput )}
           />
         )}
@@ -191,6 +228,7 @@ const ActivityHeader = ( {
             onPressClose={( ) => setShowDeleteCommentSheet( false )}
             headerText={t( "DELETE-COMMENT--question" )}
             confirm={deleteComment}
+            loading={false}
             buttonText={t( "DELETE" )}
             handleSecondButtonPress={( ) => setShowDeleteCommentSheet( false )}
             secondButtonText={t( "CANCEL" )}

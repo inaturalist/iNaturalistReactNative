@@ -19,7 +19,7 @@ interface Props extends PropsWithChildren {
     icon_url?: string;
     login?: string;
   };
-  isConnected: boolean;
+  isConnected?: boolean;
   TextComponent: React.FC<TextProps>;
   testID: string;
   useBigIcon?: boolean;
