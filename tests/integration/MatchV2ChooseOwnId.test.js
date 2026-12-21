@@ -238,13 +238,16 @@ describe( "choosing your own ID on Match V2", ( ) => {
     const group = ICONIC_TAXA[0];
     await showMatch( { results: [] } );
     await actor.press( await screen.findByTestId( `IconicSuggestion.${group.id}` ) );
-    jest.spyOn( saveObservationModule, "default" )
+    const saveSpy = jest.spyOn( saveObservationModule, "default" )
       .mockImplementation( ( ) => new Promise( ( ) => {} ) );
-    await actor.press( screen.getByText( "SAVE" ) );
-    await world.advance( 500 );
-    expect( screen.getByTestId( `IconicSuggestion.${group.id}` ) ).toBeVisible( );
-    expect( screen.queryByText( "CHOOSE ANOTHER ID" ) ).toBeNull( );
-    saveObservationModule.default.mockRestore( );
+    try {
+      await actor.press( screen.getByText( "SAVE" ) );
+      await world.advance( 500 );
+      expect( screen.getByTestId( `IconicSuggestion.${group.id}` ) ).toBeVisible( );
+      expect( screen.queryByText( "CHOOSE ANOTHER ID" ) ).toBeNull( );
+    } finally {
+      saveSpy.mockRestore( );
+    }
   } );
 
   it( "picks a taxon stored on the device while offline", async ( ) => {
