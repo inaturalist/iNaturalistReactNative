@@ -86,6 +86,14 @@ a plain variable escapes it.
 
 v2 polyfilled them; v4 emits no rule. Use `gap-x-*` / `gap-y-*`. ESLint flags them.
 
+## 6. `h-full` does not fill a list's content container
+
+A percentage height resolves against the parent's height, and FlashList's content container
+is only as tall as its content, so an empty state centered with `h-full justify-center` sits
+at the top of the screen. Give the list `contentContainerStyle={{ flexGrow: 1 }}` and the
+empty view `flex-1 items-center justify-center` (`NotificationsList`, `ObservationsFlashList`).
+`w-full` plus a horizontal margin overflows the same way; use `self-stretch`.
+
 ## Testing
 
 Jest runs both halves itself (`tests/jest.globalSetup.js`, `tests/nativewind.setup.js`), so a

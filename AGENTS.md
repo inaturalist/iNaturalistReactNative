@@ -7,7 +7,8 @@ Code imports this file from `.claude/CLAUDE.md`, and Codex/Cursor users read it 
 
 iNaturalist's React Native client. The audience is global and skews toward low-end Android
 devices, often out of signal in the field. Every observation is written to Realm locally and
-uploaded later, so a feature that only works online is a broken feature.
+uploaded later, so a feature that only works online is a broken feature. Tablets are not a
+target: lay out for phones, and don't add tablet-specific layouts or new `isTablet` branches.
 
 ## Commands you cannot guess
 
