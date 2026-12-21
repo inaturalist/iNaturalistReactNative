@@ -43,7 +43,7 @@ describe( "MatchV2FixturesDemo", ( ) => {
 
     await user.press( screen.getByRole( "button", { name: "No ID, loading" } ) );
     expect( screen.getByRole( "button", { name: "No ID, loading" } ) ).toBeSelected( );
-    expect( shownModules( ) ).toContain( "iconicPicker" );
+    expect( shownModules( ) ).toContain( "chooseOwnId" );
     expect( shownModules( ) ).not.toContain( "header" );
 
     await user.press( screen.getByRole( "button", { name: "Species, offline" } ) );
