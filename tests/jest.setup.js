@@ -99,6 +99,10 @@ jest.setTimeout( 50000 );
 
 // Mock inaturalistjs so we can make some fake responses
 jest.mock( "inaturalistjs" );
+// keeps its attributes, like the real one
+inatjs.FileUpload.mockImplementation( function FileUpload( attrs ) {
+  Object.assign( this, attrs );
+} );
 inatjs.observations.observers.mockResolvedValue( makeResponse( ) );
 inatjs.observations.search.mockResolvedValue( makeResponse( ) );
 inatjs.observations.speciesCounts.mockResolvedValue( makeResponse( ) );
@@ -112,6 +116,7 @@ inatjs.observation_field_values.create.mockResolvedValue( makeResponse( ) );
 inatjs.observation_field_values.update.mockResolvedValue( makeResponse( ) );
 inatjs.observation_field_values.delete.mockResolvedValue( undefined );
 inatjs.computervision.score_image.mockResolvedValue( makeResponse( ) );
+inatjs.feature_flags.get.mockResolvedValue( { flags: {}, experiments: {} } );
 
 // Set up mocked fetch for testing (or disabling) fetch requests
 fetchMock.enableMocks( );
@@ -152,15 +157,18 @@ jest.mock( "@react-native-firebase/analytics", () => ( {
   getAnalytics: jest.fn( ),
   logEvent: jest.fn( ),
   setAnalyticsCollectionEnabled: jest.fn( ),
+  setUserProperties: jest.fn( ( ) => Promise.resolve( ) ),
 } ) );
 
 jest.mock( "@react-native-firebase/perf", () => ( {
   getPerformance: jest.fn( ( ) => ( {
     dataCollectionEnabled: true,
-    startTrace: jest.fn( async ( ) => ( {
-      stop: jest.fn( ),
-      putAttribute: jest.fn( ),
-    } ) ),
+  } ) ),
+  trace: jest.fn( ( ) => ( {
+    start: jest.fn( async ( ) => null ),
+    stop: jest.fn( async ( ) => null ),
+    putAttribute: jest.fn( ),
+    putMetric: jest.fn( ),
   } ) ),
 } ) );
 
@@ -205,6 +213,7 @@ jest.mock( "sharedHelpers/installData", ( ) => ( {
   // most users only ever see once. If we do want to test it, we can redefine
   // this mock
   useOnboardingShown: jest.fn( ( ) => [true, jest.fn()] ),
+  useOnboardingV2Shown: jest.fn( ( ) => [true, jest.fn()] ),
   getInstallID: jest.fn( ( ) => "fake-installation-id" ),
   getEnvironmentOverride: jest.fn( ( ) => undefined ),
   setEnvironmentOverride: jest.fn( ( ) => { } ),

@@ -5,6 +5,8 @@ import {
 import AddToProjects from "components/AddToProjects/AddToProjects";
 import glyphmap from "components/SharedComponents/INatIcon/glyphmap.json";
 import React from "react";
+import Observation from "realmModels/Observation";
+import Taxon from "realmModels/Taxon";
 import useStore from "stores/useStore";
 import factory from "tests/factory";
 import { renderComponent } from "tests/helpers/render";
@@ -89,6 +91,29 @@ describe( "AddToProjects", ( ) => {
     expect( screen.getAllByText( "Traditional Project" ).length ).toBe( 2 );
   } );
 
+  it( "lists joined projects in title order", ( ) => {
+    const titles = mockProjects.map( project => project.title );
+    const untitled = factory( "LocalProject", { title: "" } );
+    mockProjects.push( untitled );
+    mockProjects[0].title = "Banana";
+    mockProjects[1].title = "apple";
+    try {
+      renderAddToProjects( );
+
+      expect(
+        screen.getAllByTestId( /^AddToProjects\.project\./ ).map( row => row.props.testID ),
+      ).toEqual( [
+        `AddToProjects.project.${mockProjects[1].id}`,
+        `AddToProjects.project.${mockProjects[0].id}`,
+        `AddToProjects.project.${untitled.id}`,
+      ] );
+    } finally {
+      mockProjects.pop( );
+      mockProjects[0].title = titles[0];
+      mockProjects[1].title = titles[1];
+    }
+  } );
+
   it( "renders selected projects with expanded chooser", async ( ) => {
     renderAddToProjects( );
 
@@ -119,6 +144,22 @@ describe( "AddToProjects", ( ) => {
     expect(
       screen.queryByText( "To add to this project, all required fields must be filled" ),
     ).toBeNull( );
+  } );
+
+  describe( "when the observation is new", ( ) => {
+    beforeEach( async ( ) => {
+      useStore.setState( { currentObservation: await Observation.new( ) } );
+    } );
+
+    it( "selects a project with fields without crashing", async ( ) => {
+      renderAddToProjects( );
+
+      await actor.press( screen.getByText( mockProjects[1].title ) );
+
+      expect(
+        screen.getByText( mockProjects[1].projectObservationFields[0].obsField.name ),
+      ).toBeVisible( );
+    } );
   } );
 
   describe( "when a selected project has fields out of position order", ( ) => {
@@ -181,6 +222,65 @@ describe( "AddToProjects", ( ) => {
     await actor.press( screen.getByText( mockProjects[0].title ) );
 
     expect( screen.getByText( "SAVE" ) ).not.toBeDisabled( );
+  } );
+
+  describe( "when an already selected project has a field value", ( ) => {
+    const editFieldValue = async ( ) => {
+      const { obsField } = mockProjects[0].projectObservationFields[0];
+      await actor.press( screen.getByText( "original-value" ) );
+      fireEvent(
+        await screen.findByTestId( "ReactNativePicker" ),
+        "onValueChange",
+        obsField.allowedValues[1],
+      );
+      fireEvent.press( screen.getByText( "CONFIRM" ) );
+      return obsField;
+    };
+
+    beforeEach( ( ) => {
+      const { obsField } = mockProjects[0].projectObservationFields[0];
+      useStore.setState( {
+        currentObservation: {
+          ...factory( "LocalObservation", { _synced_at: new Date( ) } ),
+          observationFieldValues: [factory( "LocalObservationFieldValue", {
+            obsFieldId: obsField.id,
+            value: "original-value",
+            _synced_at: new Date( ),
+          } )],
+          projectObservations: [factory( "LocalProjectObservation", {
+            projectId: mockProjects[0].id,
+            _synced_at: new Date( ),
+          } )],
+        },
+      } );
+    } );
+
+    it( "enables SAVE after the field value is edited", async ( ) => {
+      renderAddToProjects( );
+      expect( screen.getByTestId( "AddToProjects.saveButton" ) ).toBeDisabled( );
+
+      await editFieldValue( );
+
+      expect( screen.getByTestId( "AddToProjects.saveButton" ) ).not.toBeDisabled( );
+    } );
+
+    it( "keeps the edited field value and navigates back on SAVE", async ( ) => {
+      renderAddToProjects( );
+
+      const obsField = await editFieldValue( );
+      await actor.press( screen.getByTestId( "AddToProjects.saveButton" ) );
+
+      expect( useStore.getState( ).currentObservation?.observationFieldValues ).toEqual( [
+        expect.objectContaining( {
+          obsFieldId: obsField.id,
+          value: obsField.allowedValues[1],
+        } ),
+      ] );
+      expect(
+        useStore.getState( ).currentObservation?.projectObservations?.map( po => po.projectId ),
+      ).toEqual( [mockProjects[0].id] );
+      expect( mockGoBack ).toHaveBeenCalled( );
+    } );
   } );
 
   it( "persists project selection to Zustand and navigates back on SAVE", async ( ) => {
@@ -268,7 +368,6 @@ describe( "AddToProjects", ( ) => {
     const realmRule = ( operator, overrides = {} ) => ( {
       id: Math.floor( Math.random( ) * 1_000_000 ),
       operator,
-      taxon_ancestor_ids: [],
       ...overrides,
     } );
     const ruleRow = operator => screen.getByTestId(
@@ -281,16 +380,20 @@ describe( "AddToProjects", ( ) => {
         realmRule( "identified?" ),
         realmRule( "wild?" ),
         realmRule( "observed_in_place?" ),
-        realmRule( "in_taxon?", {
-          operand_id: 4789,
-          operand_type: "Taxon",
-          taxon_ancestor_ids: [48460, 1, 3, 4789],
-          taxon_name: "Calidris alba",
-          taxon_preferred_common_name: "Sanderling",
-          taxon_rank: "species",
-          taxon_rank_level: 10,
-        } ),
+        realmRule( "in_taxon?", { operand_id: 4789 } ),
       ];
+      const sanderlingTaxon = Taxon.forUpdate( Taxon.mapApiToRealm( {
+        ancestor_ids: [48460, 1, 3, 4789],
+        id: 4789,
+        is_active: true,
+        name: "Calidris alba",
+        preferred_common_name: "Sanderling",
+        rank: "species",
+        rank_level: 10,
+      } ) );
+      global.realm.write( ( ) => {
+        global.realm.create( "Taxon", sanderlingTaxon, "modified" );
+      } );
     } );
 
     beforeEach( ( ) => {
@@ -519,9 +622,9 @@ describe( "AddToProjects", ( ) => {
       renderAddToProjects( );
 
       await actor.press( screen.getByText( mockProjects[1].title ) );
-      // Project 0 is already selected in beforeEach, so two pickers are visible
-      const [, projectOneSelectResponse] = screen.getAllByText( "Select a response" );
-      await actor.press( projectOneSelectResponse );
+      const projectOneIndex = screen.getAllByTestId( /^AddToProjects\.project\./ )
+        .findIndex( row => row.props.testID === `AddToProjects.project.${mockProjects[1].id}` );
+      await actor.press( screen.getAllByText( "Select a response" )[projectOneIndex] );
 
       const picker = await screen.findByTestId( "ReactNativePicker" );
       fireEvent( picker, "onValueChange", selectedValue );

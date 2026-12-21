@@ -10,29 +10,20 @@ import type {
   ParamListRoute,
 } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import type { OnboardingStepId } from "components/Onboarding/onboardingSteps";
+import type { DemoStepId, OnboardingStepId } from "components/Onboarding/onboardingSteps";
 import type {
-  ExploreV2LocationState,
-  ExploreV2Search,
-  ExploreV2Subject,
-  ExploreV2Tab,
-} from "providers/ExploreV2Context";
+  ExploreLocationState,
+  ExploreSearch,
+  ExploreSubject,
+  ExploreTab,
+} from "providers/ExploreContext";
 import type { SharedData } from "sharedHooks/useShare";
 
-export interface ExploreV2EntryParams {
-  search?: ExploreV2Search;
-  subject?: ExploreV2Subject | null;
-  location?: ExploreV2LocationState;
-  activeTab?: ExploreV2Tab;
-}
-
-// Params sent to ExploreV1, read in components/Explore/hooks/useParams.js
-interface LegacyExploreParams {
-  taxon?: { id?: number; name?: string; preferred_common_name?: string | null };
-  user?: { id?: number; login?: string; icon_url?: string | null };
-  project?: { id?: number; title?: string };
-  place?: { id?: number; display_name?: string } | null;
-  worldwide?: boolean;
+export interface ExploreEntryParams {
+  search?: ExploreSearch;
+  subject?: ExploreSubject | null;
+  location?: ExploreLocationState;
+  activeTab?: ExploreTab;
 }
 
 // Note from the documentation:
@@ -144,9 +135,15 @@ export type SharedStackParamList = {
   //   entryScreen: "GroupPhotos",
   //   lastScreen: "GroupPhotos",
   // }
+  // From SoundRecorder
+  // { lastScreen: "SoundRecorder" }
   Match: {
     entryScreen?: "CameraWithDevice" | "GroupPhotos";
-    lastScreen: "CameraWithDevice" | "PhotoLibrary" | "PhotoSharing" | "GroupPhotos";
+    lastScreen: "CameraWithDevice"
+      | "PhotoLibrary"
+      | "PhotoSharing"
+      | "GroupPhotos"
+      | "SoundRecorder";
   };
   // From usePrepareStoreAndNavigate.ts
   // {
@@ -209,19 +206,28 @@ export type SharedStackParamList = {
     initialUrl: string;
     loggedIn: boolean;
   };
+  // From PostList and inatUrlNavigation
+  PostDetails: {
+    id: number;
+  };
 };
 
-// Note from the documentation:
-// The type containing the mapping must be a type alias. It cannot be an interface.
-// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+export type OnboardingStepParamList = {
+  [StepId in Exclude<OnboardingStepId, "signup_credentials">]: undefined;
+} & {
+  // Trimmed, and already checked as available for a new account
+  signup_credentials: { email: string };
+};
+
 export type OnboardingStackParamList = {
   // The carousel shown while FeatureFlag.OnboardingV2Enabled is off
   Onboarding: undefined;
-} & {
-  [StepId in OnboardingStepId]: undefined;
-};
+} & OnboardingStepParamList;
 
-// Screens hosted by ExploreStackNavigator (ExploreV2)
+// The education steps replayed from Settings
+export type OnboardingReplayStackParamList = Pick<OnboardingStepParamList, DemoStepId>;
+
+// Screens hosted by ExploreStackNavigator (Explore)
 // The type containing the mapping must be a type alias. It cannot be an interface.
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
 export type ExploreStackParamList = {
@@ -249,7 +255,7 @@ export type BaseTabStackParamList = {
   RootExplore: undefined;
   // Explore opened from another screen (TaxonDetails, UserProfile,
   // ProjectDetails, ProjectRequirements) rather than from the Explore tab.
-  Explore: ExploreV2EntryParams & LegacyExploreParams;
+  Explore: ExploreEntryParams;
   // From NotificationsListItem
   // {
   //   uuid: notification.resource_uuid,
@@ -345,15 +351,11 @@ export type BaseTabStackParamList = {
     userId?: number;
     userLogin?: string;
   } | undefined;
-  PostDetails: {
-    body: string;
-    published_at: string;
-    title: string;
-  };
   Debug: undefined;
   UILibrary: undefined;
   UiLibraryItem: undefined;
   Log: undefined;
+  SuggestionsHarness: undefined;
   Settings: undefined;
   About: undefined;
   Donate: undefined;
@@ -365,7 +367,7 @@ export type TabStackParamList = BaseTabStackParamList & SharedStackParamList;
 // Params for TabStackNavigator when hosted inside BottomTabNavigator, including which
 // inner stack screen should be shown first (see BottomTabNavigator initialParams).
 interface TabParams {
-  initialRouteName: keyof BaseTabStackParamList;
+  initialRouteName?: keyof BaseTabStackParamList;
 }
 
 // Note from the documentation:
@@ -461,6 +463,9 @@ export type LoginStackParamList = {
   // { emailConfirmed: true }
   Login: {
     emailConfirmed?: boolean;
+    // Opened from an onboarding step, so signing in or signing up continues
+    // onboarding
+    fromOnboarding?: boolean;
     prevScreen?: string;
     projectId?: number;
   } | undefined;
@@ -472,6 +477,8 @@ export type LoginStackParamList = {
       email: string;
     };
   };
+  // After Apple or Google sign-in creates an account
+  SignUpUsername: undefined;
   FullPageWebView: undefined;
 };
 
@@ -483,6 +490,8 @@ export type RootStackParamList = {
   TabNavigator: NavigatorScreenParams<BottomTabParamList>;
   NoBottomTabStackNavigator: NavigatorScreenParams<NoBottomTabStackParamList>;
   LoginStackNavigator: NavigatorScreenParams<LoginStackParamList>;
+  OnboardingReplayStackNavigator:
+    NavigatorScreenParams<OnboardingReplayStackParamList> | undefined;
 };
 
 export type RootStackScreenProps = NativeStackScreenProps<RootStackParamList>;
@@ -506,7 +515,7 @@ export type TabStackScreenProps<T extends keyof TabStackParamList> =
   >;
 
 // ExploreStackNavigator is nested inside RootExplore. This composite type
-// acknowledges ExploreV2 screens access to outer-stack routes
+// acknowledges Explore screens access to outer-stack routes
 export type ExploreStackScreenProps<T extends keyof ExploreStackParamList> =
   CompositeScreenProps<
     NativeStackScreenProps<ExploreStackParamList, T>,

@@ -3,8 +3,9 @@
 Rules version of this: `.claude/rules/realm.md`. This doc is the *why*.
 
 **Realm** holds persistent observation and taxonomy data and works offline.
-**Zustand** holds ephemeral UI and workflow state; only the `layout` slice and
-two legacy root fields (`isAdvancedUser`, `obsDetailsTab`) persist, through MMKV.
+**Zustand** holds ephemeral UI and workflow state; only the `layout` slice,
+Explore's recent and saved searches, and two legacy root fields (`isAdvancedUser`,
+`obsDetailsTab`) persist, through MMKV.
 The two never talk to each other directly — an observation is built in Zustand,
 written to Realm on save, and re-read from Realm afterwards.
 
@@ -25,7 +26,7 @@ fresh install.
 1. `<Mortal>` wraps the entire tab navigator (`src/navigation/BottomTabNavigator/index.tsx`) and unmounts its children on blur. Any trip to `NoBottomTabStackNavigator` — camera, ObsEdit, PhotoLibrary — tears down all four tab stacks.
 2. `handleTabPress` in `src/navigation/BottomTabNavigator/CustomTabBarContainer.tsx` dispatches `CommonActions.reset`, remounting the tab tree. It fires when re-tapping the active tab *and* when leaving the Menu or Notifications tab — so a tab you never touched still gets rebuilt.
 
-Neither is avoidable from inside a screen, which is why several slices exist purely as a survival layer: `createMyObservationsSlice`, `createRootExploreSlice` (`rootStoredParams`), and the scroll-offset fields.
+Neither is avoidable from inside a screen, which is why several slices exist purely as a survival layer: `createMyObservationsSlice`, `createExploreAdvancedSearchSlice`, and the scroll-offset fields.
 
 Symptom to recognise: state resets when the user switches tabs or comes back from the camera, but works fine while they stay put.
 
@@ -47,7 +48,7 @@ The updater indirection matters: if `stores/` imported the reducer from
 building its slices, and the slice could initialize as `undefined`.
 
 `src/providers/MyObservationsContext.ts` is the worked example.
-**`src/providers/ExploreV2Context.tsx` has the same problem and has not been
+**`src/providers/ExploreContext.tsx` has the same problem and has not been
 converted.** Two rules the pattern depends on:
 
 - **Two selectors, never one composite.** `useStore( s => ( { state: s.myThing,

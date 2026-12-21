@@ -1,4 +1,6 @@
+import UploadCoachmark from "components/Camera/AICamera/UploadCoachmark";
 import CameraFlip from "components/Camera/Buttons/CameraFlip";
+import CameraTips from "components/Camera/Buttons/CameraTips";
 import Close from "components/Camera/Buttons/Close";
 import Flash from "components/Camera/Buttons/Flash";
 import Location from "components/Camera/Buttons/Location";
@@ -33,6 +35,7 @@ interface Props {
   useLocation: boolean;
   toggleLocation: ( ) => void;
   completeSentinelFile: ( ) => Promise<void>;
+  showUploadCoachmark?: boolean;
 }
 
 const AICameraButtons = ( {
@@ -52,6 +55,7 @@ const AICameraButtons = ( {
   useLocation,
   toggleLocation,
   completeSentinelFile,
+  showUploadCoachmark = false,
 }: Props ) => {
   const { bottom } = useSafeAreaInsets( );
   const { isDefaultMode } = useLayoutPrefs();
@@ -103,6 +107,9 @@ const AICameraButtons = ( {
         className="absolute right-0 bottom-[6px] h-full justify-end items-end flex gap-y-9"
         pointerEvents="box-none"
       >
+        <View>
+          <CameraTips rotatableAnimatedStyle={rotatableAnimatedStyle} />
+        </View>
         {!isDefaultMode && (
           <View>
             <Location
@@ -143,6 +150,9 @@ const AICameraButtons = ( {
           />
         </View>
       </View>
+      {showUploadCoachmark
+        ? <UploadCoachmark />
+        : null}
       <View className="flex-row justify-center items-center w-full" pointerEvents="box-none">
         <TakePhoto
           disabled={!modelLoaded || takingPhoto}

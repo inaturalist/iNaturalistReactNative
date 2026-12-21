@@ -8,14 +8,6 @@ import resizeImage from "sharedHelpers/resizeImage";
 import { unlink } from "sharedHelpers/util";
 
 class Photo extends Realm.Object {
-  static PHOTO_FIELDS = {
-    id: true,
-    attribution: true,
-    license_code: true,
-    url: true,
-    hidden: true,
-  } as const;
-
   static mapApiToRealm( photo: ApiPhoto, _realm = null ) {
     const localPhoto = {
       ...photo,
@@ -102,14 +94,19 @@ class Photo extends Realm.Object {
     );
   }
 
-  static displayLocalOrRemoteMediumPhoto( photo: RealmPhoto ) {
+  // Grid items pass Realm photos, API photos (Explore), or null/undefined for no photo
+  static displayLocalOrRemoteMediumPhoto(
+    photo: Pick<RealmPhoto, "url" | "localFilePath"> | null | undefined,
+  ) {
     return (
       Photo.displayMediumPhoto( photo?.url )
       || Photo.getLocalPhotoUri( photo?.localFilePath )
     );
   }
 
-  static displayLocalOrRemoteSquarePhoto( photo: RealmPhoto ) {
+  static displayLocalOrRemoteSquarePhoto(
+    photo: Pick<RealmPhoto, "url" | "localFilePath"> | null | undefined,
+  ) {
     return photo?.url || Photo.getLocalPhotoUri( photo?.localFilePath );
   }
 

@@ -1,5 +1,6 @@
 export { default as useAuthenticatedInfiniteQuery } from "./useAuthenticatedInfiniteQuery";
 export { default as useAuthenticatedMutation } from "./useAuthenticatedMutation";
+export { default as useAuthenticatedQueries } from "./useAuthenticatedQueries";
 export { default as useAuthenticatedQuery } from "./useAuthenticatedQuery";
 export { default as useCurrentUser } from "./useCurrentUser";
 export { default as useDebugMode } from "./useDebugMode";
@@ -28,7 +29,6 @@ export { default as useScrollToOffset } from "./useScrollToOffset";
 export { default as useShare } from "./useShare";
 export { default as useStateResetOn } from "./useStateResetOn";
 export { default as useStoredLayout } from "./useStoredLayout";
-export { default as useSuggestions } from "./useSuggestions/useSuggestions";
 export { default as useTaxon } from "./useTaxon";
 export { default as useTaxonSearch } from "./useTaxonSearch";
 export { default as useTranslation } from "./useTranslation";

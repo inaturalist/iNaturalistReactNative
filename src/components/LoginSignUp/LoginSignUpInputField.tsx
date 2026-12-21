@@ -21,14 +21,18 @@ const OUTLINE_STYLE = {
 const LoginSignUpInputField = ( {
   accessibilityLabel,
   autoComplete,
+  editable,
   headerText,
   inputMode,
   keyboardType,
   onChangeText,
+  onSubmitEditing,
   ref,
+  returnKeyType,
   secureTextEntry = false,
   testID,
   textContentType,
+  value,
 }: Props ) => (
   <View className="mx-2 mt-[20px]">
     <Heading4 className="color-white mb-[12px]">
@@ -41,17 +45,21 @@ const LoginSignUpInputField = ( {
       autoComplete={autoComplete}
       className="h-[45px]"
       contentStyle={CONTENT_STYLE}
+      editable={editable}
       outlineStyle={OUTLINE_STYLE}
       activeOutlineColor={String( colors?.inatGreen )}
       inputMode={inputMode}
       keyboardType={keyboardType}
       mode="outlined"
       onChangeText={onChangeText}
+      onSubmitEditing={onSubmitEditing}
+      returnKeyType={returnKeyType}
       secureTextEntry={secureTextEntry}
       selectionColor={String( colors?.darkGray )}
       spellCheck={false}
       testID={testID}
       textContentType={textContentType}
+      value={value}
     />
   </View>
 );

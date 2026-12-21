@@ -25,9 +25,11 @@ import { useTranslation } from "react-i18next";
 import type { ListRenderItem } from "react-native";
 import Project from "realmModels/Project";
 import type { RealmProject } from "realmModels/types";
+import areObservationFieldValuesEqual from "sharedHelpers/areObservationFieldValuesEqual";
 import buildProjectObservationSelection, {
   areProjectIdSetsEqual,
 } from "sharedHelpers/buildProjectObservationSelection";
+import sortByTitle from "sharedHelpers/sortByTitle";
 import validateProjectFieldsForObservation from "sharedHelpers/validateProjectFieldsForObservation";
 import validateProjectRulesForObservation from "sharedHelpers/validateProjectRulesForObservation";
 import useStore from "stores/useStore";
@@ -38,7 +40,7 @@ import useSyncJoinedProjects from "./hooks/useSyncJoinedProjects";
 import ObservationFieldInput from "./ObservationFieldInput";
 import ProjectRuleRow from "./ProjectRuleRow";
 
-const { useQuery } = RealmContext;
+const { useQuery, useRealm } = RealmContext;
 
 const DROP_SHADOW = getShadow( {
   offsetHeight: -3,
@@ -59,9 +61,10 @@ function getCompletedProjectIds(
 }
 
 const AddToProjects = ( ) => {
-  const { t } = useTranslation( );
+  const { i18n, t } = useTranslation( );
   const navigation = useNavigation( );
   useSyncJoinedProjects( );
+  const realm = useRealm( );
   const joinedProjectsCollection = useQuery(
     {
       type: Project,
@@ -82,11 +85,19 @@ const AddToProjects = ( ) => {
   const [selectedProjectIds, setSelectedProjectIds] = useState(
     () => initialSelectedProjectIds,
   );
+  // Field inputs write to Zustand as the user edits, so keep what the fields held when the
+  // screen opened to tell whether anything changed
+  const [initialObservationFieldValues] = useState(
+    () => currentObservation?.observationFieldValues,
+  );
   const [showMissingInfoSheet, setShowMissingInfoSheet] = useState( false );
 
   const joinedProjects = useMemo(
-    () => joinedProjectsCollection.map( jp => Project.mapRealmToPojo( jp ) ),
-    [joinedProjectsCollection],
+    ( ) => sortByTitle(
+      joinedProjectsCollection.map( jp => Project.mapRealmToPojo( jp, realm ) ),
+      i18n.language,
+    ),
+    [i18n.language, joinedProjectsCollection, realm],
   );
 
   const validationResult = useMemo(
@@ -107,6 +118,10 @@ const AddToProjects = ( ) => {
   const selectionUnchanged = areProjectIdSetsEqual(
     selectedProjectIds,
     initialSelectedProjectIds,
+  );
+  const fieldValuesUnchanged = areObservationFieldValuesEqual(
+    initialObservationFieldValues,
+    currentObservation?.observationFieldValues,
   );
 
   const commitProjectSelection = useCallback( ( ) => {
@@ -333,6 +348,7 @@ const AddToProjects = ( ) => {
         extraData={validationResult}
         keyExtractor={( project: RealmProject ) => String( project.id )}
         keyboardDismissMode="on-drag"
+        automaticallyAdjustKeyboardInsets
         renderItem={renderProject}
         ItemSeparatorComponent={ItemSeparator}
       />
@@ -347,7 +363,7 @@ const AddToProjects = ( ) => {
             text={t( "SAVE" )}
             onPress={onSave}
             level="neutral"
-            disabled={selectionUnchanged}
+            disabled={selectionUnchanged && fieldValuesUnchanged}
           />
         </ButtonBar>
       </View>

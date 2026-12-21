@@ -1,4 +1,5 @@
 import CameraFlip from "components/Camera/Buttons/CameraFlip";
+import CameraTips from "components/Camera/Buttons/CameraTips";
 import Flash from "components/Camera/Buttons/Flash";
 import Zoom from "components/Camera/Buttons/Zoom";
 import TabletButtons from "components/Camera/TabletButtons";
@@ -42,6 +43,10 @@ const CameraOptionsButtons = ( {
 }: Props ) => {
   const renderPhoneCameraOptions = () => (
     <>
+      <CameraTips
+        rotatableAnimatedStyle={rotatableAnimatedStyle}
+        cameraTipsClassName="absolute top-[18px] right-[18px]"
+      />
       <Flash
         toggleFlash={toggleFlash}
         hasFlash={hasFlash}
@@ -49,12 +54,14 @@ const CameraOptionsButtons = ( {
         rotatableAnimatedStyle={rotatableAnimatedStyle}
         flashClassName="absolute bottom-[18px] left-[18px]"
       />
-      <Zoom
-        handleZoomButtonPress={handleZoomButtonPress}
-        zoomTextValue={zoomTextValue}
-        rotatableAnimatedStyle={rotatableAnimatedStyle}
-        zoomClassName="absolute bottom-[18px] self-center"
-      />
+      {showZoomButton && (
+        <Zoom
+          handleZoomButtonPress={handleZoomButtonPress}
+          zoomTextValue={zoomTextValue}
+          rotatableAnimatedStyle={rotatableAnimatedStyle}
+          zoomClassName="absolute bottom-[18px] self-center"
+        />
+      )}
       <CameraFlip
         flipCamera={flipCamera}
         rotatableAnimatedStyle={rotatableAnimatedStyle}

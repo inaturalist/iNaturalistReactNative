@@ -12,6 +12,7 @@ the decisions the tree does not explain.
 | Full-screen flow (camera, media capture) | `NoBottomTabStackNavigator` | No |
 | Screen belonging to one tab | `TabStackNavigator` | Yes |
 | Auth screen | `LoginStackNavigator` | No |
+| Onboarding step replayed from Settings | `OnboardingReplayStackNavigator` | No |
 
 ## Why it is shaped this way
 
@@ -33,8 +34,10 @@ the decisions the tree does not explain.
    it; see the comments in `TabStackNavigator.tsx` and `SharedStackScreens.tsx`
    before adding another wrapper.
 6. **`TabNavigator` stays registered during onboarding.** `OnboardingStackNavigator`
-   is registered first, as the initial route, only while `!onboardingShown`. The
-   carousel exits by resetting the root to `TabNavigator` with Login on top, and
+   is registered first, as the initial route, only while `!onboardingShown` — or,
+   with onboarding v2 on, for a signed-out install that has not finished v2
+   (`onboardingV2Shown`). Flags usually load after launch, so in that second case
+   it is pushed over whatever is already open. The carousel exits by resetting the root to `TabNavigator` with Login on top, and
    React Navigation drops a reset that names an unregistered route. So any
    root-level reset to `TabNavigator` during onboarding removes the carousel
    without setting `onboardingShown`, and it returns on next launch.

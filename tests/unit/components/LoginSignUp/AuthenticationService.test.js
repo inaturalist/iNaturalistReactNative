@@ -1,6 +1,8 @@
+import { setAnalyticsCollectionEnabled } from "@react-native-firebase/analytics";
 import {
   API_HOST,
   authenticateUser,
+  authenticateUserByAssertion,
   clearAuthCache,
   getJWT,
   isCurrentUser,
@@ -16,6 +18,8 @@ import RNSInfo, {
   getItem,
   IntegrityViolationError,
 } from "react-native-sensitive-info";
+import { setAnalyticsConsent, store as analyticsStore } from "sharedHelpers/analyticsState";
+import syncFeatureFlags, { cancelFeatureFlagSync } from "sharedHelpers/syncFeatureFlags";
 import factory, { makeResponse } from "tests/factory";
 import faker from "tests/helpers/faker";
 
@@ -27,6 +31,12 @@ const defaultGetItemImplementation = async ( key, o ) => {
   }
   return null;
 };
+
+jest.mock( "sharedHelpers/syncFeatureFlags", ( ) => ( {
+  __esModule: true,
+  default: jest.fn( ),
+  cancelFeatureFlagSync: jest.fn( ),
+} ) );
 
 jest.mock( "navigation/navigationUtils", ( ) => ( {
   navigationRef: {
@@ -56,6 +66,11 @@ const mockUserWithoutUploadedObs = factory( "RemoteUser", {
 
 test( "authenticates user", async ( ) => {
   inatjs.users.me.mockResolvedValue( makeResponse( [mockUserWithUploadedObs] ) );
+  let signedInUserAtSync;
+  jest.mocked( syncFeatureFlags ).mockImplementation( ( ) => {
+    signedInUserAtSync = global.realm.objects( "User" ).filtered( "signedIn == true" )[0]?.login;
+    return Promise.resolve( );
+  } );
 
   const scope = nock( API_HOST )
     .post( "/oauth/token" )
@@ -82,12 +97,40 @@ test( "authenticates user", async ( ) => {
   await expect( isCurrentUser( USERNAME ) ).resolves.toEqual( true );
   await expect( isLoggedIn() ).resolves.toEqual( true );
 
+  // Feature flags are refetched once, after the signed-in user is saved
+  expect( syncFeatureFlags ).toHaveBeenCalledWith( JWT );
+  expect( syncFeatureFlags ).toHaveBeenCalledTimes( 1 );
+  expect( signedInUserAtSync ).toEqual( USERNAME );
+
   // Sign out
   await signOut();
   await expect( isLoggedIn() ).resolves.toEqual( false );
+  expect( cancelFeatureFlagSync ).toHaveBeenCalledTimes( 1 );
 
   scope.done();
   scope2.done();
+} );
+
+test( "gives up on registering a user after 40 seconds without a response", async ( ) => {
+  const scope = nock( API_HOST )
+    .post( "/users.json" )
+    .delayConnection( 60_000 )
+    .reply( 200 );
+
+  jest.useFakeTimers( { doNotFake: ["nextTick", "setImmediate"] } );
+  try {
+    const registration = registerUser( {
+      email: "some@mail.com",
+      login: USERNAME,
+      password: PASSWORD,
+    } );
+    await jest.advanceTimersByTimeAsync( 40_000 );
+    await expect( registration ).resolves.toBeUndefined( );
+  } finally {
+    jest.useRealTimers( );
+  }
+
+  scope.done();
 } );
 
 test( "registers user", async ( ) => {
@@ -120,6 +163,69 @@ test( "registers user", async ( ) => {
   await expect( isLoggedIn() ).resolves.toEqual( false );
 
   scope.done();
+} );
+
+test.each( [
+  ["new", "2026-12-07T22:03:10.000Z", null, true],
+  [
+    "new but already agreed to the terms",
+    "2026-12-07T22:03:10.000Z",
+    "2026-12-07T22:03:10.000Z",
+    false,
+  ],
+  ["not new", "2023-01-12T20:32:54.000Z", null, false],
+] )(
+  "reports whether Apple or Google sign-in just created the account: %s",
+  async ( _description, createdAt, piConsentAt, expected ) => {
+    inatjs.users.me.mockResolvedValue( makeResponse( [mockUserWithoutUploadedObs] ) );
+
+    const scope = nock( API_HOST )
+      .post( "/oauth/assertion_token" )
+      .reply( 200, { access_token: ACCESS_TOKEN } )
+      .get( "/users/edit.json" )
+      .reply(
+        200,
+        {
+          login: USERNAME,
+          id: USERID,
+          created_at: createdAt,
+          pi_consent_at: piConsentAt,
+        },
+        { Date: "Mon, 07 Dec 2026 22:04:00 GMT" },
+      );
+
+    await expect(
+      authenticateUserByAssertion( "google", "google-access-token", global.realm ),
+    ).resolves.toEqual( {
+      success: true,
+      observationsCount: 0,
+      isNewAccount: expected,
+    } );
+
+    await signOut();
+    scope.done();
+  },
+);
+
+describe( "Firebase collection on sign-out", ( ) => {
+  beforeEach( ( ) => {
+    setAnalyticsCollectionEnabled.mockClear( );
+  } );
+
+  afterEach( ( ) => {
+    analyticsStore.clearAll( );
+  } );
+
+  it( "stops when the terms weren't agreed to on the welcome step", async ( ) => {
+    await signOut( );
+    expect( setAnalyticsCollectionEnabled ).toHaveBeenLastCalledWith( undefined, false );
+  } );
+
+  it( "carries on once the terms were agreed to on the welcome step", async ( ) => {
+    setAnalyticsConsent( );
+    await signOut( );
+    expect( setAnalyticsCollectionEnabled ).not.toHaveBeenCalled( );
+  } );
 } );
 
 describe( "getJWT 401 handling", ( ) => {

@@ -79,12 +79,6 @@ export interface RealmProjectObservationRule extends RealmObject {
   operand_id?: number;
   operator: string;
   place_display_name?: string;
-  taxon_ancestor_ids: number[];
-  taxon_default_photo_url?: string;
-  taxon_name?: string;
-  taxon_preferred_common_name?: string;
-  taxon_rank?: string;
-  taxon_rank_level?: number;
 }
 
 export interface RealmProject extends RealmObject {
@@ -152,6 +146,7 @@ export interface RealmTaxon extends RealmObject {
   iconic_taxon_name?: string;
   ancestor_ids?: number[];
   _synced_at?: Date;
+  _taxon_photos_synced_at?: Date;
   taxonPhotos?: RealmTaxonPhoto[];
 }
 
@@ -181,6 +176,7 @@ interface RealmIdentification extends RealmObject {
 
 export interface RealmObservationPojo {
   _created_at?: Date;
+  _deleted_at?: Date | null;
   _synced_at?: Date;
   captive?: boolean | null;
   captive_flag: boolean | null;

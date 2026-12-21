@@ -46,9 +46,10 @@ const PaperTextInput = cssInterop( UnstyledPaperTextInput, { className: "style" 
 
 The winner is whichever rule Tailwind emitted *later in the generated
 stylesheet*, which bears no relation to the order you wrote the classes. For
-colors that order is the key order of `colors` in `tailwind.config.js`, so a
-base `bg-white` or `text-white` beats nearly any override — and reordering that
-config can break a component nobody touched.
+colors that order is the key order of `colors` in `src/styles/tailwindTheme.json`
+(which `tailwind.config.js` reads), so a base `bg-white` or `text-white` beats
+nearly any override — and reordering that file can break a component nobody
+touched.
 
 Two shapes trigger it:
 

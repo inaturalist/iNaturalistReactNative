@@ -36,7 +36,7 @@ observation is correct — being right is not sufficient.
   name, or the PR description. A valid observation that falls outside that intent is not a
   finding for this review. Refactors the author didn't set out to do, adjacent code that could
   be better, and tests for behavior the PR didn't touch all fall here.
-- For tsc specifically: the repo carries a 1000+ error baseline. The standard is no *new*
+- For tsc specifically: the repo carries a baseline of roughly 970 errors. The standard is no *new*
   errors in files you touch, not a clean run.
 
 ## Do not flag
@@ -54,7 +54,6 @@ observation is correct — being right is not sufficient.
     `module-resolver/use-alias` import rule) — formatting, quote style, spacing, line length,
     unused vars, missing a11y props, hardcoded user-facing strings, relative imports that
     should use aliases. Runs on staged files at pre-commit and across the repo in CI.
-  - Flow — full `flow check` at pre-commit *and* in CI.
   - RuboCop (fastlane Ruby) — CI.
   - Unit and integration tests — CI.
   - GitGuardian `ggshield` secrets scan, and i18n regeneration from `strings.ftl` —

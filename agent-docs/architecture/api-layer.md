@@ -26,6 +26,13 @@ via `getJWT( allowAnonymousJWT )`, and append auth state to the query key
 logged-out cache never collide. `useNonAuthenticatedQuery` is for genuinely
 public endpoints.
 
+`useAuthenticatedQueries` is the `useQueries` form: one options object whose
+`queries` entries each take `useAuthenticatedQuery`'s options plus `queryKey`
+and `queryFn`. It checks login state once and runs nothing until that is known.
+A caller's per-entry `retry` can only rule retries out, never add them. Keep
+`combine` stable — module level or `useCallback` — or React Query re-runs it
+every render.
+
 Query keys are `[domain, ...identifiers]` — `["fetchTaxon", taxonId]`,
 `["useInfiniteExploreScroll", { ...filterParams }]`. Do not add auth state
 yourself; the hook does it.

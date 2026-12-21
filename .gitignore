@@ -105,6 +105,7 @@ artifacts/
 *.tflite
 *.mlmodel
 **/ios/*.json
+**/ios/*.csv
 
 # Reassure performance testing #
 .reassure
@@ -128,6 +129,8 @@ artifacts/
 !.claude/skills/
 !.claude/hooks/
 .claude/settings.local.json
+# Cursor local config
+.cursor/*
 
 # Compiled tailwind CSS for jest (tests/jest.globalSetup.js)
 tests/.cache/

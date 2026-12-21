@@ -1,38 +1,43 @@
-import { Platform } from "react-native";
-import DeviceInfo from "react-native-device-info";
-import type { UserPojo } from "realmModels/User";
 import type { FeatureFlag } from "stores/createFeatureFlagSlice";
-import { flagsEnabledForAdminsInTestFlight } from "stores/createFeatureFlagSlice";
+import { hardcodedFeatureFlagDefaults } from "stores/createFeatureFlagSlice";
 import useStore from "stores/useStore";
 
-import useCurrentUser from "./useCurrentUser";
+export type FeatureFlagSource = "override" | "api" | "hardcoded";
 
-const isTestFlightBuild = Platform.select( {
-  ios: DeviceInfo.getInstallerPackageNameSync() === "TestFlight",
-  default: false,
-} );
+interface FeatureFlagLayers {
+  override: boolean | null;
+  apiValue: boolean | undefined;
+  hardcoded: boolean;
+}
 
-export const flagEnabledForAdminTestFlight = (
-  featureFlagKey: FeatureFlag,
-  user: UserPojo | null,
-) => isTestFlightBuild
-    && user?.roles.includes( "admin" )
-    && flagsEnabledForAdminsInTestFlight.includes( featureFlagKey );
-
-const useFeatureFlag = ( featureFlagKey: FeatureFlag ) => {
-  const currentUser = useCurrentUser();
-  const featureFlagConfig = useStore( state => state.featureFlagConfig );
-  const featureFlagOverrides = useStore( state => state.featureFlagDebugOverrides );
-  const override = featureFlagOverrides[featureFlagKey];
+// The first layer with a value wins. An API value of `false` counts as a value: only a flag
+// missing from the API response falls through to the hard-coded default
+export const resolveFeatureFlag = ( {
+  override,
+  apiValue,
+  hardcoded,
+}: FeatureFlagLayers ): { enabled: boolean; source: FeatureFlagSource } => {
   if ( override !== null ) {
-    return override;
+    return { enabled: override, source: "override" };
   }
-  const isFlagEnabledForAdminTestFlight
-    = flagEnabledForAdminTestFlight( featureFlagKey, currentUser );
-  if ( isFlagEnabledForAdminTestFlight ) {
-    return true;
+  if ( apiValue !== undefined ) {
+    return { enabled: apiValue, source: "api" };
   }
-  return featureFlagConfig[featureFlagKey];
+  return { enabled: hardcoded, source: "hardcoded" };
 };
+
+export const useFeatureFlagLayers = ( featureFlagKey: FeatureFlag ): FeatureFlagLayers => {
+  const override = useStore( state => state.featureFlagDebugOverrides[featureFlagKey] );
+  const apiValue = useStore( state => state.featureFlagApiValues[featureFlagKey] );
+  return {
+    override,
+    apiValue,
+    hardcoded: hardcodedFeatureFlagDefaults[featureFlagKey],
+  };
+};
+
+const useFeatureFlag = ( featureFlagKey: FeatureFlag ) => resolveFeatureFlag(
+  useFeatureFlagLayers( featureFlagKey ),
+).enabled;
 
 export default useFeatureFlag;

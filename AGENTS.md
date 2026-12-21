@@ -21,9 +21,10 @@ uploaded later, so a feature that only works online is a broken feature.
   Bare `npx jest` misses `jest.config.ts` and its setup.
 - `npx jest --findRelatedTests <files>` — just the tests covering those files.
 - `npm test` runs integration then unit; `npm run test:unit` / `test:integration` split them.
-- `npm run lint` = ESLint + Flow + RuboCop (RuboCop covers the Ruby in `fastlane/`).
-- `npm run lint:tsc` has a pre-existing baseline of 1,000+ errors, so a clean run is not the
-  goal. The standard is **no new errors in the files you touch**: filter the output by your
+- `npm run lint` = ESLint + RuboCop (RuboCop covers the Ruby in `fastlane/`). There is no Flow
+  check any more; `lint:tsc` is the only type checker.
+- `npm run lint:tsc` has a pre-existing baseline of roughly 970 errors (November 2026), so a
+  clean run is not the goal. The standard is **no new errors in the files you touch**: filter the output by your
   filenames and compare against the pre-change state. TS7016 implicit-`any` from importing
   untyped `.js` modules is part of the baseline — do not add `@ts-ignore` for it.
 - `npm run translate` after editing `src/i18n/strings.ftl`. It validates Fluent syntax and
@@ -59,8 +60,8 @@ consumed in a component, not in `src/realmModels/`.
 - Commit messages are imperative and describe user impact. `Closes MOB-123` in the body
   auto-closes the issue.
 - Main branch is `main`.
-- `.husky/pre-commit` runs a `ggshield` secret scan, `lint-staged` (ESLint `--fix`) plus Flow,
-  and `npm run translate` — then stages the regenerated `src/i18n/l10n/` files. Expect your
+- `.husky/pre-commit` runs a `ggshield` secret scan, `lint-staged` (ESLint `--fix`), and
+  `npm run translate` — then stages the regenerated `src/i18n/l10n/` files. Expect your
   commit to gain files.
 
 ## Where else to look
@@ -87,8 +88,9 @@ Reference docs in `agent-docs/` — read the relevant one *before* changing a su
 | `architecture/media-filesystem-lifecycle.md` | Where photos and sounds live, when they are copied, and what deletes them |
 | `architecture/api-layer.md` | The wrapper pattern, query-key conventions, retry and field filtering |
 | `architecture/navigation-patterns.md` | Navigator hierarchy, where a new screen goes, deep linking |
+| `architecture/match-v2.md` | The Match V2 module contract, module order and conventions |
 | `conventions/nativewind-v4.md` | The six ways NativeWind v4 silently drops your styles |
-| `conventions/typescript.md` | Flow/TS coexistence, honest types, `interface` vs `type` |
+| `conventions/typescript.md` | Leftover Flow-annotated `.js` files, honest types, `interface` vs `type` |
 | `conventions/i18n-conventions.md` | Fluent syntax, plurals, key naming |
 | `conventions/component-conventions.md` | Component structure and accessibility conventions |
 | `testing/test-core.md` | Realm/Zustand test setup, mock taxa, worked example |
