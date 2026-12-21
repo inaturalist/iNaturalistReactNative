@@ -150,6 +150,38 @@ describe( "Match V2 header: Missing data chip", ( ) => {
   } );
 } );
 
+describe( "Match V2 header: group picked with no ID", ( ) => {
+  const PLANTAE = {
+    id: 47126,
+    name: "Plantae",
+    rank: "kingdom",
+    rank_level: 70,
+    preferred_common_name: "Plants",
+    iconic_taxon_name: "Plantae",
+    isIconic: true,
+  };
+
+  it( "names the group, with Edit opening search and no match %", async ( ) => {
+    const user = userEvent.setup( );
+    const actions = showScreen( stateWith( { selectedIconicTaxon: PLANTAE } ) );
+    expect( screen.getByTestId( `MatchV2.taxon.${PLANTAE.id}` ) ).toBeVisible( );
+    expect( screen.queryByTestId( "MatchV2.confidence" ) ).toBeNull( );
+    await user.press( screen.getByTestId( "MatchV2.editId" ) );
+    expect( actions.openTaxonSearch ).toHaveBeenCalled( );
+  } );
+
+  it( "gets no iconic taxon chip", ( ) => {
+    showScreen( stateWith( { selectedIconicTaxon: PLANTAE } ) );
+    expect( iconicTaxonChip( ) ).toBeNull( );
+  } );
+
+  it( "names the AI's match, not the group, once a match arrives", ( ) => {
+    showScreen( stateWith( { match: SPECIES, selectedIconicTaxon: PLANTAE } ) );
+    expect( screen.getByTestId( `MatchV2.taxon.${SPECIES.taxon.id}` ) ).toBeVisible( );
+    expect( screen.queryByTestId( `MatchV2.taxon.${PLANTAE.id}` ) ).toBeNull( );
+  } );
+} );
+
 describe( "Match V2 header: iconic taxon chip", ( ) => {
   it.each( [
     ["online", { }],

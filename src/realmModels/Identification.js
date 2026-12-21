@@ -18,7 +18,6 @@ class Identification extends Realm.Object {
     previous_observation_taxon: TAXON_SUMMARY_FIELDS,
     taxon: TAXON_SUMMARY_FIELDS,
     updated_at: true,
-    // $FlowFixMe
     user: User && ( { ...User.FIELDS, id: true } ),
     uuid: true,
     vision: true,

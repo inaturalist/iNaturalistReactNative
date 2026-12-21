@@ -141,6 +141,12 @@ const ResearchGradeContent = ( ) => {
       </View>
       <OnboardingFlexGap min={12} max={40} />
       <ResearchGradeCard />
+      <OnboardingFooterNote>
+        <Trans
+          i18nKey="Research-Grade-observations-can-more-easily-be-used-to"
+          components={BOLD_SPANS}
+        />
+      </OnboardingFooterNote>
     </>
   );
 };
@@ -154,20 +160,12 @@ const ResearchGradeStep = ( ) => {
     <OnboardingStepLayout
       fitsToScreen
       footer={(
-        <>
-          <OnboardingFooterNote>
-            <Trans
-              i18nKey="Research-Grade-observations-can-more-easily-be-used-to"
-              components={BOLD_SPANS}
-            />
-          </OnboardingFooterNote>
-          <Button
-            level="focus"
-            text={t( "CONTINUE" )}
-            onPress={proceedToNext}
-            testID={`Onboarding.${stepId}.next`}
-          />
-        </>
+        <Button
+          level="focus"
+          text={t( "CONTINUE" )}
+          onPress={proceedToNext}
+          testID={`Onboarding.${stepId}.next`}
+        />
       )}
     >
       <ResearchGradeContent />

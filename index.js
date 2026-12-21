@@ -50,11 +50,9 @@ this.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true;
 if (
   !__DEV__
   && typeof (
-    // $FlowIgnore
     HermesInternal?.enablePromiseRejectionTracker === "function"
   )
 ) {
-  // $FlowIgnore
   HermesInternal.enablePromiseRejectionTracker( {
     allRejections: true,
     onUnhandled: ( id, error ) => {

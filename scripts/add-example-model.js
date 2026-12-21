@@ -16,7 +16,6 @@ const iosCV = `${binariesBaseDir}/${cvModelFilename}.${iosExt}`;
 const androidGeo = `${binariesBaseDir}/${geomodelFilename}.${androidExt}`;
 const iosGeo = `${binariesBaseDir}/${geomodelFilename}.${iosExt}`;
 const taxonomyCSV = `${binariesBaseDir}/taxonomy.csv`;
-const taxonomyJSON = `${binariesBaseDir}/taxonomy.json`;
 
 const downloadAndroid = async argv => {
   const androidFlavor = argv.androidFlavor || "debug";
@@ -78,11 +77,15 @@ const downloadIOS = async () => {
   const iosDestination = path.join( __dirname, "..", "ios" );
 
   const iosModel = path.join( iosDestination, `${cvModelFilename}.${iosExt}` );
+  // iOS used taxonomy.json before vision-camera-plugin-inatvision 8, so check
+  // for the .csv too, or existing checkouts would never download it
+  const iosTaxonomy = path.join( iosDestination, "taxonomy.csv" );
 
   console.log( "Checking ios model files..." );
   let exist = true;
   try {
     await fs.access( iosModel );
+    await fs.access( iosTaxonomy );
   } catch ( _ ) {
     exist = false;
   }
@@ -108,7 +111,7 @@ const downloadIOS = async () => {
   dl2.on( "error", err => console.log( "Download Failed", err ) );
   await dl2.start().catch( err => console.error( err ) );
   console.log( "Downloaded!" );
-  const dl3 = new DownloaderHelper( taxonomyJSON, iosDestination );
+  const dl3 = new DownloaderHelper( taxonomyCSV, iosDestination );
   dl3.on( "end", () => console.log( "Download Completed" ) );
   dl3.on( "error", err => console.log( "Download Failed", err ) );
   await dl3.start().catch( err => console.error( err ) );

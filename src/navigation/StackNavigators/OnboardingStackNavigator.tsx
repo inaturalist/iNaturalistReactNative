@@ -24,7 +24,7 @@ import { FeatureFlag } from "stores/createFeatureFlagSlice";
 
 const Stack = createNativeStackNavigator<OnboardingStackParamList>( );
 
-const STEP_COMPONENTS: Record<OnboardingStepId, ComponentType> = {
+export const STEP_COMPONENTS: Record<OnboardingStepId, ComponentType> = {
   welcome: WelcomeStep,
   obs_story: ObsStoryStep,
   community_id: CommunityIdStep,

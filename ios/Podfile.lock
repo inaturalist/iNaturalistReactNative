@@ -150,7 +150,7 @@ PODS:
     - nanopb/encode (= 3.30910.0)
   - nanopb/decode (3.30910.0)
   - nanopb/encode (3.30910.0)
-  - NitroImage (0.15.1):
+  - NitroImage (0.15.2):
     - hermes-engine
     - NitroModules
     - RCTRequired
@@ -174,7 +174,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - NitroModules (0.36.5):
+  - NitroModules (0.37.2):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2967,7 +2967,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - VisionCamera (5.2.2):
+  - VisionCamera (5.2.5):
     - hermes-engine
     - NitroImage
     - NitroModules
@@ -2992,7 +2992,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - VisionCameraPluginInatVision (7.0.0-alpha.0):
+  - VisionCameraPluginInatVision (8.0.0):
     - hermes-engine
     - NitroModules
     - RCTRequired
@@ -3016,7 +3016,7 @@ PODS:
     - ReactNativeDependencies
     - VisionCamera
     - Yoga
-  - VisionCameraWorklets (5.2.2):
+  - VisionCameraWorklets (5.2.5):
     - hermes-engine
     - NitroModules
     - RCTRequired
@@ -3480,8 +3480,8 @@ SPEC CHECKSUMS:
   LicensePlist: 91465ee0724beab897ed5482775c5d3932a3f379
   Mute: 20135a96076f140cc82bfc8b810e2d6150d8ec7e
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
-  NitroImage: 715b195ee9da0d0d9a32a67f4a18f11f9cff7fc0
-  NitroModules: e0ac5f9a04e23cb2f378b51810ebc07ed63aeae9
+  NitroImage: 03c650b246b841609b53236df5c03549d156e9ad
+  NitroModules: 28735dedefca670e019a5a491b1ee67418cd628a
   PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
   PromisesSwift: 217dea0fd5d2ad65222a109c48698add13cc1c5b
   RCTDeprecation: a4c521821fab57cbb125b36effe84d897d0dfa12
@@ -3598,9 +3598,9 @@ SPEC CHECKSUMS:
   RNSVG: f48b0f02612ae85ad9f3af5dbf2f9df39a88c011
   RNWorklets: a6ebd7b1ae53f150d747986d70bfc34932d7ffb4
   SensitiveInfo: 7659297ede1f16f2c89e8f205ac6fb0eedd5c416
-  VisionCamera: 29a9a59806e9cc3985db326767f8e2d71ae7cce2
-  VisionCameraPluginInatVision: 1946e9f94b7a8ae94e75ec39cf5265e897cf7bfa
-  VisionCameraWorklets: 4abbcf20287d4357df8dee2878932896cf5e1443
+  VisionCamera: d094e2d2f095c93c4e1f8938a78c773216d0dec1
+  VisionCameraPluginInatVision: deae8a6eb381a0fc7b9b7e1f25d7da595eeacd74
+  VisionCameraWorklets: 13b8d2f16385991cba7115072b661aeaf3b3e4bf
   Yoga: e240fec777ff1f21ef42ccebbb44b6d262125855
 
 PODFILE CHECKSUM: 830e14f18a9257cd7d94478e0ad9aa0d9ef8214c

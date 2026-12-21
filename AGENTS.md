@@ -46,7 +46,7 @@ npm run e2e:test         # Run tests without rebuilding
 
 ### Linting
 ```bash
-# Run all linters (eslint, flow, rubocop)
+# Run all linters (eslint, rubocop)
 npm run lint
 
 # Auto-fix linting issues
@@ -54,7 +54,6 @@ npm run lint:fix
 
 # Run individual linters
 npm run lint:eslint
-npm run lint:flow       # Flow type checking
 npm run lint:rubocop    # Ruby linting (fastlane)
 npm run lint:tsc        # TypeScript checking
 ```
@@ -105,6 +104,7 @@ The app uses React Navigation 7 with `@react-navigation/native-stack` and `@reac
      - `NotificationsTab` → TabStackNavigator (initialRouteName: "Notifications")
    - **NoBottomTabStackNavigator** - Camera, PhotoLibrary, GroupPhotos, SoundRecorder, plus SharedStackScreens
    - **LoginStackNavigator** - Login, SignUp, ForgotPassword, etc.
+   - **OnboardingReplayStackNavigator** - The onboarding education steps replayed from Settings
 
 Key design patterns:
 - All four bottom tabs share the **same `TabStackNavigator` component** (`src/navigation/StackNavigators/TabStackNavigator.tsx`) with different `initialRouteName` values, giving every tab access to the full screen catalog.
@@ -177,7 +177,7 @@ The upload system (`src/uploaders/`) handles offline-first observation uploads:
 The AI Camera uses on-device computer vision models:
 - Vision Camera plugin: `vision-camera-plugin-inatvision`
 - Model files: `.tflite` (Android) and `.mlmodel` (iOS) for species prediction
-- Taxonomy files: `taxonomy.csv` (Android) / `taxonomy.json` (iOS)
+- Taxonomy file: `taxonomy.csv` (same file on Android and iOS)
 - Geomodel files for location-based filtering
 - Model file paths configured in `.env` via `ANDROID_MODEL_FILE_NAME`, `IOS_MODEL_FILE_NAME`, etc.
 - Models not in repo - downloaded via `npm run add-example-model` or from releases in `inaturalist/model-files` repo
@@ -260,7 +260,7 @@ Available aliases: `api`, `appConstants`, `components`, `dictionaries`, `i18n`, 
 - Prefer TypeScript for new files (partial adoption, not required)
 - Husky pre-commit hook (`.husky/pre-commit`) runs `lint-staged` (eslint `--fix` on staged files), regenerates i18n translations, and runs a GitGuardian (`ggshield`) secrets scan
 
-**Details:** TypeScript conventions (interface-vs-type, Flow coexistence) in `agent-docs/conventions/typescript.md`.
+**Details:** TypeScript conventions (interface-vs-type, leftover Flow-annotated `.js` files) in `agent-docs/conventions/typescript.md`.
 
 ## Authentication & OAuth
 
