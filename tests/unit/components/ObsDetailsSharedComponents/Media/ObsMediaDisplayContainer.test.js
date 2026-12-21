@@ -65,6 +65,23 @@ describe( "ObsMediaDisplayContainer", ( ) => {
     expect( screen.getByLabelText( "Play" ) ).toBeVisible( );
   } );
 
+  it( "should show the no-evidence state when the only photo has no url", ( ) => {
+    render(
+      <ObsMediaDisplayContainer
+        observation={{
+          observationPhotos: [factory( "LocalObservationPhoto", {
+            photo: { id: faker.number.int( ), url: null },
+          } )],
+          observationSounds: [],
+        }}
+      />,
+    );
+    expect(
+      screen.getByLabelText( "This observation has no photos and no sounds." ),
+    ).toBeVisible( );
+    expect( screen.queryByTestId( "ObsMedia.photo" ) ).toBeNull( );
+  } );
+
   it( "should keep a hidden photo that has no url", ( ) => {
     render(
       <ObsMediaDisplayContainer

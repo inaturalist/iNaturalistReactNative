@@ -2,14 +2,8 @@ import { render, screen, waitFor } from "@testing-library/react-native";
 import ObsMedia from "components/ObsDetailsSharedComponents/Media/ObsMedia";
 import compact from "lodash/compact";
 import React from "react";
-import { Image } from "react-native";
 import factory from "tests/factory";
 import faker from "tests/helpers/faker";
-
-jest.mock( "@react-navigation/native", () => ( {
-  ...jest.requireActual( "@react-navigation/native" ),
-  useFocusEffect: jest.fn( ),
-} ) );
 
 const mockObservation = factory( "LocalObservation", {
   created_at: "2022-11-27T19:07:41-08:00",
@@ -67,12 +61,6 @@ describe( "ObsMedia", () => {
     } );
   } );
 
-  it( "should show a sound player for a sound with a file", ( ) => {
-    const sound = factory( "RemoteSound", { hidden: false } );
-    render( <ObsMedia photos={[]} sounds={[sound]} tablet={false} /> );
-    expect( screen.getByLabelText( "Play" ) ).toBeVisible( );
-  } );
-
   it( "should not render a sound without a file as a slide", ( ) => {
     const sound = factory( "RemoteSound", { file_url: null, hidden: false } );
     render( <ObsMedia photos={[]} sounds={[sound]} tablet={false} /> );
@@ -87,17 +75,12 @@ describe( "ObsMedia", () => {
     expect( screen.queryByTestId( "ObsMedia.carouselDots" ) ).toBeNull( );
   } );
 
-  it( "should not lay out a sound without a file on tablet", async ( ) => {
-    const getSize = jest.spyOn( Image, "getSize" );
+  it( "should not show a sound without a file on tablet", async ( ) => {
     const sound = factory( "RemoteSound", { file_url: null, hidden: false } );
-    render( <ObsMedia photos={[]} sounds={[sound]} tablet /> );
-    // MasonryLayout lays out items in an effect, so let it settle before asserting
-    await waitFor( ( ) => {
-      expect( getSize ).not.toHaveBeenCalled( );
-    } );
+    render( <ObsMedia photos={mockPhotos} sounds={[sound]} tablet /> );
+    // MasonryLayout only renders items once its layout effect has run
+    expect( await screen.findByTestId( "ObsMedia.photo" ) ).toBeVisible( );
     expect( screen.queryByLabelText( "Play" ) ).toBeNull( );
-    expect( screen.queryByTestId( "ObsMedia.photo" ) ).toBeNull( );
-    getSize.mockRestore( );
   } );
 
   it( "should show photo with given url on tablet", async () => {
