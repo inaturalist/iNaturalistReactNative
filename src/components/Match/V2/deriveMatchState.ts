@@ -17,10 +17,7 @@ export const toMatchV2Observation = (
   observation: RealmObservationPojo,
 ): MatchV2Observation => {
   const photos = ( observation.observationPhotos || [] )
-    .map( observationPhoto => (
-      observationPhoto.photo?.url
-      || Photo.getLocalPhotoUri( observationPhoto.photo?.localFilePath )
-    ) )
+    .map( observationPhoto => Photo.getLocalPhotoUri( observationPhoto.photo?.localFilePath ) )
     .filter( ( uri ): uri is string => !!uri )
     .map( uri => ( { uri } ) );
   const soundCount = observation.observationSounds?.length || 0;

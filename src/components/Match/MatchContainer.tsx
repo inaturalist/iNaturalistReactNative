@@ -438,7 +438,7 @@ const MatchContainer = ( ) => {
     addLocation: handleAddLocationPressed,
     openLocationPicker: navToLocationPicker,
     openTaxonSearch: ( ) => navigation.navigate( "MatchTaxonSearchScreen" ),
-    // TODO(MOB-2016)
+    // TODO(post MOB-2016 follow-up) do we actually need this, PhotosSection opens its own viewer
     openMediaViewer: notBuiltYet,
     addMedia: notBuiltYet,
     // TODO(MOB-2029)
