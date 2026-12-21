@@ -217,6 +217,20 @@ module.exports = {
       },
     },
     {
+      files: ["src/**/*"],
+      rules: {
+        "no-restricted-syntax": [2, {
+          selector: "CallExpression[callee.name='t'][arguments.0.type!='Literal']",
+          message: "Pass the translation key as a string literal; `npm run translate` finds "
+            + "keys by literal, so a computed key that does not exist renders raw",
+        }, {
+          selector: "CallExpression[callee.property.name='t'][arguments.0.type!='Literal']",
+          message: "Pass the translation key as a string literal; `npm run translate` finds "
+            + "keys by literal, so a computed key that does not exist renders raw",
+        }],
+      },
+    },
+    {
       files: ["*.test.js", "*.test.tsx"],
       rules: {
         "react/jsx-props-no-spreading": "off",

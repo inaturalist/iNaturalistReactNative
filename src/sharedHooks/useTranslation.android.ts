@@ -9,6 +9,7 @@ const useCustomTranslation = ( ) => {
     ...original,
     t: ( key: string, options = {} ) => {
       try {
+        // eslint-disable-next-line no-restricted-syntax -- passes callers' keys through
         return original.t( key, options );
       } catch ( translationError ) {
         if ( translationError instanceof Error && !translationError.message.match( /NoClassDefFoundError/ ) ) {
