@@ -18,9 +18,12 @@ anything every agent needs in `AGENTS.md`, not in a rule.
 
 ## Conventions
 
-- **Rules are instructions; `agent-docs/` holds the reasoning.** Each rule names
-  the doc it came from. Keep a rule under 40 lines — a long rule competes for
-  attention with the rest of the loaded context.
+- **Rules are instructions.** Keep a rule under 40 lines — a long rule competes
+  for attention with the rest of the loaded context. A fact tied to one spot in
+  the code goes in a comment there, not in a rule. `agent-docs/` is only for
+  reference an agent opens deliberately (a cross-subsystem map, a procedure);
+  agents rarely open it, so nothing that prevents a mistake belongs only there.
+  A rule that rests on such a doc names it.
 - **Don't restate a rule in `AGENTS.md`.** `AGENTS.md` loads every session; a
   rule loads only when it is relevant. Duplicating it costs context and lets the
   two drift. The one exception is a rule whose mistake is made outside its own

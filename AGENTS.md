@@ -74,27 +74,28 @@ matching file is read; with another tool, read the matching rule before editing 
 | `api.md` | `src/api/`, `src/sharedHooks/`, `src/uploaders/` |
 | `i18n.md` | `src/i18n/`, `src/components/` |
 | `nativewind.md` | `src/components/`, `src/navigation/`, `src/appConstants/` |
+| `navigation.md` | `src/navigation/` |
 | `accessibility.md` | `src/components/` |
 | `performance.md` | `src/components/` |
 | `tests.md` | `tests/` |
+| `e2e.md` | `e2e/` |
 | `match-v2.md` | `src/components/Match/V2/` and its unit tests |
 
 Reference docs in `agent-docs/` — read the relevant one *before* changing a subsystem:
 
 | Doc | What it is for |
 | --- | --- |
-| `architecture/realm-and-zustand.md` | Realm/Zustand division of labor, migrations, live-object and `mapTo` gotchas, reducer-in-Zustand |
-| `architecture/upload-system.md` | Partial-failure semantics, queue ordering, per-observation timeout, string-matched errors |
-| `architecture/media-filesystem-lifecycle.md` | Where photos and sounds live, when they are copied, and what deletes them |
-| `architecture/api-layer.md` | What the wrapper buys, auth-gated hooks and cache keys, the mutation `onError` trap, locale, field filtering |
-| `architecture/navigation-patterns.md` | Where a new screen goes, why tab history doesn't last, root resets during onboarding, the two deep-link parsers |
-| `architecture/match-v2.md` | Why Match V2 modules don't fetch, take props or order themselves; its connection fields |
-| `conventions/nativewind-v4.md` | The ways NativeWind v4 silently drops your styles |
-| `conventions/i18n-conventions.md` | Why keys must change with content; what the translate build does and does not catch |
-| `testing/test-core.md` | What the global Jest setup hides: Realm `useQuery` returns `[]`, factory merge traps, mocks that leak between tests |
-| `testing/e2e.md` | Detox and Maestro, `testID` naming, verifying on a simulator |
+| `architecture/media-filesystem-lifecycle.md` | Which directories hold media, what empties them and when, and why deleting an observation frees no disk |
 | `testing/scroll-benchmarking.md` | Measuring list scroll performance on a physical Android device |
 
-Confirm anything visual or device-dependent on a running device or simulator
-(`testing/e2e.md`). A passing test is not evidence that the camera, the map, or a layout
-actually works.
+Confirm anything visual or device-dependent on a running device or simulator. A passing
+test is not evidence that the camera, the map, or a layout actually works. When driving the
+app:
+
+- Tap by id or text from the view hierarchy, never by coordinates read off a screenshot:
+  screenshots are in pixels, taps in points.
+- Relaunching clears only JS memory (React Query, unpersisted Zustand). Realm and MMKV
+  survive; uninstall to start clean.
+- `console.log` does not reach Metro's terminal. Log through `log.extend( "TAG" )` and read
+  the file under `logFileDirectory` (`react-native-logs.config.ts`) in the app's data
+  container.
