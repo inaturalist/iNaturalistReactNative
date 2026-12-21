@@ -7,18 +7,17 @@ paths:
 
 # NativeWind
 
-Why each of these fails: `agent-docs/conventions/nativewind-v4.md`.
-
 ## NativeWind v4 silently drops styles
 
 None of these warns. Assume a style has no effect until you have seen it render, or asserted
-the resolved style in a test. ESLint catches interpolated class names and `space-x/y-*`;
-these it cannot:
+the resolved style in a test. ESLint catches `space-x/y-*` and interpolation written inside a
+`*className` attribute or a `classnames()`/`twMerge()` call, not a class string built in a
+variable; these it cannot catch at all:
 
-- **A `className` on an unregistered component is ignored.** Only core RN components are
-  registered automatically. Import third-party visual components from
-  `components/styledComponents` instead of the raw package, and register a new one there with
-  `cssInterop` before you rely on `className`.
+- **A `className` on an unregistered component is ignored.** Most core RN components are
+  registered automatically, but not all (`Modal` isn't). Import third-party visual components
+  from `components/styledComponents` instead of the raw package, and register a new one there
+  with `cssInterop` before you rely on `className`.
 - **Never emit two classes for one property.** The winner is whichever rule comes later in the
   generated stylesheet, not in your string, so a base `bg-white` beats a conditional
   `bg-inatGreen`. Use a ternary, or merge a caller's override with `twMerge`, override last.
