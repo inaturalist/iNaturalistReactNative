@@ -108,6 +108,7 @@ const countProjectAttachmentIncrements = (
     : 0;
 };
 
+// The denominator for the half-increments emitted through progressTracker; keep the two in step
 const countTotalIncrements = ( upload: RealmObservation | null ): number => 1
   + countEvidenceIncrements( upload, "observationPhotos" )
   + countEvidenceIncrements( upload, "observationSounds" )
@@ -207,7 +208,8 @@ const createUploadObservationsSlice: StateCreator<UploadObservationsSlice> = ( s
   // Sets state to indicate that upload is needed without necessarily
   // resetting the state, as there might still be observations to upload
   setCannotUploadObservations: ( ) => set( { uploadStatus: UPLOAD_PENDING } ),
-  // Sets the state to start uploading observations
+  // Keep-awake stays on until completeUploads or stopAllUploads. resetUploadObservationsSlice
+  // does not release it, so any other way out of UPLOAD_IN_PROGRESS leaves the screen on.
   setStartUploadObservations: ( ) => {
     activateKeepAwake( );
     return set( {
@@ -257,6 +259,9 @@ const createUploadObservationsSlice: StateCreator<UploadObservationsSlice> = ( s
   setUploadStatus: ( uploadStatus: UploadStatus ) => set( ( ) => ( {
     uploadStatus,
   } ) ),
+  // Consumed from the tail (removeFromUploadQueue pops). A single uuid goes on the front,
+  // behind everything already queued; a batch arrives newest-first from
+  // filterUnsyncedObservations and is appended, so its oldest uploads first.
   addToUploadQueue: ( uuids: string | string[] ) => set( state => {
     let copyOfUploadQueue = state.uploadQueue;
     if ( typeof uuids === "string" ) {
