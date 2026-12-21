@@ -76,7 +76,7 @@ matching file is read; with another tool, read the matching rule before editing 
 | `nativewind.md` | `src/components/`, `src/navigation/`, `src/appConstants/` |
 | `accessibility.md` | `src/components/` |
 | `performance.md` | `src/components/` |
-| `tests.md` | `tests/`, `e2e/` |
+| `tests.md` | `tests/` |
 | `match-v2.md` | `src/components/Match/V2/` and its unit tests |
 
 Reference docs in `agent-docs/` — read the relevant one *before* changing a subsystem:
