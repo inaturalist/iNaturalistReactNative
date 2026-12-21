@@ -107,13 +107,16 @@ const IdentificationSection = ( {
                   } )}
                   testID="ObsEdit.IDWithAI"
                   icon={(
-                    <INatIcon
-                      name="sparkly-label"
-                      size={24}
-                      color={identTaxon
-                        ? colors.darkGray
-                        : colors.white}
-                    />
+                    // compact pill keeps its 8px icon gap; Button uses 14px
+                    <View className="-mr-[6px]">
+                      <INatIcon
+                        name="sparkly-label"
+                        size={24}
+                        color={identTaxon
+                          ? colors.darkGray
+                          : colors.white}
+                      />
+                    </View>
                   )}
                   accessibilityLabel={t( "View-suggestions" )}
                 />
@@ -126,11 +129,13 @@ const IdentificationSection = ( {
               className="rounded-full py-1 h-[36px] border border-darkGray border-[2px]"
               testID="ObsEdit.Suggestions"
               icon={(
-                <INatIcon
-                  name="magnifying-glass"
-                  size={18}
-                  color={colors.darkGray}
-                />
+                <View className="-mr-[6px]">
+                  <INatIcon
+                    name="magnifying-glass"
+                    size={18}
+                    color={colors.darkGray}
+                  />
+                </View>
               )}
               accessibilityLabel={t( "View-suggestions" )}
             />
