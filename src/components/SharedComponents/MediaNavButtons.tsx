@@ -13,11 +13,6 @@ const SIDE_BUTTON_CLASSES = [
   "bg-black",
 ];
 
-// h-10/w-10 = 2.5rem = 40px. Written as the literal Tailwind scale class
-// rather than an interpolated `h-[${BUTTON_DIM}px]` string: nativewind 4
-// compiles classes from a static scan of source text, so a template literal
-// never matches anything in the compiled stylesheet and silently produces no
-// style at all.
 const CHECKMARK_CLASSES = [
   "bg-inatGreen",
   "rounded-full",

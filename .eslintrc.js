@@ -227,6 +227,17 @@ module.exports = {
           selector: "CallExpression[callee.property.name='t'][arguments.0.type!='Literal']",
           message: "Pass the translation key as a string literal; `npm run translate` finds "
             + "keys by literal, so a computed key that does not exist renders raw",
+        }, {
+          selector: ":matches(JSXAttribute[name.name=/[cC]lassName$/], "
+            + "CallExpression[callee.name=/^(classnames|twMerge)$/]) "
+            + "TemplateElement[tail=false][value.raw=/[^\\s]$/]",
+          message: "Write the whole class literally (`h-10`, `h-[40px]`); Tailwind scans source "
+            + "text, so a class built by interpolation compiles to no style",
+        }, {
+          selector: "Literal[value=/(^|[\\s:-])space-[xy]-/], "
+            + "TemplateElement[value.raw=/(^|[\\s:-])space-[xy]-/]",
+          message: "NativeWind v4 compiles `space-x-*` / `space-y-*` to nothing; use "
+            + "`gap-x-*` / `gap-y-*`",
         }],
       },
     },

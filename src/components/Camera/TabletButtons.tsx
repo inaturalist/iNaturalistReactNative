@@ -15,11 +15,6 @@ import Location from "./Buttons/Location";
 import TakePhoto from "./Buttons/TakePhoto";
 import Zoom from "./Buttons/Zoom";
 
-// h-10/w-10 = 2.5rem = 40px. Written as the literal Tailwind scale class
-// rather than an interpolated `h-[${CAMERA_BUTTON_DIM}px]` string: nativewind
-// 4 compiles classes from a static scan of source text, so a template
-// literal never matches anything in the compiled stylesheet and silently
-// produces no style at all.
 const checkmarkClasses = [
   "bg-inatGreen",
   "rounded-full",

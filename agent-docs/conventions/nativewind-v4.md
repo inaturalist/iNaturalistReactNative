@@ -74,9 +74,17 @@ exists. The element falls back to whatever its flex classes produce. Write the l
 prefer the scale utility when the px value maps cleanly (`40px` = `h-10`, `44px` = `h-11` at
 this app's 16px rem). A genuinely runtime-dynamic value has to go through `style`.
 
+Interpolating a *whole* class (`` `${sectionClass} flex-1` ``) is fine. A class that happens
+to work because the same literal appears elsewhere in `src/` is not: `OfflineNotice` built
+`` `text-${color}` `` and rendered only because `text-white` was used somewhere else.
+
+ESLint (`no-restricted-syntax` in `.eslintrc.js`) flags an expression glued to class text
+inside a `*className` attribute or a `classnames()`/`twMerge()` call. A class string built in
+a plain variable escapes it.
+
 ## 5. `space-x-*` / `space-y-*` compile to nothing
 
-v2 polyfilled them; v4 emits no rule. Use `gap-x-*` / `gap-y-*`.
+v2 polyfilled them; v4 emits no rule. Use `gap-x-*` / `gap-y-*`. ESLint flags them.
 
 ## Testing
 
