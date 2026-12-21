@@ -95,9 +95,6 @@ Reference docs in `agent-docs/` — read the relevant one *before* changing a su
 | `testing/e2e.md` | Detox and Maestro, `testID` naming, verifying on a simulator |
 | `testing/scroll-benchmarking.md` | Measuring list scroll performance on a physical Android device |
 
-Reviewing a diff: read `REVIEW.md` at the repo root first — the severity floor and
-do-not-flag list.
-
 Confirm anything visual or device-dependent on a running device or simulator
 (`testing/e2e.md`). A passing test is not evidence that the camera, the map, or a layout
 actually works.
