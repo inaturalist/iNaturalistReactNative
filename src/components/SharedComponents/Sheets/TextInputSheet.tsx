@@ -22,7 +22,7 @@ const TARGET_INPUT_HEIGHT = 220;
 
 interface Props {
   buttonText?: string;
-  confirm: ( input: string | undefined ) => boolean;
+  confirm: ( input: string | undefined ) => boolean | void;
   description?: string;
   mentionsEnabled?: boolean;
   // Users to suggest for @mentions, e.g. current participants on an observation

@@ -10,7 +10,7 @@ interface Props {
     icon_url?: string;
     login?: string;
   };
-  isConnected: boolean;
+  isConnected?: boolean;
 }
 
 const InlineUser = ( { user, isConnected }: Props ) => (
