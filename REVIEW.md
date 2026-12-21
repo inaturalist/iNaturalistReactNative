@@ -36,7 +36,7 @@ observation is correct — being right is not sufficient.
   name, or the PR description. A valid observation that falls outside that intent is not a
   finding for this review. Refactors the author didn't set out to do, adjacent code that could
   be better, and tests for behavior the PR didn't touch all fall here.
-- For tsc specifically: the repo carries a baseline of roughly 970 errors. The standard is no *new*
+- For tsc specifically: the repo carries a baseline of about 900 errors. The standard is no *new*
   errors in files you touch, not a clean run.
 
 ## Do not flag

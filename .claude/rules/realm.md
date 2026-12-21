@@ -28,10 +28,10 @@ paths:
 
 ## Zustand slices
 
-- Register a new slice in the slices array in `src/stores/useStore.js`. All slices share one
-  flat namespace, so prefix or nest new keys. Export the slice interface and annotate **what
-  you take out** of the store, not the selector parameter — `useStore.js` is untyped, so the
-  `any` escapes otherwise.
+- Register a new slice in **both** places in `src/stores/useStore.ts`: its interface in the
+  `StoreState` type and its creator in the `slices` array. The merge is cast `as StoreState`,
+  so `tsc` does not notice a slice that is typed but missing from the array. All slices share
+  one flat namespace, so prefix or nest new keys; a duplicate throws at launch.
 - Only add to `partialize` when state must survive a cold launch; it is JSON-serialized, so a
   `Set` or `Map` cannot be persisted.
 - State that must survive a tab switch or a trip to the camera belongs in a slice, not

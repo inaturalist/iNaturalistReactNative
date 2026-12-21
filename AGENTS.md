@@ -23,10 +23,10 @@ uploaded later, so a feature that only works online is a broken feature.
 - `npm test` runs integration then unit; `npm run test:unit` / `test:integration` split them.
 - `npm run lint` = ESLint + RuboCop (RuboCop covers the Ruby in `fastlane/`). There is no Flow
   check any more; `lint:tsc` is the only type checker.
-- `npm run lint:tsc` has a pre-existing baseline of roughly 970 errors (November 2026), so a
-  clean run is not the goal. The standard is **no new errors in the files you touch**: filter the output by your
-  filenames and compare against the pre-change state. TS7016 implicit-`any` from importing
-  untyped `.js` modules is part of the baseline — do not add `@ts-ignore` for it.
+- `npm run lint:tsc` has a pre-existing baseline of about 900 errors (906 in December 2026), so
+  a clean run is not the goal. The standard is **no new errors in the files you touch**: filter
+  the output by your filenames and compare against the pre-change state. TS7016 implicit-`any`
+  from importing untyped `.js` modules is part of the baseline — do not add `@ts-ignore` for it.
 - `npm run translate` after editing `src/i18n/strings.ftl`. It validates Fluent syntax and
   builds the JSON; broken syntax fails the pre-commit hook, not your test run.
 - `npm run icons` after changing `src/images/icons/`, then rebuild natively. Icon fonts are
@@ -78,6 +78,7 @@ usually do not need to open them by hand:
 | `accessibility.md` | `src/components/` |
 | `performance.md` | `src/components/`, `src/api/`, `src/realmModels/` |
 | `tests.md` | `tests/`, `e2e/` |
+| `match-v2.md` | `src/components/Match/V2/` and its unit tests |
 
 Reference docs in `agent-docs/` — read the relevant one *before* changing a subsystem:
 
@@ -88,7 +89,7 @@ Reference docs in `agent-docs/` — read the relevant one *before* changing a su
 | `architecture/media-filesystem-lifecycle.md` | Where photos and sounds live, when they are copied, and what deletes them |
 | `architecture/api-layer.md` | The wrapper pattern, query-key conventions, retry and field filtering |
 | `architecture/navigation-patterns.md` | Navigator hierarchy, where a new screen goes, deep linking |
-| `architecture/match-v2.md` | The Match V2 module contract, module order and conventions |
+| `architecture/match-v2.md` | Why Match V2 modules don't fetch, take props or order themselves; its connection fields |
 | `conventions/nativewind-v4.md` | The six ways NativeWind v4 silently drops your styles |
 | `conventions/typescript.md` | Leftover Flow-annotated `.js` files, honest types, `interface` vs `type` |
 | `conventions/i18n-conventions.md` | Fluent syntax, plurals, key naming |

@@ -22,9 +22,12 @@ Detox and Maestro: `agent-docs/testing/e2e.md`.
   `toBeChecked()`, `toBeExpanded()`. Never `toBeTruthy()` on an element: `getBy*`/`findBy*`
   already throw when nothing matches, so it asserts nothing. Use `queryBy*` only for
   non-existence. `toBeTruthy()` stays correct for plain values in helper and hook tests.
-- Pass factory overrides as the **second argument** — `factory( "RemoteTaxon", { id: 745 } )`.
-  Spreading the result skips the factory's `afterBuild` and derived fields. `Local*` factories
-  persist to Realm; `Remote*` factories produce API-shaped data.
+- Factory overrides go in the second argument, `factory( "RemoteTaxon", { id: 745 } )`, and
+  are deep-merged, with two traps. Arrays **append**: `{ ancestor_ids: [10] }` on
+  `RemoteTaxon` gives `[1, 2, 3, 10]`. Functions are **called**: a `jest.fn()` override is
+  stored as its return value. Spread the result to replace an array or a method stub. `Local*`
+  factories are plain Realm-shaped objects (nothing is written to Realm); `Remote*` are
+  API-shaped.
 - `beforeAll( async () => { await initI18next(); } );` in any test that renders translated UI.
 - `const actor = userEvent.setup()` for presses and taps. `fireEvent` only for `changeText`,
   focus, and timing-controlled cases such as debounce with fake timers.

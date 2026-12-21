@@ -60,17 +60,18 @@ converted.** Two rules the pattern depends on:
   and components select a *derived boolean* (`myObservationsMapRegion !== null`)
   so they re-render only when it appears or disappears.
 
-### Typing store access
+### Registering a slice: the type and the array are separate
 
-`useStore.js` is untyped JavaScript, so `useStore( ... )` returns `any`. Annotating the selector's parameter is not enough — the `any` comes out the other side and silently spreads. Annotate **what you take out**:
+`src/stores/useStore.ts` is typed — `create<StoreState>()`, where `StoreState`
+is the intersection of every slice interface — so selectors infer their result
+and need no annotation. A new slice goes in two places: its interface in
+`StoreState`, and its creator in the `slices` array. `tsc` only catches the
+first one missing (`Property '…' does not exist on type 'StoreState'`). The
+merged slices are cast `as StoreState`, so a slice that is typed but never added
+to the array compiles cleanly and is `undefined` at runtime.
 
-```ts
-const clearThing: MyThingSlice["clearThing"] = useStore(
-  ( state: MyThingSlice ) => state.clearThing,
-);
-```
-
-Export the slice interface for this. Note that `npm run lint:tsc` will not catch a mistake here: every error it reports is a *syntactic* TS8006/8008/8010 from Flow-annotated `.js` files, and TypeScript skips semantic checking for the whole program when syntactic errors exist. Verify with a scoped config that includes only `.ts`/`.tsx` files.
+All slices share one flat namespace. A duplicated key throws when the store is
+created, at app launch, not at compile time.
 
 ## Working with Realm objects in the React layer
 
