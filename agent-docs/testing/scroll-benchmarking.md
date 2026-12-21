@@ -10,14 +10,7 @@ Nothing here ships in the app. The sampler below is pasted in for a measurement 
 - **UI jank** from `dumpsys gfxinfo` (janky frames, 90th/99th percentile frame times). This covers the UI thread and image pipeline, which JS FPS doesn't see.
 - **Rows reached** in a fixed number of flings. A list that stalls falls behind, so it reaches fewer rows.
 
-Reference results (Galaxy S9, release build, 10k-observation staging account, small grid, 90 flings):
-
-| | JS FPS mean / p10 / min | Rows reached |
-|---|---|---|
-| `useObject` in tiles (before MOB-1900) | 35.4 / 1.9 / 0.8 | 468 |
-| `useListItemObservation` (MOB-1900), median of three runs | 33.0 / 19.7 / 13.6 | 1,474–1,954 |
-
-Results get worse as Realm holds more observations: in MOB-1900's three back-to-back runs, p10 fell from 25.6 to 18.0 as Realm grew from 74 to about 1,900 observations. Record how many observations are in Realm (or start from fresh local data) when comparing runs.
+Results get worse as Realm holds more observations, so record how many are in Realm (or start from fresh local data) when comparing runs. Baselines from the original investigation are in the ADR above and on MOB-1900.
 
 ## Traps
 
@@ -38,7 +31,7 @@ Results get worse as Realm holds more observations: in MOB-1900's three back-to-
    ANDROID_HOME=$HOME/Library/Android/sdk npm run android:release -- --no-packager
    ```
    Because both builds are signed with the debug key, this keeps your login.
-2. **An account with enough observations** for the screen to keep paging, such as the 10k-observation staging account (Developer screen → environment).
+2. **An account with enough observations** for the screen to keep paging, such as a staging account with about 10k observations (switch environment on the Debug tools screen).
 3. **No startup dialogs.** A build without a computer vision model shows a "No model found" alert on every cold start, which interrupts the run. `add-example-model` installs the model for debug builds only by default, so install it for release before building:
    ```bash
    npm run add-example-model -- --androidFlavor release

@@ -1,82 +1,54 @@
-# Core Testing Guidelines
+# Jest Setup Traps
 
-Standards live in `.claude/rules/tests.md`. This doc is the setup detail and the
-worked example.
+Standards live in `.claude/rules/tests.md`. This doc covers what the global setup in
+`jest.config.ts` does that a single test file never shows you. i18next is already initialized
+for every file (`tests/initI18next.setup.js`), so a test does not need its own `initI18next()`.
 
-## Stack
+## Realm
 
-React Native Testing Library for unit and integration tests, `factoria` plus
-`@faker-js/faker` for mock data, `jest-fetch-mock` for HTTP. Unit and component
-tests are under `tests/unit/`; integration tests under `tests/integration/`.
+`tests/realm.setup.js` replaces `RealmContext` for every file: `useRealm` and `useObject` read one
+in-memory `global.realm`, and `useQuery` always returns `[]`. A component that lists Realm data
+renders empty, and a test asserting that something is absent passes without testing anything.
 
-## Realm and Zustand in tests
+When the code under test reads through `useQuery`, copy the `// UNIQUE REALM SETUP` block that
+spreads `makeRealmHooks( __filename )`, as `tests/integration/MyObservationsSimple.test.js` does,
+and write through `global.mockRealms[__filename]`. Two limits of that stand-in
+(`tests/helpers/uniqueRealm.js`): its `useQuery` handles only the `{ type, query }` form, and it
+does not subscribe, so a write made after render does not re-render. Write before rendering.
 
-- **Realm:** reuse the `// UNIQUE REALM SETUP` block that appears in existing
-  tests. It gives each test file its own realm file, which is what keeps
-  parallel workers from fighting over one database.
-- **Zustand:** `useStore.setState( ... )` for whole-slice state, or
-  `zustandStorage.setItem( key, value )` for a single persisted value. Persisted
-  values have to go through `zustandStorage`, since that is what the store reads
-  on hydration.
-- **Hooks and services:** `jest.mock` the module, then `jest.spyOn` with
-  `mockImplementation` to vary behavior per test.
+`Local*` factories are plain Realm-shaped objects, some with `jest.fn()` stand-ins for model
+methods; nothing is written to Realm. Code that queries Realm will not find them until you `realm.create` them.
+
+## Factories
+
+`factoria` deep-merges overrides with `deepmerge`, and calls every function it finds in them:
+
+- `factory( "RemoteTaxon", { ancestor_ids: [10] } )` gives `[1, 2, 3, 10]`, because the default
+  `[1, 2, 3]` is concatenated, not replaced.
+- `factory( "LocalObservation", { needsSync: jest.fn( ( ) => false ) } )` stores `false`, not the
+  mock, so `obs.needsSync( )` throws. Assign the stub after building:
+  `{ ...factory( "LocalObservation" ), needsSync: jest.fn( ( ) => false ) }`.
+
+## Zustand and MMKV
+
+`__mocks__/zustand.ts` records each store's initial state, and `tests/jest.post-setup.js` restores
+it after every test, so `useStore.setState( ... )` does not leak.
+
+`zustandStorage.setItem` writes straight to MMKV. The store hydrated from MMKV when it was
+imported, so a later `setItem` does not change store state; it reaches only code that calls
+`zustandStorage.getItem` itself, such as `numOfUserObservations` in `AddObsButton`. MMKV is not
+reset between tests, so a value set in one test is still there in the next.
+
+## API
+
+`tests/jest.setup.js` automocks `inaturalistjs` and gives a few endpoints a `makeResponse( )`
+default. Every other endpoint resolves `undefined`. `jest.config.ts` sets neither `clearMocks` nor
+`resetMocks`, so a `mockResolvedValue` from one test stays in force for the rest of the file, and
+`jest.resetAllMocks( )` removes the setup defaults as well. Global `fetch` is not mocked
+(`fetchMock.dontMock( )`); the few raw `fetch` callers hit the network unless a test mocks them.
 
 ## Mock taxa
 
-Prefer these over invented ones, so IDs stay stable across test files and a
-fixture is recognizable when it shows up in a failure message.
-
-```ts
-[
-  { id: 745, name: "Silphium perfoliatum", preferred_common_name: "Cup Plant", rank: "species", rank_level: 10 },
-  { id: 746, name: "Silphium laciniatum", preferred_common_name: "Compass Plant", rank: "species", rank_level: 10 },
-  { id: 747, name: "Silphium integrifolium", preferred_common_name: "Wholeleaf Rosinweed", rank: "species", rank_level: 10 },
-  { id: 748, name: "Silphium terebinthinaceum", preferred_common_name: "Prairie Dock", rank: "species", rank_level: 10 },
-  { id: 749, name: "Silphium asteriscus", preferred_common_name: "Starry Rosinweed", rank: "species", rank_level: 10 },
-  { id: 750, name: "Opuntia humifusa", preferred_common_name: "Eastern Prickly Pear", rank: "species", rank_level: 10 },
-  { id: 752, name: "Opuntia engelmannii", preferred_common_name: "Engelmann's Prickly Pear", rank: "species", rank_level: 10 },
-  { id: 753, name: "Opuntia basilaris", preferred_common_name: "Beavertail Cactus", rank: "species", rank_level: 10 },
-  { id: 754, name: "Opuntia fragilis", preferred_common_name: "Brittle Prickly Pear", rank: "species", rank_level: 10 },
-  { id: 755, name: "Ondatra zibethicus", preferred_common_name: "Common Muskrat", rank: "species", rank_level: 10 },
-  { id: 47170, name: "Fungi", preferred_common_name: "Fungi Including Lichens", rank: "kingdom", rank_level: 70 },
-  { id: 3, name: "Aves", preferred_common_name: "Birds", rank: "class", rank_level: 50 },
-  { id: 47115, name: "Mollusca", preferred_common_name: "Mollusks", rank: "phylum", rank_level: 60 },
-];
-```
-
-## Worked example
-
-```ts
-jest.mock( "sharedHooks/useCurrentUser", () => ( {
-  __esModule: true,
-  default: () => undefined
-} ) );
-
-describe( "shows tooltip", () => {
-  it( "to logged out users with 2 observations", async () => {
-    zustandStorage.setItem( "numOfUserObservations", 2 );
-
-    renderComponent( <AddObsButton /> );
-
-    const tooltipText = await screen.findByText(
-      "Press and hold to view more options"
-    );
-    expect( tooltipText ).toBeVisible();
-  } );
-
-  it( "to logged in users with less than 50 observations", async () => {
-    zustandStorage.setItem( "numOfUserObservations", 2 );
-    jest.spyOn( useCurrentUser, "default" ).mockImplementation( () => mockUser );
-
-    renderComponent( <AddObsButton /> );
-
-    const tooltipText = await screen.findByText(
-      "Press and hold to view more options"
-    );
-    expect( tooltipText ).toBeVisible();
-  } );
-});
-```
-
-The full RNTL matcher list is `docs/guides/llm-guidelines.md` inside
-`@testing-library/react-native`.
+For taxon fixtures reuse the IDs existing tests already use, so a failure message is
+recognizable: 745 *Silphium perfoliatum* (Cup Plant), 746 *S. laciniatum* (Compass Plant), 747
+*S. integrifolium*, 748 *S. terebinthinaceum*, 749 *S. asteriscus*, 750–754 *Opuntia* species.

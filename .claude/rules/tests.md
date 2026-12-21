@@ -6,30 +6,27 @@ paths:
 
 # Tests
 
-Realm and Zustand setup, mock taxa and a worked example: `agent-docs/testing/test-core.md`.
-Detox and Maestro: `agent-docs/testing/e2e.md`.
+The reasons behind these, and what the global Jest setup does behind your back:
+`agent-docs/testing/test-core.md`. Detox, Maestro and on-device checks: `agent-docs/testing/e2e.md`.
 
-## What to test
-
-- Assert on user-visible behavior, not implementation. Prefer a few meaningful cases over
-  coverage: a test that restates the implementation fails on every refactor and catches
-  nothing. Group one public method or behavior per `describe`, and hold to one or two
-  comments per file.
-
-## How to write it
-
-- Pair every query with a semantic RNTL matcher — `toBeVisible()`, `toBeDisabled()`,
+- Assert user-visible behavior, not implementation. A few meaningful cases beat coverage: a test
+  that restates the implementation fails on every refactor and catches nothing. Keep to one or
+  two comments per file.
+- Pair every element query with a semantic matcher — `toBeVisible()`, `toBeDisabled()`,
   `toBeChecked()`, `toBeExpanded()`. Never `toBeTruthy()` on an element: `getBy*`/`findBy*`
-  already throw when nothing matches, so it asserts nothing. Use `queryBy*` only for
-  non-existence. `toBeTruthy()` stays correct for plain values in helper and hook tests.
-- Factory overrides go in the second argument, `factory( "RemoteTaxon", { id: 745 } )`, and
-  are deep-merged, with two traps. Arrays **append**: `{ ancestor_ids: [10] }` on
-  `RemoteTaxon` gives `[1, 2, 3, 10]`. Functions are **called**: a `jest.fn()` override is
-  stored as its return value. Spread the result to replace an array or a method stub. `Local*`
-  factories are plain Realm-shaped objects (nothing is written to Realm); `Remote*` are
-  API-shaped.
-- `beforeAll( async () => { await initI18next(); } );` in any test that renders translated UI.
-- `const actor = userEvent.setup()` for presses and taps. `fireEvent` only for `changeText`,
-  focus, and timing-controlled cases such as debounce with fake timers.
-- Mock API services and third-party libraries. Do not mock React features, your own models or
-  helpers, or child components.
+  already throw when nothing matches, so it asserts nothing. It stays fine for plain values.
+- `const actor = userEvent.setup()` for presses. `fireEvent` only for `changeText`, focus, and
+  fake-timer timing such as debounce. Many older tests still use `fireEvent.press`; don't copy them.
+- Factory overrides go in the second argument and are deep-merged: arrays **append** and
+  functions are **called**, so a `jest.fn()` override is stored as its return value. Spread the
+  result to replace an array or a method stub.
+- If the code under test reads Realm through `useQuery`, use the `// UNIQUE REALM SETUP` block
+  with `makeRealmHooks( __filename )`. The global mock's `useQuery` returns `[]`, so a list
+  renders empty and an absence assertion passes vacuously.
+- An `inatjs` mock set with `mockResolvedValue` carries into every later test in the file. Set it
+  in each test or a `beforeEach`. Never `jest.resetAllMocks()`: it wipes the defaults in
+  `tests/jest.setup.js` too.
+- Set store state with `useStore.setState`; it resets after every test. `zustandStorage.setItem`
+  reaches only code that calls `zustandStorage.getItem`, and it does not reset.
+- Mock API services and third-party libraries. Do not mock React, your own models or helpers,
+  or child components.

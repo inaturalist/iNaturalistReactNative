@@ -5,37 +5,35 @@ paths:
   - "**/src/appConstants/**"
 ---
 
-# NativeWind and component style
+# NativeWind
 
-Why each of these fails, with the diagnostic table:
-`agent-docs/conventions/nativewind-v4.md`. Component and accessibility conventions:
-`agent-docs/conventions/component-conventions.md`.
+Why each of these fails: `agent-docs/conventions/nativewind-v4.md`.
 
 ## NativeWind v4 silently drops styles
 
-Every item here compiles to nothing and warns about nothing. Assume a style has no effect
-until you have seen it render.
+None of these warns. Assume a style has no effect until you have seen it render, or asserted
+the resolved style in a test.
 
 - **A `className` on an unregistered component is ignored.** Only core RN components are
   registered automatically. Import third-party visual components from
   `components/styledComponents` instead of the raw package, and register a new one there with
   `cssInterop` before you rely on `className`.
-- **Never build a class name from a template literal** — `` `h-[${DIM}px]` `` produces zero
-  CSS, because Tailwind scans raw source text and never evaluates JS. Write the literal
-  (`"h-10"`, or `"h-[40px]"`), or use `style` when the value is genuinely dynamic.
-- **Merge conflicting classes with `twMerge`, not `classnames()`.** A plain merge resolves by
-  stylesheet order, so a caller's override loses to a component's own default.
-- **Prefer a conditional class over an unconditional base class plus an override** of the same
-  property — the override may not win.
-- **An inline `style` always beats a `className`** for the same property. Omit a style key
-  rather than setting it to `undefined`.
-- **`space-x-*` / `space-y-*` no longer exist.** Use `gap-x-*` / `gap-y-*`.
-- `inlineRem: 16` must stay identical in `metro.config.js` and `tests/nativewind.setup.js`.
+- **Never interpolate inside a class name** — `` `h-[${DIM}px]` `` produces zero CSS, because
+  Tailwind scans raw source text and never evaluates JS. Write the literal (`"h-10"` or
+  `"h-[40px]"`), or use `style` when the value is genuinely dynamic.
+- **Never emit two classes for one property.** The winner is whichever rule comes later in the
+  generated stylesheet, not in your string, so a base `bg-white` beats a conditional
+  `bg-inatGreen`. Use a ternary, or merge a caller's override with `twMerge`, override last.
+- **`twMerge` silently drops object arguments.** Wrap instead of replacing:
+  `twMerge( classnames( ... ) )`, never `twMerge( "a", { b: cond } )`.
+- **An inline `style` always beats a `className`** for the same property, so a default a
+  caller may override belongs in a class. Omit a style key rather than setting it to
+  `undefined`.
+- **`space-x-*` / `space-y-*` compile to nothing.** Use `gap-x-*` / `gap-y-*`.
 
-## Components
+## New code
 
-- Arrow functions: `const MyComponent = () => { };`. Props are `interface Props { ... }`
-  declared directly above the component.
-- Prefer NativeWind over `StyleSheet.create()` in new code, even next to legacy styles.
-- Write `accessibilityHint` in third person singular, ending with a period: "Opens the
-  camera." Set an `accessibilityRole` that matches what the element does.
+Use NativeWind, not `StyleSheet.create()`, even in a file that already has legacy styles.
+
+Tablets are not a target: lay out for phones, and don't add tablet-specific layouts or new
+`isTablet` branches. Leave the existing ones as they are.

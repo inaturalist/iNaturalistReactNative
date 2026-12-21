@@ -8,34 +8,33 @@ paths:
 
 ## Changing a Realm schema
 
-- Bump `schemaVersion` in `src/realmModels/index.ts` and add a version-gated branch to the
-  `migration` function in the same file. Skipping either crashes on launch for every user who
-  already has data. Read the current version from the file; never assume a number.
-- Update the mappers (`mapApiToRealm`, `mapObservationForUpload`, `mapRealmToPojo`) that a
-  new property needs to travel through.
+- Any schema change bumps `schemaVersion` in `src/realmModels/index.ts`; forgetting it crashes
+  on launch for every user who already has data. Add a version-gated branch to `migration`
+  only when existing data must be transformed — additive changes need none.
+- `Observation.mapObservationForUpload` is an allow-list. A new field the server needs is not
+  uploaded until you add it there.
 
 ## Reading and writing Realm objects
 
-- Convert a Realm object to a plain object before it leaves the data layer: before storing it
-  in React or Zustand state, crossing an `await`, or passing it deep into children. Use the
-  model's `static mapRealmToPojo(...)`, adding one in the style of the existing ones if the
-  model lacks it. `.toJSON()` is not a substitute — it drops `mapTo` aliases.
-- Guard every use of a live object with `.isValid()`. Some hooks return live collections, so
-  the consumer is the one that has to convert.
-- Use the on-disk name for a `mapTo` field: `default_photo`, not `defaultPhoto`. Queries take
-  either spelling, so the wrong form only fails when you read the value back. Check the
-  model's `properties` — fields added after schema v3 have no `mapTo`.
+- Convert a Realm object to a plain object before storing it in React or Zustand state,
+  crossing an `await`, or passing it deep into children. Use the model's
+  `static mapRealmToPojo(...)`, adding one if the model lacks it; `.toJSON()` is not a
+  substitute.
+- Guard every use of a live object with `.isValid()`; a hook returning live `Results` leaves
+  conversion to you.
+- Read and write a `mapTo` property by its schema key (`default_photo`), never by its `mapTo`
+  value (`defaultPhoto`, the on-disk column name), which is always `undefined` on a live
+  object. Queries accept either, and `RealmTaxon` in `types.d.ts` declares the camelCase
+  names, so neither a query nor `tsc` catches the wrong read.
 
 ## Zustand slices
 
-- Register a new slice in **both** places in `src/stores/useStore.ts`: its interface in the
-  `StoreState` type and its creator in the `slices` array. The merge is cast `as StoreState`,
-  so `tsc` does not notice a slice that is typed but missing from the array. All slices share
-  one flat namespace, so prefix or nest new keys; a duplicate throws at launch.
+- Register a new slice in **both** places in `src/stores/useStore.ts`: its interface in
+  `StoreState` and its creator in the `slices` array. The merge is cast `as StoreState`, so
+  `tsc` does not notice a slice that is typed but missing from the array. Slices share one
+  flat namespace; prefix or nest new keys.
 - Only add to `partialize` when state must survive a cold launch; it is JSON-serialized, so a
   `Set` or `Map` cannot be persisted.
-- State that must survive a tab switch or a trip to the camera belongs in a slice, not
-  context: `<Mortal>` unmounts the tab tree on blur, and `handleTabPress` resets it.
-- The upload queue is Zustand state (`createUploadObservationsSlice`), not a Realm collection.
-  The Realm `QueueItem` model is an unrelated settings-sync queue used by `useWorkQueue`;
-  conflating the two breaks both. Also stated in `.claude/rules/api.md` for uploader work.
+- State that must survive a trip to the camera or ObsEdit, or a tab reset, goes in a slice.
+- The upload queue is Zustand state (`createUploadObservationsSlice`). The Realm `QueueItem`
+  model is an unrelated settings-sync queue used by `useWorkQueue`.

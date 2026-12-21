@@ -28,6 +28,9 @@ anything every agent needs in `AGENTS.md`, not in a rule.
   `src/stores/` — so a few Realm and API rules also appear under Hard rules in
   `AGENTS.md`. Widening the rule's `paths:` is the wrong fix: it would load the
   whole rule on every component edit.
+- **Keep the rules table in `AGENTS.md` in step.** Other tools have no path-scoped loading;
+  that table and its "applies to" column are how they find a rule. Adding a rule or changing
+  its `paths:` means updating the row.
 - **Commands live in `AGENTS.md` only.** It always loads, and you need a command
   from wherever you happen to be. A rule states the standard and points at the
   doc; it does not carry the invocation.

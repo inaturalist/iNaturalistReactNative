@@ -1,70 +1,48 @@
 # End-to-End Testing (Detox & Maestro)
 
-The app has **two coexisting E2E frameworks**. They are easy to conflate — know which one you're touching.
+Two E2E frameworks coexist, and they are easy to conflate:
 
-| | Detox | Maestro |
-|---|---|---|
-| Purpose | Full build + automated regression (CI) | Lightweight flows, quick local checks |
-| Runner | `MOCK_MODE=e2e npx detox test …` | `maestro test …` (or the Maestro MCP tools) |
-| Flows live in | `e2e/` (Jest specs) | `e2e/maestro/{ios,android}/*.yaml` |
-| App under test | Purpose-built binary | Installed app on a booted device/sim |
-
-App id (both platforms): **`org.inaturalist.iNaturalistMobile`**.
+- **Detox** — Jest specs in `e2e/`, run against a purpose-built release binary through the
+  `e2e:*` npm scripts. This is what CI runs (`.github/workflows/e2e_*.yml`).
+- **Maestro** — YAML flows in `e2e/maestro/{ios,android}/`, run against whatever app is already
+  installed on a booted device. Local only; nothing in CI runs them.
 
 ## Detox
 
-Run it through the `e2e:*` npm scripts; they carry the flags below.
-
-- **`MOCK_MODE=e2e` is mandatory** on both build and test — it activates the `.e2e-mock` file substitutions across the codebase (e.g. `src/sharedHelpers/geolocationWrapper.e2e-mock`; the switch lives in `metro.config.js` / `src/appConstants/e2e.ts`). Without it the app hits real device services.
-- Detox needs **real network + real credentials** in `.env`: `E2E_TEST_USERNAME` / `E2E_TEST_PASSWORD`.
-- Tests run **serially** — `e2e/jest.config.js` sets `maxWorkers: 1`.
-- No custom artifacts path is configured in `.detoxrc.js`, so Detox writes to its default location, `artifacts/` at the repo root — not `e2e/artifacts/`.
-- Android keyboard helpers: dismiss with `adb shell input keyevent 111`; check visibility with `adb shell dumpsys input_method | grep mInputShown`.
+- **`MOCK_MODE=e2e` is mandatory on both build and test.** `metro.config.js` reads it to resolve
+  `*.e2e-mock` files ahead of the real ones (for example
+  `src/sharedHelpers/geolocationWrapper.e2e-mock`). Without it the app hits real device services.
+  The `e2e:*` scripts set it; a hand-typed `npx detox` does not.
+- Detox uses the real network and the `E2E_TEST_USERNAME` / `E2E_TEST_PASSWORD` account from
+  `.env`. Every spec's setup **deletes that account's observations**
+  (`e2e/sharedFlows/resetUserForTesting.js`, called from `e2e/helpers.js`). The username
+  allowlist there is the only guard; never add a real account to it.
+- Detox writes artifacts to `artifacts/` at the repo root, not `e2e/artifacts/`.
 
 ## Maestro
 
-Flow files are YAML in `e2e/maestro/ios/` and `e2e/maestro/android/`, camelCase filenames. Each begins with `appId: org.inaturalist.iNaturalistMobile`.
+- Select by `id:`, not text. Text selectors break in every non-English locale.
+- Guard the first-run screens so a flow can run twice; `e2e/maestro/ios/linkIntoApp.yaml` has
+  the `runFlow: when: visible:` pattern.
 
-Conventions:
+### testID naming
 
-- Prefer **`id:` selectors** over text where possible.
-- Guard the first-time-user experience so flows are re-runnable:
-  ```yaml
-  - runFlow:
-      when:
-        visible: Continue
-      commands:
-        - tapOn: Close
-  ```
-- Use `extendedWaitUntil` + `waitForAnimationToEnd` around screen transitions.
-- Metro hot-reload picks up new `testID`s immediately — no rebuild needed for Maestro.
+`ComponentName.elementName` (`ObsEdit.saveButton`); for list items
+`` `ComponentName.${item.id}` ``; nested, `` `${parentTestID}.child` ``. Older hyphenated IDs
+(`add-obs-button`) remain; don't add new ones. Adding a `testID` must not change logic, handlers
+or styles.
 
-### testID naming convention
+## Verifying changes in the running app
 
-`testID` is inert metadata; adding one must **not** change component logic, handlers, or styles.
+Gotchas when driving the live app (for example with the Maestro MCP tools) rather than running a
+suite:
 
-| Kind | Pattern | Example |
-|------|---------|---------|
-| Static element | `ComponentName.elementName` | `ObsEdit.saveButton` |
-| Dynamic list item | `` `ComponentName.${item.id}` `` | `` `ObsPressable.${observation.uuid}` `` |
-| Nested | `` `${parentTestID}.child` `` | `ObsDetails.taxon.photo` |
-
-## Verifying changes in the running iOS app (simulator)
-
-Hard-won gotchas when driving the live app (e.g. via the Maestro MCP tools) rather than running a test suite:
-
-- **Tap by resource-id, never by coordinates.** Maestro points are device points but screenshots are pixels (~2.29× on an iPhone 17), so coordinates read off a screenshot tap the wrong element. Always inspect the view hierarchy and tap by `id`/`text`.
-- **`back` is a no-op on iOS** (no hardware back button) — tap the on-screen back chevron id instead (e.g. `header-back-button` / `BackButton`).
-- **Resetting in-memory state** (e.g. React Query cache) = `stop_app` + `launch_app`. Realm and MMKV survive relaunch; JS memory does not.
-- **`console.log` no longer reaches Metro stdout** (Metro 0.83+ moved JS logs to React Native DevTools). Use the app's file logger instead:
-  ```javascript
-  import { log } from "react-native-logs.config";
-  const logger = log.extend( "MY_TAG" );
-  ```
-  Output is written under `<app-data-container>/Documents/logs/inaturalist-rn-log.<date>.txt` (`logFileDirectory` in `react-native-logs.config.ts`). Find the container with `xcrun simctl get_app_container booted org.inaturalist.iNaturalistMobile data`.
-- Screenshots: `xcrun simctl io booted screenshot <path>.png`.
-
-## Related
-
-- Unit, component and integration testing: `test-core.md` in this directory, and
-  `.claude/rules/tests.md` for the standards.
+- **Tap by id or text from the view hierarchy, never by coordinates read off a screenshot.**
+  Screenshots are in pixels and taps are in points, so the coordinates land on the wrong element.
+- **`back` does nothing on iOS.** Tap `header-back-button` or `BackButton` instead.
+- **Relaunching clears only JS memory** (the React Query cache, Zustand state that isn't
+  persisted). Realm and MMKV survive; uninstall to start clean.
+- **`console.log` does not reach Metro's terminal**; it goes to React Native DevTools. To read
+  logs from the command line, log through `log.extend( "TAG" )` from `react-native-logs.config`
+  and read the file under `logFileDirectory` in that config, inside the app's data container
+  (`xcrun simctl get_app_container booted org.inaturalist.iNaturalistMobile data` on iOS).

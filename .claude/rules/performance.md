@@ -1,25 +1,26 @@
 ---
 paths:
   - "**/src/components/**"
-  - "**/src/api/**"
   - "**/src/realmModels/**"
 ---
 
 # Performance
 
-- **No Realm query in render.** Query in a hook or an effect and hold the plain result; a
-  query in the render body re-runs every render and blocks the JS thread.
-- **Long lists are virtualized** — `FlashList`, or `FlatList` where one already exists. Give a
-  stable `keyExtractor` (never the index) and hoist `renderItem` out of the render body; a new
-  function identity each pass defeats recycling.
-- **Request a bounded photo size.** `Photo.displayMediumPhoto`/`displayLargePhoto` for detail
-  views, the `square` URL for list thumbnails. Never `original` in a list — that is a
-  multi-megabyte download per row.
-- **No MMKV or persisted-store write on a hot path** — scroll, gesture, camera frame, list
-  item render. Persistence is synchronous; batch it or defer it to the interaction boundary.
+The React Compiler memoizes values and callbacks inside components and hooks, so an inline
+object prop or `renderItem` is not a re-render bug here. These are the costs it cannot remove.
+Measuring a list: `agent-docs/testing/scroll-benchmarking.md`.
+
+- **No `realm.objects(...)` in a render body.** It re-runs every render. Use `RealmContext`'s
+  `useQuery`/`useObject`, or query in an effect.
+- **Every `useStore` set writes to disk.** The `persist` middleware JSON-serializes the whole
+  `partialize` result into MMKV, synchronously, on every set — persisted key or not. Keep
+  store sets and direct MMKV writes off scroll, gesture, and camera-frame paths.
+- **A `useStore` selector that returns a new object or array** (`s => ( { a: s.a } )`,
+  `s => s.list.filter( ... )`) re-renders on every store change. Select primitives, or wrap
+  the selector in `useShallow`.
+- **Request a bounded photo size.** API photo URLs are the `square` size;
+  `Photo.displayMediumPhoto`/`displayLargePhoto` swap in a bigger one. Never `original` in a
+  list — that is a multi-megabyte download per row.
 - **`react-native-fs` promises all serialize on one native thread.** Fanning out concurrent
   file reads, writes or unlinks queues them rather than parallelizing, and starves other
   filesystem work while it drains.
-- **Re-render storms come from identity, not volume.** An object or array literal built in
-  render and passed as a prop, and a Zustand selector returning a fresh object, both change
-  identity every pass. Select primitives, or memoize.

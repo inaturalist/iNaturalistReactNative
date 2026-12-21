@@ -5,19 +5,17 @@ paths:
 
 # Accessibility
 
-Hint and role wording: `agent-docs/conventions/component-conventions.md`. Label *presence* is
-enforced by `eslint-plugin-react-native-a11y` and cannot reach `main`, so it is never a review
-finding. What follows is the WCAG AA half ESLint cannot check.
-
-- Text contrast is at least 4.5:1; 3:1 suffices for text ≥18pt or bold, and for the boundary
-  of a UI component — border, icon, focus ring.
-- Every touchable is at least 44×44pt. Where the visual is smaller, reach it with `hitSlop`
-  rather than padding the layout.
-- Focus and reading order follow visual order. Absolute positioning and reversed flex
-  direction desync the two.
-- Text survives a large dynamic-type setting: no fixed-height container around text, no
-  `numberOfLines` that truncates a label at scale. `useFontScale` reports scale > 1.3;
-  `maxFontSizeMultiplier` caps growth only where a layout genuinely cannot flex.
-- Non-essential animation respects `AccessibilityInfo.isReduceMotionEnabled`.
-- A state change the user did not initiate — a load finishing, an error appearing — is
-  announced, with `accessibilityLiveRegion` or `AccessibilityInfo.announceForAccessibility`.
+- **ESLint does not guarantee a label.** `.eslintrc.js` sets every `react-native-a11y` rule to
+  warn, so none fails lint or CI. `has-valid-accessibility-descriptors` only inspects
+  `Pressable`, `Touchable*` and `TextInput` by element name and is satisfied by a role alone;
+  its autofix, run by lint-staged at commit, inserts `accessibilityRole="button"` on any that
+  has neither. Wrapped controls (any custom component) are not inspected at all. Give every
+  control whose meaning is not in its visible text, such as an icon-only button, an
+  `accessibilityLabel` — `INatIconButton` already makes it a required prop.
+- `accessibilityRole` matches behavior, not appearance; replace an auto-inserted `"button"`
+  when the element is a link, tab, or checkbox.
+- Layouts that must change at a large font scale switch on `useFontScale`;
+  `maxFontSizeMultiplier` only where a layout genuinely cannot flex.
+- Reanimated animations already follow the system Reduce Motion setting by jumping to their
+  end value, so a sequence that ends hidden (a toast) never shows. RN's `Animated` does not
+  follow it; check `AccessibilityInfo.isReduceMotionEnabled` yourself.

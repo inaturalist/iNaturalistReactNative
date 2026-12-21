@@ -7,28 +7,27 @@ paths:
 
 # API layer
 
-Patterns, retry table and field-filtering detail: `agent-docs/architecture/api-layer.md`.
-Upload pipeline: `agent-docs/architecture/upload-system.md`.
+Why each of these holds: `agent-docs/architecture/api-layer.md`. Upload pipeline:
+`agent-docs/architecture/upload-system.md`.
 
-## Every call goes through a wrapper
+## Wrappers in `src/api/`
 
-- Never call `inaturalistjs` from a component or a hook. Add or reuse a wrapper function in
-  `src/api/`; calling `inatjs` directly skips error logging and response transformation.
-- A wrapper wraps the call in try/catch and returns `handleError( e, { context: {
-  functionName: "..." } } )`. Signature is `( params = {}, opts = {} )` — `params` is
-  query/body data, `opts` carries `api_token`.
-- Transform the response into the Realm-compatible shape inside the wrapper, before returning.
-- Pass an explicit `fields` object. An unfiltered response is many times larger, which matters
-  on the slow connections most of our users have.
+- A wrapper's `catch` returns `handleError( e, { context: { functionName: "...", opts } } )`.
+  That turns the failure into the `INatApiError` whose `status` retry and callers branch on.
+- Pass an explicit `fields` object; reuse a set from `src/api/fields.ts` where one fits.
+- A request that returns names passes `locale: i18n.language` only when signed out —
+  `...( !currentUser && { locale } )`. Signed in, leave it out so the account's language wins.
 
 ## React Query hooks
 
-- Read with `useAuthenticatedQuery`, write with `useAuthenticatedMutation`, paginate with
-  `useAuthenticatedInfiniteQuery`, and use `useNonAuthenticatedQuery` only when the endpoint
-  genuinely needs no token. These wait for auth state before firing; plain `useQuery` does not.
-- Query keys are `[domain, ...identifiers]` — `["fetchTaxon", taxonId]`. Auth state is appended
-  by the hook, so do not add it yourself.
-- Handle mutation failures in `onError`; a rejected mutation otherwise fails silently.
+- Use the `useAuthenticated*` hooks, or `useNonAuthenticatedQuery` for a public endpoint, not
+  raw `useQuery`/`useQueries`/`useMutation`: they add the JWT and `reactQueryRetry`.
+- The authenticated hooks append auth state to your key. `invalidateQueries` prefix-matches,
+  so your key works; an exact-key call (`getQueryData`, `setQueryData`, `getQueryState`) on a
+  `useAuthenticatedQuery` key must build it with `authenticatedQueryKey`.
+- An `onError` in `useAuthenticatedMutation`'s options replaces the hook's own, which
+  refreshes the JWT after a 401. Put UI error handling in `mutate( vars, { onError } )`.
+  Mutations do not retry, a 429 included.
 
 ## Uploads
 

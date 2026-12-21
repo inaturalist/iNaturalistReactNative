@@ -1,69 +1,44 @@
-# API Layer Architecture
+# API Layer
 
-Wrapper functions over `inaturalistjs`, with React Query on top. Rules version:
-`.claude/rules/api.md`. This doc is the *why* plus the numbers.
+Wrapper functions in `src/api/` over `inaturalistjs`, with React Query hooks in
+`src/sharedHooks/` on top. Instructions: `.claude/rules/api.md`. This doc is the
+*why*.
 
-## Why every call goes through a wrapper
+## What a wrapper buys
 
-A wrapper does three things a direct `inatjs` call does not:
-
-1. Catches and routes the failure through `handleError`, which attaches
-   `context.functionName` and ships it to the log endpoint (surfaced in Grafana).
-   A direct call fails invisibly.
-2. Normalizes the response toward the local schema — the first of two stages.
-   The wrapper handles common field renames (`license_code` → `licenseCode`);
-   the Realm model mapper (`Taxon.mapApiToRealm()`) then applies domain logic.
-   Skipping stage one hands the mapper a shape it does not expect.
-3. Fixes the `( params = {}, opts = {} )` signature, so `api_token` always
-   travels in `opts` and never leaks into a query string.
+`handleError` (`src/api/error.ts`) turns a failed request into an
+`INatApiError` with a top-level `status`. `reactQueryRetry`
+(`src/sharedHelpers/logging.js`) and callers branch on `error.status`, but a raw
+`inatjs` error carries the status only on `error.response` — so a 404 from an
+unwrapped call is retried instead of failing fast. `handleError` also sends 401s
+and 429s to the remote log with `context.functionName`, stripping `api_token`
+from `context.opts` first, which is why wrappers can pass `opts` as context.
 
 ## React Query hooks
 
-`useAuthenticatedQuery`, `useAuthenticatedMutation` and
-`useAuthenticatedInfiniteQuery` wait for auth state before firing, inject the JWT
-via `getJWT( allowAnonymousJWT )`, and append auth state to the query key
-(`[...queryKey, allowAnonymousJWT, userLoggedIn]`) so a logged-in and a
-logged-out cache never collide. `useNonAuthenticatedQuery` is for genuinely
-public endpoints.
+`useAuthenticatedQuery` and `useAuthenticatedQueries` hold the query until the
+async login check resolves, then inject the JWT. Raw `useQuery` fires first,
+without a token. The authenticated hooks append auth state to the query key so a
+signed-in and a signed-out cache never collide — which is also why an
+exact-key cache call has to rebuild the key with `authenticatedQueryKey`.
 
-`useAuthenticatedQueries` is the `useQueries` form: one options object whose
-`queries` entries each take `useAuthenticatedQuery`'s options plus `queryKey`
-and `queryFn`. It checks login state once and runs nothing until that is known.
-A caller's per-entry `retry` can only rule retries out, never add them. Keep
-`combine` stable — module level or `useCallback` — or React Query re-runs it
-every render.
+`useAuthenticatedMutation` sets its own `onError` *before* spreading the
+caller's options, so a caller's `onError` wins and the hook's 401 token refresh
+and 429 logging never run. Callbacks passed to `mutate( vars, { onError } )`
+run in addition to the hook's, so put UI handling there. Mutations have no
+retry; a rate-limited mutation needs its own handling.
 
-Query keys are `[domain, ...identifiers]` — `["fetchTaxon", taxonId]`,
-`["useInfiniteExploreScroll", { ...filterParams }]`. Do not add auth state
-yourself; the hook does it.
+## Locale
 
-**Retry behavior differs between queries and mutations.** The exponential
-backoff below applies to the query path only. `useAuthenticatedMutation` logs a
-429 and stops — there is no automatic retry, so a rate-limited mutation needs
-its own handling in `onError`.
-
-## Retry strategy
-
-Implemented in `src/sharedHelpers/logging.js`.
-
-| Status | Behavior |
-|--------|----------|
-| 429 rate limit | Exponential backoff plus jitter, retry 3× |
-| 401 / 403 auth | Token refresh attempt, retry 2× |
-| 404 not found | No retry |
-| 408 / network error | Retry 3× |
-| Anything else | Retry 2× |
-
-Delay is `1000 × 2^failureCount + random( 0–100 )ms` for 429, and
-`min( 1000 × 2^failureCount, 30000 )ms` otherwise.
-
-Error classes live in `src/api/error.ts`: `INatApiError` carries `json`,
-`status` and `context`, with `INatApiUnauthorizedError` and
-`INatApiTooManyRequestsError` for 401 and 429.
+The API answers in the account's language for a signed-in request and in English
+for a signed-out one, and an explicit `locale` overrides the account setting.
+So the app sends `locale` only when there is no current user.
+`useAuthenticatedInfiniteQuery` does this itself; every other caller spreads
+`...( !currentUser && { locale } )` into its params.
 
 ## Field filtering is not optional
 
-Every call passes an explicit `FIELDS` object naming exactly what it needs,
-nested where the response is nested (`default_photo: { url: true }`). Our users
-are frequently on slow or metered connections, so an unfiltered response is a
-user-visible cost, not a tidiness question.
+Our users are frequently on slow or metered connections in the field, so an
+unfiltered response — many times larger — is a user-visible cost, not a tidiness
+question. Name exactly the fields a call needs, nested where the response is
+nested (`default_photo: { url: true }`).

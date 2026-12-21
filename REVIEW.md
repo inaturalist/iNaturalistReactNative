@@ -29,41 +29,42 @@ observation is correct — being right is not sufficient.
   reachable by changing control flow, do not report it unless the diff also touches the buggy
   code. (PR 3907: a navigation fix exposed a pre-existing stale-closure write in
   `deletePhotoByUri`, on a line the diff never touched.)
-- Diff the branch with `git diff main...HEAD` (three dots). Two dots pulls in commits that
-  landed on `main` after the branch point, so you end up reviewing other people's code and
-  reporting it as this PR's problem.
 - Check every finding against the **PR's stated intent** — the Linear ticket in the branch
   name, or the PR description. A valid observation that falls outside that intent is not a
   finding for this review. Refactors the author didn't set out to do, adjacent code that could
   be better, and tests for behavior the PR didn't touch all fall here.
-- For tsc specifically: the repo carries a large error baseline (see `AGENTS.md`). The
-  standard is no *new* errors in files you touch, not a clean run.
 
 ## Do not flag
 
-- **TS7016 implicit-any from untyped `.js` imports** — accepted baseline. Never suggest
-  `@ts-ignore`, `as unknown as X`, or non-null `!` to quiet a type error either; `AGENTS.md`
-  forbids silencing errors you can't honestly fix.
+- **TS7016 implicit-any from untyped `.js` imports** — accepted baseline. Never suggest a
+  cast or `@ts-ignore` to quiet a type error either (`AGENTS.md`, Hard rules).
 - **Comments that explain or justify a change** — rationale goes in the PR body. Suggest a
   comment only when it records an external constraint the code cannot express.
 - **Anything the tooling already enforces.** Reporting these wastes the review's budget on
   things that cannot reach `main` anyway.
 
   Enforced automatically — never flag:
-  - ESLint (Airbnb base, plus `react-native-a11y`, i18next literal checking, and the
-    `module-resolver/use-alias` import rule) — formatting, quote style, spacing, line length,
-    unused vars, missing a11y props, hardcoded user-facing strings, relative imports that
-    should use aliases. Runs on staged files at pre-commit and across the repo in CI.
+  - ESLint *errors* — formatting, quote style, spacing, line length, unused vars, import
+    order, hardcoded JSX text children (i18next), `exhaustive-deps`. Runs on staged files at
+    pre-commit and across the repo in CI.
+
+  Not covered, despite appearances: i18next does not check string props
+  (`accessibilityLabel`, `placeholder`, `text`, `headerText`) or `{"…"}` expressions, and
+  `module-resolver/use-alias` only resolves `.js` targets, so a relative import of a `.ts`
+  file passes. Both are reviewable.
   - RuboCop (fastlane Ruby) — CI.
   - Unit and integration tests — CI.
-  - GitGuardian `ggshield` secrets scan, and i18n regeneration from `strings.ftl` —
-    pre-commit.
+  - i18n regeneration from `strings.ftl` — pre-commit.
 
-  **TypeScript is not in that list.** `npm run lint:tsc` is not part of `npm run lint` and does
-  not run in CI — it is a manual step. Still do not report type errors as findings: the repo
-  carries a large error baseline, so reviewing them line-by-line is noise, and the author is
-  expected to run `lint:tsc` themselves and compare their touched files against that baseline.
-  Flag a type problem only when it is also a real defect you can state a failure scenario for.
+  ESLint *warnings* do not fail CI, so they can reach `main`: every `react-native-a11y` rule
+  and the React Compiler `react-hooks/*` rules are warnings. A missing accessibility prop or a
+  compiler-rule violation is reviewable on its merits. The `ggshield` secret scan runs only
+  where it is installed, so it is not a guarantee either.
+
+  **TypeScript is not in that list.** `npm run lint:tsc` does not run in CI. Still do not
+  report type errors as findings: against the error baseline, line-by-line type review is
+  noise, and the author is expected to compare their touched files themselves. Flag a type
+  problem only when it is also a real defect you can state a failure scenario for.
 
   Exception to all of the above: if a change *disables* one of these checks — an added
   `eslint-disable`, a widened ignore, a skipped test — that is worth flagging.
