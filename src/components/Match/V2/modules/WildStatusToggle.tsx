@@ -1,6 +1,4 @@
-import { tailwindFontBold } from "appConstants/fontFamilies";
-import { Body3 } from "components/SharedComponents";
-import { Pressable, View } from "components/styledComponents";
+import SegmentedControl from "components/SharedComponents/SegmentedControl";
 import React from "react";
 import { useTranslation } from "sharedHooks";
 
@@ -21,37 +19,12 @@ const WildStatusToggle = ( { captive, onChange }: Props ) => {
   ];
 
   return (
-    <View
-      className="flex-row gap-0.5 p-0.5 rounded-lg bg-white border border-lightGray"
-      accessibilityRole="radiogroup"
+    <SegmentedControl
+      options={options}
+      value={captive}
+      onChange={onChange}
       accessibilityLabel={t( "Wild-status--match" )}
-    >
-      {options.map( ( { value, label, testID } ) => {
-        const selected = value === captive;
-        return (
-          <Pressable
-            key={testID}
-            testID={testID}
-            className={`px-2.5 py-1.5 rounded-md ${selected
-              ? "bg-darkGray"
-              : ""}`}
-            accessibilityRole="radio"
-            accessibilityLabel={label}
-            accessibilityState={{ checked: selected }}
-            onPress={( ) => {
-              if ( !selected ) onChange( value );
-            }}
-          >
-            <Body3 className={`${tailwindFontBold} ${selected
-              ? "text-white"
-              : ""}`}
-            >
-              {label}
-            </Body3>
-          </Pressable>
-        );
-      } )}
-    </View>
+    />
   );
 };
 
