@@ -1,7 +1,7 @@
 # Review rules
 
-Hard constraints for AI code review in this repo. Read this before `/code-review` or
-`/inat-review`; the reviewer that applies it also applies the drop report at the bottom.
+Hard constraints for AI code review in this repo. Read this before any review, and apply the
+drop report at the bottom.
 
 **How this file grows.** A reported finding the author rejects, and that will recur, becomes
 one do-not-flag line here citing the PR. When the root cause is a convention the author should
@@ -36,8 +36,8 @@ observation is correct — being right is not sufficient.
   name, or the PR description. A valid observation that falls outside that intent is not a
   finding for this review. Refactors the author didn't set out to do, adjacent code that could
   be better, and tests for behavior the PR didn't touch all fall here.
-- For tsc specifically: the repo carries a baseline of about 900 errors. The standard is no *new*
-  errors in files you touch, not a clean run.
+- For tsc specifically: the repo carries a large error baseline (see `AGENTS.md`). The
+  standard is no *new* errors in files you touch, not a clean run.
 
 ## Do not flag
 
@@ -61,7 +61,7 @@ observation is correct — being right is not sufficient.
 
   **TypeScript is not in that list.** `npm run lint:tsc` is not part of `npm run lint` and does
   not run in CI — it is a manual step. Still do not report type errors as findings: the repo
-  carries a 1000+ error baseline, so reviewing them line-by-line is noise, and the author is
+  carries a large error baseline, so reviewing them line-by-line is noise, and the author is
   expected to run `lint:tsc` themselves and compare their touched files against that baseline.
   Flag a type problem only when it is also a real defect you can state a failure scenario for.
 

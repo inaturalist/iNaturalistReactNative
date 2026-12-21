@@ -119,16 +119,12 @@ artifacts/
 # Rubocop cache
 **/tmp/rubocop_cache
 
-# Claude Code config: the shared, checked-in pieces are tracked; anything
-# personal or machine-specific (settings.local.json, worktrees, caches) is not.
+# Claude Code config: CLAUDE.md and the path-scoped rules are shared and tracked;
+# settings, hooks, skills and anything machine-specific stay personal.
 .claude/*
 !.claude/README.md
 !.claude/CLAUDE.md
-!.claude/settings.json
 !.claude/rules/
-!.claude/skills/
-!.claude/hooks/
-.claude/settings.local.json
 # Cursor local config
 .cursor/*
 

@@ -23,10 +23,10 @@ uploaded later, so a feature that only works online is a broken feature.
 - `npm test` runs integration then unit; `npm run test:unit` / `test:integration` split them.
 - `npm run lint` = ESLint + RuboCop (RuboCop covers the Ruby in `fastlane/`). There is no Flow
   check any more; `lint:tsc` is the only type checker.
-- `npm run lint:tsc` has a pre-existing baseline of about 900 errors (906 in December 2026), so
-  a clean run is not the goal. The standard is **no new errors in the files you touch**: filter
-  the output by your filenames and compare against the pre-change state. TS7016 implicit-`any`
-  from importing untyped `.js` modules is part of the baseline — do not add `@ts-ignore` for it.
+- `npm run lint:tsc` has a large pre-existing error baseline, so a clean run is not the goal.
+  The standard is **no new errors in the files you touch**: filter the output by your
+  filenames and compare against the pre-change state. TS7016 implicit-`any` from importing
+  untyped `.js` modules is part of the baseline — do not add `@ts-ignore` for it.
 - `npm run translate` after editing `src/i18n/strings.ftl`. It validates Fluent syntax and
   builds the JSON; broken syntax fails the pre-commit hook, not your test run.
 - `npm run icons` after changing `src/images/icons/`, then rebuild natively. Icon fonts are
@@ -100,11 +100,8 @@ Reference docs in `agent-docs/` — read the relevant one *before* changing a su
 | `review/{platform,security,quality}.md` | Review lenses: the device matrix, iNat PII and geoprivacy, and the reuse/comments/readability pass |
 
 Reviewing a diff: `REVIEW.md` at the repo root is the severity floor and do-not-flag list.
-Read it before `/code-review` or `/inat-review`.
+Read it, and the `agent-docs/review/` lenses, before reviewing.
 
-Skills in `.claude/skills/`: `inat-review` wraps `/code-review` with this repo's rules, lenses
-and PR intent — use it instead of a bare `/code-review`. `test-audit` judges new or changed
-Jest tests for realism, honest titles, and whether they would catch a regression. `verifier-ios`
-is the evidence protocol for confirming a change on a running device; use it for anything
-visual or device-dependent, since a passing test is not evidence that the camera, the map, or
-a layout actually works.
+Confirm anything visual or device-dependent on a running device or simulator
+(`testing/e2e.md`). A passing test is not evidence that the camera, the map, or a layout
+actually works.

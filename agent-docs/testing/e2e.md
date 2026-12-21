@@ -68,4 +68,3 @@ Hard-won gotchas when driving the live app (e.g. via the Maestro MCP tools) rath
 
 - Unit, component and integration testing: `test-core.md` in this directory, and
   `.claude/rules/tests.md` for the standards.
-- Device-verification evidence protocol: the `verifier-ios` skill.
