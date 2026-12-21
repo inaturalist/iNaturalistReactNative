@@ -36,5 +36,3 @@ paths:
 - Only add to `partialize` when state must survive a cold launch; it is JSON-serialized, so a
   `Set` or `Map` cannot be persisted.
 - State that must survive a trip to the camera or ObsEdit, or a tab reset, goes in a slice.
-- The upload queue is Zustand state (`createUploadObservationsSlice`). The Realm `QueueItem`
-  model is an unrelated settings-sync queue used by `useWorkQueue`.

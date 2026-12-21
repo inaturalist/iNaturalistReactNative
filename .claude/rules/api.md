@@ -10,28 +10,19 @@ paths:
 Why each of these holds: `agent-docs/architecture/api-layer.md`. Upload pipeline:
 `agent-docs/architecture/upload-system.md`.
 
-## Wrappers in `src/api/`
+## Requests
 
-- A wrapper's `catch` returns `handleError( e, { context: { functionName: "...", opts } } )`.
-  That turns the failure into the `INatApiError` whose `status` retry and callers branch on.
-- Pass an explicit `fields` object; reuse a set from `src/api/fields.ts` where one fits.
+- Pass an explicit `fields` object; reuse a set from `src/api/fields.ts` where one fits. Not
+  every existing wrapper does, so don't copy one that doesn't.
 - A request that returns names passes `locale: i18n.language` only when signed out —
   `...( !currentUser && { locale } )`. Signed in, leave it out so the account's language wins.
+  `useAuthenticatedInfiniteQuery` already does this for you.
 
 ## React Query hooks
 
-- Use the `useAuthenticated*` hooks, or `useNonAuthenticatedQuery` for a public endpoint, not
-  raw `useQuery`/`useQueries`/`useMutation`: they add the JWT and `reactQueryRetry`.
-- The authenticated hooks append auth state to your key. `invalidateQueries` prefix-matches,
-  so your key works; an exact-key call (`getQueryData`, `setQueryData`, `getQueryState`) on a
-  `useAuthenticatedQuery` key must build it with `authenticatedQueryKey`.
+- Use the `useAuthenticated*` hooks, or `useNonAuthenticatedQuery` (the default export of
+  `sharedHooks/useQuery.ts`) for a public endpoint, not raw `useQuery`/`useQueries`/
+  `useMutation`: they add the JWT and `reactQueryRetry`.
 - An `onError` in `useAuthenticatedMutation`'s options replaces the hook's own, which
   refreshes the JWT after a 401. Put UI error handling in `mutate( vars, { onError } )`.
   Mutations do not retry, a 429 included.
-
-## Uploads
-
-- The upload queue lives in Zustand (`createUploadObservationsSlice`), not in Realm. The Realm
-  `QueueItem` model is an unrelated settings-sync queue used by `useWorkQueue`.
-- There is no background upload task. An upload may continue briefly if the app is
-  backgrounded mid-flight, but do not design a flow that assumes it completes.

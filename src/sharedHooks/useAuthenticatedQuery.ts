@@ -115,6 +115,9 @@ export const authenticatedQueryOptions = <TQueryFnData, TData>(
 
 // Should work like React Query's useQuery except it calls the queryFunction
 // with an object that includes the JWT.
+// The cache key is not the queryKey you pass: auth state is appended to it. invalidateQueries
+// prefix-matches and still works, but getQueryData, setQueryData and getQueryState need the
+// key built with authenticatedQueryKey, or they find nothing.
 // Overloads rather than a TData = TQueryFnData default, which leaves TData
 // unresolved whenever a call already fails type checking
 function useAuthenticatedQuery<TQueryFnData>(

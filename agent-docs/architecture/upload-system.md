@@ -36,6 +36,9 @@ one alone silently flips the order users see. What counts as unsynced is
 - Keep-awake is activated in `setStartUploadObservations()` and released only in
   `completeUploads()` or `stopAllUploads()`. An early return that skips both
   leaves the screen awake.
+- There is no background upload task. An upload may continue briefly if the app
+  is backgrounded mid-flight, but do not design a flow that assumes it
+  completes.
 
 ## Errors are recognized by message string
 
