@@ -40,11 +40,6 @@ const MatchTaxonSearchScreen = ( ) => {
   // seems fairly specific to Suggestions
   useEffect( ( ) => {
     if ( selectedTaxon === null ) { return; }
-    updateObservationKeys( {
-      owners_identification_from_vision: false,
-      taxon: selectedTaxon,
-    } );
-
     saveObservation( getCurrentObservation(), cameraRollUris, realm )
       .then( ( ) => navigation.navigate( "TabNavigator", {
         screen: "ObservationsTab",
@@ -60,19 +55,22 @@ const MatchTaxonSearchScreen = ( ) => {
     navigation,
     realm,
     selectedTaxon,
-    updateObservationKeys,
   ] );
 
   // Match V2 shows the person's pick before they save it
   const chooseTaxon = useCallback( ( taxon: ApiTaxon ) => {
+    updateObservationKeys( {
+      owners_identification_from_vision: false,
+      taxon,
+    } );
     if ( !matchV2Enabled ) {
       setSelectedTaxon( taxon );
       return;
     }
     // Android can leave the keyboard covering the screen it returns to
     Keyboard.dismiss( );
-    navigation.popTo( "Match", { userSelectedTaxonId: taxon.id }, { merge: true } );
-  }, [matchV2Enabled, navigation] );
+    navigation.popTo( "Match", undefined, { merge: true } );
+  }, [matchV2Enabled, navigation, updateObservationKeys] );
 
   const renderTaxonResult = useCallback(
     // no-unused-prop-types failing for components defined at runtime seems to

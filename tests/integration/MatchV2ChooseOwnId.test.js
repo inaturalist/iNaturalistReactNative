@@ -8,6 +8,7 @@ import TaxonDetails from "components/TaxonDetails/TaxonDetails";
 import initI18next from "i18n/initI18next";
 import inatjs from "inaturalistjs";
 import Taxon from "realmModels/Taxon";
+import * as saveObservationModule from "sharedHelpers/saveObservation";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import useStore from "stores/useStore";
 import factory, { makeResponse } from "tests/factory";
@@ -16,6 +17,7 @@ import setupUniqueRealm from "tests/helpers/uniqueRealm";
 
 import { renderMatch } from "./MatchRequirements/matchHarness";
 import {
+  ICONIC_TAXA,
   makeNewObservation,
   makeWorld,
   suggestion,
@@ -225,6 +227,24 @@ describe( "choosing your own ID on Match V2", ( ) => {
     await actor.press( screen.getByTestId( "MatchV2.editId" ) );
     await pickInSearch( TAXA.silphium );
     expect( await shownTaxon( TAXA.silphium.id ) ).toBeVisible( );
+  } );
+
+  it( "does not treat a group being saved as the person's pick", async ( ) => {
+    realm( ).write( ( ) => {
+      ICONIC_TAXA.forEach( iconic => {
+        realm( ).create( "Taxon", { ...iconic, isIconic: true }, "modified" );
+      } );
+    } );
+    const group = ICONIC_TAXA[0];
+    await showMatch( { results: [] } );
+    await actor.press( await screen.findByTestId( `IconicSuggestion.${group.id}` ) );
+    jest.spyOn( saveObservationModule, "default" )
+      .mockImplementation( ( ) => new Promise( ( ) => {} ) );
+    await actor.press( screen.getByText( "SAVE" ) );
+    await world.advance( 500 );
+    expect( screen.getByTestId( `IconicSuggestion.${group.id}` ) ).toBeVisible( );
+    expect( screen.queryByText( "CHOOSE ANOTHER ID" ) ).toBeNull( );
+    saveObservationModule.default.mockRestore( );
   } );
 
   it( "picks a taxon stored on the device while offline", async ( ) => {

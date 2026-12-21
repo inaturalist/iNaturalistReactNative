@@ -1,6 +1,6 @@
 import NetInfo, { useNetInfo } from "@react-native-community/netinfo";
-import { useNavigation, useRoute } from "@react-navigation/native";
-import type { ApiPhoto, ApiSuggestion, ApiTaxon } from "api/types";
+import { useNavigation } from "@react-navigation/native";
+import type { ApiPhoto, ApiSuggestion } from "api/types";
 import { Body3, Heading4 } from "components/SharedComponents";
 import { BottomInsetViewWrapper } from "components/SharedComponents/ViewWrapper";
 import { View } from "components/styledComponents";
@@ -17,7 +17,6 @@ import React, {
 } from "react";
 import type { ScrollView } from "react-native";
 import Photo from "realmModels/Photo";
-import Taxon from "realmModels/Taxon";
 import type { RealmPhoto, RealmTaxon } from "realmModels/types";
 import fetchPlaceName from "sharedHelpers/fetchPlaceName";
 import saveObservation from "sharedHelpers/saveObservation";
@@ -78,11 +77,6 @@ const MatchContainer = ( ) => {
     NoBottomTabStackScreenProps<"Match">["navigation"] &
     TabStackScreenProps<"Match">["navigation"]
   >( );
-  const { params } = useRoute<
-    NoBottomTabStackScreenProps<"Match">["route"] &
-    TabStackScreenProps<"Match">["route"]
-  >( );
-  const userSelectedTaxonId = params?.userSelectedTaxonId;
 
   const {
     hasPermissions,
@@ -146,8 +140,17 @@ const MatchContainer = ( ) => {
   const [hasRefetchedSuggestions, setHasRefetchedSuggestions] = useState( false );
   const [selectedSuggestionId, setSelectedSuggestionId] = useState<number | undefined>( undefined );
 
-  // Picked in taxon search (MOB-2020)
-  const [userSelectedTaxon, setUserSelectedTaxon] = useState<ApiTaxon>( );
+  // Picked in taxon search (MOB-2020). Held from SAVE on, because saving a
+  // group writes the same keys
+  const [pickAtSave, setPickAtSave] = useState<{ taxon?: RealmTaxon }>( );
+  const pickInStore = matchV2Enabled
+    && currentObservation?.owners_identification_from_vision === false
+    ? currentObservation.taxon
+    : undefined;
+  const userSelectedTaxon = pickAtSave
+    ? pickAtSave.taxon
+    : pickInStore;
+  const userSelectedTaxonId = userSelectedTaxon?.id;
 
   const orderedSuggestions = useMemo( () => {
     if ( !suggestions || suggestions.length === 0 ) return [];
@@ -245,20 +248,18 @@ const MatchContainer = ( ) => {
 
   const chooseAlternative = useCallback( ( taxonIdChosen: number ) => {
     setSelectedSuggestionId( taxonIdChosen );
-    setUserSelectedTaxon( undefined );
-    scrollToTop( );
-  }, [scrollToTop] );
-
-  // Moved out of the params because coming back from ObsEdit clears them
-  useEffect( ( ) => {
-    if ( userSelectedTaxonId === undefined ) return;
-    const picked = realm.objectForPrimaryKey( "Taxon", userSelectedTaxonId );
-    if ( picked ) {
-      setUserSelectedTaxon( Taxon.mapRealmToPojo( picked ) );
-      scrollToTop( );
+    if ( userSelectedTaxonId !== undefined ) {
+      updateObservationKeys( {
+        owners_identification_from_vision: null,
+        taxon: undefined,
+      } );
     }
-    navigation.setParams( { userSelectedTaxonId: undefined } );
-  }, [navigation, realm, scrollToTop, userSelectedTaxonId] );
+    scrollToTop( );
+  }, [scrollToTop, updateObservationKeys, userSelectedTaxonId] );
+
+  useEffect( ( ) => {
+    if ( userSelectedTaxonId !== undefined ) scrollToTop( );
+  }, [scrollToTop, userSelectedTaxonId] );
 
   const onSuggestionChosen = useCallback( ( selection: ApiSuggestion ) => {
     setSelectedSuggestionId( selection.taxon.id );
@@ -335,6 +336,7 @@ const MatchContainer = ( ) => {
 
   const handleSaveOrDiscardPress = async ( action: MatchButtonAction ) => {
     if ( action === "save" ) {
+      setPickAtSave( { taxon: userSelectedTaxon } );
       updateObservationKeys( {
         taxon: userSelectedTaxon || taxon || iconicTaxon,
         owners_identification_from_vision: !userSelectedTaxon && !!taxon,
@@ -424,8 +426,9 @@ const MatchContainer = ( ) => {
         navigateToObsEdit(
           currentObservation,
           "Match",
-          userSelectedTaxon || taxonForObsEdit,
-          !userSelectedTaxon,
+          userSelectedTaxon
+            ? undefined
+            : taxonForObsEdit,
         );
       }
     },
