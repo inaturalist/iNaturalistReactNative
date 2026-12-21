@@ -21,12 +21,7 @@ const HigherRankPrompt = ( ) => {
         level="primary"
         text={t( "ADD-MORE-MEDIA" )}
         accessibilityHint={t( "Shows-options-for-adding-photos-or-sounds" )}
-        icon={(
-          // Button puts 8px after the icon; design shows 14px
-          <View className="mr-[6px]">
-            <INatIcon name="plus" size={18} color={colors.white} />
-          </View>
-        )}
+        icon={<INatIcon name="plus" size={18} color={colors.white} />}
         onPress={actions.addMedia}
         testID="MatchV2.higherRankPrompt.addMoreMedia"
       />
