@@ -28,6 +28,9 @@ npm run lint:staged:fix
 
 # Generate translations from strings.ftl
 npm run translate
+# translate also sorts and reformats strings.ftl; the guard above proved the
+#    staged copy matched the working tree, so this stages only that rewrite
+git add src/i18n/strings.ftl
 # ...and add them to the commit; this assumes src/i18n/l10n/ *only* contains
 #    files you want to add
 git status --porcelain --untracked-files src/i18n/l10n/ \
