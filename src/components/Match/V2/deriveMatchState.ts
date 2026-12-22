@@ -28,7 +28,12 @@ export const toMatchV2Observation = (
     soundCount,
     mediaCount: photos.length + soundCount,
     location: latitude != null && longitude != null
-      ? { latitude, longitude, placeGuess: observation.place_guess }
+      ? {
+        latitude,
+        longitude,
+        placeGuess: observation.place_guess,
+        positional_accuracy: observation.positional_accuracy,
+      }
       : null,
     observedOn: observation.observed_on_string
       || observation.time_observed_at

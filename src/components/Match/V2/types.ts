@@ -31,6 +31,7 @@ export interface MatchV2Observation {
     latitude: number;
     longitude: number;
     placeGuess: string | null;
+    positional_accuracy: number | null;
   } | null;
   observedOn: string | null;
   captive: boolean;
