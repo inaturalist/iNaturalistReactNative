@@ -10,7 +10,7 @@ import type {
   ParamListRoute,
 } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import type { OnboardingStepId } from "components/Onboarding/onboardingSteps";
+import type { DemoStepId, OnboardingStepId } from "components/Onboarding/onboardingSteps";
 import type {
   ExploreLocationState,
   ExploreSearch,
@@ -137,6 +137,7 @@ export type SharedStackParamList = {
   // }
   // From SoundRecorder
   // { lastScreen: "SoundRecorder" }
+  // From ObsEditHeader, with no params
   Match: {
     entryScreen?: "CameraWithDevice" | "GroupPhotos";
     lastScreen: "CameraWithDevice"
@@ -144,7 +145,7 @@ export type SharedStackParamList = {
       | "PhotoSharing"
       | "GroupPhotos"
       | "SoundRecorder";
-  };
+  } | undefined;
   // From usePrepareStoreAndNavigate.ts
   // {
   //   entryScreen: "CameraWithDevice";
@@ -223,6 +224,9 @@ export type OnboardingStackParamList = {
   // The carousel shown while FeatureFlag.OnboardingV2Enabled is off
   Onboarding: undefined;
 } & OnboardingStepParamList;
+
+// The education steps replayed from Settings
+export type OnboardingReplayStackParamList = Pick<OnboardingStepParamList, DemoStepId>;
 
 // Screens hosted by ExploreStackNavigator (Explore)
 // The type containing the mapping must be a type alias. It cannot be an interface.
@@ -487,6 +491,8 @@ export type RootStackParamList = {
   TabNavigator: NavigatorScreenParams<BottomTabParamList>;
   NoBottomTabStackNavigator: NavigatorScreenParams<NoBottomTabStackParamList>;
   LoginStackNavigator: NavigatorScreenParams<LoginStackParamList>;
+  OnboardingReplayStackNavigator:
+    NavigatorScreenParams<OnboardingReplayStackParamList> | undefined;
 };
 
 export type RootStackScreenProps = NativeStackScreenProps<RootStackParamList>;

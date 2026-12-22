@@ -100,6 +100,9 @@ Add-Location = Add Location
 ADD-LOCATION-FOR-BETTER-IDS = ADD LOCATION FOR BETTER IDS
 # Accessibility hint for adding a location to a new obseration in the Match screen new user flow
 Add-location-to-refresh-suggestions = Add location to refresh suggestions
+# Button on the Match screen that asks for more photos or sounds when the
+# observation could only be identified to a group, not a species
+ADD-MORE-MEDIA = ADD MORE MEDIA
 # Accessibility label for a button that starts the process of adding an
 # observation, e.g. the button in the tab bar
 Add-observations = Add observations
@@ -392,6 +395,12 @@ CHOOSE-A-SAVED-SEARCH = CHOOSE A SAVED SEARCH
 Choose-a-time = Choose a time
 # Label for a text input field during sign up to choose a username
 CHOOSE-A-USERNAME = CHOOSE A USERNAME
+# Button on the Match screen that opens taxon search to replace the ID the
+# person already chose themselves
+CHOOSE-ANOTHER-ID = CHOOSE ANOTHER ID
+# Button on the Match screen that opens taxon search so the person can choose
+# an ID instead of the AI's suggestion
+CHOOSE-YOUR-OWN-ID = CHOOSE YOUR OWN ID
 # Accessibility hint for a button that chooses a taxon
 Chooses-taxon = Chooses taxon
 # Accessibility hint for button that chooses the best suggestion among a list of suggested
@@ -449,6 +458,9 @@ Community-Guidelines = Community Guidelines
 # Button on the sign-up Learn More screen, and title of the web page that opens,
 # showing the community guidelines
 COMMUNITY-GUIDELINES = COMMUNITY GUIDELINES
+# Heading on the Match screen above notes identifiers have written about how
+# to identify the species
+Community-Notes = Community Notes
 # Label on match screen for how much confidence there is for a suggestion (i.e. 99% confidence)
 Confidence--label = Confidence
 # Button that confirms a choice the user has made
@@ -863,6 +875,9 @@ Exit-signup--question = Exit signup?
 # All-caps button below a map preview on observation details and taxon details;
 # opens a full-screen map
 EXPAND-MAP = EXPAND MAP
+# Button over the map of where a species is seen on the Match screen; opens a
+# full-screen map
+Expand-map = Expand map
 # Onboarding carousel second screen description
 Experts-help-verify-and-improve-IDs = Experts help verify and improve IDs
 # Accessibility label for the Explore tab in the bottom tab bar
@@ -1122,6 +1137,9 @@ iNaturalist-Blog = iNaturalist Blog
 iNaturalist-can-use-your-location-to-give-you-better-identification-suggestions = iNaturalist can use your location to give you better identification suggestions. We also use it to help you find species seen nearby. Sharing your location makes it easier to create useful data for science.
 # All-caps section header on the About iNaturalist screen
 INATURALIST-COMMUNITY = INATURALIST COMMUNITY
+# All-caps section header on the Settings screen, above a button that replays
+# the introduction to iNaturalist shown when the app is first opened
+INATURALIST-DEMO = INATURALIST DEMO
 # All-caps section header and button label on the Help screen; button opens the
 # iNaturalist forum website
 INATURALIST-FORUM = INATURALIST FORUM
@@ -1552,6 +1570,9 @@ NEARBY = NEARBY
 Nearby = Nearby
 # Quality grade indicating observation still needs more identifications
 Needs-ID--quality-grade = Needs ID
+# All-caps label on a chip above a species name on the Match screen, for a
+# species the signed-in person has never observed
+NEW = NEW
 # Heading when creating a new observation
 New-Observation = New Observation
 # Onboarding Impact screen: title of a story about a new mantis species found in
@@ -1673,6 +1694,10 @@ Observations = Observations
 Observations-added-least-recently-appear-first = Observations added least recently appear first
 # Description for observations sort order
 Observations-added-recently-appear-first = Observations added recently appear first
+# Screen reader description of a chart of how many observations of a species or
+# group there are in each month. $month is the full name of the month with the
+# most observations
+Observations-by-month--chart = Observations by month, with the most in { $month }.
 # Notice on My Observations, next to a pencil icon, about observations missing
 # location or date
 Observations-need-location-date--warning = iNaturalist observations need a location and date to be useful to scientists. Please check observations with this icon before uploading.
@@ -2191,6 +2216,9 @@ Removes-this-observations-taxon = Removes this observation's taxon
 Removes-your-vote-of-agreement = Removes your vote of agreement
 # Hint for a button that removes a vote of disagreement
 Removes-your-vote-of-disagreement = Removes your vote of disagreement
+# Button on the Settings screen that replays the introduction to iNaturalist
+# shown when the app is first opened; all caps as a button style
+REPLAY-DEMO = REPLAY DEMO
 # All-caps label on a chip above a species name on the Match screen, for a
 # species in reptiles (Reptilia)
 REPTILE = REPTILE
@@ -2353,6 +2381,9 @@ Select-user = Select user
 # Accessibility hint for an iconic taxon button (e.g. Birds, Plants) in the
 # observation editor. { $iconicTaxon } is the group name
 Selects-iconic-taxon-X = Selects iconic taxon { $iconicTaxon }.
+# Accessibility hint for a card on the Match screen that makes one of the AI's
+# other possible matches the match
+Selects-this-suggestion-as-the-match = Selects this suggestion as the match.
 # Accessibility label for a button on the group photos screen (photo import)
 # that splits a selected multi-photo observation into separate observations
 Separate-Photos = Separate Photos
@@ -2397,6 +2428,9 @@ Showing-offline-search-results--taxa = Showing offline search results. To search
 Shows-identification-suggestions = Shows identification suggestions
 # Accessibility hint for button that shows observation creation options
 Shows-observation-creation-options = Shows observation creation options
+# Accessibility hint for a button that shows options for adding photos or
+# sounds to an observation
+Shows-options-for-adding-photos-or-sounds = Shows options for adding photos or sounds.
 # Accessibility label for a button that allows user to sign in with their Apple account
 Sign-in-with-Apple = Sign in with Apple
 # Title of an error alert when Sign in with Apple fails
@@ -2885,6 +2919,9 @@ We-are-not-confident-enough-to-make-a-top-ID-suggestion = We’re not confident 
 We-cant-ID-sounds-yet-but-someone-in-the-iNaturalist-community-likely-can = We can’t ID sounds yet, but someone in the iNaturalist community likely can. Choose your best guess below! Even a general ID like "birds" helps.
 # Onboarding location permission screen: reassurance about how location is used
 We-dont-sell-your-data = We don’t sell your data
+# Match screen tip when the AI could identify the observation to a group, like a
+# genus or family, but not to a species
+We-know-its-in-this-group-but-not-which-species-Adding-more-photos-can-help = We know it’s in this group, but not which species. Adding more photos can help other naturalists identify this! Get closer or try a different angle.
 # Onboarding location permission screen: reassurance about how location is used
 We-only-use-this-for-observations-you-upload-to-iNaturalist = We only use this for observations you upload to iNaturalist
 # Match screen tip for a photo the AI returned no results for. "birds" is an
@@ -2897,6 +2934,9 @@ Welcome-back = Welcome back!
 # Onboarding observation story screen: label for the row showing what was seen
 # in the sample observation
 What = What
+# Heading above the list of broad taxonomic groups (plants, insects, birds…) on the Match
+# screen when the AI has no ID, asking the user to pick one
+What-group-is-this-in = What group is this in?
 # Section heading on the About screen; all caps is a header style
 WHAT-IS-INATURALIST = WHAT IS INATURALIST?
 # Heading in the camera tips sheet above the tips for each group of organisms
@@ -2905,12 +2945,18 @@ Whats-more-by-recording = What's more, by recording and sharing your observation
 # Onboarding observation story screen: label for the row showing when the
 # sample observation was made
 When = When
+# Heading on the Match screen above a chart of when in the year the identified
+# species or group is seen, shown when there's no map above the chart
+When-its-seen = When it’s seen
 # Label in Advanced Settings above options for what the green observation button
 # opens; followed by a list of choices
 When-tapping-the-green-observation-button = When tapping the green observation button, open:
 # Onboarding observation story screen: label for the row showing where the
 # sample observation was made
 Where = Where
+# Heading on the Match screen above a map of where the identified species or
+# group has been observed and a chart of when in the year it's seen
+Where-and-when-its-seen = Where & when it’s seen
 # Onboarding welcome screen: tagline below the iNaturalist logo
 Where-your-curiosity-contributes-to-science = Where your curiosity contributes to science.
 # Onboarding observation story screen: label for the row showing who made the
@@ -3051,12 +3097,22 @@ X-of-Y =
         [one] of { $y }
        *[other] of { $y }
     }
+# Label on the Match screen for a row that opens to show the AI's other
+# suggestions; { $count } is how many there are
+X-other-possible-matches =
+    { $count ->
+        [one] { $count } other possible match
+       *[other] { $count } other possible matches
+    }
 # Percentage shown for an AI suggestion's confidence; { $count } is the
 # confidence number
 X-percent = { $count }%
 # Confidence shown for each additional AI suggestion on the match screen; {
 # $count } is the percentage
 X-percent-confidence = { $count }% confidence
+# How closely one of the AI's other possible matches matches the observation,
+# on its card on the Match screen; { $count } is the percentage
+X-percent-match = { $count }% match
 # Displays number of photos attached to an observation in the Media Viewer
 X-PHOTOS =
     { $photoCount ->

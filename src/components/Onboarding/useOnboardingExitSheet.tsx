@@ -6,6 +6,8 @@ import React, { useCallback, useState } from "react";
 import { Keyboard } from "react-native";
 import useTranslation from "sharedHooks/useTranslation";
 
+import { logExitSheetAnswer } from "./onboardingAnalytics";
+import { useCloseOnboardingReplay } from "./onboardingReplay";
 import type { OnboardingExitSheet, OnboardingStepId } from "./onboardingSteps";
 import { EXIT_SHEET_DESTINATIONS, getExitSheet } from "./onboardingSteps";
 
@@ -29,6 +31,7 @@ const getExitSheetCopy = ( sheet: OnboardingExitSheet, t: TFunction ) => (
 const useOnboardingExitSheet = ( stepId: OnboardingStepId ) => {
   const { t } = useTranslation( );
   const navigation = useNavigation<OnboardingStackScreenProps<OnboardingStepId>["navigation"]>( );
+  const closeReplay = useCloseOnboardingReplay( );
   const [exitSheetOpen, setExitSheetOpen] = useState( false );
   const exitSheet = getExitSheet( stepId );
 
@@ -39,18 +42,27 @@ const useOnboardingExitSheet = ( stepId: OnboardingStepId ) => {
   const closeExitSheet = ( ) => setExitSheetOpen( false );
 
   let exitSheetElement = null;
-  if ( exitSheet && exitSheetOpen ) {
+  if ( exitSheet ) {
     const copy = getExitSheetCopy( exitSheet, t );
     exitSheetElement = (
       <ConfirmSheet
+        hidden={!exitSheetOpen}
         headerText={copy.headerText}
         text={copy.text}
         confirmText={copy.buttonText}
         cancelText={t( "CANCEL" )}
-        onCancel={closeExitSheet}
-        onConfirm={( ) => {
+        onCancel={( ) => {
+          if ( !closeReplay ) logExitSheetAnswer( stepId, exitSheet, "cancel" );
           closeExitSheet( );
-          navigation.navigate( EXIT_SHEET_DESTINATIONS[exitSheet] );
+        }}
+        onConfirm={( ) => {
+          if ( !closeReplay ) logExitSheetAnswer( stepId, exitSheet, "exit" );
+          closeExitSheet( );
+          if ( closeReplay ) {
+            closeReplay( );
+          } else {
+            navigation.navigate( EXIT_SHEET_DESTINATIONS[exitSheet] );
+          }
         }}
         testID={`Onboarding.${stepId}.exitSheet`}
       />

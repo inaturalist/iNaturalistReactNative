@@ -2,16 +2,16 @@ import OnboardingChecklistItem from "components/Onboarding/OnboardingChecklistIt
 import OnboardingFlexGap from "components/Onboarding/OnboardingFlexGap";
 import OnboardingStepLayout from "components/Onboarding/OnboardingStepLayout";
 import useOnboardingFlow from "components/Onboarding/useOnboardingFlow";
+import useOnboardingScreenView from "components/Onboarding/useOnboardingScreenView";
 import Button from "components/SharedComponents/Buttons/Button";
 import Body2 from "components/SharedComponents/Typography/Body2";
 import Heading1 from "components/SharedComponents/Typography/Heading1";
 import { Image, View } from "components/styledComponents";
 import LocationIndicatorIcon from "images/svg/location_indicator_onboarding.svg";
 import React, { useState } from "react";
-import { requestMultiple } from "react-native-permissions";
 import Animated, { Easing, FadeIn } from "react-native-reanimated";
 import { log } from "sharedHelpers/logger";
-import { LOCATION_PERMISSIONS } from "sharedHelpers/permissions";
+import { requestLocationPermissions } from "sharedHelpers/permissions";
 import useTranslation from "sharedHooks/useTranslation";
 
 const logger = log.extend( "LocationExplainerStep" );
@@ -94,12 +94,13 @@ const Bullet = ( { text }: { text: string } ) => (
 const LocationExplainerStep = ( ) => {
   const { t } = useTranslation( );
   const { stepId, proceedToNext } = useOnboardingFlow( );
+  useOnboardingScreenView( stepId );
   const [requesting, setRequesting] = useState( false );
 
   const requestLocationAndContinue = async ( ) => {
     setRequesting( true );
     try {
-      await requestMultiple( LOCATION_PERMISSIONS );
+      await requestLocationPermissions( "onboarding" );
     } catch ( requestError ) {
       logger.error( "Location permission request failed", requestError );
     }

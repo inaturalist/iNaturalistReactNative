@@ -150,6 +150,38 @@ describe( "Match V2 header: Missing data chip", ( ) => {
   } );
 } );
 
+describe( "Match V2 header: group picked with no ID", ( ) => {
+  const PLANTAE = {
+    id: 47126,
+    name: "Plantae",
+    rank: "kingdom",
+    rank_level: 70,
+    preferred_common_name: "Plants",
+    iconic_taxon_name: "Plantae",
+    isIconic: true,
+  };
+
+  it( "names the group, with Edit opening search and no match %", async ( ) => {
+    const user = userEvent.setup( );
+    const actions = showScreen( stateWith( { selectedIconicTaxon: PLANTAE } ) );
+    expect( screen.getByTestId( `MatchV2.taxon.${PLANTAE.id}` ) ).toBeVisible( );
+    expect( screen.queryByTestId( "MatchV2.confidence" ) ).toBeNull( );
+    await user.press( screen.getByTestId( "MatchV2.editId" ) );
+    expect( actions.openTaxonSearch ).toHaveBeenCalled( );
+  } );
+
+  it( "gets no iconic taxon chip", ( ) => {
+    showScreen( stateWith( { selectedIconicTaxon: PLANTAE } ) );
+    expect( iconicTaxonChip( ) ).toBeNull( );
+  } );
+
+  it( "names the AI's match, not the group, once a match arrives", ( ) => {
+    showScreen( stateWith( { match: SPECIES, selectedIconicTaxon: PLANTAE } ) );
+    expect( screen.getByTestId( `MatchV2.taxon.${SPECIES.taxon.id}` ) ).toBeVisible( );
+    expect( screen.queryByTestId( `MatchV2.taxon.${PLANTAE.id}` ) ).toBeNull( );
+  } );
+} );
+
 describe( "Match V2 header: iconic taxon chip", ( ) => {
   it.each( [
     ["online", { }],
@@ -163,6 +195,36 @@ describe( "Match V2 header: iconic taxon chip", ( ) => {
     showScreen( stateWith( { observation: noLocation, match: PLANT_SPECIES } ) );
     expect( iconicTaxonChip( ) ).toBeVisible( );
     expect( missingDataChip( ) ).toBeVisible( );
+  } );
+} );
+
+describe( "Match V2 header: New chip", ( ) => {
+  const observed = data => ( {
+    ...NO_MATCH_V2_DATA,
+    hasUserObservedTaxon: { status: "success", data },
+  } );
+  const newChip = ( ) => screen.queryByTestId( "MatchV2.newChip" );
+
+  it( "is shown after the iconic taxon chip for a species the person hasn't observed", ( ) => {
+    showScreen( stateWith( { match: PLANT_SPECIES } ), makeActions( ), observed( false ) );
+    const chips = screen.queryAllByTestId( /^MatchV2\.(iconicTaxonChip|newChip)$/ )
+      .map( chip => chip.props.testID );
+    expect( chips ).toEqual( ["MatchV2.iconicTaxonChip", "MatchV2.newChip"] );
+  } );
+
+  it( "is shown alongside the Missing data chip", ( ) => {
+    showScreen(
+      stateWith( { observation: noLocation, match: PLANT_SPECIES } ),
+      makeActions( ),
+      observed( false ),
+    );
+    expect( newChip( ) ).toBeVisible( );
+    expect( missingDataChip( ) ).toBeVisible( );
+  } );
+
+  it( "isn't shown for a species the person has observed", ( ) => {
+    showScreen( stateWith( { match: PLANT_SPECIES } ), makeActions( ), observed( true ) );
+    expect( newChip( ) ).toBeNull( );
   } );
 } );
 

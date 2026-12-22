@@ -6,15 +6,20 @@ import { useCallback } from "react";
 import { BackHandler } from "react-native";
 import { useOnboardingShown, useOnboardingV2Shown } from "sharedHelpers/installData";
 
+import { leaveOnboardingRun } from "./onboardingAnalytics";
 import { showLocationStep } from "./onboardingNavigation";
+import { useCloseOnboardingReplay } from "./onboardingReplay";
 import type { OnboardingStepId } from "./onboardingSteps";
-import { getNextStepId, getStepBlocksBack, isOnboardingStepId } from "./onboardingSteps";
+import {
+  getNextStepId, getStepBlocksBack, isLastDemoStep, isOnboardingStepId,
+} from "./onboardingSteps";
 
 const useOnboardingFlow = ( ) => {
   const navigation = useNavigation<OnboardingStackScreenProps<OnboardingStepId>["navigation"]>( );
   const { name } = useRoute( );
   const [, setOnboardingShown] = useOnboardingShown( );
   const [, setOnboardingV2Shown] = useOnboardingV2Shown( );
+  const closeReplay = useCloseOnboardingReplay( );
 
   if ( !isOnboardingStepId( name ) ) {
     throw new Error( `useOnboardingFlow used outside an onboarding step: ${name}` );
@@ -24,20 +29,26 @@ const useOnboardingFlow = ( ) => {
 
   // Back on the first step closes the app, even on a step that blocks back.
   // Onboarding pushed over the app after launch has screens beneath it, so
-  // close the app explicitly rather than uncover them
+  // close the app explicitly rather than uncover them. Back on a replay's
+  // first step closes the replay instead.
   useFocusEffect(
     useCallback( ( ) => {
       const backHandler = BackHandler.addEventListener( "hardwareBackPress", ( ) => {
         if ( navigation.getState( ).index > 0 ) return blocksBack;
+        if ( closeReplay ) {
+          closeReplay( );
+          return true;
+        }
         if ( !navigation.canGoBack( ) ) return false;
         BackHandler.exitApp( );
         return true;
       } );
       return ( ) => backHandler.remove( );
-    }, [blocksBack, navigation] ),
+    }, [blocksBack, closeReplay, navigation] ),
   );
 
   const finishOnboarding = ( ) => {
+    leaveOnboardingRun( );
     // Name the destination explicitly rather than relying on
     // RootStackNavigator falling back to its first registered screen once
     // onboardingShown unregisters the onboarding stack
@@ -53,7 +64,9 @@ const useOnboardingFlow = ( ) => {
 
   const proceedToNext = ( ) => {
     const nextStepId = getNextStepId( stepId );
-    if ( !nextStepId ) {
+    if ( closeReplay && isLastDemoStep( stepId ) ) {
+      closeReplay( );
+    } else if ( !nextStepId ) {
       finishOnboarding( );
     } else if ( nextStepId === "signup_credentials" ) {
       throw new Error( `${stepId} must navigate to signup_credentials itself, with the email` );

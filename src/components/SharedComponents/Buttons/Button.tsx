@@ -1,6 +1,7 @@
 import { tailwindFontBold } from "appConstants/fontFamilies";
 import { ActivityIndicator, Heading4, INatIcon } from "components/SharedComponents";
 import { Pressable, View } from "components/styledComponents";
+import type { ReactElement } from "react";
 import React, { useRef, useState } from "react";
 import type { AccessibilityRole, GestureResponderEvent, ViewStyle } from "react-native";
 import colors from "styles/tailwindColors";
@@ -14,7 +15,7 @@ interface ButtonProps {
   className?: string;
   disabled?: boolean;
   forceDark?: boolean;
-  icon?: string;
+  icon?: ReactElement;
   iconPosition?: string;
   level?: string;
   loading?: boolean;
@@ -225,7 +226,7 @@ const Button = ( {
         />
       )}
       {( icon && iconPosition === "left" ) && (
-        <View className="mr-2">
+        <View className="mr-[14px]">
           {icon}
         </View>
       )}
@@ -238,7 +239,7 @@ const Button = ( {
         {text}
       </Heading4>
       {( icon && iconPosition === "right" ) && (
-        <View className="ml-4">
+        <View className="ml-[14px]">
           {icon}
         </View>
       )}

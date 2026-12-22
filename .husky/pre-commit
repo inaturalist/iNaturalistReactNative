@@ -13,7 +13,7 @@ else
   echo
 fi
 
-# Run lint on staged files and run flow
+# Run lint on staged files
 npm run lint:staged:fix
 
 # Generate translations from strings.ftl

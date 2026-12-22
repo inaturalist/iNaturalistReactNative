@@ -1,5 +1,10 @@
 import type {
-  ApiMatchTaxon, ApiPhoto, ApiSimilarSpecies, ApiSuggestion, ApiTaxon,
+  ApiExemplarIdentification,
+  ApiMatchTaxon,
+  ApiPhoto,
+  ApiSimilarSpecies,
+  ApiSuggestion,
+  ApiTaxon,
 } from "api/types";
 import type { RealmPhoto, RealmTaxon } from "realmModels/types";
 
@@ -26,6 +31,7 @@ export interface MatchV2Observation {
     latitude: number;
     longitude: number;
     placeGuess: string | null;
+    positional_accuracy: number | null;
   } | null;
   observedOn: string | null;
   captive: boolean;
@@ -42,7 +48,7 @@ export interface MatchV2State {
   taxon?: ApiTaxon | RealmTaxon;
   // The iconic taxon picked in the group picker (MOB-2022), if any
   selectedIconicTaxon?: RealmTaxon;
-  // Sorted by score, without `match`
+  // Sorted by score, without `match` or the person's own pick
   otherMatches: ApiSuggestion[];
   // TODO: unclear how we're handling isHuman
   isHuman: boolean;
@@ -77,6 +83,14 @@ export interface MatchV2Data {
   // Look-alikes of the taxon the screen is about, for Often mistaken for
   // (MOB-2028). Null when the response had no results
   similarSpecies: Loadable<ApiSimilarSpecies[] | null>;
+  // How many observations of the taxon there are in each month, January first,
+  // for When it's seen (MOB-2027). Null when the response had no results
+  monthCounts: Loadable<number[] | null>;
+  // Whether the signed-in person has uploaded an observation of the taxon, or
+  // of one below it, for the New chip (MOB-2046)
+  hasUserObservedTaxon: Loadable<boolean>;
+  // Exemplar identifications of the species matched, for Community notes (MOB-2024)
+  exemplarIdentifications: Loadable<ApiExemplarIdentification[]>;
   // Some of it didn't load, so the retry banner shows (MOB-2043)
   failed: boolean;
 }

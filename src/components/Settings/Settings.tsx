@@ -1,8 +1,10 @@
+import { useNavigation } from "@react-navigation/native";
 import {
   Heading4,
   ScrollViewWrapper,
   SwitchRow,
 } from "components/SharedComponents";
+import Button from "components/SharedComponents/Buttons/Button";
 import React, { useCallback } from "react";
 import {
   View,
@@ -13,6 +15,8 @@ import {
   useLayoutPrefs,
   useTranslation,
 } from "sharedHooks";
+import useFeatureFlag from "sharedHooks/useFeatureFlag";
+import { FeatureFlag } from "stores/createFeatureFlagSlice";
 
 import AdvancedSettings from "./AdvancedSettings";
 import LanguageSetting from "./LanguageSetting";
@@ -20,7 +24,9 @@ import LoggedInDefaultSettings from "./LoggedInDefaultSettings";
 
 const Settings = ( ) => {
   const { t } = useTranslation();
+  const navigation = useNavigation( );
   const currentUser = useCurrentUser( );
+  const onboardingV2Enabled = useFeatureFlag( FeatureFlag.OnboardingV2Enabled );
   const {
     isDefaultMode,
     setIsDefaultMode,
@@ -54,6 +60,20 @@ const Settings = ( ) => {
               <LanguageSetting onChange={changeLanguage} />
             </View>
           )}
+        {onboardingV2Enabled && (
+          <View className={currentUser
+            ? "mt-9"
+            : undefined}
+          >
+            <Heading4>{t( "INATURALIST-DEMO" )}</Heading4>
+            <Button
+              className="mt-4"
+              text={t( "REPLAY-DEMO" )}
+              onPress={( ) => navigation.navigate( "OnboardingReplayStackNavigator" )}
+              testID="Settings.replayDemo"
+            />
+          </View>
+        )}
       </View>
     </ScrollViewWrapper>
   );

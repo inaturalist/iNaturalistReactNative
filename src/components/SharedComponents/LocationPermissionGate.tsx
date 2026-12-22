@@ -2,7 +2,12 @@ import PermissionGateContainer from "components/SharedComponents/PermissionGateC
 import { t } from "i18next";
 import type { PropsWithChildren } from "react";
 import React from "react";
-import { LOCATION_PERMISSIONS } from "sharedHelpers/permissions";
+import type { MultiResult } from "sharedHelpers/permissions";
+import { LOCATION_PERMISSIONS, logLocationPermissionResult } from "sharedHelpers/permissions";
+
+const logRequestOutsideOnboarding = ( results: MultiResult ) => {
+  logLocationPermissionResult( results, "other" );
+};
 
 interface Props extends PropsWithChildren {
   permissionNeeded?: boolean;
@@ -24,6 +29,7 @@ const LocationPermissionGate = ( {
 }: Props ) => (
   <PermissionGateContainer
     permissions={LOCATION_PERMISSIONS}
+    onPermissionRequested={logRequestOutsideOnboarding}
     title={t( "Improve-suggestions-by-using-your-location" )}
     titleDenied={t( "Please-allow-Location-Access" )}
     body={t( "iNaturalist-can-use-your-location-to-give-you-better-identification-suggestions" )}

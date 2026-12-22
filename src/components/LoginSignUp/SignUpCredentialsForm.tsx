@@ -6,6 +6,7 @@ import React, { useCallback, useRef, useState } from "react";
 import type { TextInput } from "react-native";
 import { Keyboard } from "react-native";
 import { log } from "sharedHelpers/logger";
+import { logFirebaseEvent, setFirebaseDataCollectionEnabled } from "sharedHelpers/tracking";
 import useTranslation from "sharedHooks/useTranslation";
 import useStore from "stores/useStore";
 
@@ -97,6 +98,8 @@ const SignUpCredentialsForm = ( {
       setSubmitting( false );
       return;
     }
+    await setFirebaseDataCollectionEnabled( true );
+    logFirebaseEvent( "sign_up", { method: "email" } );
     let signedIn = false;
     try {
       const result = await authenticateUser( trimmedUsername, password, realm );

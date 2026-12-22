@@ -1,4 +1,7 @@
-import { logEvent } from "@react-native-firebase/analytics";
+import { BottomSheetModal } from "@gorhom/bottom-sheet";
+import {
+  logEvent, setAnalyticsCollectionEnabled, setUserProperties,
+} from "@react-native-firebase/analytics";
 import { NavigationContainerRefContext } from "@react-navigation/native";
 import {
   act, fireEvent, screen, userEvent, waitFor, within,
@@ -18,6 +21,7 @@ import React, { useContext } from "react";
 import { Alert, BackHandler, Image } from "react-native";
 import { requestMultiple, RESULTS } from "react-native-permissions";
 import Observation from "realmModels/Observation";
+import { store as analyticsStore } from "sharedHelpers/analyticsState";
 import { LOCATION_PERMISSIONS } from "sharedHelpers/permissions";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import useStore from "stores/useStore";
@@ -95,6 +99,8 @@ describe( "Onboarding", ( ) => {
     jest.useFakeTimers( );
     mockOnboarding.shown = false;
     mockOnboarding.v2Shown = false;
+    analyticsStore.clearAll( );
+    logEvent.mockClear( );
   } );
 
   afterEach( ( ) => {
@@ -120,7 +126,7 @@ describe( "Onboarding", ( ) => {
     expect( screen.queryByTestId( "OnboardingCarousel" ) ).toBeNull( );
   } );
 
-  it( "shows my observations after signing up from the login screen", async ( ) => {
+  const signUpFromLoginAfterCarousel = async ( ) => {
     renderApp( );
     await closeCarousel( );
     await screen.findByTestId( "Login.email" );
@@ -131,9 +137,17 @@ describe( "Onboarding", ( ) => {
     await actor.type( screen.getByTestId( "Signup.password" ), "a-good-password" );
     await actor.press( screen.getByLabelText( i18next.t( "I-agree-to-the-Terms-of-Use" ) ) );
     await actor.press( screen.getByTestId( "SignUpConfirmationForm.signupButton" ) );
-    expect(
-      await screen.findByText( i18next.t( "Use-iNaturalist-to-identify-any-living-thing" ) ),
-    ).toBeVisible( );
+    return screen.findByText( i18next.t( "Use-iNaturalist-to-identify-any-living-thing" ) );
+  };
+
+  it( "shows my observations after signing up from the login screen", async ( ) => {
+    expect( await signUpFromLoginAfterCarousel( ) ).toBeVisible( );
+  } );
+
+  it( "logs an email sign_up after signing up from Login", async ( ) => {
+    await signUpFromLoginAfterCarousel( );
+    expect( logEvent.mock.calls.map( ( [, eventName, params] ) => [eventName, params] ) )
+      .toEqual( [["sign_up", { method: "email" }]] );
   } );
   it( "doesn't show onboarding again to a signed-out user who finished it", async ( ) => {
     mockOnboarding.shown = true;
@@ -211,6 +225,9 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     return screen.findByTestId( `Onboarding.${stepId}.exitSheet` );
   };
 
+  const presentedSheets = ( ) => BottomSheetModal.prototype.present.mock.contexts
+    .filter( sheet => sheet.presented );
+
   const confirmExit = async ( stepId, confirmText ) => {
     const sheet = await openExitSheet( stepId );
     await actor.press( within( sheet ).getByText( i18next.t( confirmText ) ) );
@@ -274,6 +291,20 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     LOCATION_PERMISSIONS.map( permission => [permission, status] ),
   );
 
+  const eventsNamed = ( ...eventNames ) => logEvent.mock.calls
+    .filter( ( [, eventName] ) => eventNames.includes( eventName ) )
+    .map( ( [, eventName, params] ) => [eventName, params] );
+
+  const lastUserProperties = ( ) => setUserProperties.mock.lastCall?.[1];
+
+  const screenViews = ( ) => eventsNamed( "onboarding_screen_view" )
+    .map( ( [, params] ) => params );
+
+  const screenView = ( screenId, position ) => ( {
+    screen_id: screenId,
+    position,
+  } );
+
   // BackHandler is a no-op outside Android, so record listeners and dispatch
   // to them the way Android does: newest first, stopping at the first one
   // that handles the press. Returns false when nothing handled it, which on
@@ -309,6 +340,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     jest.useFakeTimers( );
     mockOnboarding.shown = false;
     mockOnboarding.v2Shown = false;
+    analyticsStore.clearAll( );
     setStoreStateFeatureFlags( { [FeatureFlag.OnboardingV2Enabled]: true } );
     requestMultiple.mockReset( );
     requestMultiple.mockImplementation(
@@ -319,9 +351,22 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     authenticateUser.mockClear( );
     signInWithGoogle.mockReset( );
     signInWithGoogle.mockResolvedValue( { success: true, isNewAccount: false } );
+    // The mock renders every sheet and its dismiss is a no-op, but the real one
+    // calls onDismiss on a presented sheet, which BottomSheet routes to
+    // onPressClose, even when dismissed on unmount
+    jest.spyOn( BottomSheetModal.prototype, "present" ).mockImplementation( function present( ) {
+      this.presented = true;
+    } );
+    jest.spyOn( BottomSheetModal.prototype, "dismiss" ).mockImplementation( function dismiss( ) {
+      if ( !this.presented ) return;
+      this.presented = false;
+      this.props.onDismiss?.( );
+    } );
   } );
 
   afterEach( ( ) => {
+    BottomSheetModal.prototype.present.mockRestore( );
+    BottomSheetModal.prototype.dismiss.mockRestore( );
     jest.useRealTimers( );
     setStoreStateFeatureFlags( { } );
     addBackListener?.mockRestore( );
@@ -332,6 +377,15 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     renderApp( );
     expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
     expect( screen.queryByTestId( "OnboardingCarousel" ) ).toBeNull( );
+  } );
+
+  it( "records a fresh install as the onboarding_v2 flow version", async ( ) => {
+    setUserProperties.mockClear( );
+    renderApp( );
+    expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
+    expect( lastUserProperties( ) ).toEqual( expect.objectContaining( {
+      flow_version: "onboarding_v2",
+    } ) );
   } );
 
   it(
@@ -442,24 +496,137 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     } );
   } );
 
-  it( "logs a screen view each time an education step becomes visible", async ( ) => {
+  it( "logs a screen view each time a step becomes visible, including on going back", async ( ) => {
     logEvent.mockClear( );
     const { navigationContainer } = renderAppWithNavigationContainer( );
-    const screenViews = ( ) => logEvent.mock.calls
-      .filter( ( [, eventName] ) => eventName === "onboarding_screen_view" )
-      .map( ( [, , params] ) => params );
     await continueTo( "impact" );
     expect( screenViews( ) ).toEqual( [
-      { screen_id: "obs_story", position: 2 },
-      { screen_id: "community_id", position: 6 },
-      { screen_id: "research_grade", position: 7 },
-      { screen_id: "impact", position: 8 },
+      screenView( "welcome", 1 ),
+      screenView( "obs_story", 2 ),
+      screenView( "community_id", 6 ),
+      screenView( "research_grade", 7 ),
+      screenView( "impact", 8 ),
     ] );
 
     act( ( ) => navigationContainer.current.goBack( ) );
     expect( screen.getByTestId( "Onboarding.research_grade" ) ).toBeVisible( );
-    expect( screenViews( ) ).toHaveLength( 5 );
-    expect( screenViews( )[4] ).toEqual( { screen_id: "research_grade", position: 7 } );
+    expect( screenViews( ) ).toHaveLength( 6 );
+    expect( screenViews( )[5] ).toEqual( screenView( "research_grade", 7 ) );
+  } );
+
+  describe( "analytics", ( ) => {
+    beforeEach( ( ) => {
+      logEvent.mockClear( );
+      setAnalyticsCollectionEnabled.mockClear( );
+    } );
+
+    const ONBOARDING_EVENTS = [
+      "onboarding_screen_view",
+      "onboarding_finish",
+      "onboarding_dialog_result",
+      "sign_up",
+      "login",
+      "location_permission_result",
+    ];
+    const onboardingEvents = ( ) => eventsNamed( ...ONBOARDING_EVENTS );
+
+    const leaveLocationStep = async ( ) => {
+      await continueFrom( "location_explainer" );
+      expect( await findMyObservations( ) ).toBeVisible( );
+    };
+
+    it(
+      "logs nothing on welcome until a button agrees to the terms, then turns on collection "
+      + "and logs the view",
+      async ( ) => {
+        renderApp( );
+        await screen.findByTestId( "Onboarding.welcome" );
+        expect( screenViews( ) ).toEqual( [] );
+        expect( setAnalyticsCollectionEnabled ).not.toHaveBeenCalled( );
+
+        await continueFrom( "welcome" );
+        await screen.findByTestId( "Onboarding.obs_story" );
+        expect( setAnalyticsCollectionEnabled ).toHaveBeenLastCalledWith( undefined, true );
+        expect( screenViews( ) ).toEqual( [
+          screenView( "welcome", 1 ),
+          screenView( "obs_story", 2 ),
+        ] );
+      },
+    );
+
+    it(
+      "turns on collection, logs welcome, then logs login when I already have an account",
+      async ( ) => {
+        renderApp( );
+        await logInFrom( "welcome" );
+        expect( setAnalyticsCollectionEnabled ).toHaveBeenLastCalledWith( undefined, true );
+        expect( screenViews( ) ).toEqual( [screenView( "welcome", 1 )] );
+
+        await logIn( );
+        await screen.findByTestId( "Onboarding.location_explainer" );
+        expect( eventsNamed( "login", "sign_up" ) ).toEqual( [
+          ["login", { method: "email" }],
+        ] );
+      },
+    );
+
+    it(
+      "logs a full run in order, from sign-up and the location prompt to an empty my "
+      + "observations",
+      async ( ) => {
+        renderApp( );
+        await continueToLocationStep( );
+        await leaveLocationStep( );
+        expect( onboardingEvents( ) ).toEqual( [
+          ["onboarding_screen_view", screenView( "welcome", 1 )],
+          ["onboarding_screen_view", screenView( "obs_story", 2 )],
+          ["onboarding_screen_view", screenView( "community_id", 6 )],
+          ["onboarding_screen_view", screenView( "research_grade", 7 )],
+          ["onboarding_screen_view", screenView( "impact", 8 )],
+          ["onboarding_screen_view", screenView( "signup_email", 9 )],
+          ["onboarding_screen_view", screenView( "signup_credentials", 10 )],
+          ["sign_up", { method: "email" }],
+          ["onboarding_screen_view", screenView( "location_explainer", 11 )],
+          ["location_permission_result", {
+            status: "granted", context: "onboarding", precise: 1,
+          }],
+          ["onboarding_screen_view", screenView( "home_first_obs", 12 )],
+          ["onboarding_finish", {
+            outcome: "completed", last_screen_id: "home_first_obs",
+          }],
+        ] );
+      },
+    );
+
+    it(
+      "finishes the run as dismissed when the demo is exited, and doesn't complete it later",
+      async ( ) => {
+        renderApp( );
+        await continueTo( "community_id" );
+        await confirmExit( "community_id", "YES-EXIT" );
+        await confirmExit( "signup_email", "EXIT" );
+        await screen.findByTestId( "Onboarding.location_explainer" );
+        await leaveLocationStep( );
+        expect( eventsNamed( "onboarding_dialog_result", "onboarding_finish" ) ).toEqual( [
+          ["onboarding_dialog_result", { dialog: "demo", choice: "exit" }],
+          ["onboarding_finish", {
+            outcome: "dismissed", last_screen_id: "community_id",
+          }],
+          ["onboarding_dialog_result", { dialog: "signup", choice: "exit" }],
+        ] );
+        expect( screenViews( ).at( -1 ) ).toEqual( screenView( "home_first_obs", 12 ) );
+      },
+    );
+
+    it( "doesn't finish the run when an exit sheet is cancelled", async ( ) => {
+      renderApp( );
+      await continueTo( "impact" );
+      const sheet = await openExitSheet( "impact" );
+      await actor.press( within( sheet ).getByText( i18next.t( "CANCEL" ) ) );
+      expect( eventsNamed( "onboarding_dialog_result", "onboarding_finish" ) ).toEqual( [
+        ["onboarding_dialog_result", { dialog: "demo", choice: "cancel" }],
+      ] );
+    } );
   } );
 
   it( "shows an impact story photo's attribution from its copyright button", async ( ) => {
@@ -505,7 +672,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         within( sheet ).getByText( i18next.t( "You-can-always-revisit-this-later-in-settings" ) ),
       ).toBeVisible( );
       await actor.press( within( sheet ).getByText( i18next.t( "CANCEL" ) ) );
-      expect( screen.queryByTestId( "Onboarding.community_id.exitSheet" ) ).toBeNull( );
+      expect( presentedSheets( ) ).toEqual( [] );
       expect( screen.getByTestId( "Onboarding.community_id" ) ).toBeVisible( );
     } );
 
@@ -517,7 +684,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       act( ( ) => navigationContainer.current.goBack( ) );
       expect( screen.queryByTestId( "Onboarding.signup_email" ) ).toBeNull( );
       expect( screen.getByTestId( "Onboarding.community_id" ) ).toBeVisible( );
-      expect( screen.queryByTestId( "Onboarding.community_id.exitSheet" ) ).toBeNull( );
+      expect( presentedSheets( ) ).toEqual( [] );
     } );
 
     it( "exits sign-up to the location step", async ( ) => {
@@ -529,6 +696,117 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       ) ) ).toBeVisible( );
       await actor.press( within( sheet ).getByText( i18next.t( "EXIT" ) ) );
       expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
+    } );
+  } );
+
+  describe( "replaying the demo from Settings", ( ) => {
+    const DEMO_STEP_IDS = ["obs_story", "community_id", "research_grade", "impact"];
+
+    const openSettings = async ( ) => {
+      await findMyObservations( );
+      await actor.press( screen.getByTestId( "Menu" ) );
+      await actor.press( await screen.findByLabelText( i18next.t( "SETTINGS" ) ) );
+      return screen.findByText( i18next.t( "ADVANCED-SETTINGS" ) );
+    };
+
+    const startReplay = async ( ) => {
+      await openSettings( );
+      await actor.press( screen.getByText( i18next.t( "REPLAY-DEMO" ) ) );
+      return screen.findByTestId( "Onboarding.obs_story" );
+    };
+
+    const expectBackInSettings = async ( ) => {
+      expect( await screen.findByText( i18next.t( "REPLAY-DEMO" ) ) ).toBeVisible( );
+      DEMO_STEP_IDS.forEach( stepId => {
+        expect( queryMounted( `Onboarding.${stepId}` ) ).toBeNull( );
+      } );
+      expect( queryMounted( "Onboarding.signup_email" ) ).toBeNull( );
+    };
+
+    beforeEach( ( ) => {
+      mockOnboarding.shown = true;
+      mockOnboarding.v2Shown = true;
+    } );
+
+    it( "plays the education steps, then returns to Settings", async ( ) => {
+      renderApp( );
+      await startReplay( );
+      // eslint-disable-next-line no-restricted-syntax
+      for ( const [index, stepId] of DEMO_STEP_IDS.entries( ) ) {
+        const step = screen.getByTestId( `Onboarding.${stepId}` );
+        expect( step ).toBeVisible( );
+        expect( within( step ).getByTestId( "Onboarding.progress" ) ).toHaveProp(
+          "accessibilityValue",
+          { min: 0, max: 100, now: ( index + 1 ) * 25 },
+        );
+        // eslint-disable-next-line no-await-in-loop
+        await continueFrom( stepId );
+      }
+      await expectBackInSettings( );
+    } );
+
+    it( "returns to Settings when the demo is exited", async ( ) => {
+      renderApp( );
+      await startReplay( );
+      await continueFrom( "obs_story" );
+      await confirmExit( "community_id", "YES-EXIT" );
+      await expectBackInSettings( );
+    } );
+
+    it( "goes back a step, then to Settings on the first step, with Android back", async ( ) => {
+      const pressHardwareBack = mockHardwareBack( );
+      renderApp( );
+      await startReplay( );
+      await continueFrom( "obs_story" );
+      expect( await screen.findByTestId( "Onboarding.community_id" ) ).toBeVisible( );
+      pressHardwareBack( );
+      expect( screen.getByTestId( "Onboarding.obs_story" ) ).toBeVisible( );
+      pressHardwareBack( );
+      await expectBackInSettings( );
+    } );
+
+    it( "goes back to the menu from Settings after the replay", async ( ) => {
+      const { navigationContainer } = renderAppWithNavigationContainer( );
+      await startReplay( );
+      await confirmExit( "obs_story", "YES-EXIT" );
+      await expectBackInSettings( );
+      act( ( ) => navigationContainer.current.goBack( ) );
+      expect( await screen.findByTestId( "menu-header" ) ).toBeVisible( );
+    } );
+
+    it( "doesn't log screen or story views", async ( ) => {
+      renderApp( );
+      await openSettings( );
+      logEvent.mockClear( );
+      await actor.press( screen.getByText( i18next.t( "REPLAY-DEMO" ) ) );
+      // eslint-disable-next-line no-restricted-syntax
+      for ( const stepId of DEMO_STEP_IDS ) {
+        // eslint-disable-next-line no-await-in-loop
+        await continueFrom( stepId );
+      }
+      await expectBackInSettings( );
+      const loggedEvents = logEvent.mock.calls.map( ( [, eventName] ) => eventName );
+      expect( loggedEvents ).not.toContain( "onboarding_screen_view" );
+      expect( loggedEvents ).not.toContain( "impact_story_view" );
+    } );
+
+    it( "doesn't log exit sheet answers or finish a run", async ( ) => {
+      renderApp( );
+      await openSettings( );
+      logEvent.mockClear( );
+      await actor.press( screen.getByText( i18next.t( "REPLAY-DEMO" ) ) );
+      const sheet = await openExitSheet( "obs_story" );
+      await actor.press( within( sheet ).getByText( i18next.t( "CANCEL" ) ) );
+      await confirmExit( "obs_story", "YES-EXIT" );
+      await expectBackInSettings( );
+      expect( eventsNamed( "onboarding_dialog_result", "onboarding_finish" ) ).toEqual( [] );
+    } );
+
+    it( "isn't offered in Settings while the flag is off", async ( ) => {
+      setStoreStateFeatureFlags( { [FeatureFlag.OnboardingV2Enabled]: false } );
+      renderApp( );
+      await openSettings( );
+      expect( screen.queryByText( i18next.t( "REPLAY-DEMO" ) ) ).toBeNull( );
     } );
   } );
 
@@ -710,6 +988,22 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         expect( navigationContainer.current.getRootState( ).routes.map( route => route.name ) )
           .toEqual( ["TabNavigator"] );
       } );
+
+      it( "turns on collection before logging sign_up", async ( ) => {
+        setAnalyticsCollectionEnabled.mockClear( );
+        logEvent.mockClear( );
+        renderApp( );
+        await submitCredentials( );
+        expect( await findMyObservations( ) ).toBeVisible( );
+        expect( setAnalyticsCollectionEnabled ).toHaveBeenCalledWith( undefined, true );
+        expect( eventsNamed( "sign_up" ) ).toEqual( [
+          ["sign_up", { method: "email" }],
+        ] );
+        const signUpCall = logEvent.mock.calls
+          .findIndex( ( [, eventName] ) => eventName === "sign_up" );
+        expect( setAnalyticsCollectionEnabled.mock.invocationCallOrder[0] )
+          .toBeLessThan( logEvent.mock.invocationCallOrder[signUpCall] );
+      } );
     } );
 
     it( "opens Learn More from the credentials screen and goes back to it", async ( ) => {
@@ -827,6 +1121,21 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     // writes back a stale copy of the root state. Cause unknown (jest setup or
     // React Navigation); on the iOS simulator the reset sticks. Switching the
     // redirect to a reset fails these tests for that reason alone
+    it(
+      "records the onboarding_v2_existing flow version when the flag turns on after launch",
+      async ( ) => {
+        setUserProperties.mockClear( );
+        setStoreStateFeatureFlags( { } );
+        renderApp( );
+        await findMyObservations( );
+        setStoreStateFeatureFlags( { [FeatureFlag.OnboardingV2Enabled]: true } );
+        expect( await screen.findByTestId( "Onboarding.welcome" ) ).toBeVisible( );
+        expect( lastUserProperties( ) ).toEqual( expect.objectContaining( {
+          flow_version: "onboarding_v2_existing",
+        } ) );
+      },
+    );
+
     it( "moves to the welcome step when the flag turns on after launch", async ( ) => {
       setStoreStateFeatureFlags( { } );
       renderApp( );
@@ -1093,6 +1402,17 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
         expect( screen.queryByTestId( "Onboarding.signup_email" ) ).toBeNull( );
         expect( mockOnboarding.shown ).toBe( false );
+      } );
+
+      it( "logs login, not sign_up, for the existing account", async ( ) => {
+        renderApp( );
+        await continueTo( "signup_email" );
+        logEvent.mockClear( );
+        await actor.press( screen.getByTestId( "ThirdPartySignIn.google" ) );
+        await screen.findByTestId( "Onboarding.location_explainer" );
+        expect( eventsNamed( "login", "sign_up" ) ).toEqual( [
+          ["login", { method: "google" }],
+        ] );
       } );
 
       it( "shows the location step when signing in turns OnboardingV2Enabled off", async ( ) => {
@@ -1369,10 +1689,6 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     const usernameField = testID => screen.getByTestId( `${testID}.username` );
     const createButton = testID => screen.getByTestId( `${testID}.next` );
 
-    const screenViews = ( ) => logEvent.mock.calls
-      .filter( ( [, eventName] ) => eventName === "onboarding_screen_view" )
-      .map( ( [, , params] ) => params );
-
     const userUpdates = ( ) => inatjs.users.update.mock.calls.map( ( [params] ) => params );
 
     const signInWithGoogleFrom = async scope => {
@@ -1413,7 +1729,10 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
         expect( await screen.findByTestId( testID ) ).toBeVisible( );
         expect( usernameField( testID ) ).toHaveDisplayValue( GENERATED_LOGIN );
         expect( createButton( testID ) ).toBeDisabled( );
-        expect( screenViews( ) ).toContainEqual( { screen_id: "signup_username", position: 10 } );
+        expect( screenViews( ) ).toContainEqual( screenView( "signup_username", 10 ) );
+        expect( eventsNamed( "sign_up", "login" ) ).toEqual( [
+          ["sign_up", { method: "google" }],
+        ] );
 
         await finishUsernameStep( testID );
         expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
@@ -1480,7 +1799,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       await signInWithGoogleFrom( screen.getByTestId( "Login.container" ) );
       expect( await screen.findByTestId( "Onboarding.signup_username" ) ).toBeVisible( );
       expect( queryMounted( "Login.email" ) ).toBeNull( );
-      expect( screenViews( ) ).toContainEqual( { screen_id: "signup_username", position: 10 } );
+      expect( screenViews( ) ).toContainEqual( screenView( "signup_username", 10 ) );
       await finishUsernameStep( "Onboarding.signup_username" );
       expect( await screen.findByTestId( "Onboarding.location_explainer" ) ).toBeVisible( );
     } );

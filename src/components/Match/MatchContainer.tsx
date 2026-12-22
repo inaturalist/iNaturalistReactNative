@@ -140,6 +140,18 @@ const MatchContainer = ( ) => {
   const [hasRefetchedSuggestions, setHasRefetchedSuggestions] = useState( false );
   const [selectedSuggestionId, setSelectedSuggestionId] = useState<number | undefined>( undefined );
 
+  // Picked in taxon search (MOB-2020). Held from SAVE on, because saving a
+  // group writes the same keys
+  const [pickAtSave, setPickAtSave] = useState<{ taxon?: RealmTaxon }>( );
+  const pickInStore = matchV2Enabled
+    && currentObservation?.owners_identification_from_vision === false
+    ? currentObservation.taxon
+    : undefined;
+  const userSelectedTaxon = pickAtSave
+    ? pickAtSave.taxon
+    : pickInStore;
+  const userSelectedTaxonId = userSelectedTaxon?.id;
+
   const orderedSuggestions = useMemo( () => {
     if ( !suggestions || suggestions.length === 0 ) return [];
 
@@ -236,8 +248,18 @@ const MatchContainer = ( ) => {
 
   const chooseAlternative = useCallback( ( taxonIdChosen: number ) => {
     setSelectedSuggestionId( taxonIdChosen );
+    if ( userSelectedTaxonId !== undefined ) {
+      updateObservationKeys( {
+        owners_identification_from_vision: null,
+        taxon: undefined,
+      } );
+    }
     scrollToTop( );
-  }, [scrollToTop] );
+  }, [scrollToTop, updateObservationKeys, userSelectedTaxonId] );
+
+  useEffect( ( ) => {
+    if ( userSelectedTaxonId !== undefined ) scrollToTop( );
+  }, [scrollToTop, userSelectedTaxonId] );
 
   const onSuggestionChosen = useCallback( ( selection: ApiSuggestion ) => {
     setSelectedSuggestionId( selection.taxon.id );
@@ -314,9 +336,10 @@ const MatchContainer = ( ) => {
 
   const handleSaveOrDiscardPress = async ( action: MatchButtonAction ) => {
     if ( action === "save" ) {
+      setPickAtSave( { taxon: userSelectedTaxon } );
       updateObservationKeys( {
-        taxon: taxon || iconicTaxon,
-        owners_identification_from_vision: !!taxon,
+        taxon: userSelectedTaxon || taxon || iconicTaxon,
+        owners_identification_from_vision: !userSelectedTaxon && !!taxon,
       } );
       const savedObservation = await saveObservation(
         getCurrentObservation( ),
@@ -374,6 +397,7 @@ const MatchContainer = ( ) => {
     observation: matchV2Observation,
     match: topSuggestionWithLocalTaxon,
     otherMatches: suggestionsWithLocalTaxonPhotos,
+    userSelectedTaxon,
     selectedIconicTaxon: iconicTaxon,
     isLoading: suggestionsLoading,
     isOffline: offlineAtLastLoad ?? isConnected === false,
@@ -399,7 +423,13 @@ const MatchContainer = ( ) => {
     goBack: ( ) => navigation.goBack( ),
     editObservation: ( ) => {
       if ( currentObservation ) {
-        navigateToObsEdit( currentObservation, "Match", taxonForObsEdit );
+        navigateToObsEdit(
+          currentObservation,
+          "Match",
+          userSelectedTaxon
+            ? undefined
+            : taxonForObsEdit,
+        );
       }
     },
     chooseAlternative,
@@ -407,9 +437,8 @@ const MatchContainer = ( ) => {
     openTaxonDetails,
     addLocation: handleAddLocationPressed,
     openLocationPicker: navToLocationPicker,
-    // TODO(MOB-2020): user-selected ID
-    openTaxonSearch: notBuiltYet,
-    // TODO(MOB-2016)
+    openTaxonSearch: ( ) => navigation.navigate( "MatchTaxonSearchScreen" ),
+    // TODO(post MOB-2016 follow-up) do we actually need this, PhotosSection opens its own viewer
     openMediaViewer: notBuiltYet,
     addMedia: notBuiltYet,
     // TODO(MOB-2029)
@@ -444,7 +473,7 @@ const MatchContainer = ( ) => {
               observation={matchV2Observation}
               actions={matchV2Actions}
             >
-              <MatchV2Screen />
+              <MatchV2Screen scrollRef={scrollRef} />
             </MatchV2Provider>
           )
           : (

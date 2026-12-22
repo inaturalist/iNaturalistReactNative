@@ -3,6 +3,7 @@ import handleError from "api/error";
 import { ICONIC_TAXA_COUNTS_FIELDS } from "api/fields";
 import type {
   ApiDefaultResult,
+  ApiMonthOfYearHistogram,
   ApiObservationFilterParams,
   ApiObservationsSearchParams,
   ApiOpts,
@@ -247,6 +248,26 @@ const fetchIconicTaxaCounts = async (
   }
 };
 
+// How many matching observations were observed in each month of the year
+const fetchMonthOfYearHistogram = async (
+  params: ApiObservationFilterParams = {},
+  opts: ApiOpts = {},
+): Promise<ApiMonthOfYearHistogram | null | ErrorWithResponse | INatApiError> => {
+  try {
+    const response = await inatjs.observations.histogram(
+      { ...params, interval: "month_of_year" },
+      opts,
+    );
+    if ( !response ) { return null; }
+    return response;
+  } catch ( e ) {
+    return handleError(
+      e as ErrorWithResponse,
+      { context: { functionName: "fetchMonthOfYearHistogram", opts } },
+    );
+  }
+};
+
 export interface IdentifierCountsParams extends ApiObservationFilterParams {
   order?: ApiObservationsSearchParams["order"];
   order_by?: ApiObservationsSearchParams["order_by"];
@@ -398,6 +419,7 @@ export {
   faveObservation,
   fetchIconicTaxaCounts,
   fetchIdentifiers,
+  fetchMonthOfYearHistogram,
   fetchObservationUpdates,
   fetchObservers,
   fetchRemoteObservation,

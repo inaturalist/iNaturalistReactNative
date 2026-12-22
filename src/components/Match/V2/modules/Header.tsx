@@ -19,11 +19,19 @@ import ConservationStatusChip, {
 } from "./ConservationStatusChip";
 import HeaderChips from "./HeaderChips";
 import IconicTaxonChip, { getIconicTaxonChipGroup } from "./IconicTaxonChip";
+import NewChip, { showsNewChip } from "./NewChip";
 
 const Header = ( ) => {
   const { t } = useTranslation( );
   const { state, data, actions } = useMatchV2( );
-  const { kind, match, taxon } = state;
+  const { kind, match } = state;
+  // With no ID, the header names the group picked in the picker (MOB-2022).
+  // It's read here rather than set as state.taxon, which would fetch details
+  // and chips for it as if it were the match
+  const taxon = kind === "noId"
+    ? state.selectedIconicTaxon
+    : state.taxon;
+  const showsEdit = kind === "userSelected" || ( kind === "noId" && !!taxon );
   const iconicTaxonChipGroup = getIconicTaxonChipGroup( state );
   const conservationStatus = data.taxon.status === "success"
     ? getConservationStatus( data.taxon.data )
@@ -34,6 +42,7 @@ const Header = ( ) => {
       pick a layout, so a chip that renders null would leave an empty gap */}
       <HeaderChips>
         {iconicTaxonChipGroup && <IconicTaxonChip group={iconicTaxonChipGroup} />}
+        {showsNewChip( state, data.hasUserObservedTaxon ) && <NewChip />}
       </HeaderChips>
       {taxon && (
         <View className="flex-row items-center gap-[10px]">
@@ -44,7 +53,7 @@ const Header = ( ) => {
               bottomTextComponent={Body1}
             />
           </View>
-          {kind === "userSelected" && (
+          {showsEdit && (
             <INatIconButton
               testID="MatchV2.editId"
               icon="pencil"
@@ -77,10 +86,13 @@ const Header = ( ) => {
   );
 };
 
-// MOB-2017; no ID has a header only to show the missing data chip
+// MOB-2017; no ID has a header only for the missing data chip or a picked
+// group (MOB-2022)
 const headerModule: MatchV2Module = {
   key: "header",
-  isVisible: state => state.kind !== "noId" || state.hasMissingData,
+  isVisible: state => state.kind !== "noId"
+    || state.hasMissingData
+    || !!state.selectedIconicTaxon,
   Component: Header,
 };
 

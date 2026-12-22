@@ -155,6 +155,20 @@ export interface ApiTaxon {
   defaultPhoto?: ApiPhoto;
 }
 
+// An identification picked out as a good example for its taxon, as
+// fetchExemplarIdentifications returns it
+export interface ApiExemplarIdentification {
+  id: number;
+  identification?: {
+    body?: string | null;
+    user?: {
+      icon_url?: string | null;
+      id?: number;
+      login?: string;
+    };
+  };
+}
+
 export interface ApiRecord {
   created_at?: string;
   id?: number;
@@ -433,6 +447,14 @@ export interface ApiSuggestion {
 export interface ApiSimilarSpecies {
   count: number;
   taxon: ApiTaxonPersistable;
+}
+
+// Observation counts keyed by month, "1" for January. Unlike other responses,
+// `results` is an object rather than an array
+export interface ApiMonthOfYearHistogram {
+  results: {
+    month_of_year: Record<string, number>;
+  };
 }
 
 export interface ApiTotalBounds {

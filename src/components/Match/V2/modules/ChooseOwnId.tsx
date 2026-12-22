@@ -1,16 +1,23 @@
 import type { MatchV2Module } from "components/Match/V2/modules";
+import { View } from "components/styledComponents";
 import React from "react";
 
-import ModuleStub from "./ModuleStub";
-import { always } from "./visibility";
+import ChooseOwnIdButton from "./ChooseOwnIdButton";
+import { showsOtherMatches } from "./visibility";
 
-const ChooseOwnIdStub = ( ) => <ModuleStub moduleKey="chooseOwnId" />;
+const ChooseOwnId = ( ) => (
+  <View testID="MatchV2.module.chooseOwnId">
+    <ChooseOwnIdButton />
+  </View>
+);
 
-// MOB-2020
+// MOB-2020. For an AI result with other matches, the button is inside that
+// section instead
 const chooseOwnIdModule: MatchV2Module = {
   key: "chooseOwnId",
-  isVisible: always,
-  Component: ChooseOwnIdStub,
+  isVisible: state => state.kind === "userSelected"
+    || ( !state.isHuman && !showsOtherMatches( state ) ),
+  Component: ChooseOwnId,
 };
 
 export default chooseOwnIdModule;

@@ -1,6 +1,7 @@
 import { useNavigation, useRoute } from "@react-navigation/native";
 import classnames from "classnames";
 import { authenticateUser, signOut } from "components/LoginSignUp/AuthenticationService";
+import { logOnboardingLogin } from "components/Onboarding/onboardingAnalytics";
 import {
   showLocationStep, showSignUpStep, showUsernameStep,
 } from "components/Onboarding/onboardingNavigation";
@@ -8,6 +9,7 @@ import {
   Body1, Body2, Button, CloseButton, INatIcon, List2,
   WarningSheet,
 } from "components/SharedComponents";
+import Trans from "components/SharedComponents/Typography/Trans";
 import { View } from "components/styledComponents";
 import { t } from "i18next";
 import type { LoginStackScreenProps } from "navigation/types";
@@ -15,7 +17,6 @@ import { RealmContext } from "providers/contexts";
 import React, {
   useCallback, useEffect, useRef, useState,
 } from "react";
-import { Trans } from "react-i18next";
 import type { ScrollView, TextInput } from "react-native";
 import { TouchableWithoutFeedback } from "react-native";
 import { useCurrentUser } from "sharedHooks";
@@ -149,6 +150,7 @@ const LoginForm = ( {
       return;
     }
 
+    logOnboardingLogin( "email" );
     applySignInPrefs( result.observationsCount );
     navigateAfterLogIn( );
   };

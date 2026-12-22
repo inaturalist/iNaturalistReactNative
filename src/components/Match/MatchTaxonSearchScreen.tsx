@@ -1,18 +1,21 @@
 import { useNavigation } from "@react-navigation/native";
-import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { ApiTaxon } from "api/types";
 import {
   TaxonResult,
   TaxonSearch,
 } from "components/SharedComponents";
+import type { NoBottomTabStackScreenProps, TabStackScreenProps } from "navigation/types";
 import { RealmContext } from "providers/contexts";
 import React, {
   useCallback,
   useEffect,
   useState,
 } from "react";
+import { Keyboard } from "react-native";
 import saveObservation from "sharedHelpers/saveObservation";
 import { useTaxonSearch, useTranslation } from "sharedHooks";
+import useFeatureFlag from "sharedHooks/useFeatureFlag";
+import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import useStore from "stores/useStore";
 
 const { useRealm } = RealmContext;
@@ -24,8 +27,10 @@ const MatchTaxonSearchScreen = ( ) => {
   const { t } = useTranslation( );
   const realm = useRealm( );
   const navigation = useNavigation<
-    NativeStackNavigationProp<Record<string, { screen: string; params: {screen: string} }>>
+    NoBottomTabStackScreenProps<"MatchTaxonSearchScreen">["navigation"] &
+    TabStackScreenProps<"MatchTaxonSearchScreen">["navigation"]
   >( );
+  const matchV2Enabled = useFeatureFlag( FeatureFlag.MatchV2Enabled );
 
   const getCurrentObservation = useStore( state => state.getCurrentObservation );
   const cameraRollUris = useStore( state => state.cameraRollUris );
@@ -35,11 +40,6 @@ const MatchTaxonSearchScreen = ( ) => {
   // seems fairly specific to Suggestions
   useEffect( ( ) => {
     if ( selectedTaxon === null ) { return; }
-    updateObservationKeys( {
-      owners_identification_from_vision: false,
-      taxon: selectedTaxon,
-    } );
-
     saveObservation( getCurrentObservation(), cameraRollUris, realm )
       .then( ( ) => navigation.navigate( "TabNavigator", {
         screen: "ObservationsTab",
@@ -55,8 +55,22 @@ const MatchTaxonSearchScreen = ( ) => {
     navigation,
     realm,
     selectedTaxon,
-    updateObservationKeys,
   ] );
+
+  // Match V2 shows the person's pick before they save it
+  const chooseTaxon = useCallback( ( taxon: ApiTaxon ) => {
+    updateObservationKeys( {
+      owners_identification_from_vision: false,
+      taxon,
+    } );
+    if ( !matchV2Enabled ) {
+      setSelectedTaxon( taxon );
+      return;
+    }
+    // Android can leave the keyboard covering the screen it returns to
+    Keyboard.dismiss( );
+    navigation.popTo( "Match", undefined, { merge: true } );
+  }, [matchV2Enabled, navigation, updateObservationKeys] );
 
   const renderTaxonResult = useCallback(
     // no-unused-prop-types failing for components defined at runtime seems to
@@ -67,13 +81,13 @@ const MatchTaxonSearchScreen = ( ) => {
         accessibilityHint={t( "Chooses-taxon" )}
         fetchRemote={false}
         first={index === 0}
-        handleTaxonOrEditPress={() => setSelectedTaxon( taxon )}
+        handleTaxonOrEditPress={() => chooseTaxon( taxon )}
         hideNavButtons
         taxon={taxon}
         testID={`Search.taxa.${taxon.id}`}
       />
     ),
-    [setSelectedTaxon, t],
+    [chooseTaxon, t],
   );
 
   return (
