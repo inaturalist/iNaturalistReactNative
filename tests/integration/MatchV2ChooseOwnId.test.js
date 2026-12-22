@@ -237,13 +237,13 @@ describe( "choosing your own ID on Match V2", ( ) => {
     } );
     const group = ICONIC_TAXA[0];
     await showMatch( { results: [] } );
-    await actor.press( await screen.findByTestId( `IconicSuggestion.${group.id}` ) );
+    await actor.press( await screen.findByTestId( `MatchV2.iconicPicker.${group.id}` ) );
     const saveSpy = jest.spyOn( saveObservationModule, "default" )
       .mockImplementation( ( ) => new Promise( ( ) => {} ) );
     try {
       await actor.press( screen.getByText( "SAVE" ) );
       await world.advance( 500 );
-      expect( screen.getByTestId( `IconicSuggestion.${group.id}` ) ).toBeVisible( );
+      expect( screen.getByTestId( `MatchV2.iconicPicker.${group.id}` ) ).toBeVisible( );
       expect( screen.queryByText( "CHOOSE ANOTHER ID" ) ).toBeNull( );
     } finally {
       saveSpy.mockRestore( );
