@@ -42,6 +42,7 @@ const Photos = ( ) => {
         showTaxonPhotos={showTaxonPhotos}
         iconicTaxonName={iconicTaxonName}
         onTaxonPhotoPress={photo => actions.openTaxonDetails( { photo } )}
+        onAddMedia={actions.addMedia}
       />
     </View>
   );
