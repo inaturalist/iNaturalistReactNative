@@ -395,6 +395,12 @@ CHOOSE-A-SAVED-SEARCH = CHOOSE A SAVED SEARCH
 Choose-a-time = Choose a time
 # Label for a text input field during sign up to choose a username
 CHOOSE-A-USERNAME = CHOOSE A USERNAME
+# Button on the Match screen that opens taxon search to replace the ID the
+# person already chose themselves
+CHOOSE-ANOTHER-ID = CHOOSE ANOTHER ID
+# Button on the Match screen that opens taxon search so the person can choose
+# an ID instead of the AI's suggestion
+CHOOSE-YOUR-OWN-ID = CHOOSE YOUR OWN ID
 # Accessibility hint for a button that chooses a taxon
 Chooses-taxon = Chooses taxon
 # Accessibility hint for button that chooses the best suggestion among a list of suggested

@@ -8,7 +8,7 @@ const orderFor = ( kind, startedWithMissingData = false ) => getModuleOrder( {
 describe( "getModuleOrder", ( ) => {
   describe( "when data was missing at the start", ( ) => {
     it.each( [
-      ["species", "otherMatches"],
+      ["species", "chooseOwnId"],
       ["higherRank", "chooseOwnId"],
       ["noId", "addMoreMedia"],
       ["userSelected", "otherMatches"],

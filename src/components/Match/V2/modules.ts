@@ -31,14 +31,14 @@ export interface MatchV2Module {
 }
 
 // Each layout's order in the Match V2 design, without Your observation and
-// the offline banner, which getModuleOrder places. Not final: whether species
-// shows Choose your own ID and which comes first in userSelected (MOB-2020),
-// and who owns Add more media in no ID (MOB-2021)
+// the offline banner, which getModuleOrder places. Not final: who owns Add more
+// media in no ID (MOB-2021)
 const DESIGN_ORDER: Record<MatchKind, ModuleKey[]> = {
   species: [
     "photos",
     "header",
     "otherMatches",
+    "chooseOwnId",
     "about",
     "communityNotes",
     "learnMore",

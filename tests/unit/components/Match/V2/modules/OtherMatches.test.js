@@ -44,7 +44,7 @@ const stateWith = overrides => deriveMatchState( {
   ...overrides,
 } );
 
-const actions = { chooseAlternative: jest.fn( ) };
+const actions = { chooseAlternative: jest.fn( ), openTaxonSearch: jest.fn( ) };
 
 const moduleWith = state => (
   <MatchV2Provider
@@ -57,6 +57,7 @@ const moduleWith = state => (
   </MatchV2Provider>
 );
 
+const chooseOwnId = ( ) => screen.queryByTestId( "MatchV2.chooseOwnId" );
 const card = id => screen.queryByTestId( `MatchV2.alternative.${id}` );
 
 beforeAll( async ( ) => {
@@ -65,6 +66,7 @@ beforeAll( async ( ) => {
 
 beforeEach( ( ) => {
   actions.chooseAlternative.mockClear( );
+  actions.openTaxonSearch.mockClear( );
 } );
 
 describe( "Other possible matches", ( ) => {
@@ -92,6 +94,33 @@ describe( "Other possible matches", ( ) => {
     await user.press( screen.getByTestId( "MatchV2.otherMatchesRow" ) );
     expect( card( OTHER_SPECIES.taxon.id ) ).toBeVisible( );
     await user.press( screen.getByTestId( "MatchV2.otherMatchesRow" ) );
+    expect( card( OTHER_SPECIES.taxon.id ) ).toBeNull( );
+  } );
+
+  it( "offers CHOOSE YOUR OWN ID only while it's open", async ( ) => {
+    const user = userEvent.setup( );
+    render( moduleWith( stateWith( { match: SPECIES } ) ) );
+    expect( chooseOwnId( ) ).toBeNull( );
+    await user.press( screen.getByTestId( "MatchV2.otherMatchesRow" ) );
+    await user.press( screen.getByText( "CHOOSE YOUR OWN ID" ) );
+    expect( actions.openTaxonSearch ).toHaveBeenCalledTimes( 1 );
+  } );
+
+  it( "leaves the button to its own module once the person chose the ID", async ( ) => {
+    const user = userEvent.setup( );
+    render( moduleWith( stateWith( {
+      match: GENUS,
+      userSelectedTaxon: { id: 5, name: "Chosen", rank_level: 10 },
+    } ) ) );
+    await user.press( screen.getByTestId( "MatchV2.otherMatchesRow" ) );
+    expect( card( GENUS.taxon.id ) ).toBeVisible( );
+    expect( chooseOwnId( ) ).toBeNull( );
+  } );
+
+  it( "closes when the person picks the AI's own match in search", ( ) => {
+    const { rerender } = render( moduleWith( stateWith( { match: GENUS } ) ) );
+    expect( card( OTHER_SPECIES.taxon.id ) ).toBeVisible( );
+    rerender( moduleWith( stateWith( { match: GENUS, userSelectedTaxon: GENUS.taxon } ) ) );
     expect( card( OTHER_SPECIES.taxon.id ) ).toBeNull( );
   } );
 
