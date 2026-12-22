@@ -14,6 +14,7 @@ import setupUniqueRealm from "tests/helpers/uniqueRealm";
 
 import { renderMatch } from "./MatchRequirements/matchHarness";
 import {
+  ICONIC_TAXA,
   makeNewObservation,
   makeWorld,
   prediction,
@@ -62,6 +63,8 @@ afterAll( uniqueRealmAfterAll );
 
 const world = makeWorld( );
 const actualHandleError = jest.requireActual( "api/error" ).default;
+const realm = ( ) => global.mockRealms[mockRealmIdentifier];
+const savedObservation = uuid => realm( ).objectForPrimaryKey( "Observation", uuid );
 const probe = ( ) => global.matchV2Probe;
 const bannerShows = ( ) => offlineBanner.isVisible( probe( ).state, probe( ).data );
 
@@ -94,6 +97,11 @@ const unreachable = ( ) => new TypeError( "Network request failed" );
 beforeAll( async ( ) => {
   await initI18next( );
   jest.useFakeTimers( );
+  realm( ).write( ( ) => {
+    ICONIC_TAXA.forEach( taxon => {
+      realm( ).create( "Taxon", { ...taxon, isIconic: true }, "modified" );
+    } );
+  } );
 } );
 
 beforeEach( ( ) => {
@@ -251,5 +259,88 @@ describe( "Match V2 retry", ( ) => {
     // Each retry starts by asking for the connection
     expect( NetInfo.refresh ).toHaveBeenCalledTimes( 1 );
     expect( inatjs.taxa.fetch ).toHaveBeenCalledTimes( 2 );
+  } );
+
+  it( "keeps a chosen match the new results leave out, with the score it had", async ( ) => {
+    await showOnDeviceMatch( [
+      prediction( TAXA.cupPlant, 95 ),
+      prediction( TAXA.compassPlant, 40 ),
+    ] );
+    await act( async ( ) => { probe( ).actions.chooseAlternative( TAXA.compassPlant.id ); } );
+    const chosen = probe( ).state.match;
+    expect( chosen.taxon.id ).toBe( TAXA.compassPlant.id );
+    await world.setNetwork( true );
+    const running = await startRetry( );
+    await waitFor( ( ) => expect( world.onlineCalls( ) ).toHaveLength( 1 ) );
+    await world.respondOnline( [
+      suggestion( TAXA.rosinweed, 96 ),
+      suggestion( TAXA.cupPlant, 40 ),
+    ] );
+    await finish( running );
+    expect( probe( ).state.match.taxon.id ).toBe( TAXA.compassPlant.id );
+    expect( probe( ).state.match.combined_score ).toBe( chosen.combined_score );
+  } );
+
+  it( "keeps a chosen match with its new score when the new results have it", async ( ) => {
+    await showOnDeviceMatch( [
+      prediction( TAXA.cupPlant, 95 ),
+      prediction( TAXA.compassPlant, 40 ),
+    ] );
+    await act( async ( ) => { probe( ).actions.chooseAlternative( TAXA.compassPlant.id ); } );
+    await world.setNetwork( true );
+    const running = await startRetry( );
+    await waitFor( ( ) => expect( world.onlineCalls( ) ).toHaveLength( 1 ) );
+    await world.respondOnline( [
+      suggestion( TAXA.cupPlant, 90 ),
+      suggestion( TAXA.compassPlant, 70 ),
+    ] );
+    await finish( running );
+    expect( probe( ).state.match ).toMatchObject( {
+      taxon: { id: TAXA.compassPlant.id },
+      combined_score: 70,
+    } );
+  } );
+
+  describe( "a group picked in no ID", ( ) => {
+    const pickGroup = ( ) => act( async ( ) => {
+      probe( ).actions.selectIconicTaxon(
+        realm( ).objectForPrimaryKey( "Taxon", ICONIC_TAXA[1].id ),
+      );
+    } );
+
+    it( "stays, and is saved as the person's ID, when a retry finds a match", async ( ) => {
+      const observation = makeNewObservation( );
+      await showOnDeviceMatch( [], observation );
+      expect( probe( ).state.kind ).toBe( "noId" );
+      expect( bannerShows( ) ).toBe( true );
+      await pickGroup( );
+      await world.setNetwork( true );
+      const running = await startRetry( );
+      await waitFor( ( ) => expect( world.onlineCalls( ) ).toHaveLength( 1 ) );
+      await world.respondOnline( [suggestion( TAXA.cupPlant, 95 )] );
+      await finish( running );
+      expect( probe( ).state.kind ).toBe( "noId" );
+      expect( probe( ).state.selectedIconicTaxon.id ).toBe( ICONIC_TAXA[1].id );
+      await act( async ( ) => { await probe( ).actions.save( ); } );
+      expect( savedObservation( observation.uuid ) ).toMatchObject( {
+        taxon: { id: ICONIC_TAXA[1].id },
+        owners_identification_from_vision: false,
+      } );
+    } );
+
+    it( "stays when GPS brings a match", async ( ) => {
+      world.setObservation( makeNewObservation( ) );
+      renderMatch( );
+      await waitFor( ( ) => expect( world.onlineCalls( ) ).toHaveLength( 1 ) );
+      await world.respondOnline( [] );
+      await waitFor( ( ) => expect( probe( ).state.kind ).toBe( "noId" ) );
+      await pickGroup( );
+      await world.deliverGpsFix( { latitude: 10, longitude: 20 } );
+      await waitFor( ( ) => expect( world.onlineCalls( ) ).toHaveLength( 2 ) );
+      await world.respondOnline( [suggestion( TAXA.cupPlant, 95 )] );
+      await waitFor( ( ) => expect( probe( ).state.isLoading ).toBe( false ) );
+      expect( probe( ).state.kind ).toBe( "noId" );
+      expect( probe( ).state.selectedIconicTaxon.id ).toBe( ICONIC_TAXA[1].id );
+    } );
   } );
 } );

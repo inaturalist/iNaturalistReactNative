@@ -1041,30 +1041,29 @@ describe( "Coming back and changing your mind", ( ) => {
     } );
   } );
 
-  // SUSPECTED BUG: the screen keeps looking for the earlier pick, finds
-  // nothing, and shows no match even though the new results have a confident one
-  it( "R-CHOOSE-03 [bug] a chosen suggestion missing from the new GPS results: no match shown "
-    + "", async ( ) => {
-    const observation = makeNewObservation( );
-    const { impl, currentRoute } = await showMatchWith( observation, CONFIDENT_RESULTS );
-    await impl.chooseAlternative( actor, TAXA.compassPlant );
-    await waitFor( ( ) => expect( impl.read( ALL_TAXA ).top?.id ).toBe( TAXA.compassPlant.id ) );
-    await world.deliverGpsFix( { latitude: 10, longitude: 20 } );
-    await waitFor( ( ) => expect( world.onlineCalls( ) ).toHaveLength( 2 ) );
-    await world.respondOnline( [
-      suggestion( TAXA.rosinweed, 96 ),
-      suggestion( TAXA.cupPlant, 40 ),
-    ] );
-    await waitFor( ( ) => expect( impl.read( ALL_TAXA ).analyzing ).toBe( false ) );
-    expect( impl.read( ALL_TAXA ) ).toMatchObject( {
-      verdict: "The AI is not confident. It may be one of the IDs below.",
-      top: null,
-      alternatives: [TAXA.rosinweed.id, TAXA.cupPlant.id],
-    } );
-    await impl.pressSave( actor );
-    await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "TabNavigator" ) );
-    expect( savedObservation( observation.uuid ).taxon ).toBeFalsy( );
-  } );
+  it(
+    "R-CHOOSE-03 a chosen suggestion missing from the new GPS results stays the match",
+    async ( ) => {
+      const observation = makeNewObservation( );
+      const { impl, currentRoute } = await showMatchWith( observation, CONFIDENT_RESULTS );
+      await impl.chooseAlternative( actor, TAXA.compassPlant );
+      await waitFor( ( ) => expect( impl.read( ALL_TAXA ).top?.id ).toBe( TAXA.compassPlant.id ) );
+      await world.deliverGpsFix( { latitude: 10, longitude: 20 } );
+      await waitFor( ( ) => expect( world.onlineCalls( ) ).toHaveLength( 2 ) );
+      await world.respondOnline( [
+        suggestion( TAXA.rosinweed, 96 ),
+        suggestion( TAXA.cupPlant, 40 ),
+      ] );
+      await waitFor( ( ) => expect( impl.read( ALL_TAXA ).analyzing ).toBe( false ) );
+      expect( impl.read( ALL_TAXA ) ).toMatchObject( {
+        top: { id: TAXA.compassPlant.id, confidence: 30 },
+        alternatives: [TAXA.rosinweed.id, TAXA.cupPlant.id],
+      } );
+      await impl.pressSave( actor );
+      await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "TabNavigator" ) );
+      expect( savedObservation( observation.uuid ).taxon.id ).toBe( TAXA.compassPlant.id );
+    },
+  );
 
   // SUSPECTED BUG: a group the person picked goes to ObsEdit marked as the
   // AI's ID, while saving the same pick from Match marks it as theirs
