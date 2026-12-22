@@ -395,6 +395,12 @@ CHOOSE-A-SAVED-SEARCH = CHOOSE A SAVED SEARCH
 Choose-a-time = Choose a time
 # Label for a text input field during sign up to choose a username
 CHOOSE-A-USERNAME = CHOOSE A USERNAME
+# Button on the Match screen that opens taxon search to replace the ID the
+# person already chose themselves
+CHOOSE-ANOTHER-ID = CHOOSE ANOTHER ID
+# Button on the Match screen that opens taxon search so the person can choose
+# an ID instead of the AI's suggestion
+CHOOSE-YOUR-OWN-ID = CHOOSE YOUR OWN ID
 # Accessibility hint for a button that chooses a taxon
 Chooses-taxon = Chooses taxon
 # Accessibility hint for button that chooses the best suggestion among a list of suggested
@@ -869,6 +875,9 @@ Exit-signup--question = Exit signup?
 # All-caps button below a map preview on observation details and taxon details;
 # opens a full-screen map
 EXPAND-MAP = EXPAND MAP
+# Button over the map of where a species is seen on the Match screen; opens a
+# full-screen map
+Expand-map = Expand map
 # Onboarding carousel second screen description
 Experts-help-verify-and-improve-IDs = Experts help verify and improve IDs
 # Accessibility label for the Explore tab in the bottom tab bar
@@ -2945,6 +2954,9 @@ When-tapping-the-green-observation-button = When tapping the green observation b
 # Onboarding observation story screen: label for the row showing where the
 # sample observation was made
 Where = Where
+# Heading on the Match screen above a map of where the identified species or
+# group has been observed and a chart of when in the year it's seen
+Where-and-when-its-seen = Where & when it’s seen
 # Onboarding welcome screen: tagline below the iNaturalist logo
 Where-your-curiosity-contributes-to-science = Where your curiosity contributes to science.
 # Onboarding observation story screen: label for the row showing who made the

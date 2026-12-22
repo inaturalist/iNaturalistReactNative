@@ -137,6 +137,7 @@ export type SharedStackParamList = {
   // }
   // From SoundRecorder
   // { lastScreen: "SoundRecorder" }
+  // From ObsEditHeader, with no params
   Match: {
     entryScreen?: "CameraWithDevice" | "GroupPhotos";
     lastScreen: "CameraWithDevice"
@@ -144,7 +145,7 @@ export type SharedStackParamList = {
       | "PhotoSharing"
       | "GroupPhotos"
       | "SoundRecorder";
-  };
+  } | undefined;
   // From usePrepareStoreAndNavigate.ts
   // {
   //   entryScreen: "CameraWithDevice";

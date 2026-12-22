@@ -6,8 +6,10 @@ import React, { useCallback, useState } from "react";
 import type { ListRenderItem } from "react-native";
 import { FlatList } from "react-native";
 
+import ChooseOwnIdButton from "./ChooseOwnIdButton";
 import OtherMatchCard from "./OtherMatchCard";
 import OtherMatchesRow from "./OtherMatchesRow";
+import { isIdentified, showsOtherMatches } from "./visibility";
 
 const CARD_GAP = 8;
 
@@ -20,8 +22,6 @@ const OtherMatchesSection = ( ) => {
   // likely needs to compare
   const [isExpanded, setIsExpanded] = useState( kind === "higherRank" );
 
-  // TODO(MOB-2020): after the person picks their own ID, choosing a match here
-  // also has to clear their pick, or the screen stays on it
   const renderItem: ListRenderItem<ApiSuggestion> = useCallback( ( { item } ) => {
     const { id } = item.taxon;
     if ( id === undefined ) return null;
@@ -55,21 +55,27 @@ const OtherMatchesSection = ( ) => {
           initialNumToRender={3}
         />
       )}
+      {isExpanded && isIdentified( state ) && !state.isHuman && (
+        <View className="pb-[15px]">
+          <ChooseOwnIdButton />
+        </View>
+      )}
     </View>
   );
 };
 
-// Keyed on the taxon the screen is about, so choosing another match starts
-// the section over, open or closed for the new kind of match
+// Keyed on the taxon the screen is about and the kind of match, so choosing
+// another match or their own ID starts the section over, open or closed for
+// the new kind
 const OtherMatches = ( ) => {
   const { state } = useMatchV2( );
-  return <OtherMatchesSection key={state.taxon?.id} />;
+  return <OtherMatchesSection key={`${state.kind}-${state.taxon?.id}`} />;
 };
 
-// MOB-2019; hidden in no ID, even when the AI had unconfident matches
+// MOB-2019
 const otherMatchesModule: MatchV2Module = {
   key: "otherMatches",
-  isVisible: state => state.kind !== "noId" && state.otherMatches.length > 0,
+  isVisible: showsOtherMatches,
   Component: OtherMatches,
 };
 
