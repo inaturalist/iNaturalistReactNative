@@ -115,4 +115,23 @@ describe( "PhotosSection", () => {
     expect( screen.getByTestId( "TaxonDetails.photo.2" ) ).toBeVisible();
     expect( screen.queryByTestId( "TaxonDetails.photo.3" ) ).toBeFalsy();
   } );
+
+  it.each( [
+    ["with", defaultProps.obsPhotos],
+    ["without", []],
+  ] )( "has no add media button %s observation photos", async ( _label, obsPhotos ) => {
+    renderComponent(
+      <PhotosSection
+        {...defaultProps}
+        obsPhotos={obsPhotos}
+      />,
+    );
+
+    expect( await screen.findByTestId(
+      obsPhotos.length > 0
+        ? "MatchScreen.ObsPhoto"
+        : "IconicTaxonName.iconicTaxonIcon",
+    ) ).toBeVisible();
+    expect( screen.queryByTestId( "PhotosLayout.addMedia" ) ).toBeFalsy();
+  } );
 } );

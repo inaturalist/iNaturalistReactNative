@@ -11,6 +11,8 @@ import React, { useEffect, useState } from "react";
 import { Image as RNImage } from "react-native";
 import Photo from "realmModels/Photo";
 
+import AddMediaButton from "./AddMediaButton";
+
 export interface PhotosLayoutObsPhoto {
   url?: string;
   localFilePath?: string;
@@ -32,6 +34,8 @@ interface Props<T extends PhotosLayoutTaxonPhoto> {
   // Offers rotate and crop in the media viewer for photos not yet uploaded
   onEditPhoto?: ( uri: string, newLocalFilePath: string ) => void;
   onMediaViewerClosed?: ( ) => void;
+  // Shows the add media button. Without it there is none
+  onAddMedia?: ( ) => void;
 }
 
 const PhotosLayout = <T extends PhotosLayoutTaxonPhoto>( {
@@ -43,6 +47,7 @@ const PhotosLayout = <T extends PhotosLayoutTaxonPhoto>( {
   onTaxonPhotoPress,
   onEditPhoto,
   onMediaViewerClosed,
+  onAddMedia,
 }: Props<T> ) => {
   const [displayPortraitLayout, setDisplayPortraitLayout] = useState<boolean | null>( null );
   const [mediaViewerVisible, setMediaViewerVisible] = useState( false );
@@ -114,28 +119,51 @@ const PhotosLayout = <T extends PhotosLayoutTaxonPhoto>( {
 
   const layoutClasses = getLayoutClasses( );
 
-  const renderObservationPhoto = ( ) => (
-    <Pressable
-      accessibilityRole="button"
-      onPress={( ) => setMediaViewerVisible( true )}
-      accessibilityState={{ disabled: false }}
+  // A single taxon photo covers the corner of the obs photo
+  const cornerIsCovered = showTaxonPhotos
+    && taxonPhotos.length === 1
+    && observationPhotos.length > 0;
+
+  // With the button's own padding, 20px from the corner like the media count
+  const renderAddMediaButton = ( ) => onAddMedia && (
+    <AddMediaButton
       className={classnames(
-        "relative",
-        layoutClasses?.observationPhotoClass,
+        "absolute bottom-[10px]",
+        cornerIsCovered
+          ? "right-1/3 mr-[10px]"
+          : "right-[10px]",
       )}
-    >
-      <Image
-        testID="MatchScreen.ObsPhoto"
-        source={{ uri: Photo.displayLargePhoto( observationPhotoUri ) }}
-        className="w-full h-full"
-        accessibilityIgnoresInvertColors
-      />
-      {count > 1 && (
-        <View className="absolute bottom-5 left-5">
-          <PhotoCount count={count} />
-        </View>
-      )}
-    </Pressable>
+      onPress={onAddMedia}
+    />
+  );
+
+  const renderObservationPhoto = ( ) => (
+    <View className={layoutClasses?.observationPhotoClass}>
+      {/* Absolute children ignore padding, so this keeps the media count and
+        button clear of the gap to the taxon photos. They're siblings because
+        VoiceOver can't reach a button inside another */}
+      <View className="relative w-full h-full">
+        <Pressable
+          accessibilityRole="button"
+          onPress={( ) => setMediaViewerVisible( true )}
+          accessibilityState={{ disabled: false }}
+          className="w-full h-full"
+        >
+          <Image
+            testID="MatchScreen.ObsPhoto"
+            source={{ uri: Photo.displayLargePhoto( observationPhotoUri ) }}
+            className="w-full h-full"
+            accessibilityIgnoresInvertColors
+          />
+          {count > 1 && (
+            <View className="absolute bottom-5 left-5">
+              <PhotoCount count={count} />
+            </View>
+          )}
+        </Pressable>
+        {renderAddMediaButton( )}
+      </View>
+    </View>
   );
 
   const renderTaxonPhotos = ( ) => (
@@ -175,7 +203,6 @@ const PhotosLayout = <T extends PhotosLayoutTaxonPhoto>( {
           iconicTaxonName={iconicTaxonName}
           imageClassName={[
             "grow",
-            "aspect-square",
             "bg-darkGray",
             "border-0",
           ]}
@@ -183,6 +210,7 @@ const PhotosLayout = <T extends PhotosLayoutTaxonPhoto>( {
           isBackground
           size={120}
         />
+        {renderAddMediaButton( )}
       </View>
     );
   }

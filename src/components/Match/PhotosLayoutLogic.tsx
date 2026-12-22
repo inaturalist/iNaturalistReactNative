@@ -16,6 +16,8 @@ interface Props<T extends PhotosLayoutTaxonPhoto> {
   // Offers rotate and crop in the media viewer for photos not yet uploaded
   onEditPhoto?: ( uri: string, newLocalFilePath: string ) => void;
   onMediaViewerClosed?: ( ) => void;
+  // Shows the add media button. Without it there is none
+  onAddMedia?: ( ) => void;
 }
 
 // Orders taxon reference photos (representative first, max 3) then renders PhotosLayout
@@ -29,6 +31,7 @@ const PhotosLayoutLogic = <T extends PhotosLayoutTaxonPhoto>( {
   onTaxonPhotoPress,
   onEditPhoto,
   onMediaViewerClosed,
+  onAddMedia,
 }: Props<T> ) => {
   const taxonPhotos = [...candidateTaxonPhotos];
 
@@ -59,6 +62,7 @@ const PhotosLayoutLogic = <T extends PhotosLayoutTaxonPhoto>( {
       onTaxonPhotoPress={onTaxonPhotoPress}
       onEditPhoto={onEditPhoto}
       onMediaViewerClosed={onMediaViewerClosed}
+      onAddMedia={onAddMedia}
     />
   );
 };
