@@ -32,8 +32,8 @@ const removeSyncedFilesFromDirectory = async (
   const files = await readDir( directoryPath );
   let totalSize = 0;
   const fileDetails: FileDetails[] = [];
-  // Not parallel: every RNFS call runs on one native thread, so any file work started
-  // meanwhile waits behind every stat and unlink here.
+  // Promise.all doesn't make this parallel: every RNFS call shares one native thread, so
+  // any file work started meanwhile waits behind every stat and unlink here.
   const deletionPromises = Promise.all(
     files.map( async file => {
       let skipFile = false;

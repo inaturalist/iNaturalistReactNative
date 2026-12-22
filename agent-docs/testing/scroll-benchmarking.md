@@ -30,7 +30,7 @@ Results get worse as Realm holds more observations, so record how many are in Re
    ANDROID_HOME=$HOME/Library/Android/sdk npm run android:release -- --no-packager
    ```
    Because both builds are signed with the debug key, this keeps your login.
-2. **An account with enough observations** for the screen to keep paging, such as a staging account with about 10k observations. The environment switcher on the Debug screen only appears for admin accounts. Switching signs you out and deletes local observations, so switch before you settle on a build.
+2. **An account with enough observations** for the screen to keep paging, such as a staging account with about 10k observations. The environment switcher on the Debug screen only appears for admin accounts, or while an environment override is active. Switching signs you out and deletes local observations, so switch before you settle on a build.
 3. **No startup dialogs.** A build without a computer vision model shows a "No model found" alert on every cold start, which interrupts the run. `add-example-model` installs the model for debug builds only by default, so install it for release before building:
    ```bash
    npm run add-example-model -- --androidFlavor release

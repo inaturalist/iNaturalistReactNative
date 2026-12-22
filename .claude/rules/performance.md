@@ -12,7 +12,9 @@ skips for breaking the rules of React. These are the costs it cannot remove.
 
 - **Subscribe to fast-changing state in the list cell, not the list.** A list that selects
   upload progress or the upload queue re-renders every visible cell on each tick; each
-  cell selects its own (`ObservationsFlashListItem`).
+  cell selects its own, with selectors that return primitives
+  (`MyObservations/SmallGridObsItemContainer`). `ObservationsFlashList` still subscribes in
+  the list; don't copy it.
 - **Every `useStore` set writes to disk.** The `persist` middleware JSON-serializes the whole
   `partialize` result into MMKV, synchronously, on every set — persisted key or not. Keep
   store sets and direct MMKV writes off scroll, gesture, and camera-frame paths.

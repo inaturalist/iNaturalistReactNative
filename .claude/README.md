@@ -26,11 +26,10 @@ anything every agent needs in `AGENTS.md`, not in a rule.
   A rule that rests on such a doc names it.
 - **Don't restate a rule in `AGENTS.md`.** `AGENTS.md` loads every session; a
   rule loads only when it is relevant. Duplicating it costs context and lets the
-  two drift. The one exception is a rule whose mistake is made outside its own
-  `paths:` — most `useStore` callers are in `src/components/`, not
-  `src/stores/` — so a few Realm and API rules also appear under Hard rules in
-  `AGENTS.md`. Widening the rule's `paths:` is the wrong fix: it would load the
-  whole rule on every component edit.
+  two drift. A rule whose mistake is made outside its own `paths:` goes under
+  Hard rules in `AGENTS.md` instead: live Realm objects get passed around in
+  `src/components/`, not `src/realmModels/`. Widening the rule file's `paths:`
+  is the wrong fix: it would load the whole file on every component edit.
 - **Keep the rules table in `AGENTS.md` in step.** Other tools have no path-scoped loading;
   that table and its "applies to" column are how they find a rule. Adding a rule or changing
   its `paths:` means updating the row.
