@@ -1,0 +1,3 @@
+FIXED
+* Bug fixes and performance improvements
+* Android: was feeding the CV model a transposed image (thanks, HugoFara!)
