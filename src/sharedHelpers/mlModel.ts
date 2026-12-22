@@ -22,7 +22,7 @@ const modelFiles = {
   // project the same but linking them to the files specified in .env in a
   // build phase script. See ios/link-files-for-build-modes.sh
   IOSMODEL: "cvmodel.mlmodelc",
-  IOSTAXONOMY: "taxonomy.json",
+  IOSTAXONOMY: "taxonomy.csv",
   IOSGEOMODEL: "geomodel.mlmodelc",
   ANDROIDMODEL: Config.ANDROID_MODEL_FILE_NAME,
   ANDROIDTAXONOMY: Config.ANDROID_TAXONOMY_FILE_NAME,

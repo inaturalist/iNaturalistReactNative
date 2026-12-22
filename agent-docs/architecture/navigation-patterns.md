@@ -15,7 +15,8 @@ RootStackNavigator (NativeStack)
 │   ├── ObservationsTab → TabStackNavigator (initialRouteName: ObsList)
 │   └── NotificationsTab → TabStackNavigator (initialRouteName: Notifications)
 ├── NoBottomTabStackNavigator (full-screen: Camera, PhotoLibrary, etc.)
-└── LoginStackNavigator (Login, SignUp, ForgotPassword, etc.)
+├── LoginStackNavigator (Login, SignUp, ForgotPassword, etc.)
+└── OnboardingReplayStackNavigator (onboarding education steps replayed from Settings)
 ```
 
 ## Key Files

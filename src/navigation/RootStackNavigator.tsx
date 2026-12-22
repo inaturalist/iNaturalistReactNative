@@ -2,6 +2,8 @@ import { NavigationContainerRefContext } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import LoginStackNavigator from "navigation/StackNavigators/LoginStackNavigator";
 import NoBottomTabStackNavigator from "navigation/StackNavigators/NoBottomTabStackNavigator";
+import OnboardingReplayStackNavigator
+  from "navigation/StackNavigators/OnboardingReplayStackNavigator";
 import OnboardingStackNavigator from "navigation/StackNavigators/OnboardingStackNavigator";
 import type { RootStackParamList } from "navigation/types";
 import { RealmContext } from "providers/contexts";
@@ -21,7 +23,8 @@ const Stack = createNativeStackNavigator<RootStackParamList>( );
 
 // DEVELOPERS: do you need to add any screens here? This is the RootStack.
 // All the rest of our screens live in:
-// NoBottomTabStackNavigator, TabStackNavigator, OnboardingStackNavigator, or LoginStackNavigator
+// NoBottomTabStackNavigator, TabStackNavigator, OnboardingStackNavigator,
+// OnboardingReplayStackNavigator, or LoginStackNavigator
 
 const RootStackNavigator = ( ) => {
   const [onboardingShown] = useOnboardingShown( );
@@ -76,6 +79,10 @@ const RootStackNavigator = ( ) => {
       <Stack.Screen
         name="LoginStackNavigator"
         component={LoginStackNavigator}
+      />
+      <Stack.Screen
+        name="OnboardingReplayStackNavigator"
+        component={OnboardingReplayStackNavigator}
       />
     </Stack.Navigator>
   );

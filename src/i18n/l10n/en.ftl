@@ -395,6 +395,12 @@ CHOOSE-A-SAVED-SEARCH = CHOOSE A SAVED SEARCH
 Choose-a-time = Choose a time
 # Label for a text input field during sign up to choose a username
 CHOOSE-A-USERNAME = CHOOSE A USERNAME
+# Button on the Match screen that opens taxon search to replace the ID the
+# person already chose themselves
+CHOOSE-ANOTHER-ID = CHOOSE ANOTHER ID
+# Button on the Match screen that opens taxon search so the person can choose
+# an ID instead of the AI's suggestion
+CHOOSE-YOUR-OWN-ID = CHOOSE YOUR OWN ID
 # Accessibility hint for a button that chooses a taxon
 Chooses-taxon = Chooses taxon
 # Accessibility hint for button that chooses the best suggestion among a list of suggested
@@ -869,6 +875,9 @@ Exit-signup--question = Exit signup?
 # All-caps button below a map preview on observation details and taxon details;
 # opens a full-screen map
 EXPAND-MAP = EXPAND MAP
+# Button over the map of where a species is seen on the Match screen; opens a
+# full-screen map
+Expand-map = Expand map
 # Onboarding carousel second screen description
 Experts-help-verify-and-improve-IDs = Experts help verify and improve IDs
 # Accessibility label for the Explore tab in the bottom tab bar
@@ -1128,6 +1137,9 @@ iNaturalist-Blog = iNaturalist Blog
 iNaturalist-can-use-your-location-to-give-you-better-identification-suggestions = iNaturalist can use your location to give you better identification suggestions. We also use it to help you find species seen nearby. Sharing your location makes it easier to create useful data for science.
 # All-caps section header on the About iNaturalist screen
 INATURALIST-COMMUNITY = INATURALIST COMMUNITY
+# All-caps section header on the Settings screen, above a button that replays
+# the introduction to iNaturalist shown when the app is first opened
+INATURALIST-DEMO = INATURALIST DEMO
 # All-caps section header and button label on the Help screen; button opens the
 # iNaturalist forum website
 INATURALIST-FORUM = INATURALIST FORUM
@@ -2204,6 +2216,9 @@ Removes-this-observations-taxon = Removes this observation's taxon
 Removes-your-vote-of-agreement = Removes your vote of agreement
 # Hint for a button that removes a vote of disagreement
 Removes-your-vote-of-disagreement = Removes your vote of disagreement
+# Button on the Settings screen that replays the introduction to iNaturalist
+# shown when the app is first opened; all caps as a button style
+REPLAY-DEMO = REPLAY DEMO
 # All-caps label on a chip above a species name on the Match screen, for a
 # species in reptiles (Reptilia)
 REPTILE = REPTILE
@@ -2919,6 +2934,9 @@ Welcome-back = Welcome back!
 # Onboarding observation story screen: label for the row showing what was seen
 # in the sample observation
 What = What
+# Heading above the list of broad taxonomic groups (plants, insects, birds…) on the Match
+# screen when the AI has no ID, asking the user to pick one
+What-group-is-this-in = What group is this in?
 # Section heading on the About screen; all caps is a header style
 WHAT-IS-INATURALIST = WHAT IS INATURALIST?
 # Heading in the camera tips sheet above the tips for each group of organisms
@@ -2936,6 +2954,9 @@ When-tapping-the-green-observation-button = When tapping the green observation b
 # Onboarding observation story screen: label for the row showing where the
 # sample observation was made
 Where = Where
+# Heading on the Match screen above a map of where the identified species or
+# group has been observed and a chart of when in the year it's seen
+Where-and-when-its-seen = Where & when it’s seen
 # Onboarding welcome screen: tagline below the iNaturalist logo
 Where-your-curiosity-contributes-to-science = Where your curiosity contributes to science.
 # Onboarding observation story screen: label for the row showing who made the

@@ -21,7 +21,6 @@ const ONE_WEEK_MS = (
   * 7 // day / wk
 );
 
-// $FlowIgnore
 const useTaxon = ( taxon: Object, fetchRemote = true, retryQuery = true ): Object => {
   const realm = useRealm( );
   // taxon id is returned as a string, not a number, from CV model

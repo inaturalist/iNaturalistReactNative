@@ -235,6 +235,9 @@ const ObsStoryContent = ( ) => {
       </View>
       <OnboardingFlexGap min={12} max={47} />
       <StoryCard />
+      <OnboardingFooterNote>
+        {t( "Even-a-photo-of-something-commonly-seen-in-your-area-can-help-science" )}
+      </OnboardingFooterNote>
     </>
   );
 };
@@ -248,17 +251,12 @@ const ObsStoryStep = ( ) => {
     <OnboardingStepLayout
       fitsToScreen
       footer={(
-        <>
-          <OnboardingFooterNote>
-            {t( "Even-a-photo-of-something-commonly-seen-in-your-area-can-help-science" )}
-          </OnboardingFooterNote>
-          <Button
-            level="focus"
-            text={t( "CONTINUE" )}
-            onPress={proceedToNext}
-            testID={`Onboarding.${stepId}.next`}
-          />
-        </>
+        <Button
+          level="focus"
+          text={t( "CONTINUE" )}
+          onPress={proceedToNext}
+          testID={`Onboarding.${stepId}.next`}
+        />
       )}
     >
       <ObsStoryContent />

@@ -31,6 +31,7 @@ export interface MatchV2Observation {
     latitude: number;
     longitude: number;
     placeGuess: string | null;
+    positional_accuracy: number | null;
   } | null;
   observedOn: string | null;
   captive: boolean;
@@ -47,7 +48,7 @@ export interface MatchV2State {
   taxon?: ApiTaxon | RealmTaxon;
   // The iconic taxon picked in the group picker (MOB-2022), if any
   selectedIconicTaxon?: RealmTaxon;
-  // Sorted by score, without `match`
+  // Sorted by score, without `match` or the person's own pick
   otherMatches: ApiSuggestion[];
   // TODO: unclear how we're handling isHuman
   isHuman: boolean;

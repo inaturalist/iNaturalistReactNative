@@ -1,16 +1,58 @@
+// A map of where the taxon is observed, centered on the observation's pin.
+// People can expand it to the full-screen map
+import { useMatchV2 } from "components/Match/V2/MatchV2Context";
 import type { MatchV2Module } from "components/Match/V2/modules";
-import React from "react";
+import MapSection from "components/ObsDetailsDefaultMode/MapSection/MapSection";
+import { Heading3 } from "components/SharedComponents";
+import { View } from "components/styledComponents";
+import React, { useMemo } from "react";
+import { useTranslation } from "sharedHooks";
 
-import ModuleStub from "./ModuleStub";
 import { isIdentified } from "./visibility";
 
-const WhereSeenStub = ( ) => <ModuleStub moduleKey="whereSeen" />;
+const WhereSeen = ( ) => {
+  const { t } = useTranslation( );
+  const { state, observation } = useMatchV2( );
+  const { location } = observation;
+  const { taxon } = state;
 
-// MOB-2026; offline it shows a cached map or hides itself
+  // MapSection wants latitude / longitude on the observation, not nested
+  const mapObservation = useMemo(
+    () => ( location
+      ? {
+        latitude: location.latitude,
+        longitude: location.longitude,
+        placeGuess: location.placeGuess,
+        positional_accuracy: location.positional_accuracy,
+      }
+      : null ),
+    [location],
+  );
+
+  // Without a location there's no pin and nowhere to center the map
+  if ( !mapObservation || !taxon?.id ) return null;
+
+  return (
+    <View testID="MatchV2.module.whereSeen" className="gap-[10px]">
+      {/* Offline the map can still come from the map cache, but When it's
+          seen, which this heading also covers, doesn't show */}
+      {!state.isOffline && (
+        <Heading3 className="mx-[15px]">{t( "Where-and-when-its-seen" )}</Heading3>
+      )}
+      <MapSection
+        observation={mapObservation}
+        taxon={taxon}
+        showExpandPill
+      />
+    </View>
+  );
+};
+
+// MOB-2026. Shown offline too: the map can come from the map cache
 const whereSeenModule: MatchV2Module = {
   key: "whereSeen",
   isVisible: isIdentified,
-  Component: WhereSeenStub,
+  Component: WhereSeen,
 };
 
 export default whereSeenModule;
