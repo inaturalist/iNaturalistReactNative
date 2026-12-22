@@ -13,7 +13,9 @@ paths:
   every existing wrapper does, so don't copy one that doesn't.
 - A request that returns names passes `locale: i18n.language` only when signed out —
   `...( !currentUser && { locale } )`. Signed in, leave it out so the account's language wins.
-  `useAuthenticatedInfiniteQuery` already does this for you.
+  `useAuthenticatedInfiniteQuery` sets `locale` only on the query function's first argument,
+  so it reaches the request only if you spread that argument into the API params.
+  `useInfiniteScroll` and its siblings drop it; pass `locale` in their params yourself.
 
 ## React Query hooks
 
