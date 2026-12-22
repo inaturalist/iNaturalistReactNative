@@ -485,6 +485,38 @@ describe( "useSuggestions", ( ) => {
       expect( result.current.onlineStatus ).toBe( "timed-out" );
     } );
 
+    it( "reports the server's error when it answered before the wait ran out", async ( ) => {
+      reactQueryRetry.mockImplementation( failureCount => failureCount < 2 );
+      scoreImage
+        .mockRejectedValueOnce( Object.assign( new Error( "HTTP 500" ), { status: 500 } ) )
+        .mockImplementation( neverResolves );
+      const { result } = renderSuggestionsHook( { photoUri: localPhotoUri } );
+      await advance( 0 );
+      await advance( INITIAL_SCORE_IMAGE_TIMEOUT );
+      expect( scoreImage ).toHaveBeenCalledTimes( 2 );
+      expect( result.current.onlineStatus ).toBe( "error" );
+      expect( result.current.onlineError?.message ).toBe( "HTTP 500" );
+
+      scoreImage.mockResolvedValue( onlineResponse( cupPlant ) );
+      act( ( ) => result.current.retry( ) );
+      await advance( 0 );
+      expect( result.current.onlineStatus ).toBe( "fetched" );
+      expect( result.current.onlineError ).toBeUndefined( );
+    } );
+
+    it( "times out when the last try never reached the server", async ( ) => {
+      reactQueryRetry.mockImplementation( failureCount => failureCount < 2 );
+      scoreImage
+        .mockRejectedValueOnce( new TypeError( "Network request failed" ) )
+        .mockImplementation( neverResolves );
+      const { result } = renderSuggestionsHook( { photoUri: localPhotoUri } );
+      await advance( 0 );
+      await advance( INITIAL_SCORE_IMAGE_TIMEOUT );
+      expect( scoreImage ).toHaveBeenCalledTimes( 2 );
+      expect( result.current.onlineStatus ).toBe( "timed-out" );
+      expect( result.current.onlineError ).toBeUndefined( );
+    } );
+
     it( "goes back to the shorter wait when the inputs change", async ( ) => {
       scoreImage.mockImplementation( neverResolves );
       const { result, rerender } = renderSuggestionsHook( { photoUri: localPhotoUri } );
