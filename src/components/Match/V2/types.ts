@@ -53,8 +53,11 @@ export interface MatchV2State {
   // TODO: unclear how we're handling isHuman
   isHuman: boolean;
   isLoading: boolean;
-  // informed by NetInfo at state level for functional consistency
+  // No connection when the result first appeared, or at the last retry. Held in
+  // between, so a flapping connection doesn't change the screen
   isOffline: boolean;
+  // The on-device model was asked instead of the server (loading, answered or
+  // failed): offline, or online after serverFailed
   usingOfflineSuggestions: boolean;
   // The online request errored or timed out while the phone was connected
   serverFailed: boolean;

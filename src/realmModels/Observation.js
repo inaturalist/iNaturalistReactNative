@@ -479,8 +479,9 @@ class Observation extends Realm.Object {
   };
 
   static filterUnsyncedObservations = realm => {
-    // we sort unsynced observations here to make sure observations
-    // with an older _created_at date get uploaded first
+    // Newest first on purpose: the upload queue is consumed from the tail
+    // (removeFromUploadQueue pops), so a batch queued in this order uploads oldest
+    // first. Reversing either one alone flips the upload order.
     const unsyncedObs = realm.objects( "Observation" )
       .filtered( UNSYNCED_FILTER )
       .sorted( "_created_at", true );
@@ -594,6 +595,8 @@ class Observation extends Realm.Object {
   static schema = {
     name: "Observation",
     primaryKey: "uuid",
+    // Upload sends only the fields listed in mapObservationForUpload; a new field the server
+    // needs must be added there too
     properties: {
       _pending_deletion: "bool?",
       // datetime the observation was created on the device

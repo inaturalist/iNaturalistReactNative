@@ -9,7 +9,8 @@ const fs = require( "fs" );
 const path = require( "path" );
 
 // react-native-css-interop is nativewind's own runtime dependency, which pins
-// the compatible version
+// the compatible version. The dist/ paths below are internal to it; if classes stop
+// resolving in tests after a nativewind upgrade, check these first.
 /* eslint-disable import/no-extraneous-dependencies */
 // Registers View, Text, TextInput, etc. with the interop runtime
 require( "react-native-css-interop/dist/runtime/components" );

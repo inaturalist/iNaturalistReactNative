@@ -1,4 +1,3 @@
-import classnames from "classnames";
 import {
   Body2,
   INatIcon,
@@ -36,12 +35,10 @@ const OfflineNotice = ( {
         color={color}
       />
       <Body2
-        className={classnames(
-          "mt-[30px]",
-          color
-            ? `text-${color}`
-            : "text-darkGray",
-        )}
+        className="mt-[30px]"
+        style={color
+          ? { color }
+          : undefined}
       >
         { t( "You-are-offline-Tap-to-try-again" ) }
       </Body2>

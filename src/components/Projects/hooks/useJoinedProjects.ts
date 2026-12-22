@@ -2,9 +2,9 @@ import { PROJECT_SUMMARY_FIELDS } from "api/fields";
 import type { ApiOpts, ApiProjectSummary, ApiResponse } from "api/types";
 import { fetchUserProjects } from "api/users";
 import { useMemo } from "react";
-import { useTranslation } from "react-i18next";
 import sortByTitle from "sharedHelpers/sortByTitle";
 import { useAuthenticatedQuery } from "sharedHooks";
+import useTranslation from "sharedHooks/useTranslation";
 
 export const JOINED_PROJECTS_QUERY_KEY = "useJoinedProjects";
 

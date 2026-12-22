@@ -1,5 +1,10 @@
 import { DocumentDirectoryPath } from "@dr.pogodin/react-native-fs";
 
+// shouldFetchObservationLocation tells camera, gallery and share photos apart by which of these
+// directories a photo's originalPhotoUri is in, so staging a source elsewhere changes whether a
+// new observation fetches GPS. A new media directory also needs clearing in
+// sharedHelpers/clearCaches.ts (run at launch) and in signOut, or its files are never deleted.
+
 export const computerVisionPath = `${DocumentDirectoryPath}/computerVisionSuggestions`;
 
 // note: when changing naming from gallery to photoLibrary in issue MOB-431,

@@ -8,10 +8,10 @@ import {
 } from "components/styledComponents";
 import type { PropsWithChildren } from "react";
 import React from "react";
-import { useTranslation } from "react-i18next";
 import type { TextProps } from "react-native";
 import User from "realmModels/User";
 import useCurrentUser from "sharedHooks/useCurrentUser";
+import useTranslation from "sharedHooks/useTranslation";
 
 interface Props extends PropsWithChildren {
   user: {

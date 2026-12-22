@@ -119,9 +119,12 @@ artifacts/
 # Rubocop cache
 **/tmp/rubocop_cache
 
-# Claude Code local config except CLAUDE.md and shared skills
+# Claude Code config: CLAUDE.md and the path-scoped rules are shared and tracked;
+# settings, hooks, skills and anything machine-specific stay personal.
 .claude/*
+!.claude/README.md
 !.claude/CLAUDE.md
+!.claude/rules/
 # Cursor local config
 .cursor/*
 

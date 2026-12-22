@@ -97,7 +97,10 @@ require( "react-native-reanimated" ).setUpTests();
 // Some test environments may need a little more time
 jest.setTimeout( 50000 );
 
-// Mock inaturalistjs so we can make some fake responses
+// Mock inaturalistjs so we can make some fake responses. These defaults, and
+// the other mocks in this file, are set once per test file: jest.resetAllMocks( )
+// wipes them for the rest of it, and every endpoint then returns undefined.
+// A mockResolvedValue set in a test also stays for the rest of the file.
 jest.mock( "inaturalistjs" );
 // keeps its attributes, like the real one
 inatjs.FileUpload.mockImplementation( function FileUpload( attrs ) {

@@ -18,6 +18,8 @@ function emitProgress(
   );
 }
 
+// countTotalIncrements (createUploadObservationsSlice.ts) counts every emit below in
+// advance. Add or remove one without updating it and the bar overshoots or stops short of 100%.
 function trackObservationUpload( observationUUID: string ) {
   return {
     start: () => emitProgress( observationUUID, HALF_INCREMENT ),

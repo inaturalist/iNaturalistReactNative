@@ -11,6 +11,9 @@ import type { UserPojo } from "realmModels/User";
 const newAccountConfirmedUrl = "https://www.inaturalist.org/users/sign_in?confirmed=true";
 const existingAccountConfirmedUrl = "https://www.inaturalist.org/home?confirmed=true";
 
+// URLs the OS opens the app with. Links tapped inside the app (UserText) go
+// through sharedHelpers/inatUrlNavigation, which accepts more hosts and
+// resource types. There is no React Navigation `linking` config.
 const useLinking = ( currentUser: UserPojo | null ) => {
   const navigation = useNavigation( );
   const [observationId, setObservationId] = useState<string | null>( null );

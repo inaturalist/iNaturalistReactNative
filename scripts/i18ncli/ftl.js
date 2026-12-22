@@ -427,6 +427,10 @@ async function unused( ) {
     console.log( "✅ No unused keys" );
   } else {
     console.error( `❌ ${unusedKeys.length} unused keys found: ${unusedKeys}` );
+    console.error(
+      "   Add a t( \"KEY\" ) call with each key as a string literal, then rerun. The build "
+      + "stopped here: the JSON was not regenerated and l10n/en.ftl is incomplete.",
+    );
     process.exit( 1 );
   }
 }
