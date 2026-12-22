@@ -1,5 +1,9 @@
 // @flow
 import ObsMediaDisplay from "components/ObsDetailsSharedComponents/Media/ObsMediaDisplay";
+import {
+  isRenderablePhoto,
+  isRenderableSound,
+} from "components/ObsDetailsSharedComponents/Media/renderableMedia";
 import compact from "lodash/compact";
 import type { Node } from "react";
 import React, { useMemo } from "react";
@@ -36,7 +40,7 @@ const ObsMediaDisplayContainer = ( {
       || observation?.observation_photos
       || []
     ).map( op => op.photo ),
-  ), [observation] );
+  ).filter( isRenderablePhoto ), [observation] );
   const sounds = useMemo(
     ( ) => jsonifyPotentialRealmObjects(
       (
@@ -44,7 +48,7 @@ const ObsMediaDisplayContainer = ( {
         || observation?.observation_sounds
         || []
       ).map( os => os.sound ),
-    ),
+    ).filter( isRenderableSound ),
     [observation],
   );
 
