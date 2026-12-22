@@ -31,6 +31,7 @@ const stateWith = ( { observation = photoObservation, ...overrides } ) => derive
   isOffline: false,
   usingOfflineSuggestions: false,
   serverUnreachable: false,
+  isRetrying: false,
   isFetchingLocation: false,
   startedWithMissingData: false,
   ...overrides,

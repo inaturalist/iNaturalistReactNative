@@ -167,11 +167,13 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
         && isNetworkError( exemplarIdentificationsQuery.error ) ),
   };
 
-  // Retry reruns the AI too, so the refetch waits for its answer: fetching at
-  // once would ask about a taxon the screen is about to drop. cancelRefetch
+  // Retry can rerun the AI too, so the refetch waits for its answer: fetching
+  // at once could ask about a taxon the screen is about to drop. cancelRefetch
   // false joins the fetch a query that just came back already started
   const [refetchRequests, setRefetchRequests] = useState( 0 );
   const refetchesDone = useRef( 0 );
+  // Each refetch( ) caller waits here until the refetches it asked for settle
+  const refetchWaiters = useRef<( ( ) => void )[]>( [] );
   const { refetch: refetchTaxon } = taxonQuery;
   const { refetch: refetchSimilarSpecies } = similarSpeciesQuery;
   const { refetch: refetchMonthCounts } = monthCountsQuery;
@@ -181,13 +183,21 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
   useEffect( ( ) => {
     if ( refetchesDone.current === refetchRequests || aiAnswering ) return;
     refetchesDone.current = refetchRequests;
-    if ( taxonEnabled ) refetchTaxon( { cancelRefetch: false } );
-    if ( similarSpeciesEnabled ) refetchSimilarSpecies( { cancelRefetch: false } );
-    if ( monthCountsEnabled ) refetchMonthCounts( { cancelRefetch: false } );
-    if ( hasUserObservedTaxonEnabled ) refetchHasUserObservedTaxon( { cancelRefetch: false } );
-    if ( exemplarIdentificationsEnabled ) {
-      refetchExemplarIdentifications( { cancelRefetch: false } );
+    const refetches: Promise<unknown>[] = [];
+    if ( taxonEnabled ) refetches.push( refetchTaxon( { cancelRefetch: false } ) );
+    if ( similarSpeciesEnabled ) {
+      refetches.push( refetchSimilarSpecies( { cancelRefetch: false } ) );
     }
+    if ( monthCountsEnabled ) refetches.push( refetchMonthCounts( { cancelRefetch: false } ) );
+    if ( hasUserObservedTaxonEnabled ) {
+      refetches.push( refetchHasUserObservedTaxon( { cancelRefetch: false } ) );
+    }
+    if ( exemplarIdentificationsEnabled ) {
+      refetches.push( refetchExemplarIdentifications( { cancelRefetch: false } ) );
+    }
+    const waiters = refetchWaiters.current;
+    refetchWaiters.current = [];
+    Promise.allSettled( refetches ).then( ( ) => waiters.forEach( resolve => resolve( ) ) );
   }, [
     refetchRequests,
     aiAnswering,
@@ -203,10 +213,13 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
     refetchExemplarIdentifications,
   ] );
 
-  // Refetches everything, loaded or not: retry refreshes the whole screen
-  const refetch = ( ) => {
-    if ( online ) setRefetchRequests( count => count + 1 );
-  };
+  // Refetches everything, loaded or not: retry refreshes the whole screen.
+  // Resolves once the refetches settle. Whether the screen is online is read
+  // on the next render, since a retry records the connection just before this
+  const refetch = ( ) => new Promise<void>( resolve => {
+    refetchWaiters.current.push( resolve );
+    setRefetchRequests( count => count + 1 );
+  } );
 
   return { data, refetch };
 };

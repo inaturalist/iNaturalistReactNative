@@ -27,6 +27,7 @@ const stateWith = overrides => deriveMatchState( {
   isOffline: false,
   usingOfflineSuggestions: false,
   serverUnreachable: false,
+  isRetrying: false,
   isFetchingLocation: false,
   startedWithMissingData: false,
   ...overrides,

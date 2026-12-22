@@ -371,6 +371,10 @@ const MatchContainer = ( ) => {
     setOfflineAtLastLoad( isConnected === false );
   }
 
+  // The ref stops a second tap that lands before the banner re-renders disabled
+  const [isRetrying, setIsRetrying] = useState( false );
+  const retryingRef = useRef( false );
+
   const matchV2State = matchV2Observation && deriveMatchState( {
     observation: matchV2Observation,
     match: topSuggestionWithLocalTaxon,
@@ -382,6 +386,7 @@ const MatchContainer = ( ) => {
     serverUnreachable: onlineStatus === "timed-out"
       || onlineStatus === "offline"
       || ( onlineStatus === "error" && isNetworkError( onlineError ) ),
+    isRetrying,
     isFetchingLocation,
     startedWithMissingData: !!startedWithMissingData,
   } );
@@ -422,12 +427,21 @@ const MatchContainer = ( ) => {
     // doesn't act on that render's connection. Offline it only records that
     // (MOB-2043: refresh only once a connection is back)
     retry: async ( ) => {
-      const { isConnected: connected } = await NetInfo.refresh( );
-      const offline = connected === false;
-      setOfflineAtLastLoad( offline );
-      if ( offline ) return;
-      retrySuggestions( );
-      refetchMatchV2Data( );
+      if ( retryingRef.current ) return;
+      retryingRef.current = true;
+      setIsRetrying( true );
+      try {
+        const { isConnected: connected } = await NetInfo.refresh( );
+        const offline = connected === false;
+        setOfflineAtLastLoad( offline );
+        if ( offline ) return;
+        // Ask the server again unless it already answered
+        if ( onlineStatus !== "fetched" ) retrySuggestions( );
+        await refetchMatchV2Data( );
+      } finally {
+        retryingRef.current = false;
+        setIsRetrying( false );
+      }
     },
   };
 

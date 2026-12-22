@@ -334,6 +334,31 @@ describe( "useMatchV2Data", ( ) => {
       await waitFor( ( ) => expect( result.current.data.taxon.status ).toBe( "success" ) );
     } );
 
+    it( "resolves once what it reloads has come back", async ( ) => {
+      let respond;
+      inatjs.taxa.fetch
+        .mockResolvedValueOnce( makeResponse( [TAXON] ) )
+        .mockReturnValueOnce( new Promise( resolve => { respond = resolve; } ) );
+      const { result } = renderData( { kind: "higherRank" } );
+      await waitFor( ( ) => expect( result.current.data.taxon.status ).toBe( "success" ) );
+      inatjs.observations.histogram.mockClear( );
+      let resolved = false;
+      act( ( ) => { result.current.refetch( ).then( ( ) => { resolved = true; } ); } );
+      await waitFor( ( ) => expect( inatjs.taxa.fetch ).toHaveBeenCalledTimes( 2 ) );
+      await settle( );
+      expect( resolved ).toBe( false );
+      await act( async ( ) => { respond( makeResponse( [TAXON] ) ); } );
+      await waitFor( ( ) => expect( resolved ).toBe( true ) );
+    } );
+
+    it( "resolves without fetching while the screen is offline", async ( ) => {
+      const { result } = renderData( { isOffline: true } );
+      let resolved = false;
+      act( ( ) => { result.current.refetch( ).then( ( ) => { resolved = true; } ); } );
+      await waitFor( ( ) => expect( resolved ).toBe( true ) );
+      expect( inatjs.taxa.fetch ).not.toHaveBeenCalled( );
+    } );
+
     it( "reloads what already loaded", async ( ) => {
       inatjs.taxa.fetch.mockResolvedValue( makeResponse( [TAXON] ) );
       const { result } = renderData( );

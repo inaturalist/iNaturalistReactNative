@@ -67,6 +67,7 @@ export interface DeriveMatchStateInput {
   isOffline: boolean;
   usingOfflineSuggestions: boolean;
   serverUnreachable: boolean;
+  isRetrying: boolean;
   isFetchingLocation: boolean;
   startedWithMissingData: boolean;
 }
@@ -129,6 +130,7 @@ const deriveMatchState = ( input: DeriveMatchStateInput ): MatchV2State => {
     isOffline: input.isOffline,
     usingOfflineSuggestions: input.usingOfflineSuggestions,
     serverUnreachable: input.serverUnreachable,
+    isRetrying: input.isRetrying,
     isFetchingLocation: input.isFetchingLocation,
     missing,
     hasMissingData: hasMissingData( missing ),

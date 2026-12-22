@@ -37,6 +37,7 @@ const stateWith = ( { observation = completeObservation, ...overrides } ) => der
   isOffline: false,
   usingOfflineSuggestions: false,
   serverUnreachable: false,
+  isRetrying: false,
   isFetchingLocation: false,
   startedWithMissingData: false,
   ...overrides,

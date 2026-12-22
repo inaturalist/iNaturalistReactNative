@@ -60,6 +60,8 @@ export interface MatchV2State {
   // set when the server answered with an error, since the banner this shows
   // says the phone is offline
   serverUnreachable: boolean;
+  // The person tapped retry and it's still running (MOB-2043)
+  isRetrying: boolean;
   isFetchingLocation: boolean;
   missing: MissingData;
   hasMissingData: boolean;

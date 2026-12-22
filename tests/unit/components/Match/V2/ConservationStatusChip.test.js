@@ -30,6 +30,7 @@ const showsStatusRowFor = overrides => showsStatusRow( deriveMatchState( {
   isOffline: false,
   usingOfflineSuggestions: false,
   serverUnreachable: false,
+  isRetrying: false,
   isFetchingLocation: false,
   startedWithMissingData: false,
   ...overrides,
