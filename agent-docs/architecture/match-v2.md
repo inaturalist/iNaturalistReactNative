@@ -35,10 +35,10 @@ Building a module means replacing the stub `Component` in its file (and its `isV
 
 Modules don't fetch. The online data they show comes from `useMatchV2Data`, so one request serves every module that needs it and retry refetches all of it. Read it with `useMatchV2()`: each field of `data` is `{ status, data }`, where `status` is `idle` (offline, or nothing to fetch), `loading`, `success` or `error`.
 
-- **To add data,** add a field to `MatchV2Data` in `types.ts`, its fetch function to `src/api`, and its query to `useMatchV2Data`. A taxon request with its own fields gets its own function in `api/taxa.ts`, like `fetchMatchTaxon`, named for what it's for: the fields live with the function, not with each caller. Enable the query only when a module that shows it can be visible, and include it in `refetch` and `failed`.
+- **To add data,** add a field to `MatchV2Data` in `types.ts`, its fetch function to `src/api`, and its query to `useMatchV2Data`. A taxon request with its own fields gets its own function in `api/taxa.ts`, like `fetchMatchTaxon`, named for what it's for: the fields live with the function, not with each caller. Enable the query only when a module that shows it can be visible, and include it in `refetch` and `unreachable`.
 - **Nothing fetches while `state.isOffline`, and nothing refetches on reconnect or focus.** The screen only changes when the person taps retry (MOB-2043), and retry refetches everything once the connection is back.
 - **Key a query for what it fetches, not for Match,** so other screens can share the cache. If the fields differ from another screen's query of the same name, put what differs in the key.
-- **`data.failed`** is true when any query failed, for the retry banner.
+- **`data.unreachable`** is true when any query failed on the network, for the offline banner. A server that answered with an error doesn't count.
 - **Module tests** pass `data` to `MatchV2Provider`: the data the module shows, or `NO_MATCH_V2_DATA`, where every field is `idle`.
 
 ## Connection fields
@@ -47,9 +47,9 @@ Modules don't fetch. The online data they show comes from `useMatchV2Data`, so o
 |-------|-------|
 | `isOffline` | The phone had no connection when the result appeared, or at the last retry (NetInfo). Held in between, so a flapping connection doesn't change the screen |
 | `usingOfflineSuggestions` | Showing an offline result from the on-device model. Also happens online when the server fails |
-| `serverFailed` | The online request errored or timed out while connected |
+| `serverUnreachable` | The AI's online request got no answer: offline, timed out, or failed on the network. Not set when the server answered with an error |
 
-The offline banner shows on `isOffline || serverFailed`.
+The offline banner shows on `isOffline || serverUnreachable || data.unreachable`.
 
 ## The container
 

@@ -19,6 +19,7 @@ import type { ScrollView } from "react-native";
 import Photo from "realmModels/Photo";
 import type { RealmPhoto, RealmTaxon } from "realmModels/types";
 import fetchPlaceName from "sharedHelpers/fetchPlaceName";
+import isNetworkError from "sharedHelpers/isNetworkError";
 import saveObservation from "sharedHelpers/saveObservation";
 import shouldFetchObservationLocation from "sharedHelpers/shouldFetchObservationLocation";
 import {
@@ -378,7 +379,9 @@ const MatchContainer = ( ) => {
     isLoading: suggestionsLoading,
     isOffline: offlineAtLastLoad ?? isConnected === false,
     usingOfflineSuggestions,
-    serverFailed: onlineStatus === "error" || onlineStatus === "timed-out",
+    serverUnreachable: onlineStatus === "timed-out"
+      || onlineStatus === "offline"
+      || ( onlineStatus === "error" && isNetworkError( onlineError ) ),
     isFetchingLocation,
     startedWithMissingData: !!startedWithMissingData,
   } );

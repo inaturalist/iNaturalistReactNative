@@ -2,6 +2,7 @@
 // module's data, but only once the phone has a connection
 import { act, waitFor } from "@testing-library/react-native";
 import * as apiError from "api/error";
+import offlineBanner from "components/Match/V2/modules/OfflineBanner";
 import initI18next from "i18n/initI18next";
 import inatjs from "inaturalistjs";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
@@ -13,6 +14,7 @@ import { renderMatch } from "./MatchRequirements/matchHarness";
 import {
   makeNewObservation,
   makeWorld,
+  prediction,
   suggestion,
   TAXA,
   taxaResponse,
@@ -58,6 +60,8 @@ afterAll( uniqueRealmAfterAll );
 
 const world = makeWorld( );
 const actualHandleError = jest.requireActual( "api/error" ).default;
+const probe = ( ) => global.matchV2Probe;
+const bannerShows = ( ) => offlineBanner.isVisible( probe( ).state, probe( ).data );
 
 const retry = ( ) => act( async ( ) => {
   await global.matchV2Probe.actions.retry( );
@@ -133,5 +137,34 @@ describe( "Match V2 retry", ( ) => {
     await waitFor( ( ) => expect( inatjs.taxa.fetch ).toHaveBeenCalledTimes( 2 ) );
     await world.advance( 1_000 );
     expect( inatjs.taxa.fetch ).toHaveBeenCalledTimes( 2 );
+  } );
+
+  it( "doesn't show the banner when the server answers with an error", async ( ) => {
+    // A 503 isn't retried, so the query fails at once
+    inatjs.taxa.fetch.mockRejectedValue(
+      Object.assign( new Error( "server down" ), { status: 503 } ),
+    );
+    world.setObservation( makeNewObservation( ) );
+    renderMatch( );
+    await waitFor( ( ) => expect( world.onlineCalls( ) ).toHaveLength( 1 ) );
+    await world.respondOnline( [suggestion( TAXA.cupPlant, 95 )] );
+    await waitFor( ( ) => expect( probe( ).data.taxon.status ).toBe( "error" ) );
+    expect( probe( ).data.unreachable ).toBe( false );
+    expect( bannerShows( ) ).toBe( false );
+  } );
+
+  it( "doesn't show the banner when the AI's server answers with errors too slowly to try "
+    + "them all", async ( ) => {
+    // Two 1.5s errors and the waits between tries outlast the first 5s
+    world.onlineAlwaysFails( 500, { delayMs: 1_500 } );
+    world.setObservation( makeNewObservation( ) );
+    renderMatch( );
+    await world.advance( 5_000 );
+    expect( world.onlineCalls( ) ).toHaveLength( 2 );
+    await waitFor( ( ) => expect( world.offlineCalls( ) ).toHaveLength( 1 ) );
+    await world.respondOffline( [prediction( TAXA.cupPlant, 95 )] );
+    await waitFor( ( ) => expect( probe( ).state.isLoading ).toBe( false ) );
+    expect( probe( ).state.serverUnreachable ).toBe( false );
+    expect( bannerShows( ) ).toBe( false );
   } );
 } );

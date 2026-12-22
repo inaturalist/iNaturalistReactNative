@@ -32,7 +32,7 @@ const derive = overrides => deriveMatchState( {
   isLoading: false,
   isOffline: false,
   usingOfflineSuggestions: false,
-  serverFailed: false,
+  serverUnreachable: false,
   isFetchingLocation: false,
   startedWithMissingData: false,
   ...overrides,

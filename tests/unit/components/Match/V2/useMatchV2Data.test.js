@@ -80,6 +80,17 @@ const HISTOGRAM = {
 };
 // A 503 isn't retried, so the query fails at once
 const serverDown = ( ) => Object.assign( new Error( "server down" ), { status: 503 } );
+// No response: the request never reached the server
+const unreachable = ( ) => new TypeError( "Network request failed" );
+// reactQueryRetry retries a request that never reached the server a few
+// times, seconds apart, before the query fails. Needs fake timers
+const waitOutRetries = async ( ) => {
+  // In steps, so work each retry schedules after an await still runs in time
+  for ( let elapsed = 0; elapsed < 30_000; elapsed += 500 ) {
+    // eslint-disable-next-line no-await-in-loop
+    await act( async ( ) => { await jest.advanceTimersByTimeAsync( 500 ); } );
+  }
+};
 
 const renderData = ( state = {} ) => {
   const wrapper = ( { children } ) => (
@@ -112,6 +123,7 @@ describe( "useMatchV2Data", ( ) => {
   } );
 
   afterEach( ( ) => {
+    jest.useRealTimers( );
     onlineManager.setOnline( true );
     setStoreStateFeatureFlags( {} );
     jest.restoreAllMocks( );
@@ -222,7 +234,7 @@ describe( "useMatchV2Data", ( ) => {
       await waitFor( ( ) => expect( result.current.data.taxon.status ).toBe( "success" ) );
       expect( result.current.data.exemplarIdentifications.status ).toBe( "idle" );
       expect( inatjs.exemplar_identifications.search ).not.toHaveBeenCalled( );
-      expect( result.current.data.failed ).toBe( false );
+      expect( result.current.data.unreachable ).toBe( false );
     } );
 
     it( "is fetched for a regional English", async ( ) => {
@@ -264,13 +276,13 @@ describe( "useMatchV2Data", ( ) => {
       expect( inatjs.exemplar_identifications.search ).not.toHaveBeenCalled( );
     } );
 
-    it( "marks the data failed when they don't load", async ( ) => {
-      inatjs.exemplar_identifications.search.mockRejectedValue( serverDown( ) );
+    it( "fails, and counts as unreachable, when they can't reach the server", async ( ) => {
+      jest.useFakeTimers( );
+      inatjs.exemplar_identifications.search.mockRejectedValue( unreachable( ) );
       const { result } = renderData( );
-      await waitFor( ( ) => expect(
-        result.current.data.exemplarIdentifications.status,
-      ).toBe( "error" ) );
-      expect( result.current.data.failed ).toBe( true );
+      await waitOutRetries( );
+      expect( result.current.data.exemplarIdentifications.status ).toBe( "error" );
+      expect( result.current.data.unreachable ).toBe( true );
     } );
 
     it( "is refetched on retry", async ( ) => {
@@ -285,19 +297,29 @@ describe( "useMatchV2Data", ( ) => {
     } );
   } );
 
-  describe( "failed", ( ) => {
+  describe( "unreachable", ( ) => {
     it( "is false while everything loads", async ( ) => {
       inatjs.taxa.fetch.mockResolvedValue( makeResponse( [TAXON] ) );
       const { result } = renderData( );
       await waitFor( ( ) => expect( result.current.data.taxon.status ).toBe( "success" ) );
-      expect( result.current.data.failed ).toBe( false );
+      expect( result.current.data.unreachable ).toBe( false );
     } );
 
-    it( "is true when a query fails", async ( ) => {
+    it( "is true when a query can't reach the server", async ( ) => {
+      jest.useFakeTimers( );
+      inatjs.taxa.fetch.mockRejectedValue( unreachable( ) );
+      const { result } = renderData( );
+      await waitOutRetries( );
+      expect( result.current.data.taxon.status ).toBe( "error" );
+      expect( result.current.data.unreachable ).toBe( true );
+    } );
+
+    // The banner says the phone is offline, which would be wrong here
+    it( "is false when the server answers with an error", async ( ) => {
       inatjs.taxa.fetch.mockRejectedValue( serverDown( ) );
       const { result } = renderData( );
       await waitFor( ( ) => expect( result.current.data.taxon.status ).toBe( "error" ) );
-      expect( result.current.data.failed ).toBe( true );
+      expect( result.current.data.unreachable ).toBe( false );
     } );
   } );
 
@@ -307,10 +329,9 @@ describe( "useMatchV2Data", ( ) => {
         .mockRejectedValueOnce( serverDown( ) )
         .mockResolvedValueOnce( makeResponse( [TAXON] ) );
       const { result } = renderData( );
-      await waitFor( ( ) => expect( result.current.data.failed ).toBe( true ) );
+      await waitFor( ( ) => expect( result.current.data.taxon.status ).toBe( "error" ) );
       act( ( ) => { result.current.refetch( ); } );
       await waitFor( ( ) => expect( result.current.data.taxon.status ).toBe( "success" ) );
-      expect( result.current.data.failed ).toBe( false );
     } );
 
     it( "reloads what already loaded", async ( ) => {
@@ -353,7 +374,7 @@ describe( "useMatchV2Data", ( ) => {
     act( ( ) => { onlineManager.setOnline( false ); } );
     inatjs.taxa.fetch.mockRejectedValue( serverDown( ) );
     const { result } = renderData( );
-    await waitFor( ( ) => expect( result.current.data.failed ).toBe( true ) );
+    await waitFor( ( ) => expect( result.current.data.taxon.status ).toBe( "error" ) );
     act( ( ) => { onlineManager.setOnline( true ); } );
     await settle( );
     expect( inatjs.taxa.fetch ).toHaveBeenCalledTimes( 1 );
@@ -415,11 +436,13 @@ describe( "useMatchV2Data", ( ) => {
       expect( result.current.data.similarSpecies.status ).toBe( "loading" );
     } );
 
-    it( "fails, and says so, when the server is down", async ( ) => {
-      inatjs.identifications.similar_species.mockRejectedValue( serverDown( ) );
+    it( "fails, and counts as unreachable, when it can't reach the server", async ( ) => {
+      jest.useFakeTimers( );
+      inatjs.identifications.similar_species.mockRejectedValue( unreachable( ) );
       const { result } = renderData( SPECIES );
-      await waitFor( ( ) => expect( result.current.data.similarSpecies.status ).toBe( "error" ) );
-      expect( result.current.data.failed ).toBe( true );
+      await waitOutRetries( );
+      expect( result.current.data.similarSpecies.status ).toBe( "error" );
+      expect( result.current.data.unreachable ).toBe( true );
     } );
 
     it( "isn't fetched while the screen is offline", async ( ) => {
@@ -463,11 +486,13 @@ describe( "useMatchV2Data", ( ) => {
       await waitFor( ( ) => expect( result.current.data.monthCounts.status ).toBe( "success" ) );
     } );
 
-    it( "fails, and says so, when the server is down", async ( ) => {
-      inatjs.observations.histogram.mockRejectedValue( serverDown( ) );
+    it( "fails, and counts as unreachable, when it can't reach the server", async ( ) => {
+      jest.useFakeTimers( );
+      inatjs.observations.histogram.mockRejectedValue( unreachable( ) );
       const { result } = renderData( { kind: "species" } );
-      await waitFor( ( ) => expect( result.current.data.monthCounts.status ).toBe( "error" ) );
-      expect( result.current.data.failed ).toBe( true );
+      await waitOutRetries( );
+      expect( result.current.data.monthCounts.status ).toBe( "error" );
+      expect( result.current.data.unreachable ).toBe( true );
     } );
 
     it.each( [
@@ -509,11 +534,13 @@ describe( "useMatchV2Data", ( ) => {
       expect( hasUserObservedTaxon( result ).data ).toBe( expected );
     } );
 
-    it( "fails, and says so, when the server is down", async ( ) => {
-      inatjs.users.taxaObserved.mockRejectedValue( serverDown( ) );
+    it( "fails, and counts as unreachable, when it can't reach the server", async ( ) => {
+      jest.useFakeTimers( );
+      inatjs.users.taxaObserved.mockRejectedValue( unreachable( ) );
       const { result } = renderData( SPECIES );
-      await waitFor( ( ) => expect( hasUserObservedTaxon( result ).status ).toBe( "error" ) );
-      expect( result.current.data.failed ).toBe( true );
+      await waitOutRetries( );
+      expect( hasUserObservedTaxon( result ).status ).toBe( "error" );
+      expect( result.current.data.unreachable ).toBe( true );
     } );
 
     it( "reloads on retry", async ( ) => {

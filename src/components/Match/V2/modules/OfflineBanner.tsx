@@ -8,7 +8,7 @@ const OfflineBannerStub = ( ) => <ModuleStub moduleKey="offlineBanner" />;
 // MOB-2043
 const offlineBannerModule: MatchV2Module = {
   key: "offlineBanner",
-  isVisible: state => state.isOffline || state.serverFailed,
+  isVisible: ( state, data ) => state.isOffline || state.serverUnreachable || data.unreachable,
   Component: OfflineBannerStub,
 };
 

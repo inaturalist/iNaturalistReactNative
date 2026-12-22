@@ -7,6 +7,7 @@ import { fetchHasUserObservedTaxon } from "api/users";
 import i18n from "i18next";
 import { RealmContext } from "providers/contexts";
 import { useEffect, useRef, useState } from "react";
+import isNetworkError from "sharedHelpers/isNetworkError";
 import useAuthenticatedQuery from "sharedHooks/useAuthenticatedQuery";
 import useCurrentUser from "sharedHooks/useCurrentUser";
 import useFeatureFlag from "sharedHooks/useFeatureFlag";
@@ -25,7 +26,7 @@ export const NO_MATCH_V2_DATA: MatchV2Data = {
   monthCounts: { status: "idle" },
   hasUserObservedTaxon: { status: "idle" },
   exemplarIdentifications: { status: "idle" },
-  failed: false,
+  unreachable: false,
 };
 
 // The screen only changes when the person retries (MOB-2043), so nothing
@@ -158,11 +159,12 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
       exemplarIdentificationsEnabled,
       exemplarIdentificationsQuery,
     ),
-    failed: ( taxonEnabled && taxonQuery.isError )
-      || ( similarSpeciesEnabled && similarSpeciesQuery.isError )
-      || ( monthCountsEnabled && monthCountsQuery.isError )
-      || ( hasUserObservedTaxonEnabled && hasUserObservedTaxonQuery.isError )
-      || ( exemplarIdentificationsEnabled && exemplarIdentificationsQuery.isError ),
+    unreachable: ( taxonEnabled && isNetworkError( taxonQuery.error ) )
+      || ( similarSpeciesEnabled && isNetworkError( similarSpeciesQuery.error ) )
+      || ( monthCountsEnabled && isNetworkError( monthCountsQuery.error ) )
+      || ( hasUserObservedTaxonEnabled && isNetworkError( hasUserObservedTaxonQuery.error ) )
+      || ( exemplarIdentificationsEnabled
+        && isNetworkError( exemplarIdentificationsQuery.error ) ),
   };
 
   // Retry reruns the AI too, so the refetch waits for its answer: fetching at
