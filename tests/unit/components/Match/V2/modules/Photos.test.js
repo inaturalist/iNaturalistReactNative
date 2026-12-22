@@ -89,6 +89,7 @@ const showPhotos = ( {
   data = taxonData( "success", matchTaxon ),
   actions = {
     openTaxonDetails: jest.fn( ),
+    addMedia: jest.fn( ),
   },
 } = {} ) => {
   const obs = { ...observation, ...observationOverrides };
@@ -198,6 +199,56 @@ describe( "Photos", ( ) => {
       expect( screen.getByTestId( "MatchScreen.ObsPhoto" ) ).toBeVisible( );
     } );
     expect( screen.queryByTestId( "photo-count" ) ).toBeFalsy( );
+  } );
+
+  it.each( [
+    ["portrait", { width: 100, height: 200 }],
+    ["landscape", { width: 200, height: 100 }],
+  ] )( "shows the add media button on a %s photo", async ( _label, dimensions ) => {
+    jest.spyOn( Image, "getSize" ).mockResolvedValue( dimensions );
+    showPhotos( );
+
+    expect( await screen.findByTestId( "PhotosLayout.addMedia" ) ).toBeVisible( );
+    expect( screen.getByTestId( "TaxonDetails.photo.40" ) ).toBeVisible( );
+  } );
+
+  it.each( [
+    ["offline", { match: SPECIES, isOffline: true }],
+    ["no ID", { }],
+    ["user-selected ID", { userSelectedTaxon: SPECIES.taxon }],
+  ] )( "shows the add media button when %s", async ( _label, stateOverrides ) => {
+    showPhotos( { stateOverrides } );
+
+    expect( await screen.findByTestId( "PhotosLayout.addMedia" ) ).toBeVisible( );
+  } );
+
+  it( "shows the add media button for a sound without photos", ( ) => {
+    showPhotos( {
+      stateOverrides: { },
+      observationOverrides: { photos: [], soundCount: 1, mediaCount: 1 },
+    } );
+
+    expect( screen.getByTestId( "PhotosLayout.addMedia" ) ).toBeVisible( );
+  } );
+
+  it( "adds media without opening the media viewer", async ( ) => {
+    const addMedia = jest.fn( );
+    showPhotos( { actions: { openTaxonDetails: jest.fn( ), addMedia } } );
+
+    fireEvent.press( await screen.findByRole( "button", { name: "Add evidence" } ) );
+
+    expect( addMedia ).toHaveBeenCalledTimes( 1 );
+    expect( screen.queryByTestId( "MediaViewer" ) ).toBeFalsy( );
+  } );
+
+  it( "opens the media viewer when the observation photo is pressed", async ( ) => {
+    const addMedia = jest.fn( );
+    showPhotos( { actions: { openTaxonDetails: jest.fn( ), addMedia } } );
+
+    fireEvent.press( await screen.findByTestId( "MatchScreen.ObsPhoto" ) );
+
+    expect( await screen.findByTestId( "MediaViewer" ) ).toBeVisible( );
+    expect( addMedia ).not.toHaveBeenCalled( );
   } );
 
   it( "keeps the Match V2 photos test ID", async ( ) => {
