@@ -69,6 +69,36 @@ describe( "tryToReplaceWithLocalTaxon", () => {
     expect( result ).toEqual( { ...suggestion, taxon: { ...suggestion.taxon, ...localTaxon } } );
   } );
 
+  it( "should keep the suggestion's rank and ancestors when the local taxon has none", () => {
+    const realm = global.mockRealms[mockRealmIdentifier];
+    realm.write( ( ) => {
+      realm.create( "Taxon", {
+        id: 745,
+        name: "Silphium perfoliatum",
+        preferred_common_name: "Cup Plant",
+        iconic_taxon_name: "Plantae",
+      }, UpdateMode.Modified );
+    } );
+    const suggestion = {
+      combined_score: 98.8,
+      taxon: {
+        id: 745,
+        name: "Silphium perfoliatum",
+        rank_level: 10,
+        ancestor_ids: [48460, 47126, 745],
+      },
+    };
+
+    const result = tryToReplaceWithLocalTaxon(
+      realm.objects( "Taxon" ).filtered( "id IN $0", [745] ),
+      suggestion,
+    );
+
+    expect( result.taxon.rank_level ).toEqual( 10 );
+    expect( result.taxon.ancestor_ids ).toEqual( [48460, 47126, 745] );
+    expect( result.taxon.preferred_common_name ).toEqual( "Cup Plant" );
+  } );
+
   it( "should keep the taxon's photo readable after the taxon is saved again", () => {
     const realm = global.mockRealms[mockRealmIdentifier];
     const apiTaxon = factory( "RemoteTaxon", {
