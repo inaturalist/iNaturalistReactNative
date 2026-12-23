@@ -63,7 +63,12 @@ const COMPLETE_OBSERVATION: MatchV2Observation = {
   }],
   soundCount: 0,
   mediaCount: 1,
-  location: { latitude: 36.6177, longitude: -121.9166, placeGuess: "Pacific Grove, CA, USA" },
+  location: {
+    latitude: 36.6177,
+    longitude: -121.9166,
+    placeGuess: "Pacific Grove, CA, USA",
+    positional_accuracy: 10,
+  },
   observedOn: "2026-11-25",
   captive: false,
 };
