@@ -20,7 +20,7 @@ const COUNTS = [10, 9, 16, 26, 24, 37, 97, 132, 106, 67, 30, 13];
 
 const observationAt = location => ( {
   uuid: "obs-1",
-  photos: [{ uri: "https://example.com/photo.jpg" }],
+  photos: [{ uri: "file:///photoUploads/photo.jpg" }],
   soundCount: 0,
   mediaCount: 1,
   location,
