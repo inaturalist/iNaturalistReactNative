@@ -112,6 +112,7 @@ const TaxonSearch = ( {
         style={DROP_SHADOW}
       >
         <SearchBar
+          accessibilityLabel={t( "Search-for-a-taxon" )}
           handleTextChange={setQuery}
           value={query}
           testID="SearchTaxon"

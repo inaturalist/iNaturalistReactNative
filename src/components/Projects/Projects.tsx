@@ -166,6 +166,7 @@ const Projects = ( {
     <View testID="Projects" className="bg-white flex-1">
       <View className="py-5 mx-4">
         <SearchBar
+          accessibilityLabel={t( "Search-for-a-project" )}
           autoFocus={false}
           handleTextChange={setSearchInput}
           value={searchInput}
