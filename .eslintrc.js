@@ -11,9 +11,6 @@ module.exports = {
   parser: "@typescript-eslint/parser",
   parserOptions: {
     requireConfigFile: false,
-    babelOptions: {
-      presets: ["@babel/preset-react"],
-    },
   },
   extends: [
     "eslint:recommended",
@@ -55,7 +52,6 @@ module.exports = {
     // devDependencies in utility scripts, but raise alarms when you try to
     // import things not declared in package.json.
     "import/no-extraneous-dependencies": ["error", {}],
-    // Import rules formerly supplied by Airbnb, with its options
     "import/no-unresolved": ["error", { commonjs: true, caseSensitive: true }],
     "import/named": "error",
     "import/no-cycle": ["error", { maxDepth: "∞" }],
@@ -69,7 +65,11 @@ module.exports = {
       ts: "never",
       tsx: "never",
     }],
+    "eqeqeq": ["error", "allow-null"],
     "no-alert": 0,
+    "no-constant-condition": "error",
+    "no-debugger": "error",
+    "no-empty": "error",
     "no-void": 0,
     "prefer-destructuring": [2, { object: true, array: false }],
     "module-resolver/use-alias": 2,
@@ -163,7 +163,6 @@ module.exports = {
   },
   ignorePatterns: ["!.detoxrc.js", "/coverage/*", "/vendor/*"],
   settings: {
-    // Import plugin settings formerly supplied by Airbnb
     "import/extensions": [".js", ".mjs", ".jsx"],
     "import/core-modules": [],
     "import/ignore": ["node_modules", "\\.(coffee|scss|css|less|hbs|svg|json)$"],
@@ -188,12 +187,6 @@ module.exports = {
         "@typescript-eslint/no-require-imports": "off",
         "@typescript-eslint/no-unsafe-function-type": "off",
         "@typescript-eslint/no-wrapper-object-types": "off",
-      },
-    },
-    {
-      files: ["*.test.js", "*.test.tsx"],
-      rules: {
-        "react/jsx-props-no-spreading": "off",
       },
     },
     {

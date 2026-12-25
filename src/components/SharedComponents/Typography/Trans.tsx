@@ -25,7 +25,6 @@ type Props = Omit<TransProps<
 // changes, and its new t re-renders Trans.
 const Trans = ( props: Props ) => {
   const { t } = useTranslation( );
-  // eslint-disable-next-line react/jsx-props-no-spreading
   return <I18nextTrans {...props} t={t} />;
 };
 

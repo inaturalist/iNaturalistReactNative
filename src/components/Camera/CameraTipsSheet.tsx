@@ -93,7 +93,6 @@ const CameraTipsSheet = ( { onClose }: Props ) => {
         className="px-[21px] pb-5 gap-y-6"
         // The sheet is as tall as the screen, so start the content 29px below
         // the status bar
-        // eslint-disable-next-line react-native/no-inline-styles
         style={{ paddingTop: top + 29 }}
       >
         <View className="gap-y-5">

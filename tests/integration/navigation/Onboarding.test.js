@@ -724,7 +724,6 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
     it( "plays the education steps, then returns to Settings", async ( ) => {
       renderApp( );
       await startReplay( );
-      // eslint-disable-next-line no-restricted-syntax
       for ( const [index, stepId] of DEMO_STEP_IDS.entries( ) ) {
         const step = screen.getByTestId( `Onboarding.${stepId}` );
         expect( step ).toBeVisible( );
@@ -732,7 +731,6 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
           "accessibilityValue",
           { min: 0, max: 100, now: ( index + 1 ) * 25 },
         );
-        // eslint-disable-next-line no-await-in-loop
         await continueFrom( stepId );
       }
       await expectBackInSettings( );
@@ -772,9 +770,7 @@ describe( "Onboarding with OnboardingV2Enabled", ( ) => {
       await openSettings( );
       logEvent.mockClear( );
       await actor.press( screen.getByText( i18next.t( "REPLAY-DEMO" ) ) );
-      // eslint-disable-next-line no-restricted-syntax
       for ( const stepId of DEMO_STEP_IDS ) {
-        // eslint-disable-next-line no-await-in-loop
         await continueFrom( stepId );
       }
       await expectBackInSettings( );
