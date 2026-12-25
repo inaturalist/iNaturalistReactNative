@@ -250,7 +250,7 @@ Available aliases: `api`, `appConstants`, `components`, `dictionaries`, `i18n`, 
 
 ## Code Style & Conventions
 
-- ESLint config extends Airbnb with custom rules (`.eslintrc.js`)
+- ESLint config extends `eslint:recommended` and `@react-native/eslint-config` with custom rules (`.eslintrc.js`); the house formatting rules live in `.eslintrc.formatting.js`
 - Double quotes for strings
 - Spaces inside parentheses: `if ( condition ) { }`
 - Max line length: 100 characters

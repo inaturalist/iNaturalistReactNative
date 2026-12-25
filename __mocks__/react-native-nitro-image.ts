@@ -13,7 +13,6 @@ const mockImage: MockImage = {
   saveToFileAsync: jest.fn( async ( ) => undefined ),
 };
 
-// eslint-disable-next-line import/prefer-default-export
 export const Images = {
   loadFromFileAsync: jest.fn( async ( ) => mockImage ),
 };

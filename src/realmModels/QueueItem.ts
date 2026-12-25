@@ -13,7 +13,6 @@ export interface DequeuedQueueItem {
   failedAt: Date | null;
 }
 
-// eslint-disable-next-line no-use-before-define
 class QueueItem extends Realm.Object<QueueItem> {
   declare id: number;
 

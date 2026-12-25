@@ -1,4 +1,3 @@
-/* eslint-disable i18next/no-literal-string */
 import { useMatchV2 } from "components/Match/V2/MatchV2Context";
 import type { MatchV2Module } from "components/Match/V2/modules";
 import { Button } from "components/SharedComponents";
