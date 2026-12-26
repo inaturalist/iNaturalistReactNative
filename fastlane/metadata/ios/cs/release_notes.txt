@@ -1,11 +1,11 @@
-Try the iNaturalist app!
+Vyzkoušejte aplikaci iNaturalist!
 
-Quick identification: Point your camera at a plant, animal, or other organism to get an instant identification.
+Rychlá identifikace: Namířte fotoaparát na rostlinu, zvíře nebo jiný organismus, abyste získali okamžitou identifikaci.
 
-More ways to observe: Press and hold the camera button for more observation options, like recording sounds  and adding multiple photos.
+Další způsoby pozorování: Stiskněte a podržte tlačítko fotoaparátu pro více možností pozorování, například nahrávání zvuků a přidávání více fotografií.
 
-Keep up with other naturalists: Check your notifications to see when other people in the iNaturalist community add identifications or ask questions about your observations.
+Sledujte ostatní přírodovědce: Zkontrolujte svá oznámení, kdy ostatní lidé z komunity iNaturalistů přidávají své identifikace nebo se ptají na vaše pozorování.
 
-Set your preferences: If you're a longtime user and want your app experience to feel more like earlier versions of iNaturalist, you can! Go into Settings, enable Advanced Mode, then select "Edit Observation" in the middle section.
+Nastavte si své preference: Pokud jste dlouhodobý uživatel a chcete, aby vaše aplikace působila více jako starší verze iNaturalist, můžete to udělat! Přejděte do Nastavení, povolte Pokročilý režim a poté vyberte "Upravit pozorování" ve střední sekci.
 
-Thank you for using iNaturalist! Please let us know what you think about the app by using the Feedback form available in the main menu.
+Děkujeme, že používáte iNaturalist! Dejte nám prosím vědět, co si myslíte o aplikaci pomocí formuláře zpětné vazby, který je k dispozici v hlavním menu.
