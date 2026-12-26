@@ -1072,7 +1072,7 @@
         "es-AR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añadir sonidos existentes a tus observaciones."
+            "value" : "Agregar sonidos existentes a tus observaciones."
           }
         },
         "es-CO" : {
@@ -1552,7 +1552,7 @@
         "es-AR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El acceso a la cámara te permite usar la cámara IA y tomar fotos."
+            "value" : "El acceso a la cámara te permite usar la cámara IA y sacar fotos."
           }
         },
         "es-CO" : {
