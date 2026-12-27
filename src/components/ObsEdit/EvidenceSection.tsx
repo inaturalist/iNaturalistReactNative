@@ -17,15 +17,15 @@ import AddEvidenceSheet from "./Sheets/AddEvidenceSheet";
 interface EvidenceSectionObservation {
   latitude: number | null;
   longitude: number | null;
+  place_guess: string | null;
+  positional_accuracy: number | null;
+  privateLatitude: number | null;
+  privateLongitude: number | null;
   // We only get .length for these four
   observationPhotos: object[];
   observationSounds: object[];
   observation_photos?: object[];
   observation_sounds?: object[];
-  place_guess: string | null;
-  positional_accuracy: number | null;
-  privateLatitude: number | null;
-  privateLongitude: number | null;
   // DatePicker
   observed_on?: string;
   observed_on_string: string | null;
