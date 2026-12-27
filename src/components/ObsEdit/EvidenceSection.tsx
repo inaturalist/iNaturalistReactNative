@@ -32,20 +32,18 @@ interface EvidenceSectionObservation {
   observed_on_string: string | null;
   observed_time_zone?: string;
   time_observed_at?: string;
-  // The store never sets these; left from when this took API observations
   observation_photos?: ArrayLike<unknown>;
   observation_sounds?: ArrayLike<unknown>;
 }
 
-interface EvidenceSectionSound {
+interface SoundItem {
   file_url: string;
-  // SoundContainer, via EvidenceList and MediaViewerModal
   hidden: boolean;
 }
 
 interface EvidenceSectionObservationSound {
   id?: number;
-  sound: EvidenceSectionSound;
+  sound: SoundItem;
   uuid: string;
 }
 
