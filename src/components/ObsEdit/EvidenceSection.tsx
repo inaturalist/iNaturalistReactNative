@@ -7,10 +7,6 @@ import {
 import { MAX_SOUNDS_ALLOWED } from "components/SoundRecorder/SoundRecorder";
 import { Pressable, View } from "components/styledComponents";
 import React from "react";
-import type {
-  RealmObservationPhotoPojo,
-  RealmObservationSoundPojo,
-} from "realmModels/types";
 import useTranslation from "sharedHooks/useTranslation";
 import colors from "styles/tailwindColors";
 
@@ -21,8 +17,11 @@ import AddEvidenceSheet from "./Sheets/AddEvidenceSheet";
 interface EvidenceSectionObservation {
   latitude: number | null;
   longitude: number | null;
-  observationPhotos: RealmObservationPhotoPojo[];
-  observationSounds: RealmObservationSoundPojo[];
+  // We only get .length for these four
+  observationPhotos: object[];
+  observationSounds: object[];
+  observation_photos?: object[];
+  observation_sounds?: object[];
   place_guess: string | null;
   positional_accuracy: number | null;
   privateLatitude: number | null;
@@ -32,8 +31,6 @@ interface EvidenceSectionObservation {
   observed_on_string: string | null;
   observed_time_zone?: string;
   time_observed_at?: string;
-  observation_photos?: ArrayLike<unknown>;
-  observation_sounds?: ArrayLike<unknown>;
 }
 
 interface SoundItem {
