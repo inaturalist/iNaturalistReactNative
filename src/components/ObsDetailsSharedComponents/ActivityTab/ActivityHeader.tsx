@@ -25,8 +25,8 @@ interface ActivityHeaderItem {
   // Only the API returns this, Realm doesn't store it
   updated_at?: string | null;
   vision?: boolean | null;
-  // ActivityHeaderKebabMenu, only set on identifications
-  current?: boolean;
+  // ActivityHeaderKebabMenu
+  current: boolean;
   // DisplayTaxon and its children, via WithdrawIDSheet. Only set on identifications
   taxon?: {
     default_photo?: { url?: string | null } | null;
