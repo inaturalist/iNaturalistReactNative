@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import Settings from "components/Settings/Settings";
 import { getInatLocaleFromSystemLocale } from "i18n/initI18next";
 import i18next from "i18next";
@@ -74,6 +74,10 @@ describe( "LanguageSettings", ( ) => {
       const changeLocaleButton = await screen.findByText(
         i18next.t( "CHANGE-APP-LANGUAGE", { lang: "ru" } ),
       );
+      // Wait for the user fetch so the queued locale change includes the user id
+      await waitFor( ( ) => {
+        expect( screen.queryByRole( "progressbar" ) ).toBeNull( );
+      } );
       fireEvent.press( changeLocaleButton );
       const picker = await screen.findByTestId( "ReactNativePicker" );
       fireEvent( picker, "onValueChange", "sv" );
@@ -86,13 +90,15 @@ describe( "LanguageSettings", ( ) => {
         i18next.t( "Scientific-Name", { lang: "sv" } ),
       );
       expect( sciNameText ).toBeVisible( );
-      expect( inatjs.users.update ).toHaveBeenCalledWith( {
-        id: mockUserWithRussianWebLocale.id,
-        user: {
-          locale: "sv",
-        },
-      }, {
-        api_token: "test-json-web-token",
+      await waitFor( ( ) => {
+        expect( inatjs.users.update ).toHaveBeenCalledWith( {
+          id: mockUserWithRussianWebLocale.id,
+          user: {
+            locale: "sv",
+          },
+        }, {
+          api_token: "test-json-web-token",
+        } );
       } );
     } );
 
