@@ -30,10 +30,15 @@ import {
 } from "uploaders/utils/progressTracker";
 
 export const MS_BEFORE_TOOLBAR_RESET = 5_000;
+// Bounds one observation's whole upload, every media file and stage, not a single request
 export const MS_BEFORE_UPLOAD_TIMES_OUT = 60_000 * 5;
 
 const { useRealm } = RealmContext;
 
+// The upload queue advances only while a component using this hook is mounted
+// (MyObservationsResults, ObsEdit's BottomButtonsContainer). There is no background upload
+// task: an in-flight upload may continue briefly after the app backgrounds or the screen
+// unmounts, but the next one will not start.
 // eslint-disable-next-line no-undef
 export default ( canUpload: boolean ) => {
   const realm = useRealm( );
@@ -142,6 +147,8 @@ export default ( canUpload: boolean ) => {
       } else {
         const { message, recoveryPossible, recoveryBy } = handleUploadError( uploadError, t );
         persistObservationUploadError( realm, observation, message );
+        // The server's 410 text for an observation deleted elsewhere; if its wording changes,
+        // this branch silently stops removing the local copy
         if ( message?.match( /That observation no longer exists./ ) ) {
           // 20240531 amanda - it seems like we have to update the UI
           // for the progress bar before actually deleting the observation

@@ -39,6 +39,8 @@ jest.mock( "providers/contexts", ( ) => {
       ...originalModule.RealmContext,
       useObject: ( type, uuid ) => global.realm?.objectForPrimaryKey( type, uuid ) ?? null,
       useRealm: ( ) => global.realm,
+      // Lists render empty. To test code that reads useQuery, use the
+      // UNIQUE REALM SETUP block with makeRealmHooks from tests/helpers/uniqueRealm
       useQuery: ( ) => [],
     },
   };

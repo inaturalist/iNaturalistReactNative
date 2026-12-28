@@ -13,9 +13,9 @@
 ###   translators, especially for fragments and any situation where the
 ###   meaning is open to interpretation without context
 ### * Use different strings for synonyms, e.g. stop--noun and stop--verb, as
+###   these might have different translations in different languages
 ### * Use double dashes to make keys with the same values in English unique or
 ###   to otherwise annotate them, e.g. stop--noun or casual--quality-grade
-###   these might have different translations in different languages
 ### * Accessibility hints are used by screen readers to describe what happens
 ###   when the user interacts with an element
 ###   (https://developer.apple.com/documentation/uikit/uiaccessibilityelement/1619585-accessibilityhint).
@@ -511,7 +511,11 @@ Copyright = Copyright
 # Error message when no camera can be found
 Could-not-find-a-camera-on-this-device = Could not find a camera on this device
 # Error alert shown when adding a comment on the observation detail screen fails
+# for an unknown reason
 Couldnt-create-comment = Couldn't create comment
+# Error alert shown when adding a comment on the observation detail screen fails;
+# $error is the error message
+Couldnt-create-comment-error = Couldn't create comment { $error }
 # Error alert shown when adding an identification fails; $error is the error
 # message
 Couldnt-create-identification-error = Couldn't create identification { $error }
@@ -2805,8 +2809,6 @@ Unknown--rank = Unknown
 Unknown--taxon = Unknown
 # Text to show when a user (or their name) is unknown or missing
 Unknown--user = Unknown
-# Generic error message
-Unknown-error = Unknown error
 # Placeholder name shown in identification sheets (agree, suggest, withdraw ID)
 # when the identification has no taxon
 Unknown-organism = Unknown organism

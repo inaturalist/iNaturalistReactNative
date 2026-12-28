@@ -1,5 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 
+// The key order of `colors` in tailwindTheme.json decides which color class wins when an
+// element gets two (later in the generated stylesheet wins, not later in the string), so
+// reordering it can restyle screens nobody touched
 const tailwindTheme = require( "./src/styles/tailwindTheme.json" );
 
 const setLineHeight = lineHeight => ( { lineHeight } );
