@@ -69,6 +69,7 @@ describe( "OfflineBanner visibility", ( ) => {
     ["the phone was offline", { isOffline: true }, NO_MATCH_V2_DATA],
     ["the AI couldn't reach the server", { serverUnreachable: true }, NO_MATCH_V2_DATA],
     ["module data couldn't reach the server", { }, UNREACHABLE_DATA],
+    ["a retry is running", { isRetrying: true }, NO_MATCH_V2_DATA],
     ["offline in no ID", { match: undefined, isOffline: true }, NO_MATCH_V2_DATA],
     ["offline with a chosen ID", { userSelectedTaxon: SPECIES.taxon, isOffline: true },
       NO_MATCH_V2_DATA],

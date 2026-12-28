@@ -23,7 +23,11 @@ const OfflineBanner = ( ) => {
 
 const offlineBannerModule: MatchV2Module = {
   key: "offlineBanner",
-  isVisible: ( state, data ) => state.isOffline || state.serverUnreachable || data.unreachable,
+  // A retry clears the errors behind the other checks as soon as it starts
+  isVisible: ( state, data ) => state.isRetrying
+    || state.isOffline
+    || state.serverUnreachable
+    || data.unreachable,
   Component: OfflineBanner,
 };
 

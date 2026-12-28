@@ -217,6 +217,40 @@ describe( "Match V2 retry", ( ) => {
     expect( world.onlineCalls( ) ).toHaveLength( 1 );
   } );
 
+  it( "keeps the banner while a retry of the data runs, whether or not it works", async ( ) => {
+    inatjs.taxa.fetch.mockRejectedValue( unreachable( ) );
+    world.setObservation( makeNewObservation( ) );
+    renderMatch( );
+    await waitFor( ( ) => expect( world.onlineCalls( ) ).toHaveLength( 1 ) );
+    await world.respondOnline( [suggestion( TAXA.cupPlant, 95 )] );
+    await world.advance( 30_000, 500 );
+    expect( bannerShows( ) ).toBe( true );
+
+    let settle;
+    const holdNextFetch = ( ) => inatjs.taxa.fetch.mockImplementationOnce(
+      ( ) => new Promise( ( resolve, reject ) => { settle = { resolve, reject }; } ),
+    );
+
+    holdNextFetch( );
+    const failing = await startRetry( );
+    await world.advance( 1_000 );
+    expect( probe( ).state.isRetrying ).toBe( true );
+    expect( bannerShows( ) ).toBe( true );
+    await act( async ( ) => { settle.reject( unreachable( ) ); } );
+    await world.advance( 30_000, 500 );
+    await finish( failing );
+    expect( probe( ).state.isRetrying ).toBe( false );
+    expect( bannerShows( ) ).toBe( true );
+
+    holdNextFetch( );
+    const working = await startRetry( );
+    await world.advance( 1_000 );
+    expect( bannerShows( ) ).toBe( true );
+    await act( async ( ) => { settle.resolve( taxaResponse( [TAXA.cupPlant] ) ); } );
+    await finish( working );
+    expect( bannerShows( ) ).toBe( false );
+  } );
+
   it( "doesn't show the banner when the server answers with an error", async ( ) => {
     // A 503 isn't retried, so the query fails at once
     inatjs.taxa.fetch.mockRejectedValue(
