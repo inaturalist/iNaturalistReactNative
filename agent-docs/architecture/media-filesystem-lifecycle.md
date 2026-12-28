@@ -129,7 +129,7 @@ Staging dirs are cleared on every deferred startup (see below).
 
 ### Recording and storage
 
-1. `SoundRecorder.js`: `react-native-audio-recorder-player` writes to a cache path via `startRecorder`.
+1. `SoundRecorder.tsx`: `react-native-nitro-sound` writes to `CachesDirectoryPath` via `startRecorder` (the app passes the path; without one, nitro-sound would write to Documents).
 2. On confirm, `Observation.createObsWithSoundPath(uri)` → `ObservationSound.new(uri)` → `Sound.new(uri)`.
 3. If `uri` matches `file://`, `Sound.moveFromCacheToDocumentDirectory` **moves** the file into `soundUploadPath` with a UUID basename.
 4. Realm `Sound.file_url` is stored as `file://${soundUploadPath}/${filename}`.

@@ -227,7 +227,8 @@ function readV2( candidates ) {
   if ( screen.queryByText( "LEARN MORE ABOUT THIS SPECIES" ) ) learnMore = "species";
   if ( screen.queryByText( "LEARN MORE ABOUT THIS GROUP" ) ) learnMore = "group";
   const headingEl = screen.queryByText( /^\d+ other possible match(es)?$/ );
-  const addLocationEl = screen.queryByTestId( "MatchV2.addLocation" );
+  // The location row always shows; only its hint says whether it adds or changes
+  const addLocationHint = screen.queryByTestId( "MatchV2.addLocation" )?.props.accessibilityHint;
   return {
     crashed: !!screen.queryByTestId( "Harness.crashed" ),
     analyzing: !!screen.queryByText( "Analyzing for the best identification..." ),
@@ -240,10 +241,10 @@ function readV2( candidates ) {
     alternatives: screen.queryAllByTestId( /^MatchV2\.alternative\.\d+$/ )
       .map( el => Number( el.props.testID.split( "." )[2] ) ),
     groupPicker: screen.queryAllByTestId( /^MatchV2\.iconicPicker\.\d+$/ ).length > 0,
-    addLocationButton: !!addLocationEl,
+    addLocationButton: addLocationHint === "Adds a location to this observation.",
     learnMore,
     locationPermissionPrompt: !!screen.queryByText( "Improve suggestions by using your location" ),
-    addLocationBusy: !!addLocationEl?.props.accessibilityState?.disabled,
+    addLocationBusy: !!screen.queryByTestId( "MatchV2.yourObservation.fetchingLocation" ),
     map: !!screen.queryByTestId( "MapSection" ),
     photoCount: screen.queryByTestId( "photo-count" )
       ? Number( collectTexts( screen.getByTestId( "photo-count" ) ).join( "" ) )
