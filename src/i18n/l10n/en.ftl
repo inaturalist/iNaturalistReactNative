@@ -583,6 +583,9 @@ Date = Date
 Date-Added-Newest-Default = Date Added: Newest (Default)
 # Label for observations sort order
 Date-Added-Oldest = Date Added: Oldest
+# Row on the Match screen showing when the organism was observed, e.g.
+# "Date: Dec 15, 2026 8:00 AM"
+Date-date = Date: { $date }
 # Date formatting using date-fns
 # Used for things like User Profile join date
 # See complete list of formatting styles: https://date-fns.org/v3.6.0/docs/format
@@ -639,9 +642,6 @@ DATE-UPLOADED-OLDEST = DATE UPLOADED - OLDEST TO NEWEST
 # Label before the date an observation was uploaded, in the Details section of
 # the observation detail screen
 Date-uploaded-on-header-short = Uploaded on:
-# Row on the Match screen showing when the organism was observed, e.g.
-# "Date: Dec 15, 2026 8:00 AM"
-Date-value = Date: { $date }
 # Used when displaying a relative time - in this case, X days ago (e.g. 3d = 3 days ago)
 datetime-difference-days = { $count }d
 # Used when displaying a relative time - in this case, X hours ago (e.g. 3h = 3 hours ago)
@@ -1366,6 +1366,9 @@ Location = Location
 # Warning on the location picker shown when the selected location's accuracy is
 # too large
 Location-accuracy-is-too-imprecise = Location accuracy is too imprecise to help identifiers. Please zoom in.
+# Row on the Match screen showing where the organism was observed, either a
+# place name or coordinates, e.g. "Location: Fort Ross, CA"
+Location-location = Location: { $location }
 # Header for traditonal projects join flow: curator access to hidden observation coordinates (not device GPS)
 LOCATION-PERMISSIONS = LOCATION PERMISSIONS
 # Onboarding location permission screen: introduces a list of reasons to allow location access
@@ -1376,9 +1379,6 @@ Location-permissions--project-rule = Location permissions
 # Title of the sheet in the observation editor explaining that the location
 # uncertainty is too large
 LOCATION-TOO-IMPRECISE = LOCATION TOO IMPRECISE
-# Row on the Match screen showing where the organism was observed, either a
-# place name or coordinates, e.g. "Location: Fort Ross, CA"
-Location-value = Location: { $location }
 # Button label that logs the user in or goes to the login screen (login form,
 # main menu, onboarding)
 LOG-IN = LOG IN

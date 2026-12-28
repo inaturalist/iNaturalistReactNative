@@ -641,7 +641,7 @@ DATE-UPLOADED-OLDEST = DATE UPLOADED - OLDEST TO NEWEST
 Date-uploaded-on-header-short = Uploaded on:
 # Row on the Match screen showing when the organism was observed, e.g.
 # "Date: Dec 15, 2026 8:00 AM"
-Date-value = Date: { $date }
+Date-date = Date: { $date }
 # Used when displaying a relative time - in this case, X days ago (e.g. 3d = 3 days ago)
 datetime-difference-days = { $count }d
 # Used when displaying a relative time - in this case, X hours ago (e.g. 3h = 3 hours ago)
@@ -1378,7 +1378,7 @@ Location-permissions--project-rule = Location permissions
 LOCATION-TOO-IMPRECISE = LOCATION TOO IMPRECISE
 # Row on the Match screen showing where the organism was observed, either a
 # place name or coordinates, e.g. "Location: Fort Ross, CA"
-Location-value = Location: { $location }
+Location-location = Location: { $location }
 # Button label that logs the user in or goes to the login screen (login form,
 # main menu, onboarding)
 LOG-IN = LOG IN

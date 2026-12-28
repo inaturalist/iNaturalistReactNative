@@ -105,7 +105,7 @@ const YourObservation = ( ) => {
   let locationStatus: Status = "passed";
   let locationLabel = t( "Add-Location" );
   if ( location ) {
-    locationLabel = t( "Location-value", {
+    locationLabel = t( "Location-location", {
       location: location.placeGuess || t( "Lat-Lon", {
         latitude: location.latitude,
         longitude: location.longitude,
@@ -123,7 +123,7 @@ const YourObservation = ( ) => {
     : "passed";
   const dateLabel = missing.date
     ? t( "Add-Date" )
-    : t( "Date-value", { date: formatObservationDate( observation.observedOn, i18n ) } );
+    : t( "Date-date", { date: formatObservationDate( observation.observedOn, i18n ) } );
 
   return (
     <View
