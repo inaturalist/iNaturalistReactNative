@@ -76,7 +76,7 @@ exports[`SegmentedControl renders the captive selected state 1`] = `
     </Text>
   </View>
   <View
-    accessibilityLabel="Captive/cultivated"
+    accessibilityLabel="Captive/Cultivated"
     accessibilityRole="radio"
     accessibilityState={
       {
@@ -131,7 +131,7 @@ exports[`SegmentedControl renders the captive selected state 1`] = `
         }
       }
     >
-      Captive/cultivated
+      Captive/Cultivated
     </Text>
   </View>
 </View>
@@ -214,7 +214,7 @@ exports[`SegmentedControl renders the wild selected state 1`] = `
     </Text>
   </View>
   <View
-    accessibilityLabel="Captive/cultivated"
+    accessibilityLabel="Captive/Cultivated"
     accessibilityRole="radio"
     accessibilityState={
       {
@@ -268,7 +268,7 @@ exports[`SegmentedControl renders the wild selected state 1`] = `
         }
       }
     >
-      Captive/cultivated
+      Captive/Cultivated
     </Text>
   </View>
 </View>
