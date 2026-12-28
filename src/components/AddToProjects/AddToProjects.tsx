@@ -1,4 +1,5 @@
-import { useNavigation } from "@react-navigation/native";
+import type { NavigationAction } from "@react-navigation/native";
+import { useNavigation, usePreventRemove } from "@react-navigation/native";
 import ProjectListItem from "components/ProjectList/ProjectListItem";
 import {
   NON_TRADITIONAL_PROJECT_TYPES,
@@ -18,6 +19,7 @@ import { Pressable, View } from "components/styledComponents";
 import { RealmContext } from "providers/contexts";
 import React, {
   useCallback,
+  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -76,10 +78,13 @@ const AddToProjects = ( ) => {
   const currentObservation = useStore( state => state.currentObservation );
   const updateObservationKeys = useStore( state => state.updateObservationKeys );
 
-  const initialSelectedProjectIds = new Set(
-    ( currentObservation?.projectObservations ?? [] )
-      .filter( po => !po._pendingRemoval && !po._pending_deletion )
-      .map( po => po.projectId ),
+  const initialSelectedProjectIds = useMemo(
+    ( ) => new Set(
+      ( currentObservation?.projectObservations ?? [] )
+        .filter( po => !po._pendingRemoval && !po._pending_deletion )
+        .map( po => po.projectId ),
+    ),
+    [currentObservation?.projectObservations],
   );
 
   const [selectedProjectIds, setSelectedProjectIds] = useState(
@@ -90,7 +95,9 @@ const AddToProjects = ( ) => {
   const [initialObservationFieldValues] = useState(
     () => currentObservation?.observationFieldValues,
   );
-  const [showMissingInfoSheet, setShowMissingInfoSheet] = useState( false );
+  const [observationUuid] = useState( ( ) => currentObservation?.uuid );
+  // The navigation action held back while the Missing info sheet is showing
+  const [blockedAction, setBlockedAction] = useState<NavigationAction | null>( null );
 
   const joinedProjects = useMemo(
     ( ) => sortByTitle(
@@ -115,6 +122,7 @@ const AddToProjects = ( ) => {
     },
     [currentObservation, joinedProjects, selectedProjectIds],
   );
+  const selectionIsValid = validationResult.invalidProjectIds.size === 0;
   const selectionUnchanged = areProjectIdSetsEqual(
     selectedProjectIds,
     initialSelectedProjectIds,
@@ -124,15 +132,46 @@ const AddToProjects = ( ) => {
     currentObservation?.observationFieldValues,
   );
 
-  const commitProjectSelection = useCallback( ( ) => {
+  // Sharing photos into the app replaces the observation in the store before this screen is
+  // removed. Reads the store directly because that can happen before the next render.
+  const isObservationReplaced = useCallback(
+    ( ) => useStore.getState( ).currentObservation?.uuid !== observationUuid,
+    [observationUuid],
+  );
+
+  const commitProjectSelection = useCallback( ( projectIds: Set<number> ) => {
     const { projectObservations } = buildProjectObservationSelection(
       currentObservation?.projectObservations,
-      selectedProjectIds,
+      projectIds,
     );
     updateObservationKeys( {
       projectObservations,
     } );
-  }, [currentObservation, selectedProjectIds, updateObservationKeys] );
+  }, [currentObservation, updateObservationKeys] );
+
+  // Every way off this screen (SAVE, back button, swipe, reset) ends up in one of the two
+  // handlers below. A valid selection is committed without canceling the navigation, because
+  // canceling and repeating it would animate twice after an iOS swipe.
+  useEffect( ( ) => navigation.addListener( "beforeRemove", ( ) => {
+    if ( selectionIsValid && !selectionUnchanged && !isObservationReplaced( ) ) {
+      commitProjectSelection( selectedProjectIds );
+    }
+  } ), [
+    commitProjectSelection,
+    isObservationReplaced,
+    navigation,
+    selectedProjectIds,
+    selectionIsValid,
+    selectionUnchanged,
+  ] );
+
+  usePreventRemove( !selectionIsValid, ( { data } ) => {
+    if ( isObservationReplaced( ) ) {
+      navigation.dispatch( data.action );
+    } else {
+      setBlockedAction( data.action );
+    }
+  } );
 
   const listHeaderComponent = useMemo(
     ( ) => (
@@ -192,44 +231,33 @@ const AddToProjects = ( ) => {
   }, [] );
 
   const onSave = useCallback( ( ) => {
-    if ( validationResult.invalidProjectIds.size === 0 ) {
-      commitProjectSelection( );
-      navigation.goBack( );
-    } else {
-      setShowMissingInfoSheet( true );
-    }
-  }, [commitProjectSelection, navigation, validationResult.invalidProjectIds] );
+    navigation.goBack( );
+  }, [navigation] );
 
   const onKeepEditing = useCallback( ( ) => {
-    setShowMissingInfoSheet( false );
+    setBlockedAction( null );
   }, [] );
 
   const onLeave = useCallback( ( ) => {
-    setShowMissingInfoSheet( false );
+    if ( !blockedAction ) { return; }
+    setBlockedAction( null );
 
-    // Get which projects have completed all required inputs, i.e. no validation errors
     const completedProjectIds = getCompletedProjectIds(
       selectedProjectIds,
       validationResult.invalidProjectIds,
     );
+    if ( !areProjectIdSetsEqual( completedProjectIds, initialSelectedProjectIds ) ) {
+      commitProjectSelection( completedProjectIds );
+    }
 
-    // Remove incomplete projects' POs
-    const { projectObservations: existingProjectObservations }
-      = currentObservation || {};
-    const { projectObservations } = buildProjectObservationSelection(
-      existingProjectObservations,
-      completedProjectIds,
-    );
-    updateObservationKeys( {
-      projectObservations,
-    } );
-
-    navigation.goBack( );
+    // Repeating the same action gets past usePreventRemove, a new goBack( ) would not
+    navigation.dispatch( blockedAction );
   }, [
-    currentObservation,
+    blockedAction,
+    commitProjectSelection,
+    initialSelectedProjectIds,
     navigation,
     selectedProjectIds,
-    updateObservationKeys,
     validationResult.invalidProjectIds,
   ] );
 
@@ -367,7 +395,7 @@ const AddToProjects = ( ) => {
           />
         </ButtonBar>
       </View>
-      {showMissingInfoSheet && (
+      {blockedAction && (
         <WarningSheet
           buttonText={t( "LEAVE" )}
           confirm={onLeave}

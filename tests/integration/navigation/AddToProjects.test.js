@@ -1,6 +1,7 @@
 import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import inatjs from "inaturalistjs";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
+import useStore from "stores/useStore";
 import factory, { makeResponse } from "tests/factory";
 import {
   mockInteractionManagerRunAfterInteractions,
@@ -64,6 +65,12 @@ const mockProject = factory( "RemoteProject", {
   user_ids: [faker.number.int()],
 } );
 
+// Has no required fields, so selecting it is always valid
+const mockProjectWithoutFields = {
+  ...factory( "RemoteProject", { title: faker.lorem.sentence(), project_type: "" } ),
+  project_observation_fields: [],
+};
+
 const attachedObservation = factory( "LocalObservation", {
   _created_at: faker.date.past(),
   taxon: factory( "LocalTaxon", {
@@ -83,7 +90,10 @@ const mockAttachedObservations = [attachedObservation];
 beforeAll( async () => {
   jest.useFakeTimers();
   mockInteractionManagerRunAfterInteractions();
-  inatjs.users.projects.mockResolvedValue( makeResponse( [mockProject] ) );
+  inatjs.users.projects.mockResolvedValue( makeResponse( [
+    mockProject,
+    mockProjectWithoutFields,
+  ] ) );
 } );
 
 beforeEach( () => {
@@ -122,6 +132,29 @@ describe( "AddToProjects from ObsEdit", ( ) => {
     // Assert on Add To Projects screen
     expect( screen.getByTestId( "add-to-projects" ) ).toBeVisible();
     expect( screen.getByText( "ADD TO PROJECTS" ) ).toBeVisible();
+  }
+
+  async function selectProject( project ) {
+    await actor.press( await screen.findByTestId( `AddToProjects.project.${project.id}` ) );
+  }
+
+  async function fillRequiredField( value ) {
+    await screen.findByText(
+      mockProject.project_observation_fields[0].observation_field.name,
+    );
+    const textInput = screen.getAllByPlaceholderText( "Enter a response" ).find(
+      node => typeof node.props.onChangeText === "function",
+    );
+    jest.useRealTimers();
+    try {
+      await actor.type( textInput, value );
+    } finally {
+      jest.useFakeTimers();
+    }
+  }
+
+  async function pressHeaderBack( ) {
+    await actor.press( await screen.findByTestId( "header-back-button" ) );
   }
 
   it( "should show the chooser", async () => {
@@ -163,20 +196,7 @@ describe( "AddToProjects from ObsEdit", ( ) => {
     await navigateToAddToProjectsViaObsEdit( mockObservations );
     // Open chooser and fill required OFV
     await actor.press( screen.getByTestId( `AddToProjects.project.${mockProject.id}` ) );
-    // Find OFV and type value
-    await screen.findByText(
-      mockProject.project_observation_fields[0].observation_field.name,
-    );
-    const textInput = screen.getAllByPlaceholderText( "Enter a response" ).find(
-      node => typeof node.props.onChangeText === "function",
-    );
-    expect( textInput ).toBeTruthy();
-    jest.useRealTimers();
-    try {
-      await actor.type( textInput, "forest edge" );
-    } finally {
-      jest.useFakeTimers();
-    }
+    await fillRequiredField( "forest edge" );
     // Save
     const saveButton = screen.getByTestId( "AddToProjects.saveButton" );
     expect( saveButton ).not.toBeDisabled();
@@ -186,6 +206,36 @@ describe( "AddToProjects from ObsEdit", ( ) => {
       expect( screen.getByText( /Edit Observation/ ) ).toBeVisible();
     } );
     expect( screen.queryByText( "ADD TO PROJECTS" ) ).toBeNull();
+  } );
+
+  it( "should keep a valid selection and its field values after header back", async () => {
+    await navigateToAddToProjectsViaObsEdit( mockObservations );
+    await selectProject( mockProject );
+    await fillRequiredField( "forest edge" );
+    await pressHeaderBack( );
+
+    // Back on ObsEdit, then open the chooser again
+    await actor.press( await screen.findByLabelText( /Added to 1 Project/ ) );
+    const projectRow = await screen.findByTestId( `AddToProjects.project.${mockProject.id}` );
+    expect( projectRow ).toBeChecked( );
+    expect( screen.getByDisplayValue( "forest edge" ) ).toBeVisible( );
+  } );
+
+  it( "should only keep completed projects after header back and LEAVE", async () => {
+    await navigateToAddToProjectsViaObsEdit( mockObservations );
+    await selectProject( mockProject );
+    await selectProject( mockProjectWithoutFields );
+    await pressHeaderBack( );
+
+    expect( await screen.findByTestId( "MissingInfoSheet" ) ).toBeVisible( );
+    expect( screen.getByTestId( "add-to-projects" ) ).toBeVisible( );
+
+    await actor.press( screen.getByText( "LEAVE" ) );
+    expect( await screen.findByLabelText( /Added to 1 Project/ ) ).toBeVisible( );
+    expect( screen.queryByTestId( "add-to-projects" ) ).toBeNull( );
+    expect(
+      useStore.getState( ).currentObservation.projectObservations.map( po => po.projectId ),
+    ).toEqual( [mockProjectWithoutFields.id] );
   } );
 
   it( "should open the chooser with an attached project pre-selected", async () => {

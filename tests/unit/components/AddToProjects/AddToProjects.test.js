@@ -1,4 +1,6 @@
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import {
+  act,
   fireEvent,
   screen, userEvent, waitFor, within,
 } from "@testing-library/react-native";
@@ -22,15 +24,8 @@ const mockProjects = [
   factory( "LocalProject" ),
 ];
 
-const mockGoBack = jest.fn( );
-
-jest.mock( "@react-navigation/native", () => {
-  const actualNav = jest.requireActual( "@react-navigation/native" );
-  return {
-    ...actualNav,
-    useNavigation: () => ( { goBack: mockGoBack } ),
-  };
-} );
+// Leaving the chooser depends on how the navigator removes screens
+jest.unmock( "@react-navigation/native" );
 
 jest.mock( "providers/contexts", () => {
   const originalModule = jest.requireActual( "providers/contexts" );
@@ -45,11 +40,32 @@ jest.mock( "providers/contexts", () => {
   };
 } );
 
+const Stack = createNativeStackNavigator( );
+let navigation;
+
+const PreviousScreen = ( { navigation: previousScreenNavigation } ) => {
+  navigation = previousScreenNavigation;
+  return null;
+};
+
 function renderAddToProjects( ) {
-  return renderComponent(
-    <AddToProjects />,
+  renderComponent(
+    <Stack.Navigator>
+      <Stack.Screen name="Previous" component={PreviousScreen} />
+      <Stack.Screen name="AddToProjects" component={AddToProjects} />
+    </Stack.Navigator>,
   );
+  act( ( ) => navigation.navigate( "AddToProjects" ) );
 }
+
+const goBack = ( ) => act( ( ) => navigation.goBack( ) );
+
+const expectOnChooser = ( ) => expect( screen.getByTestId( "add-to-projects" ) ).toBeVisible( );
+const expectLeftChooser = ( ) => expect( screen.queryByTestId( "add-to-projects" ) ).toBeNull( );
+
+const selectedProjectIdsInStore = ( ) => (
+  useStore.getState( ).currentObservation?.projectObservations ?? []
+).filter( po => !po._pendingRemoval ).map( po => po.projectId );
 
 beforeAll( async () => {
   useStore.setState( initialStoreState, true );
@@ -279,7 +295,7 @@ describe( "AddToProjects", ( ) => {
       expect(
         useStore.getState( ).currentObservation?.projectObservations?.map( po => po.projectId ),
       ).toEqual( [mockProjects[0].id] );
-      expect( mockGoBack ).toHaveBeenCalled( );
+      expectLeftChooser( );
     } );
   } );
 
@@ -297,7 +313,44 @@ describe( "AddToProjects", ( ) => {
       mockProjects[1].id,
     ] );
     expect( useStore.getState( ).unsavedChanges ).toBe( true );
-    expect( mockGoBack ).toHaveBeenCalled( );
+    expectLeftChooser( );
+  } );
+
+  describe( "when leaving with back instead of SAVE", ( ) => {
+    it( "persists a valid selection change", async ( ) => {
+      renderAddToProjects( );
+
+      await actor.press( screen.getByText( mockProjects[1].title ) );
+      goBack( );
+
+      expectLeftChooser( );
+      expect( selectedProjectIdsInStore( ) ).toEqual( [mockProjects[0].id, mockProjects[1].id] );
+      expect( useStore.getState( ).unsavedChanges ).toBe( true );
+    } );
+
+    it( "does not mark the observation as changed when nothing changed", ( ) => {
+      useStore.setState( { unsavedChanges: false } );
+      renderAddToProjects( );
+
+      goBack( );
+
+      expectLeftChooser( );
+      expect( useStore.getState( ).unsavedChanges ).toBe( false );
+    } );
+
+    it( "leaves another observation alone if it replaced the one being edited", async ( ) => {
+      renderAddToProjects( );
+      await actor.press( screen.getByText( mockProjects[1].title ) );
+
+      const sharedObservation = { ...factory( "LocalObservation" ), projectObservations: [] };
+      act( ( ) => {
+        useStore.setState( { currentObservation: sharedObservation } );
+        navigation.goBack( );
+      } );
+
+      expectLeftChooser( );
+      expect( useStore.getState( ).currentObservation ).toBe( sharedObservation );
+    } );
   } );
 
   it( "soft-deletes synced project observations when deselected", async ( ) => {
@@ -313,7 +366,7 @@ describe( "AddToProjects", ( ) => {
         _pendingRemoval: true,
       } )],
     );
-    expect( mockGoBack ).toHaveBeenCalled( );
+    expectLeftChooser( );
   } );
 
   it( "soft-deletes only the deselected synced project observation", async ( ) => {
@@ -359,7 +412,7 @@ describe( "AddToProjects", ( ) => {
     expect(
       savedProjectObservations?.find( po => po.projectId === mockProjects[1].id )?._pendingRemoval,
     ).toBeUndefined( );
-    expect( mockGoBack ).toHaveBeenCalled( );
+    expectLeftChooser( );
   } );
 
   describe( "when a selected project has membership rules", ( ) => {
@@ -495,7 +548,7 @@ describe( "AddToProjects", ( ) => {
       await waitFor( ( ) => {
         expect( screen.getByTestId( "MissingInfoSheet" ) ).toBeVisible( );
       } );
-      expect( mockGoBack ).not.toHaveBeenCalled( );
+      expectOnChooser( );
     } );
 
     it( "saves when device-checked rules pass and a server-only rule is unknown", async ( ) => {
@@ -517,7 +570,7 @@ describe( "AddToProjects", ( ) => {
       expect(
         useStore.getState( ).currentObservation?.projectObservations?.map( po => po.projectId ),
       ).toEqual( [mockProjects[0].id, rulesProject.id] );
-      expect( mockGoBack ).toHaveBeenCalled( );
+      expectLeftChooser( );
     } );
 
     it( "drops the project with a failing rule when LEAVE is pressed", async ( ) => {
@@ -534,7 +587,7 @@ describe( "AddToProjects", ( ) => {
         useStore.getState( ).currentObservation?.projectObservations?.map( po => po.projectId ),
       ).toEqual( [mockProjects[0].id] );
       await waitFor( ( ) => {
-        expect( mockGoBack ).toHaveBeenCalled( );
+        expectLeftChooser( );
       } );
     } );
   } );
@@ -611,7 +664,7 @@ describe( "AddToProjects", ( ) => {
       await waitFor( ( ) => {
         expect( screen.getByTestId( "MissingInfoSheet" ) ).toBeVisible( );
       } );
-      expect( mockGoBack ).not.toHaveBeenCalled( );
+      expectOnChooser( );
     } );
 
     it( "persists PO and required OFV to Zustand on SAVE after selecting a value", async ( ) => {
@@ -647,8 +700,41 @@ describe( "AddToProjects", ( ) => {
         ] ),
       );
       expect( useStore.getState( ).unsavedChanges ).toBe( true );
-      expect( mockGoBack ).toHaveBeenCalled( );
+      expectLeftChooser( );
       expect( screen.queryByTestId( "MissingInfoSheet" ) ).toBeNull( );
+    } );
+
+    it( "shows Missing info sheet on back and stays until LEAVE is pressed", async ( ) => {
+      renderAddToProjects( );
+      await actor.press( screen.getByText( mockProjects[1].title ) );
+
+      goBack( );
+      expect( await screen.findByTestId( "MissingInfoSheet" ) ).toBeVisible( );
+      expectOnChooser( );
+      expect( selectedProjectIdsInStore( ) ).toEqual( [mockProjects[0].id] );
+
+      await actor.press( screen.getByText( "KEEP EDITING" ) );
+      expect( screen.queryByTestId( "MissingInfoSheet" ) ).toBeNull( );
+      expectOnChooser( );
+
+      goBack( );
+      await actor.press( await screen.findByText( "LEAVE" ) );
+      expectLeftChooser( );
+      expect( selectedProjectIdsInStore( ) ).toEqual( [mockProjects[0].id] );
+    } );
+
+    it( "does not block leaving if another observation replaced the one edited", async ( ) => {
+      renderAddToProjects( );
+      await actor.press( screen.getByText( mockProjects[1].title ) );
+
+      const sharedObservation = { ...factory( "LocalObservation" ), projectObservations: [] };
+      act( ( ) => {
+        useStore.setState( { currentObservation: sharedObservation } );
+        navigation.goBack( );
+      } );
+
+      expectLeftChooser( );
+      expect( useStore.getState( ).currentObservation ).toBe( sharedObservation );
     } );
 
     it( "keeps editing when Missing info sheet is dismissed", async ( ) => {
@@ -661,7 +747,7 @@ describe( "AddToProjects", ( ) => {
       await waitFor( ( ) => {
         expect( screen.queryByTestId( "MissingInfoSheet" ) ).toBeNull( );
       } );
-      expect( mockGoBack ).not.toHaveBeenCalled( );
+      expectOnChooser( );
     } );
 
     it( "persists only completed projects when LEAVE is pressed", async ( ) => {
@@ -704,7 +790,7 @@ describe( "AddToProjects", ( ) => {
         } ),
       ] );
       await waitFor( ( ) => {
-        expect( mockGoBack ).toHaveBeenCalled( );
+        expectLeftChooser( );
       } );
     } );
 
@@ -719,7 +805,7 @@ describe( "AddToProjects", ( ) => {
       await actor.press( screen.getByText( "LEAVE" ) );
 
       await waitFor( ( ) => {
-        expect( mockGoBack ).toHaveBeenCalled( );
+        expectLeftChooser( );
       } );
     } );
   } );
