@@ -50,7 +50,7 @@ interface Props {
   classNameMargin?: string;
   currentUser: boolean;
   deleteComment: ( ) => void;
-  flagged?: boolean;
+  flagged: boolean;
   mentionSuggestions?: ApiUser[];
   idWithdrawn?: boolean;
   isConnected: boolean;
@@ -59,8 +59,8 @@ interface Props {
   showStatus?: boolean;
   updateCommentBody: ( comment: string | undefined ) => void;
   updateIdentification: ( identification: { current: boolean } ) => void;
-  geoprivacy?: Geoprivacy;
-  taxonGeoprivacy?: Geoprivacy;
+  geoprivacy: Geoprivacy;
+  taxonGeoprivacy: Geoprivacy;
   belongsToCurrentUser: boolean;
 }
 
