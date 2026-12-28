@@ -13,7 +13,7 @@ const WildStatusToggle = ( { captive, onChange }: Props ) => {
     { value: false, label: t( "Wild" ), testID: "MatchV2.wildStatus.wild" },
     {
       value: true,
-      label: t( "Captive-cultivated--wild-status-toggle" ),
+      label: t( "Captive-Cultivated" ),
       testID: "MatchV2.wildStatus.captive",
     },
   ];

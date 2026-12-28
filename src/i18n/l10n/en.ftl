@@ -346,9 +346,6 @@ Cancel = Cancel
 # Accessibility label for a button that closes the photo cropper without cropping
 Cancel-crop = Cancel crop
 Captive-Cultivated = Captive/Cultivated
-# Option in a toggle on the Match screen meaning the organism is captive or
-# cultivated, not wild
-Captive-cultivated--wild-status-toggle = Captive/cultivated
 # Quality grade indicating observation does not quality for Needs ID or
 # Research Grade, e.g. missing media, voted out, etc.
 Casual--quality-grade = Casual

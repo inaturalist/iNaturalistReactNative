@@ -369,7 +369,7 @@ const Misc = ( ) => {
             { value: "wild", label: "Wild", testID: "UiLibrary.segmented.wild" },
             {
               value: "captive",
-              label: "Captive/cultivated",
+              label: "Captive/Cultivated",
               testID: "UiLibrary.segmented.captive",
             },
           ]}

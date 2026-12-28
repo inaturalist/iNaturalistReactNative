@@ -4,7 +4,7 @@ import React from "react";
 
 const OPTIONS = [
   { value: "wild", label: "Wild", testID: "SegmentedControl.wild" },
-  { value: "captive", label: "Captive/cultivated", testID: "SegmentedControl.captive" },
+  { value: "captive", label: "Captive/Cultivated", testID: "SegmentedControl.captive" },
 ];
 
 const renderControl = ( {
