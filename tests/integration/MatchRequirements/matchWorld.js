@@ -158,6 +158,7 @@ export const makeWorld = ( ) => {
       world.online.pending.push( d );
       return d.promise;
     } );
+    inatjs.taxa.fetch.mockReset( );
     world.offline.pending = [];
     getPredictionsForImage.mockReset( );
     getPredictionsForImage.mockImplementation( ( ) => {
@@ -246,6 +247,11 @@ export const makeWorld = ( ) => {
     inatjs.computervision.score_image.mockImplementation(
       ( ) => Promise.reject( httpError( status ) ),
     );
+  };
+
+  // V2 asks for the match's details, taxon photos included, in a separate request
+  world.setTaxonDetails = taxon => {
+    inatjs.taxa.fetch.mockResolvedValue( taxaResponse( [taxon] ) );
   };
 
   // On-device model
