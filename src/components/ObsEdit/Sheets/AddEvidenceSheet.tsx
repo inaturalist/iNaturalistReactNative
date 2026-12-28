@@ -11,17 +11,21 @@ interface Props {
   disableAddingMoreEvidence: boolean;
   hidden?: boolean;
   onClose: ( ) => void;
+  // The screen showing this sheet, which adding evidence goes back to. Unset
+  // means ObsEdit
+  lastScreen?: "Match";
 }
 
 const AddEvidenceSheet = ( {
   disableAddingMoreEvidence,
   hidden,
   onClose,
+  lastScreen,
 }: Props ) => {
   const { t } = useTranslation( );
   const navigation = useNavigation<
-    NoBottomTabStackScreenProps<"ObsEdit">["navigation"] &
-    TabStackScreenProps<"ObsEdit">["navigation"]
+    NoBottomTabStackScreenProps<"ObsEdit" | "Match">["navigation"] &
+    TabStackScreenProps<"ObsEdit" | "Match">["navigation"]
   >( );
 
   return (
@@ -45,6 +49,7 @@ const AddEvidenceSheet = ( {
                 params: {
                   addEvidence: true,
                   camera: "Standard",
+                  lastScreen,
                 },
               } );
             }}
@@ -58,7 +63,7 @@ const AddEvidenceSheet = ( {
               // Show photo library, but skip group photos phase
               navigation.navigate( "NoBottomTabStackNavigator", {
                 screen: "PhotoLibrary",
-                params: { skipGroupPhotos: true },
+                params: { skipGroupPhotos: true, lastScreen },
               } );
             }}
             disabled={disableAddingMoreEvidence}
@@ -70,7 +75,7 @@ const AddEvidenceSheet = ( {
             handlePress={( ) => {
               navigation.navigate(
                 "NoBottomTabStackNavigator",
-                { screen: "SoundRecorder", params: { addEvidence: true } },
+                { screen: "SoundRecorder", params: { addEvidence: true, lastScreen } },
               );
             }}
             disabled={disableAddingMoreEvidence}

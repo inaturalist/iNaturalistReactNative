@@ -1,5 +1,6 @@
 import { useNavigation, useRoute } from "@react-navigation/native";
 import useDeviceStorageFull from "components/Camera/hooks/useDeviceStorageFull";
+import returnFromAddEvidence from "navigation/returnFromAddEvidence";
 import type { NoBottomTabStackScreenProps } from "navigation/types";
 import {
   useCallback,
@@ -23,6 +24,7 @@ const usePrepareStoreAndNavigate = ( ) => {
   const navigation = useNavigation<NoBottomTabStackScreenProps<"Camera">["navigation"]>( );
   const { params } = useRoute<NoBottomTabStackScreenProps<"Camera">["route"]>( );
   const addEvidence = params?.addEvidence;
+  const lastScreen = params?.lastScreen;
   const setObservations = useStore( state => state.setObservations );
   const updateObservations = useStore( state => state.updateObservations );
   const evidenceToAdd = useStore( state => state.evidenceToAdd );
@@ -181,7 +183,7 @@ const usePrepareStoreAndNavigate = ( ) => {
     const uris = newPhotoState?.cameraUris || cameraUris;
     if ( addEvidence ) {
       await updateObsWithCameraPhotos( userLocation, logStageIfAICamera, completeStageIfAICamera );
-      return navigation.navigate( "ObsEdit", { lastScreen: "Camera" } );
+      return returnFromAddEvidence( navigation, lastScreen, { lastScreen: "Camera" } );
     }
 
     await createObsWithCameraPhotos(
@@ -209,6 +211,7 @@ const usePrepareStoreAndNavigate = ( ) => {
     addEvidence,
     createObsWithCameraPhotos,
     navigation,
+    lastScreen,
     updateObsWithCameraPhotos,
     screenAfterPhotoEvidence,
     isDefaultMode,
