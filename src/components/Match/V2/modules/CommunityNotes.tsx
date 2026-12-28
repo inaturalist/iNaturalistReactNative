@@ -7,9 +7,9 @@ import {
 import { buildUserTextHtml } from "components/SharedComponents/UserText";
 import { ScrollView, View } from "components/styledComponents";
 import React, { useMemo } from "react";
-import { useTranslation } from "react-i18next";
 import { useWindowDimensions } from "react-native";
 import sanitizeHtml from "sanitize-html";
+import useTranslation from "sharedHooks/useTranslation";
 
 // The only entities sanitize-html leaves in text
 const ENTITIES: Record<string, string> = {

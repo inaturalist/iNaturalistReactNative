@@ -15,4 +15,18 @@ describe( "OfflineNotice", ( ) => {
     fireEvent.press( notice );
     expect( onPress ).toHaveBeenCalled( );
   } );
+
+  it( "should show the message in dark gray by default", ( ) => {
+    render( <OfflineNotice onPress={jest.fn( )} /> );
+    expect(
+      screen.getByText( i18next.t( "You-are-offline-Tap-to-try-again" ) ),
+    ).toHaveStyle( { color: "rgba(69, 69, 69, 1)" } );
+  } );
+
+  it( "should show the message in the color passed in", ( ) => {
+    render( <OfflineNotice onPress={jest.fn( )} color="red" /> );
+    expect(
+      screen.getByText( i18next.t( "You-are-offline-Tap-to-try-again" ) ),
+    ).toHaveStyle( { color: "red" } );
+  } );
 } );

@@ -79,6 +79,8 @@ class Photo extends Realm.Object {
     return `file://${photoUploadPath}/${pieces[1]}`;
   }
 
+  // API photo URLs are the "square" size; these swap in a bigger one. Use the smallest that
+  // covers the rendered size, and never "original" in a list: a full-resolution download per row.
   static displayLargePhoto( url?: string ) {
     return url?.replace( "square", "large" );
   }

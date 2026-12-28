@@ -135,6 +135,8 @@ export interface RealmTaxonPhoto extends RealmObject {
   photo: RealmPhoto;
 }
 
+// TODO MOB-2181: live objects expose default_photo and preferred_common_name, not the
+// camelCase names below
 export interface RealmTaxon extends RealmObject {
   id: number;
   defaultPhoto?: RealmPhoto;

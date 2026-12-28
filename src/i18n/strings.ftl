@@ -13,9 +13,9 @@
 ###   translators, especially for fragments and any situation where the
 ###   meaning is open to interpretation without context
 ### * Use different strings for synonyms, e.g. stop--noun and stop--verb, as
+###   these might have different translations in different languages
 ### * Use double dashes to make keys with the same values in English unique or
 ###   to otherwise annotate them, e.g. stop--noun or casual--quality-grade
-###   these might have different translations in different languages
 ### * Accessibility hints are used by screen readers to describe what happens
 ###   when the user interacts with an element
 ###   (https://developer.apple.com/documentation/uikit/uiaccessibilityelement/1619585-accessibilityhint).

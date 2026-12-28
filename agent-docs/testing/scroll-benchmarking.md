@@ -10,22 +10,14 @@ Nothing here ships in the app. The sampler below is pasted in for a measurement 
 - **UI jank** from `dumpsys gfxinfo` (janky frames, 90th/99th percentile frame times). This covers the UI thread and image pipeline, which JS FPS doesn't see.
 - **Rows reached** in a fixed number of flings. A list that stalls falls behind, so it reaches fewer rows.
 
-Reference results (Galaxy S9, release build, 10k-observation staging account, small grid, 90 flings):
-
-| | JS FPS mean / p10 / min | Rows reached |
-|---|---|---|
-| `useObject` in tiles (before MOB-1900) | 35.4 / 1.9 / 0.8 | 468 |
-| `useListItemObservation` (MOB-1900), median of three runs | 33.0 / 19.7 / 13.6 | 1,474–1,954 |
-
-Results get worse as Realm holds more observations: in MOB-1900's three back-to-back runs, p10 fell from 25.6 to 18.0 as Realm grew from 74 to about 1,900 observations. Record how many observations are in Realm (or start from fresh local data) when comparing runs.
+Results get worse as Realm holds more observations, so record how many are in Realm (or start from fresh local data) when comparing runs. Baselines from the original investigation are in the ADR above and on MOB-1900.
 
 ## Traps
 
 - **Release builds on physical hardware only.** The iOS Simulator runs JS on the Mac's CPU and inverts results, and emulated-GPU debug builds produce symptoms of their own (such as cells flashing).
 - **Use native flings (`adb shell input swipe`), not FlashList's `useBenchmark`.** `useBenchmark` scrolls with JS `scrollToOffset` jumps, which grow FlashList's pool of mounted cells in a way native scrolling doesn't. A single `useBenchmark` pass over a short list also lasts about half a second, so its average is noise.
 - **The Hermes sampling profiler shows native work on the JS thread as idle `[root]`.** That includes Realm and React Native's C++. To see where JS-thread time goes, use a system trace and `simpleperf` (see "Profiling").
-- **Thermals.** Back-to-back runs heat the device. Let it cool between runs you intend to compare, and run the comparison in an interleaved order (A, B, A, B) rather than all of A then all of B.
-- **One run isn't a result.** Run each configuration at least three times and report the median p10.
+- **One run isn't a result.** Back-to-back runs heat the device, so run each configuration at least three times in interleaved order (A, B, A, B), let it cool between runs, and report the median p10.
 
 ## Setup
 
@@ -38,13 +30,12 @@ Results get worse as Realm holds more observations: in MOB-1900's three back-to-
    ANDROID_HOME=$HOME/Library/Android/sdk npm run android:release -- --no-packager
    ```
    Because both builds are signed with the debug key, this keeps your login.
-2. **An account with enough observations** for the screen to keep paging, such as the 10k-observation staging account (Developer screen → environment).
+2. **An account with enough observations** for the screen to keep paging, such as a staging account with about 10k observations. The environment switcher on the Debug screen only appears for admin accounts, or while an environment override is active. Switching signs you out and deletes local observations, so switch before you settle on a build.
 3. **No startup dialogs.** A build without a computer vision model shows a "No model found" alert on every cold start, which interrupts the run. `add-example-model` installs the model for debug builds only by default, so install it for release before building:
    ```bash
    npm run add-example-model -- --androidFlavor release
    ```
-4. **The screen under test is showing** before the run starts. The run cold-starts the app, so it opens on whatever screen and layout were last used.
-5. **The sampler is pasted in** (next section).
+4. **The screen under test is showing** before the run starts. The run cold-starts the app, so it opens on whatever screen and layout were last used. The small grid sits behind the user-scoped `MyObservationsSmallGridViewEnabled` flag (default off in `createFeatureFlagSlice.ts`) and needs a signed-in user. With a search active, it renders `MyObservationsSmallGridSearchResults` instead of the grouped view.
 
 ## The sampler
 
@@ -102,7 +93,7 @@ const useFpsSampler = ( label: string, rowCount: number ) => {
 };
 ```
 
-Delete the sampler (and the signing change) once you're done.
+Delete the sampler, and revert the signing and manifest changes, once you're done.
 
 ## Running
 
@@ -163,14 +154,7 @@ print("  mean JS FPS by rows:", {k: round(statistics.mean(v), 1) for k, v in sor
 
 To find where JS-thread time goes rather than how much there is:
 
-- **System trace** with scheduling, to see what each thread is doing (running, runnable or blocked). Start it before the flings and stop it after:
-  ```bash
-  adb shell atrace --async_start -a org.inaturalist.iNaturalistMobile -b 16384 sched freq gfx view input dalvik binder_driver
-  # ... fling ...
-  adb shell atrace --async_stop -o /data/local/tmp/run.atrace
-  adb pull /data/local/tmp/run.atrace
-  ```
-  Open it in [Perfetto](https://ui.perfetto.dev).
+- **A Perfetto system trace** with `sched` shows whether the JS thread is running, runnable or blocked during the flings.
 - **`simpleperf`** for native stacks on the JS thread (Realm, React Native's C++). A release build isn't debuggable, so it needs `<profileable android:shell="true" />` inside `<application>` in `android/app/src/main/AndroidManifest.xml`, temporarily. Then record with the `app_profiler.py` script that ships in the Android NDK's `simpleperf` directory:
   ```bash
   python3 $ANDROID_NDK_HOME/simpleperf/app_profiler.py -p org.inaturalist.iNaturalistMobile -r "-g --duration 20"
