@@ -21,10 +21,8 @@ type IdentificationCategory = "improving" | "maverick" | "leading" | "supporting
 interface ActivityHeaderItem {
   // ActivityHeader
   body?: string | null;
-  // Only set on identifications
   category?: IdentificationCategory | null;
   created_at?: string | null;
-  // Only the API returns this, Realm doesn't store it
   updated_at?: string | null;
   vision?: boolean | null;
   // ActivityHeaderKebabMenu
