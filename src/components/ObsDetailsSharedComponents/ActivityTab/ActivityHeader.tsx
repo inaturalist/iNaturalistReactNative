@@ -15,12 +15,14 @@ import React, { useCallback, useState } from "react";
 import type { Geoprivacy } from "realmModels/geoprivacy";
 import colors from "styles/tailwindColors";
 
+type IdentificationCategory = "improving" | "maverick" | "leading" | "supporting";
+
 // An identification or a comment, either from Realm (as plain JSON) or from the API
 interface ActivityHeaderItem {
   // ActivityHeader
   body?: string | null;
   // Only set on identifications
-  category?: string | null;
+  category?: IdentificationCategory | null;
   created_at?: string | null;
   // Only the API returns this, Realm doesn't store it
   updated_at?: string | null;
