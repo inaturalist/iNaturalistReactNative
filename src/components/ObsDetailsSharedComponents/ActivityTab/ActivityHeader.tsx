@@ -53,7 +53,7 @@ interface Props {
   flagged?: boolean;
   mentionSuggestions?: ApiUser[];
   idWithdrawn?: boolean;
-  isConnected?: boolean;
+  isConnected: boolean;
   item: ActivityHeaderItem;
   loading: boolean;
   showStatus?: boolean;
