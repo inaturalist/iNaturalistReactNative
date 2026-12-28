@@ -181,6 +181,7 @@ describe( "Match V2 Your observation actions", ( ) => {
       latitude: 10,
       longitude: 20,
       placeGuess: "Picked place",
+      positional_accuracy: 10,
     } );
   } );
 
