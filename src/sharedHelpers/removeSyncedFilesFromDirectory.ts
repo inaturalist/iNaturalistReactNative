@@ -71,8 +71,7 @@ const removeSyncedFilesFromDirectory = async (
     } ),
   );
 
-  // Bug: deletionPromises is not awaited, so totalSize is still 0 here and the 5GB
-  // overflow branch below never runs.
+  // TODO MOB-1687: deletionPromises is not awaited, so the 5GB cap below never runs
   if ( totalSize <= MAX_FOLDER_SIZE ) {
     return deletionPromises;
   }

@@ -135,9 +135,8 @@ export interface RealmTaxonPhoto extends RealmObject {
   photo: RealmPhoto;
 }
 
-// defaultPhoto and preferredCommonName below are wrong for a live object: it exposes
-// default_photo and preferred_common_name. The camelCase names are mapTo columns, which only
-// queries accept.
+// TODO MOB-2181: live objects expose default_photo and preferred_common_name, not the
+// camelCase names below
 export interface RealmTaxon extends RealmObject {
   id: number;
   defaultPhoto?: RealmPhoto;
