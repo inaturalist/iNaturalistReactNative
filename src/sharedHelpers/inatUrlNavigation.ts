@@ -4,6 +4,8 @@ import { searchObservations } from "api/observations";
 import { searchProjects } from "api/projects";
 import { getJWT } from "components/LoginSignUp/AuthenticationService";
 
+// Links tapped inside the app. URLs the OS opens the app with are handled
+// separately, and more narrowly, by components/hooks/useLinking.
 const ALLOWED_HOSTS = [
   "www.inaturalist.org",
   "inaturalist.org",

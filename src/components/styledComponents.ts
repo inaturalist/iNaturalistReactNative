@@ -26,9 +26,9 @@ import UnstyledCarousel from "react-native-reanimated-carousel";
 import { SafeAreaView as UnstyledSafeAreaView } from "react-native-safe-area-context";
 import UnstyledWebView from "react-native-webview";
 
-// Core react-native components are registered with nativewind automatically;
-// third-party components need explicit cssInterop registration for className
-// to have any effect
+// nativewind registers most core react-native components for className (the list is
+// react-native-css-interop/dist/runtime/components.js). Modal is not on it, so className
+// on Modal does nothing. Third-party components need cssInterop below for className to work
 const View = UnstyledView;
 const KeyboardAvoidingView = UnstyledKeyboardAvoidingView;
 // Since upgrading to React Native 0.73 UnstyledSafeAreaView is undefined in the jest tests

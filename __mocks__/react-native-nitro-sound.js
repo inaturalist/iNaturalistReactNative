@@ -7,7 +7,7 @@ export const MOCK_RECORDING_PATH = "/mock/recording.m4a";
 
 /* eslint-disable class-methods-use-this, @typescript-eslint/no-empty-function */
 // This is just a mock so class-methods-use-this isn't helping much
-export default class MockAudioRecorderPlayer {
+class MockSound {
   setSubscriptionDuration( ) { }
 
   async startRecorder( ) { return MOCK_RECORDING_PATH; }
@@ -18,6 +18,26 @@ export default class MockAudioRecorderPlayer {
 
   removeRecordBackListener( ) { }
 
+  async startPlayer( ) { return "Player started"; }
+
+  async stopPlayer( ) { return "Player stopped"; }
+
+  async pausePlayer( ) { return "Player paused"; }
+
+  async seekToPlayer( ) { return "Seeked"; }
+
+  addPlayBackListener( ) { }
+
+  removePlayBackListener( ) { }
+
+  addPlaybackEndListener( ) { }
+
+  removePlaybackEndListener( ) { }
+
   mmss( secs ) { return `00:${String( secs ).padStart( 2, "0" )}`; }
+
+  dispose( ) { }
 }
 /* eslint-enable class-methods-use-this, @typescript-eslint/no-empty-function */
+
+export const createSound = ( ) => new MockSound( );
