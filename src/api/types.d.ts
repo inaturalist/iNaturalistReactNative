@@ -325,14 +325,15 @@ interface ApiRuleInTaxon {
 
 export type ApiProjectObservationRule = ApiRule | ApiRuleHasOF | ApiRuleInPlace | ApiRuleInTaxon;
 
-// "", "bioblitz", "contest", and "assessment" are all traditional
+// "", null, "bioblitz", "contest", and "assessment" are all traditional
 export type ApiProjectType =
   | "collection"
   | "umbrella"
   | ""
   | "bioblitz"
   | "contest"
-  | "assessment";
+  | "assessment"
+  | null;
 
 // Result from using PROJECT_SUMMARY_FIELDS
 export interface ApiProjectSummary {
