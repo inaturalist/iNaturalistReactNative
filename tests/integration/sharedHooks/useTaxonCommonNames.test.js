@@ -1,12 +1,14 @@
 import Geolocation from "@react-native-community/geolocation";
-import { act, waitFor } from "@testing-library/react-native";
+import { act, renderHook, waitFor } from "@testing-library/react-native";
+import useTaxonCommonNames from "components/hooks/useTaxonCommonNames";
 import initI18next from "i18n/initI18next";
 import inatjs from "inaturalistjs";
 import { AppState } from "react-native";
 import * as ReactNativePermissions from "react-native-permissions";
 import safeRealmWrite from "sharedHelpers/safeRealmWrite";
+import { zustandStorage } from "stores/useStore";
 import factory, { makeResponse } from "tests/factory";
-import { queryClient, renderApp } from "tests/helpers/render";
+import { queryClient, renderApp, wrapInQueryClientContainer } from "tests/helpers/render";
 import setupUniqueRealm from "tests/helpers/uniqueRealm";
 import { signOut } from "tests/helpers/user";
 
@@ -83,6 +85,7 @@ describe( "useTaxonCommonNames", ( ) => {
 
   beforeEach( ( ) => {
     queryClient.clear( );
+    zustandStorage.removeItem( "lastCommonNamesPreload" );
     inatjs.observations.speciesCounts.mockClear( );
     AppState.addEventListener.mockClear( );
     locationPermissionIs( "granted" );
@@ -263,5 +266,84 @@ describe( "useTaxonCommonNames", ( ) => {
       expect( savedTaxon( savedAfter.id )?.preferred_common_name ).toEqual( "Compass Plant" );
     } );
     expect( savedTaxon( withoutAncestors.id ) ).toBeNull( );
+  } );
+
+  describe( "fetching several pages", ( ) => {
+    const pageOfTaxa = ( page, size = 500 ) => makeResponse(
+      Array.from( { length: size }, ( _, i ) => ( {
+        count: 1,
+        taxon: { ...compassPlant, id: page * 1000 + i },
+      } ) ),
+    );
+    const requestedPages = ( ) => commonNameRequests( ).map( ( [params] ) => params.page );
+    const moveTo = coords => Geolocation.getCurrentPosition.mockImplementation(
+      onSuccess => onSuccess( { coords: { ...coords, accuracy: 2000 } } ),
+    );
+    let unmount;
+    const launch = async ( ) => {
+      ( { unmount } = renderHook( ( ) => useTaxonCommonNames( ), {
+        wrapper: ( { children } ) => wrapInQueryClientContainer( children ),
+      } ) );
+      // Each page is only saved, and the next requested, once an act finishes
+      await settle( );
+      await settle( );
+      await settle( );
+    };
+    // Like quitting and reopening the app
+    const relaunch = async ( ) => {
+      unmount( );
+      queryClient.clear( );
+      inatjs.observations.speciesCounts.mockClear( );
+      await launch( );
+    };
+
+    it( "stops at 5000 taxa", async ( ) => {
+      inatjs.observations.speciesCounts.mockImplementation(
+        async ( { page } ) => pageOfTaxa( page ),
+      );
+      await launch( );
+      await waitFor( ( ) => expect( savedTaxon( 10499 ) ).not.toBeNull( ), { timeout: 10000 } );
+      await settle( );
+      expect( requestedPages( ) ).toEqual( [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] );
+      expect( commonNameRequests( )[9][0].radius ).toEqual( 100 );
+    }, 20000 );
+
+    it( "keeps the pages it got when a later one fails, but is not finished", async ( ) => {
+      inatjs.observations.speciesCounts.mockImplementation( async ( { page } ) => {
+        if ( page === 2 ) throw new TypeError( "Network request failed" );
+        return pageOfTaxa( page );
+      } );
+      await launch( );
+      expect( requestedPages( ) ).toContain( 2 );
+      expect( savedTaxon( 1499 ) ).not.toBeNull( );
+      expect( zustandStorage.getItem( "lastCommonNamesPreload" ) ).toBeNull( );
+    } );
+
+    it( "asks again after a finished preload only when far away or a week later", async ( ) => {
+      inatjs.observations.speciesCounts.mockImplementation(
+        async ( { page } ) => ( page === 1
+          ? pageOfTaxa( page )
+          : pageOfTaxa( page, 3 ) ),
+      );
+      await launch( );
+      expect( savedTaxon( 2002 ) ).not.toBeNull( );
+      expect( requestedPages( ) ).toEqual( [1, 2] );
+
+      await relaunch( );
+      expect( requestedPages( ) ).toEqual( [] );
+
+      moveTo( { latitude: 42.1, longitude: -87.8 } );
+      await relaunch( );
+      expect( requestedPages( ) ).toEqual( [] );
+
+      moveTo( { latitude: 39.3, longitude: -117 } );
+      await relaunch( );
+      expect( requestedPages( ) ).toEqual( [1, 2] );
+
+      const now = Date.now( );
+      jest.spyOn( Date, "now" ).mockImplementation( ( ) => now + 8 * 24 * 60 * 60 * 1000 );
+      await relaunch( );
+      expect( requestedPages( ) ).toEqual( [1, 2] );
+    } );
   } );
 } );

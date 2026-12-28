@@ -350,6 +350,7 @@ export interface SpeciesCountsParams extends ApiParams {
   order?: SortDirection;
   order_by?: "count";
   project_id?: number;
+  radius?: number;
   taxon_id?: number | number[];
   user_id?: number;
 }
