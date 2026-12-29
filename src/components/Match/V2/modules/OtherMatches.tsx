@@ -9,18 +9,21 @@ import { FlatList } from "react-native";
 import ChooseOwnIdButton from "./ChooseOwnIdButton";
 import OtherMatchCard from "./OtherMatchCard";
 import OtherMatchesRow from "./OtherMatchesRow";
-import { isIdentified, showsOtherMatches } from "./visibility";
+import {
+  isIdentified,
+  otherMatchesStartOpen,
+  showsOtherMatches,
+} from "./visibility";
 
 const CARD_GAP = 8;
 
 const ItemSeparator = ( ) => <View style={{ width: CARD_GAP }} />;
 
 const OtherMatchesSection = ( ) => {
-  const { state, actions } = useMatchV2( );
-  const { kind, isOffline, otherMatches } = state;
-  // Open from the start only for a higher-rank match, where the person most
-  // likely needs to compare
-  const [isExpanded, setIsExpanded] = useState( kind === "higherRank" );
+  const { state, data, actions } = useMatchV2( );
+  const { isOffline, otherMatches } = state;
+  const { idTips } = data;
+  const [isExpanded, setIsExpanded] = useState( otherMatchesStartOpen( state ) );
 
   const renderItem: ListRenderItem<ApiSuggestion> = useCallback( ( { item } ) => {
     const { id } = item.taxon;
@@ -29,10 +32,16 @@ const OtherMatchesSection = ( ) => {
       <OtherMatchCard
         suggestion={item}
         showPhoto={!isOffline}
+        idTip={idTips[id]}
         onPress={( ) => actions.chooseAlternative( id )}
       />
     );
-  }, [actions, isOffline] );
+  }, [actions, idTips, isOffline] );
+
+  const toggle = ( ) => {
+    if ( !isExpanded ) actions.requestIdTips( );
+    setIsExpanded( !isExpanded );
+  };
 
   return (
     <View testID="MatchV2.module.otherMatches" className="border-y border-lightGray">
@@ -40,7 +49,7 @@ const OtherMatchesSection = ( ) => {
         otherMatches={otherMatches}
         showThumbnails={!isOffline}
         isExpanded={isExpanded}
-        onPress={( ) => setIsExpanded( expanded => !expanded )}
+        onPress={toggle}
       />
       {isExpanded && (
         <FlatList
@@ -50,7 +59,7 @@ const OtherMatchesSection = ( ) => {
           renderItem={renderItem}
           ItemSeparatorComponent={ItemSeparator}
           // items-start keeps each card at its own height once some have an
-          // ID tip (MOB-2075)
+          // ID tip
           contentContainerClassName="px-[15px] pt-[12.5px] pb-[15px] items-start"
           initialNumToRender={3}
         />

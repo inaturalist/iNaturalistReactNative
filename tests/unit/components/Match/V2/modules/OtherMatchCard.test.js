@@ -43,6 +43,14 @@ describe( "OtherMatchCard", ( ) => {
     expect( onPress ).toHaveBeenCalledTimes( 1 );
   } );
 
+  it( "shows an ID tip and who wrote it, and reads them out", ( ) => {
+    showCard( { idTip: { text: "Look for the feathery plume.", login: "abhasm" } } );
+    expect( screen.getByText( "Look for the feathery plume." ) ).toBeVisible( );
+    expect( screen.getByText( "@abhasm" ) ).toBeVisible( );
+    expect( screen.getByRole( "button", { name: /Look for the feathery plume\., @abhasm$/ } ) )
+      .toBeVisible( );
+  } );
+
   it( "shows no photo offline", ( ) => {
     showCard( { showPhoto: false } );
     expect( screen.getByText( "Solomon's Plume" ) ).toBeVisible( );

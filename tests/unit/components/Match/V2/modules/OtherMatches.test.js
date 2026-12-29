@@ -44,12 +44,16 @@ const stateWith = overrides => deriveMatchState( {
   ...overrides,
 } );
 
-const actions = { chooseAlternative: jest.fn( ), openTaxonSearch: jest.fn( ) };
+const actions = {
+  chooseAlternative: jest.fn( ),
+  openTaxonSearch: jest.fn( ),
+  requestIdTips: jest.fn( ),
+};
 
-const moduleWith = state => (
+const moduleWith = ( state, data = NO_MATCH_V2_DATA ) => (
   <MatchV2Provider
     state={state}
-    data={NO_MATCH_V2_DATA}
+    data={data}
     observation={observation}
     actions={actions}
   >
@@ -67,6 +71,7 @@ beforeAll( async ( ) => {
 beforeEach( ( ) => {
   actions.chooseAlternative.mockClear( );
   actions.openTaxonSearch.mockClear( );
+  actions.requestIdTips.mockClear( );
 } );
 
 describe( "Other possible matches", ( ) => {
@@ -95,6 +100,17 @@ describe( "Other possible matches", ( ) => {
     expect( card( OTHER_SPECIES.taxon.id ) ).toBeVisible( );
     await user.press( screen.getByTestId( "MatchV2.otherMatchesRow" ) );
     expect( card( OTHER_SPECIES.taxon.id ) ).toBeNull( );
+  } );
+
+  it( "asks for ID tips once it's opened, and shows them", async ( ) => {
+    const user = userEvent.setup( );
+    const idTips = { [OTHER_SPECIES.taxon.id]: { text: "Check the hindwing." } };
+    render( moduleWith( stateWith( { match: SPECIES } ), { ...NO_MATCH_V2_DATA, idTips } ) );
+    expect( actions.requestIdTips ).not.toHaveBeenCalled( );
+    await user.press( screen.getByTestId( "MatchV2.otherMatchesRow" ) );
+    expect( screen.getByText( "Check the hindwing." ) ).toBeVisible( );
+    await user.press( screen.getByTestId( "MatchV2.otherMatchesRow" ) );
+    expect( actions.requestIdTips ).toHaveBeenCalledTimes( 1 );
   } );
 
   it( "offers CHOOSE YOUR OWN ID only while it's open", async ( ) => {

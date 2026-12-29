@@ -1,12 +1,14 @@
 import type { ApiSuggestion, ApiTaxon } from "api/types";
 import classnames from "classnames";
 import calculateConfidence from "components/Match/calculateConfidence";
+import type { IdTip } from "components/Match/V2/types";
 import {
   Body1,
   Body3,
   Body4,
   DisplayTaxonName,
   IconicTaxonIcon,
+  UserIcon,
 } from "components/SharedComponents";
 import { Image, Pressable, View } from "components/styledComponents";
 import React from "react";
@@ -22,24 +24,40 @@ export const getOtherMatchPhotoUrl = ( taxon: ApiTaxon ) => (
   || taxon.defaultPhoto?.url
 );
 
+// Designed for about 100 characters; anything longer is cut off here
+const TIP_LINES = 5;
+
 interface Props {
   suggestion: ApiSuggestion;
   // False offline, where the card shows names and confidence only
   showPhoto: boolean;
+  // Unset when there's no tip, or it hasn't loaded
+  idTip?: IdTip;
   onPress: ( ) => void;
 }
 
-const OtherMatchCard = ( { suggestion, showPhoto, onPress }: Props ) => {
+const OtherMatchCard = ( {
+  suggestion, showPhoto, idTip, onPress,
+}: Props ) => {
   const { t } = useTranslation( );
   const currentUser = useCurrentUser( );
   const { taxon } = suggestion;
   const photoUri = Photo.displayMediumPhoto( getOtherMatchPhotoUrl( taxon ) );
   const confidence = t( "X-percent-match", { count: calculateConfidence( suggestion ) } );
 
+  const author = idTip?.login && `@${idTip.login}`;
+  // The label replaces everything inside the card for a screen reader
+  const accessibilityLabel = [
+    accessibleTaxonName( taxon, currentUser, t ),
+    confidence,
+    idTip?.text,
+    author,
+  ].filter( Boolean ).join( ", " );
+
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${accessibleTaxonName( taxon, currentUser, t )}, ${confidence}`}
+      accessibilityLabel={accessibilityLabel}
       accessibilityHint={t( "Selects-this-suggestion-as-the-match" )}
       testID={`MatchV2.alternative.${taxon.id}`}
       onPress={onPress}
@@ -69,23 +87,31 @@ const OtherMatchCard = ( { suggestion, showPhoto, onPress }: Props ) => {
       )}
       <View
         className={classnames(
-          "p-3 gap-[5px] bg-white border border-lightGray",
+          "p-3 gap-3 bg-white border border-lightGray",
           showPhoto
             ? "rounded-b-[20px]"
             : "rounded-[20px]",
         )}
       >
-        <DisplayTaxonName
-          keyBase={`MatchV2.alternative.${taxon.id}`}
-          taxon={taxon}
-          topTextComponent={Body1}
-          bottomTextComponent={Body3}
-          underlineTopText
-          scientificNameFirst={currentUser?.prefers_scientific_name_first}
-          prefersCommonNames={currentUser?.prefers_common_names}
-        />
-        <Body4>{confidence}</Body4>
-        {/* TODO(MOB-2075): show the top ID tip and its author's username here */}
+        <View className="gap-[5px]">
+          <DisplayTaxonName
+            keyBase={`MatchV2.alternative.${taxon.id}`}
+            taxon={taxon}
+            topTextComponent={Body1}
+            bottomTextComponent={Body3}
+            underlineTopText
+            scientificNameFirst={currentUser?.prefers_scientific_name_first}
+            prefersCommonNames={currentUser?.prefers_common_names}
+          />
+          <Body4>{confidence}</Body4>
+        </View>
+        {idTip && <Body3 numberOfLines={TIP_LINES}>{idTip.text}</Body3>}
+        {author && (
+          <View className="flex-row items-center gap-[5px]">
+            <UserIcon size={14} uri={idTip.iconUrl} />
+            <Body4 numberOfLines={1} className="shrink">{author}</Body4>
+          </View>
+        )}
       </View>
     </Pressable>
   );
