@@ -22,6 +22,7 @@ paths:
 - Modules never fetch. Add a field to `MatchV2Data` in `types.ts`, a wrapper in `src/api/`,
   and the query to `useMatchV2Data`, then add it to `failed` and to the retry effect. Enable
   the query only when a module that shows it can be visible.
+- An optional extra, such as an ID tip on an other-match card, stays out of `failed`.
 - Spread `MATCH_QUERY_OPTIONS` into every query. Nothing fetches while `state.isOffline`, and
   nothing refetches on reconnect or focus; only retry does.
 - Key a query for what it fetches, not for Match, so other screens share the cache. If its

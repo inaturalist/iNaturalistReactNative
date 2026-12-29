@@ -424,7 +424,11 @@ const MatchContainer = ( ) => {
     isFetchingLocation,
     startedWithMissingData: !!startedWithMissingData,
   } );
-  const { data: matchV2Data, refetch: refetchMatchV2Data } = useMatchV2Data(
+  const {
+    data: matchV2Data,
+    refetch: refetchMatchV2Data,
+    requestIdTips,
+  } = useMatchV2Data(
     ( matchV2Enabled && matchV2State ) || undefined,
   );
 
@@ -451,6 +455,7 @@ const MatchContainer = ( ) => {
       }
     },
     chooseAlternative,
+    requestIdTips,
     selectIconicTaxon: setIconicTaxon,
     openTaxonDetails,
     addLocation: handleAddLocationPressed,

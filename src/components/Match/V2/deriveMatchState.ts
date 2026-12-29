@@ -73,7 +73,7 @@ export interface DeriveMatchStateInput {
   startedWithMissingData: boolean;
 }
 
-const isSpeciesOrBelow = ( taxon: ApiTaxon ) => (
+export const isSpeciesOrBelow = ( taxon: ApiTaxon ) => (
   taxon.rank_level !== undefined && taxon.rank_level <= SPECIES_RANK_LEVEL
 );
 
