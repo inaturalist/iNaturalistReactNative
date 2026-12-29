@@ -100,6 +100,11 @@ module.exports = {
         importNames: ["Trans"],
         message: "Use components/SharedComponents/Typography/Trans, which updates when "
           + "translations load or the language changes",
+      }, {
+        name: "react-i18next",
+        importNames: ["useTranslation"],
+        message: "Use sharedHooks/useTranslation, whose Android variant guards an "
+          + "initialization crash",
       }],
     }],
     "operator-linebreak": [2, "before"],
@@ -209,6 +214,31 @@ module.exports = {
         "@typescript-eslint/no-require-imports": "off",
         "@typescript-eslint/no-unsafe-function-type": "off",
         "@typescript-eslint/no-wrapper-object-types": "off",
+      },
+    },
+    {
+      files: ["src/**/*"],
+      rules: {
+        "no-restricted-syntax": [2, {
+          selector: "CallExpression[callee.name='t'][arguments.0.type!='Literal']",
+          message: "Pass the translation key as a string literal; `npm run translate` finds "
+            + "keys by literal, so a computed key that does not exist renders raw",
+        }, {
+          selector: "CallExpression[callee.property.name='t'][arguments.0.type!='Literal']",
+          message: "Pass the translation key as a string literal; `npm run translate` finds "
+            + "keys by literal, so a computed key that does not exist renders raw",
+        }, {
+          selector: ":matches(JSXAttribute[name.name=/[cC]lassName$/], "
+            + "CallExpression[callee.name=/^(classnames|twMerge)$/]) "
+            + "TemplateElement[tail=false][value.raw=/[^\\s]$/]",
+          message: "Write the whole class literally (`h-10`, `h-[40px]`); Tailwind scans source "
+            + "text, so a class built by interpolation compiles to no style",
+        }, {
+          selector: "Literal[value=/(^|[\\s:-])space-[xy]-/], "
+            + "TemplateElement[value.raw=/(^|[\\s:-])space-[xy]-/]",
+          message: "NativeWind v4 compiles `space-x-*` / `space-y-*` to nothing; use "
+            + "`gap-x-*` / `gap-y-*`",
+        }],
       },
     },
     {

@@ -7,23 +7,30 @@ import {
 } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen } from "@testing-library/react-native";
+import {
+  act, fireEvent, render, screen,
+} from "@testing-library/react-native";
 import MatchContainer from "components/Match/MatchContainer";
 import INatPaperProvider from "providers/INatPaperProvider";
 import React from "react";
 import { Text } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { FeatureFlag } from "stores/createFeatureFlagSlice";
+import setStoreStateFeatureFlags from "tests/helpers/setStoreStateFeatureFlags";
+
+import { V1_ONLY, V2_ONLY } from "./oneVersionOnly";
+import V2_NOT_YET_MET from "./v2NotYetMet";
 
 // As StartupService does: React Query pauses requests while NetInfo says offline
 onlineManager.setEventListener( setOnline => NetInfo.addEventListener( state => {
   setOnline( !!state.isConnected );
 } ) );
 
-// Each implementation of the Match screen under test. V2 adds an entry with
-// its own component and reader once it exists.
+// Each implementation of the Match screen under test
 export const IMPLEMENTATIONS = {
   v1: {
     Component: MatchContainer,
+    setUp: ( ) => setStoreStateFeatureFlags( { [FeatureFlag.MatchV2Enabled]: false } ),
     // eslint-disable-next-line no-use-before-define
     read: candidates => readV1( candidates ),
     // Actions a person takes, expressed per implementation
@@ -42,9 +49,67 @@ export const IMPLEMENTATIONS = {
     pressEdit: actor => actor.press( screen.getByTestId( "ObsEditIcon" ) ),
     pressObservationPhoto: actor => actor.press( screen.getByTestId( "MatchScreen.ObsPhoto" ) ),
   },
+  // The same container with the V2 flag on
+  v2: {
+    Component: MatchContainer,
+    setUp: ( ) => setStoreStateFeatureFlags( { [FeatureFlag.MatchV2Enabled]: true } ),
+    // eslint-disable-next-line no-use-before-define
+    read: candidates => readV2( candidates ),
+    pressSave: actor => actor.press( screen.getByTestId( "MatchScreen.saveButton" ) ),
+    pressDiscard: actor => actor.press( screen.getByTestId( "MatchScreen.discardButton" ) ),
+    chooseAlternative: ( actor, taxon ) => {
+      // eslint-disable-next-line no-use-before-define
+      expandAlternativesV2( );
+      return actor.press( screen.getByTestId( `MatchV2.alternative.${taxon.id}` ) );
+    },
+    chooseGroup: ( actor, iconicTaxon ) => actor.press(
+      screen.getByTestId( `MatchV2.iconicPicker.${iconicTaxon.id}` ),
+    ),
+    pressAddLocation: actor => actor.press( screen.getByTestId( "MatchV2.addLocation" ) ),
+    pressLearnMore: actor => actor.press( screen.getByTestId( "MatchV2.learnMore" ) ),
+    pressEdit: actor => actor.press( screen.getByTestId( "MatchV2.edit" ) ),
+    pressObservationPhoto: actor => actor.press( screen.getByTestId( "MatchScreen.ObsPhoto" ) ),
+  },
 };
 
-export const SCREEN_UNDER_TEST = process.env.MATCH_IMPL || "v1";
+let screenUnderTest = "v1";
+
+const listedForBoth = Object.keys( V1_ONLY )
+  .filter( id => V2_ONLY[id] || V2_NOT_YET_MET[id] );
+if ( listedForBoth.length > 0 ) {
+  throw new Error( `Listed as V1-only and for V2: ${listedForBoth.join( ", " )}` );
+}
+
+// Each version leaves out the other's one-version scenarios
+const LEFT_OUT = { v1: V2_ONLY, v2: V1_ONLY };
+
+// Defines a test that expects V2 to fail it while its ID is listed in
+// V2_NOT_YET_MET. Titles start with the scenario's ID
+const scenarioFor = implementation => ( title, fn, timeout ) => {
+  const id = title.split( " " )[0];
+  if ( LEFT_OUT[implementation][id] ) return;
+  const notYetMet = implementation === "v2" && V2_NOT_YET_MET[id];
+  if ( notYetMet ) {
+    it.failing( `${title} [V2 not yet: ${notYetMet}]`, fn, timeout );
+  } else {
+    it( title, fn, timeout );
+  }
+};
+
+// Defines every scenario once per implementation. `defineScenarios` gets a
+// `scenario` function to use in place of `it`, and the implementation's name
+export const describeEachImplementation = defineScenarios => {
+  describe.each( Object.keys( IMPLEMENTATIONS ) )( "%s", implementation => {
+    beforeEach( ( ) => {
+      screenUnderTest = implementation;
+      IMPLEMENTATIONS[implementation].setUp( );
+    } );
+    afterEach( ( ) => {
+      setStoreStateFeatureFlags( { [FeatureFlag.MatchV2Enabled]: null } );
+    } );
+    defineScenarios( scenarioFor( implementation ), implementation );
+  } );
+};
 
 const VERDICTS = [
   "You observed this species",
@@ -128,6 +193,66 @@ function readV1( candidates ) {
   };
 }
 
+// V2 has no verdict line, only a message when there's no ID (MOB-2017)
+const V2_NO_ID_MESSAGE = "We weren’t able to ID that, but someone in the iNaturalist community "
+  + "likely can. Choose your best guess below! Even a general ID like \"birds\" helps.";
+// From the MOB-2072 designs
+const V2_NOT_CONFIDENT_MESSAGE = "We’re not confident enough to give you an ID, but someone in the "
+  + "iNaturalist community likely can.";
+
+// V2 starts with the other matches collapsed under a species. Scenarios are
+// about which ones a person can get to, so open the row before looking
+function expandAlternativesV2( ) {
+  const row = screen.queryByTestId( "MatchV2.otherMatchesRow" );
+  if ( row && !row.props.accessibilityState?.expanded ) fireEvent.press( row );
+}
+
+function readTopV2( candidates ) {
+  const taxonEl = screen.queryByTestId( /^MatchV2\.taxon\.\d+$/ );
+  const confidenceEl = screen.queryByTestId( "MatchV2.confidence" );
+  if ( !taxonEl || !confidenceEl ) return null;
+  const id = Number( taxonEl.props.testID.split( "." )[2] );
+  const commonName = candidates.find( taxon => taxon.id === id )?.preferred_common_name;
+  return {
+    id,
+    confidence: Number( collectTexts( confidenceEl ).join( "" ).replace( /[^\d.]/g, "" ) ),
+    showsCommonName: collectTexts( taxonEl ).includes( commonName ),
+  };
+}
+
+// The same shape as readV1
+function readV2( candidates ) {
+  expandAlternativesV2( );
+  let learnMore = null;
+  if ( screen.queryByText( "LEARN MORE ABOUT THIS SPECIES" ) ) learnMore = "species";
+  if ( screen.queryByText( "LEARN MORE ABOUT THIS GROUP" ) ) learnMore = "group";
+  const headingEl = screen.queryByText( /^\d+ other possible match(es)?$/ );
+  // The location row always shows; only its hint says whether it adds or changes
+  const addLocationHint = screen.queryByTestId( "MatchV2.addLocation" )?.props.accessibilityHint;
+  return {
+    crashed: !!screen.queryByTestId( "Harness.crashed" ),
+    analyzing: !!screen.queryByText( "Analyzing for the best identification..." ),
+    verdict: [...VERDICTS, V2_NO_ID_MESSAGE, V2_NOT_CONFIDENT_MESSAGE]
+      .find( v => screen.queryByText( v ) ) || null,
+    top: readTopV2( candidates ),
+    alternativesHeading: headingEl
+      ? collectTexts( headingEl ).join( "" )
+      : null,
+    alternatives: screen.queryAllByTestId( /^MatchV2\.alternative\.\d+$/ )
+      .map( el => Number( el.props.testID.split( "." )[2] ) ),
+    groupPicker: screen.queryAllByTestId( /^MatchV2\.iconicPicker\.\d+$/ ).length > 0,
+    addLocationButton: addLocationHint === "Adds a location to this observation.",
+    learnMore,
+    locationPermissionPrompt: !!screen.queryByText( "Improve suggestions by using your location" ),
+    addLocationBusy: !!screen.queryByTestId( "MatchV2.yourObservation.fetchingLocation" ),
+    map: !!screen.queryByTestId( "MapSection" ),
+    photoCount: screen.queryByTestId( "photo-count" )
+      ? Number( collectTexts( screen.getByTestId( "photo-count" ) ).join( "" ) )
+      : null,
+    mediaViewerOpen: !!screen.queryByTestId( "MediaViewer" ),
+  };
+}
+
 const Stack = createNativeStackNavigator( );
 
 // Every place Match can send someone, so a scenario can check where it ended
@@ -182,7 +307,7 @@ export const renderMatch = ( { from, screens = {} } = {} ) => {
   const queryClient = new QueryClient( {
     defaultOptions: { queries: { gcTime: Infinity } },
   } );
-  const Component = SCREENS[SCREEN_UNDER_TEST];
+  const Component = SCREENS[screenUnderTest];
   render(
     <QueryClientProvider client={queryClient}>
       <INatPaperProvider>
@@ -219,7 +344,7 @@ export const renderMatch = ( { from, screens = {} } = {} ) => {
       </INatPaperProvider>
     </QueryClientProvider>,
   );
-  const impl = IMPLEMENTATIONS[SCREEN_UNDER_TEST];
+  const impl = IMPLEMENTATIONS[screenUnderTest];
   return {
     impl,
     currentRoute: ( ) => navigationRef.getCurrentRoute( ),

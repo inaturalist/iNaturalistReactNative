@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports -- this is the wrapper
 import { useTranslation } from "react-i18next";
 
 // Wrap react-i18next's useTranslation to catch a mysterious exception that
@@ -8,6 +9,7 @@ const useCustomTranslation = ( ) => {
     ...original,
     t: ( key: string, options = {} ) => {
       try {
+        // eslint-disable-next-line no-restricted-syntax -- passes callers' keys through
         return original.t( key, options );
       } catch ( translationError ) {
         if ( translationError instanceof Error && !translationError.message.match( /NoClassDefFoundError/ ) ) {

@@ -1,3 +1,4 @@
+import { CachesDirectoryPath } from "@dr.pogodin/react-native-fs";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import MediaViewerModal from "components/MediaViewer/MediaViewerModal";
 import {
@@ -15,36 +16,39 @@ import { View } from "components/styledComponents";
 import type { NoBottomTabStackScreenProps } from "navigation/types";
 import React, {
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { Platform, StatusBar } from "react-native";
-import type { AudioSet } from "react-native-audio-recorder-player";
-import AudioRecorderPlayer, {
+import type { AudioSet } from "react-native-nitro-sound";
+import {
   AudioEncoderAndroidType,
   AudioSourceAndroidType,
   OutputFormatAndroidType,
-} from "react-native-audio-recorder-player";
+} from "react-native-nitro-sound";
 import Observation from "realmModels/Observation";
 import ObservationSound from "realmModels/ObservationSound";
 import useFeatureFlag from "sharedHooks/useFeatureFlag";
 import useLayoutPrefs from "sharedHooks/useLayoutPrefs";
+import useNitroSound from "sharedHooks/useNitroSound";
 import useTranslation from "sharedHooks/useTranslation";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import { SCREEN_AFTER_PHOTO_EVIDENCE } from "stores/createLayoutSlice";
 import useStore from "stores/useStore";
 import colors from "styles/tailwindColors";
+import * as uuid from "uuid";
 
-// Without these, Android falls back to MediaRecorder's defaults (8 kHz, ~12 kbps),
-// which cut off most bird song. iOS already defaults to 44.1 kHz.
+// Explicit Android settings: AAC in MPEG-4 at 44.1 kHz so bird song isn't cut
+// off. iOS uses nitro-sound's default (AAC, 48 kHz).
 const ANDROID_AUDIO_SET: AudioSet = {
   AudioSourceAndroid: AudioSourceAndroidType.MIC,
   AudioEncoderAndroid: AudioEncoderAndroidType.AAC,
   OutputFormatAndroid: OutputFormatAndroidType.MPEG_4,
-  AudioSamplingRateAndroid: 44100,
-  AudioEncodingBitRateAndroid: 192000,
-  AudioChannelsAndroid: 1,
+  AudioSamplingRate: 44100,
+  AudioEncodingBitRate: 192000,
+  AudioChannels: 1,
 };
 
 const INITIAL_SOUND = {
@@ -65,8 +69,7 @@ type MeteringSample = [number, number | undefined];
 export const MAX_SOUNDS_ALLOWED = 20;
 
 const SoundRecorder = ( ) => {
-  const audioRecorderPlayerRef = useRef( new AudioRecorderPlayer( ) );
-  const audioRecorderPlayer = audioRecorderPlayerRef.current;
+  const audioRecorderPlayer = useNitroSound( );
   const [mediaViewerVisible, setMediaViewerVisible] = useState( false );
   const setObservations = useStore( state => state.setObservations );
   const navigation = useNavigation<NoBottomTabStackScreenProps<"SoundRecorder">["navigation"]>( );
@@ -87,7 +90,9 @@ const SoundRecorder = ( ) => {
 
   const [status, setStatus] = useState<RecorderStatus>( NOT_STARTED );
 
-  audioRecorderPlayer.setSubscriptionDuration( 0.09 ); // optional. Default is 0.1
+  useEffect( ( ) => {
+    audioRecorderPlayer.setSubscriptionDuration( 0.09 ); // optional. Default is 0.1
+  }, [audioRecorderPlayer] );
 
   const addSound = async ( ) => {
     // Type guard; unreachable in practice since confirm is hidden until a sound is recorded
@@ -117,8 +122,11 @@ const SoundRecorder = ( ) => {
   ] );
 
   const startRecording = useCallback( async () => {
+    // Record into the cache directory, like the previous recorder did. Without
+    // a path, nitro-sound writes to Documents, where discarded recordings
+    // would never be cleaned up.
     const cachedFile = await audioRecorderPlayer.startRecorder(
-      undefined,
+      `${CachesDirectoryPath}/sound-${uuid.v4( )}.m4a`,
       Platform.OS === "android"
         ? ANDROID_AUDIO_SET
         : undefined,

@@ -34,7 +34,7 @@ import { renderApp } from "tests/helpers/render";
 import setStoreStateLayout from "tests/helpers/setStoreStateLayout";
 import setupUniqueRealm from "tests/helpers/uniqueRealm";
 
-import { renderMatch } from "./matchHarness";
+import { describeEachImplementation, renderMatch } from "./matchHarness";
 import {
   ICONIC_TAXA,
   makeNewObservation,
@@ -168,158 +168,160 @@ const renderStack = ( routes, components ) => {
   return { currentRoute: ( ) => navigationRef.getCurrentRoute( ) };
 };
 
-describe( "Observation flow state that outlives the observation", ( ) => {
-  // SUSPECTED BUG: Match leaves the flow with skipStoreReset, so the saved
-  // observation stays in the store as currentObservation. TaxonDetails falls
-  // back to that "editing" observation whenever it wasn't opened from
-  // ObsDetails, so browsing any species in Explore centers its map on, and
-  // pins, the place where the person made their last observation.
-  it( "S-01 [bug] after saving on Match, a species page opened from Explore pins the saved "
-    + "observation's location on its map", async ( ) => {
-    const observation = makeNewObservation( {
-      latitude: 41.5, longitude: -93.6, positional_accuracy: 5,
-    } );
-    await observeWithAICameraAndSaveOnMatch( observation );
-    expect( realm( ).objectForPrimaryKey( "Observation", observation.uuid ) ).toBeTruthy( );
+describeEachImplementation( scenario => {
+  describe( "Observation flow state that outlives the observation", ( ) => {
+    // SUSPECTED BUG: Match leaves the flow with skipStoreReset, so the saved
+    // observation stays in the store as currentObservation. TaxonDetails falls
+    // back to that "editing" observation whenever it wasn't opened from
+    // ObsDetails, so browsing any species in Explore centers its map on, and
+    // pins, the place where the person made their last observation.
+    scenario( "S-01 [bug] after saving on Match, a species page opened from Explore pins the saved "
+      + "observation's location on its map", async ( ) => {
+      const observation = makeNewObservation( {
+        latitude: 41.5, longitude: -93.6, positional_accuracy: 5,
+      } );
+      await observeWithAICameraAndSaveOnMatch( observation );
+      expect( realm( ).objectForPrimaryKey( "Observation", observation.uuid ) ).toBeTruthy( );
 
-    // Later, browsing an unrelated species in Explore
-    inatjs.taxa.fetch.mockResolvedValue( taxaResponse( [TAXA.human] ) );
-    inatjs.observations.search.mockResolvedValue( {
-      ...makeResponse( [] ),
-      total_results: 1000,
-      total_bounds: {
-        swlat: -40, swlng: -120, nelat: 60, nelng: 140,
-      },
-    } );
-    renderStack( [
-      { name: "RootExplore" },
-      { name: "TaxonDetails", params: { id: TAXA.human.id } },
-    ], { TaxonDetails } );
+      // Later, browsing an unrelated species in Explore
+      inatjs.taxa.fetch.mockResolvedValue( taxaResponse( [TAXA.human] ) );
+      inatjs.observations.search.mockResolvedValue( {
+        ...makeResponse( [] ),
+        total_results: 1000,
+        total_bounds: {
+          swlat: -40, swlng: -120, nelat: 60, nelng: 140,
+        },
+      } );
+      renderStack( [
+        { name: "RootExplore" },
+        { name: "TaxonDetails", params: { id: TAXA.human.id } },
+      ], { TaxonDetails } );
 
-    const pin = await screen.findByTestId( "Map.LocationIndicator" );
-    expect( pin.parent.parent.props.coordinate ).toEqual( { latitude: 41.5, longitude: -93.6 } );
-    // and the map is centered on that spot instead of the species' range
-    expect( screen.getByTestId( "Map.MapView" ).props.initialRegion ).toMatchObject( {
-      latitude: 41.5, longitude: -93.6,
+      const pin = await screen.findByTestId( "Map.LocationIndicator" );
+      expect( pin.parent.parent.props.coordinate ).toEqual( { latitude: 41.5, longitude: -93.6 } );
+      // and the map is centered on that spot instead of the species' range
+      expect( screen.getByTestId( "Map.MapView" ).props.initialRegion ).toMatchObject( {
+        latitude: 41.5, longitude: -93.6,
+      } );
+    } );
+
+    // SUSPECTED BUG: the AI camera's guess (aICameraSuggestion) is only cleared
+    // by resetObservationFlowSlice, which Match skips on the way out, and
+    // ObsDetails' Suggest ID only calls setObservations. So while Suggestions
+    // loads for a different observation, the last AI camera species is offered
+    // as a suggestion, and tapping it adds that species as an ID.
+    scenario( "S-02 [bug] after saving on Match, Suggest ID on another observation offers the "
+      + "earlier AI camera species while loading", async ( ) => {
+      await observeWithAICameraAndSaveOnMatch( makeNewObservation( {
+        latitude: 41.5, longitude: -93.6, positional_accuracy: 5,
+      } ) );
+      world.reset( );
+
+      // Someone else's observation of a person, opened from Explore
+      const othersObservation = factory( "LocalObservation", {
+        _synced_at: new Date( ),
+        latitude: 10,
+        longitude: 20,
+        observationPhotos: [
+          makeObservationPhoto( "photoUploads/someone-elses-photo.jpg" ),
+        ],
+      } );
+      // What ObsDetails' "Suggest ID" button does before navigating
+      useStore.getState( ).setObservations( [othersObservation] );
+      const { currentRoute } = renderStack( [
+        { name: "ObsDetails", params: { uuid: othersObservation.uuid } },
+        {
+          name: "Suggestions",
+          params: { entryScreen: "ObsDetails", lastScreen: "ObsDetails", hideSkip: true },
+        },
+      ], { Suggestions: SuggestionsContainer } );
+
+      // The online request for the new photo is still in flight
+      await waitFor( ( ) => expect( world.onlineCalls( ) ).toHaveLength( 1 ) );
+      expect( screen.getByText( "iNaturalist is loading ID suggestions..." ) ).toBeVisible( );
+      const staleSuggestion = screen.getByTestId( `SuggestionsList.taxa.${TAXA.cupPlant.id}` );
+      expect( staleSuggestion ).toBeVisible( );
+
+      await actor.press( staleSuggestion );
+      await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "ObsDetails" ) );
+      expect( currentRoute( ).params ).toMatchObject( {
+        uuid: othersObservation.uuid,
+        identTaxonId: TAXA.cupPlant.id,
+        identTaxonFromVision: true,
+      } );
     } );
   } );
 
-  // SUSPECTED BUG: the AI camera's guess (aICameraSuggestion) is only cleared
-  // by resetObservationFlowSlice, which Match skips on the way out, and
-  // ObsDetails' Suggest ID only calls setObservations. So while Suggestions
-  // loads for a different observation, the last AI camera species is offered
-  // as a suggestion, and tapping it adds that species as an ID.
-  it( "S-02 [bug] after saving on Match, Suggest ID on another observation offers the earlier "
-    + "AI camera species while loading", async ( ) => {
-    await observeWithAICameraAndSaveOnMatch( makeNewObservation( {
-      latitude: 41.5, longitude: -93.6, positional_accuracy: 5,
-    } ) );
-    world.reset( );
+  describe( "Regrouping imported photos after viewing them in ObsEdit", ( ) => {
+    global.withAnimatedTimeTravelEnabled( { skipFakeTimers: true } );
 
-    // Someone else's observation of a person, opened from Explore
-    const othersObservation = factory( "LocalObservation", {
-      _synced_at: new Date( ),
-      latitude: 10,
-      longitude: 20,
-      observationPhotos: [
-        makeObservationPhoto( "photoUploads/someone-elses-photo.jpg" ),
-      ],
+    const galleryUri = fileName => `file://document/directory/path/galleryPhotos/${fileName}`;
+
+    beforeEach( ( ) => {
+      mockInteractionManagerRunAfterInteractions( );
+      setStoreStateLayout( {
+        isDefaultMode: false,
+        screenAfterPhotoEvidence: SCREEN_AFTER_PHOTO_EVIDENCE.OBS_EDIT,
+        isAllAddObsOptionsMode: true,
+      } );
+      jest.spyOn( ImagePicker, "launchImageLibrary" ).mockImplementation( ( ) => ( {
+        assets: [
+          { uri: "picker://flower", fileName: "flower.jpg" },
+          { uri: "picker://leaf", fileName: "leaf.jpg" },
+        ],
+      } ) );
     } );
-    // What ObsDetails' "Suggest ID" button does before navigating
-    useStore.getState( ).setObservations( [othersObservation] );
-    const { currentRoute } = renderStack( [
-      { name: "ObsDetails", params: { uuid: othersObservation.uuid } },
-      {
-        name: "Suggestions",
-        params: { entryScreen: "ObsDetails", lastScreen: "ObsDetails", hideSkip: true },
-      },
-    ], { Suggestions: SuggestionsContainer } );
 
-    // The online request for the new photo is still in flight
-    await waitFor( ( ) => expect( world.onlineCalls( ) ).toHaveLength( 1 ) );
-    expect( screen.getByText( "iNaturalist is loading ID suggestions..." ) ).toBeVisible( );
-    const staleSuggestion = screen.getByTestId( `SuggestionsList.taxa.${TAXA.cupPlant.id}` );
-    expect( staleSuggestion ).toBeVisible( );
+    // SUSPECTED BUG: currentObservationIndex survives going back from ObsEdit
+    // to GroupPhotos, and setObservations picks the new current observation by
+    // that old index. After combining, the batch is shorter than the index, so
+    // ObsEdit opens with no current observation: no photos, no fields, no Save.
+    scenario( "S-03 [bug] viewing the 2nd of 2 imported observations, going back and combining "
+      + "them opens an empty ObsEdit", async ( ) => {
+      renderApp( );
+      await navigateToPhotoImporterFromMyObs( );
+      await actor.press( await screen.findByText( "IMPORT 2 OBSERVATIONS" ) );
+      await screen.findByTestId( "ObsEdit.saveButton", {}, { timeout: 10_000 } );
+      await actor.press( screen.getByLabelText( "Next observation" ) );
+      await waitFor( ( ) => expect( useStore.getState( ).currentObservationIndex ).toBe( 1 ) );
 
-    await actor.press( staleSuggestion );
-    await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "ObsDetails" ) );
-    expect( currentRoute( ).params ).toMatchObject( {
-      uuid: othersObservation.uuid,
-      identTaxonId: TAXA.cupPlant.id,
-      identTaxonFromVision: true,
+      // Back to Group Photos to combine them into one observation
+      await actor.press( screen.getByTestId( "ObsEdit.BackButton" ) );
+      await actor.press( await screen.findByTestId( `GroupPhotos.${galleryUri( "flower.jpg" )}` ) );
+      await actor.press( screen.getByTestId( `GroupPhotos.${galleryUri( "leaf.jpg" )}` ) );
+      await actor.press( screen.getByLabelText( "Combine Photos" ) );
+      await actor.press( await screen.findByText( "IMPORT 1 OBSERVATION" ) );
+
+      await screen.findByText( "New Observation" );
+      expect( useStore.getState( ).observations ).toHaveLength( 1 );
+      expect( useStore.getState( ).currentObservationIndex ).toBe( 1 );
+      expect( useStore.getState( ).currentObservation ).toBeUndefined( );
+      expect( screen.queryByText( "EVIDENCE" ) ).toBeNull( );
+      expect( screen.queryByTestId( "ObsEdit.saveButton" ) ).toBeNull( );
     } );
-  } );
-} );
 
-describe( "Regrouping imported photos after viewing them in ObsEdit", ( ) => {
-  global.withAnimatedTimeTravelEnabled( { skipFakeTimers: true } );
+    // SUSPECTED BUG: photoLibraryUris holds every photo imported in the batch,
+    // for all observations, and the standard camera counts it toward the
+    // 20-photos-per-observation limit (on top of the current observation's own
+    // photos, which prepareCamera puts in cameraUris).
+    scenario( "S-04 [bug] after importing 19 photos as 19 observations, the camera won't add a "
+      + "photo to one that has a single photo", async ( ) => {
+      const fileNames = Array.from( { length: 19 }, ( _, i ) => `photo-${i}.jpg` );
+      jest.spyOn( ImagePicker, "launchImageLibrary" ).mockImplementation( ( ) => ( {
+        assets: fileNames.map( fileName => ( { uri: `picker://${fileName}`, fileName } ) ),
+      } ) );
+      renderApp( );
+      await navigateToPhotoImporterFromMyObs( );
+      await actor.press( await screen.findByText( "IMPORT 19 OBSERVATIONS" ) );
+      await screen.findByTestId( "ObsEdit.saveButton", {}, { timeout: 10_000 } );
+      expect( useStore.getState( ).currentObservation.observationPhotos ).toHaveLength( 1 );
 
-  const galleryUri = fileName => `file://document/directory/path/galleryPhotos/${fileName}`;
-
-  beforeEach( ( ) => {
-    mockInteractionManagerRunAfterInteractions( );
-    setStoreStateLayout( {
-      isDefaultMode: false,
-      screenAfterPhotoEvidence: SCREEN_AFTER_PHOTO_EVIDENCE.OBS_EDIT,
-      isAllAddObsOptionsMode: true,
+      await actor.press( screen.getByTestId( "EvidenceList.add" ) );
+      await actor.press( await screen.findByLabelText( "Camera" ) );
+      const shutter = await screen.findByTestId( "take-photo-button" );
+      await waitFor( ( ) => expect( shutter ).toBeDisabled( ) );
+      expect( useStore.getState( ).cameraUris ).toHaveLength( 1 );
+      expect( useStore.getState( ).photoLibraryUris ).toHaveLength( 19 );
     } );
-    jest.spyOn( ImagePicker, "launchImageLibrary" ).mockImplementation( ( ) => ( {
-      assets: [
-        { uri: "picker://flower", fileName: "flower.jpg" },
-        { uri: "picker://leaf", fileName: "leaf.jpg" },
-      ],
-    } ) );
-  } );
-
-  // SUSPECTED BUG: currentObservationIndex survives going back from ObsEdit
-  // to GroupPhotos, and setObservations picks the new current observation by
-  // that old index. After combining, the batch is shorter than the index, so
-  // ObsEdit opens with no current observation: no photos, no fields, no Save.
-  it( "S-03 [bug] viewing the 2nd of 2 imported observations, going back and combining them "
-    + "opens an empty ObsEdit", async ( ) => {
-    renderApp( );
-    await navigateToPhotoImporterFromMyObs( );
-    await actor.press( await screen.findByText( "IMPORT 2 OBSERVATIONS" ) );
-    await screen.findByTestId( "ObsEdit.saveButton", {}, { timeout: 10_000 } );
-    await actor.press( screen.getByLabelText( "Next observation" ) );
-    await waitFor( ( ) => expect( useStore.getState( ).currentObservationIndex ).toBe( 1 ) );
-
-    // Back to Group Photos to combine them into one observation
-    await actor.press( screen.getByTestId( "ObsEdit.BackButton" ) );
-    await actor.press( await screen.findByTestId( `GroupPhotos.${galleryUri( "flower.jpg" )}` ) );
-    await actor.press( screen.getByTestId( `GroupPhotos.${galleryUri( "leaf.jpg" )}` ) );
-    await actor.press( screen.getByLabelText( "Combine Photos" ) );
-    await actor.press( await screen.findByText( "IMPORT 1 OBSERVATION" ) );
-
-    await screen.findByText( "New Observation" );
-    expect( useStore.getState( ).observations ).toHaveLength( 1 );
-    expect( useStore.getState( ).currentObservationIndex ).toBe( 1 );
-    expect( useStore.getState( ).currentObservation ).toBeUndefined( );
-    expect( screen.queryByText( "EVIDENCE" ) ).toBeNull( );
-    expect( screen.queryByTestId( "ObsEdit.saveButton" ) ).toBeNull( );
-  } );
-
-  // SUSPECTED BUG: photoLibraryUris holds every photo imported in the batch,
-  // for all observations, and the standard camera counts it toward the
-  // 20-photos-per-observation limit (on top of the current observation's own
-  // photos, which prepareCamera puts in cameraUris).
-  it( "S-04 [bug] after importing 19 photos as 19 observations, the camera won't add a "
-    + "photo to one that has a single photo", async ( ) => {
-    const fileNames = Array.from( { length: 19 }, ( _, i ) => `photo-${i}.jpg` );
-    jest.spyOn( ImagePicker, "launchImageLibrary" ).mockImplementation( ( ) => ( {
-      assets: fileNames.map( fileName => ( { uri: `picker://${fileName}`, fileName } ) ),
-    } ) );
-    renderApp( );
-    await navigateToPhotoImporterFromMyObs( );
-    await actor.press( await screen.findByText( "IMPORT 19 OBSERVATIONS" ) );
-    await screen.findByTestId( "ObsEdit.saveButton", {}, { timeout: 10_000 } );
-    expect( useStore.getState( ).currentObservation.observationPhotos ).toHaveLength( 1 );
-
-    await actor.press( screen.getByTestId( "EvidenceList.add" ) );
-    await actor.press( await screen.findByLabelText( "Camera" ) );
-    const shutter = await screen.findByTestId( "take-photo-button" );
-    await waitFor( ( ) => expect( shutter ).toBeDisabled( ) );
-    expect( useStore.getState( ).cameraUris ).toHaveLength( 1 );
-    expect( useStore.getState( ).photoLibraryUris ).toHaveLength( 19 );
   } );
 } );

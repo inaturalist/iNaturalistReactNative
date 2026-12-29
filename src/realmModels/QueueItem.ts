@@ -13,6 +13,8 @@ export interface DequeuedQueueItem {
   failedAt: Date | null;
 }
 
+// The settings-sync queue drained by useWorkQueue. Not the observation upload queue, which
+// lives in Zustand (createUploadObservationsSlice).
 // eslint-disable-next-line no-use-before-define
 class QueueItem extends Realm.Object<QueueItem> {
   declare id: number;

@@ -13,9 +13,9 @@
 ###   translators, especially for fragments and any situation where the
 ###   meaning is open to interpretation without context
 ### * Use different strings for synonyms, e.g. stop--noun and stop--verb, as
+###   these might have different translations in different languages
 ### * Use double dashes to make keys with the same values in English unique or
 ###   to otherwise annotate them, e.g. stop--noun or casual--quality-grade
-###   these might have different translations in different languages
 ### * Accessibility hints are used by screen readers to describe what happens
 ###   when the user interacts with an element
 ###   (https://developer.apple.com/documentation/uikit/uiaccessibilityelement/1619585-accessibilityhint).
@@ -78,6 +78,9 @@ Add-an-ID-Later = Add an ID Later
 # Button that opens a form to add a comment to an identification, in the ID
 # sheets on the observation detail screen
 ADD-COMMENT = ADD COMMENT
+# Label for the row on the Match screen that adds a date to an observation
+# without one
+Add-Date = Add Date
 # Placeholder in the observation editor's date field when the observation has no
 # date and time yet
 Add-Date-Time = Add Date/Time
@@ -124,6 +127,12 @@ Added-to-X-Projects =
         [one] Project
        *[other] Projects
     }
+# Accessibility hint for the row on the Match screen that adds a date to an
+# observation that has none
+Adds-a-date-to-this-observation = Adds a date to this observation.
+# Accessibility hint for the row on the Match screen that adds a location to an
+# observation that has none
+Adds-a-location-to-this-observation = Adds a location to this observation.
 # Hint for a button that adds an identification
 Adds-ID = Adds ID
 # Hint for a button that adds a vote of agreement
@@ -383,6 +392,12 @@ Change-taxon = Change taxon
 Change-user = Change user
 # Label for a button that cycles through zoom levels for the camera
 Change-zoom = Change zoom
+# Accessibility hint for the row on the Match screen that changes the date of
+# an observation
+Changes-this-observations-date = Changes this observation's date.
+# Accessibility hint for the row on the Match screen that changes the location
+# of an observation
+Changes-this-observations-location = Changes this observation's location.
 # Notification that appears after pressing the reset password button
 CHECK-YOUR-EMAIL = CHECK YOUR EMAIL!
 # Placeholder for a date-type project field on the Add to Projects screen
@@ -496,7 +511,11 @@ Copyright = Copyright
 # Error message when no camera can be found
 Could-not-find-a-camera-on-this-device = Could not find a camera on this device
 # Error alert shown when adding a comment on the observation detail screen fails
+# for an unknown reason
 Couldnt-create-comment = Couldn't create comment
+# Error alert shown when adding a comment on the observation detail screen fails;
+# $error is the error message
+Couldnt-create-comment-error = Couldn't create comment { $error }
 # Error alert shown when adding an identification fails; $error is the error
 # message
 Couldnt-create-identification-error = Couldn't create identification { $error }
@@ -568,6 +587,9 @@ Date = Date
 Date-Added-Newest-Default = Date Added: Newest (Default)
 # Label for observations sort order
 Date-Added-Oldest = Date Added: Oldest
+# Row on the Match screen showing when the organism was observed, e.g.
+# "Date: Dec 15, 2026 8:00 AM"
+Date-date = Date: { $date }
 # Date formatting using date-fns
 # Used for things like User Profile join date
 # See complete list of formatting styles: https://date-fns.org/v3.6.0/docs/format
@@ -1348,6 +1370,9 @@ Location = Location
 # Warning on the location picker shown when the selected location's accuracy is
 # too large
 Location-accuracy-is-too-imprecise = Location accuracy is too imprecise to help identifiers. Please zoom in.
+# Row on the Match screen showing where the organism was observed, either a
+# place name or coordinates, e.g. "Location: Fort Ross, CA"
+Location-location = Location: { $location }
 # Header for traditonal projects join flow: curator access to hidden observation coordinates (not device GPS)
 LOCATION-PERMISSIONS = LOCATION PERMISSIONS
 # Onboarding location permission screen: introduces a list of reasons to allow location access
@@ -1813,6 +1838,15 @@ Photo-importer = Photo importer
 # Section heading and sheet title in Explore filters for filtering by photo
 # license
 PHOTO-LICENSING = PHOTO LICENSING
+# Label for the row on the Match screen that shows whether the observation has
+# a photo or sound
+Photo-or-sound = Photo or sound
+# Accessibility label for the row on the Match screen when the observation has
+# a photo or sound
+Photo-or-sound-added = Photo or sound added
+# Accessibility label for the row on the Match screen when the observation has
+# no photo or sound
+Photo-or-sound-missing = Photo or sound missing
 # Body of the camera tip "Back of the animal" for amphibians
 Photograph-it-from-above-to-show-its-pattern-and-skin-texture = Photograph it from above to show its pattern and skin texture.
 # Body of the camera tip "Keep it underwater" for echinoderms
@@ -2313,15 +2347,20 @@ SEARCH = SEARCH
 Search = Search
 # Label for the button that submits a search on the universal search screen
 SEARCH--button = SEARCH
-# Placeholder for the location field in universal search
+# Placeholder and accessibility label for the location field in universal search;
+# also the accessibility label for the location search fields in the location
+# picker and Explore
 Search-for-a-location = Search for a location
-# Placeholder text in the search field on the Projects screen
+# Placeholder text in the search field on the Projects screen; also the
+# accessibility label for project search fields
 Search-for-a-project = Search for a project
 # Button in Explore advanced search that opens taxon search to filter results by
 # a taxon
 SEARCH-FOR-A-TAXON = SEARCH FOR A TAXON
 # Accessibility label for the taxon search text field
 Search-for-a-taxon = Search for a taxon
+# Accessibility label for the user search text field in Explore
+Search-for-a-user = Search for a user
 # Placeholder for the taxon/user/project field in universal search
 Search-for-species-user-or-project = Search for species, user, or project
 # Header of the Explore screen for searching for a location to filter by
@@ -2775,8 +2814,6 @@ Unknown--rank = Unknown
 Unknown--taxon = Unknown
 # Text to show when a user (or their name) is unknown or missing
 Unknown--user = Unknown
-# Generic error message
-Unknown-error = Unknown error
 # Placeholder name shown in identification sheets (agree, suggest, withdraw ID)
 # when the identification has no taxon
 Unknown-organism = Unknown organism
@@ -2977,6 +3014,9 @@ Wild = Wild
 # Tips how to take good photos
 Wild-animals-and-plants = Wild animals and plants
 WILD-STATUS = WILD STATUS
+# Label for the row on the Match screen that shows whether the organism is wild
+# or captive/cultivated
+Wild-status--match = Wild status
 # Label for a button that withdraws an identification
 Withdraw = Withdraw
 # Button to Withdraw identification made by user
@@ -3296,6 +3336,9 @@ Your-email-is-confirmed = Your email is confirmed! Please log in to continue.
 # Text in the Location Too Imprecise sheet in the observation editor; { $x } is
 # the maximum allowed uncertainty in kilometers
 Your-location-uncertainty-is-over-x-km = Your location uncertainty is over { $x } km, which is too high to be helpful to identifiers. Edit the location and zoom in until the accuracy circle turns green and is centered on where you observed the organism.
+# Heading for the section on the Match screen that lists the observation's
+# photo or sound, location, date and wild status
+Your-observation = Your observation
 # Onboarding Research Grade screen: introduces a checklist of the
 # requirements for an observation to become Research Grade
 Your-observation-can-become-Research-Grade-when = Your observation can become Research Grade when:

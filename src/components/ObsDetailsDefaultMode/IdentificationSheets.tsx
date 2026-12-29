@@ -1,5 +1,6 @@
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { createComment } from "api/comments";
+import { INatApiError } from "api/error";
 import { createIdentification } from "api/identifications";
 import type {
   AgreeIdentification,
@@ -24,6 +25,7 @@ import { Alert, Platform } from "react-native";
 import fetchTaxonAndSave from "sharedHelpers/fetchTaxonAndSave";
 import type { ObservationWithActivity } from "sharedHelpers/getObservationParticipants";
 import getObservationParticipants from "sharedHelpers/getObservationParticipants";
+import { log } from "sharedHelpers/logger";
 import { MENTION_SUGGESTION_LIMIT } from "sharedHelpers/mentions";
 import {
   useAuthenticatedMutation,
@@ -32,6 +34,8 @@ import {
 } from "sharedHooks";
 
 const { useRealm } = RealmContext;
+
+const logger = log.extend( "IdentificationSheets" );
 
 const textInputStyle = Platform.OS === "android"
   ? {
@@ -388,11 +392,21 @@ const IdentificationSheets: React.FC<Props> = ( {
     {
       onSuccess: data => handleCommentMutationSuccess( data ),
       onError: ( e: Error ) => {
+        logger.error( "createComment failed:", JSON.stringify( {
+          observationUuid: uuid,
+          message: e?.message,
+          status: e instanceof INatApiError
+            ? e.status
+            : undefined,
+          json: e instanceof INatApiError
+            ? e.json
+            : undefined,
+        } ) );
         let error = null;
         if ( e ) {
-          error = t( "Couldnt-create-comment", { error: e.message } );
+          error = t( "Couldnt-create-comment-error", { error: e.message } );
         } else {
-          error = t( "Couldnt-create-comment", { error: t( "Unknown-error" ) } );
+          error = t( "Couldnt-create-comment" );
         }
         showErrorAlert( error );
       },

@@ -1,4 +1,6 @@
-import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import {
+  screen, userEvent, waitFor, within,
+} from "@testing-library/react-native";
 import inatjs from "inaturalistjs";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 import useStore from "stores/useStore";
@@ -70,6 +72,13 @@ const mockAssessmentProject = factory( "RemoteProject", {
   project_type: "assessment",
 } );
 
+// Some old traditional projects have no project_type
+const mockNullTypeProject = {
+  ...factory( "RemoteProject", { title: faker.lorem.sentence() } ),
+  project_observation_fields: [],
+  project_type: null,
+};
+
 const mockCollectionProject = factory( "RemoteProject", {
   title: faker.lorem.sentence(),
   project_type: "collection",
@@ -115,6 +124,7 @@ beforeAll( async () => {
   inatjs.users.projects.mockResolvedValue( makeResponse( [
     mockProject,
     mockAssessmentProject,
+    mockNullTypeProject,
     mockCollectionProject,
   ] ) );
 } );
@@ -192,5 +202,26 @@ describe( "AddToProjects", ( ) => {
     // No upload should happen
     expect( inatjs.project_observations.create ).not.toHaveBeenCalled( );
     expect( inatjs.observation_field_values.create ).not.toHaveBeenCalled( );
+  } );
+
+  it( "lists a joined project without a project type and saves it", async () => {
+    const otherObservation = factory( "LocalObservation", {
+      _created_at: faker.date.past(),
+      taxon: factory( "LocalTaxon", { name: faker.person.firstName() } ),
+    } );
+    await navigateToAddToProjectsViaObsEdit( [otherObservation] );
+
+    const projectRow = await screen.findByTestId(
+      `AddToProjects.project.${mockNullTypeProject.id}`,
+    );
+    expect( within( projectRow ).getByText( mockNullTypeProject.title ) ).toBeVisible( );
+    expect( within( projectRow ).getByText( "Traditional Project" ) ).toBeVisible( );
+    await actor.press( projectRow );
+    await actor.press( screen.getByTestId( "AddToProjects.saveButton" ) );
+    await saveObsEditObservation( );
+
+    const savedObs = realm( ).objectForPrimaryKey( "Observation", otherObservation.uuid );
+    expect( savedObs.projectObservations.map( po => po.projectId ) )
+      .toEqual( [mockNullTypeProject.id] );
   } );
 } );

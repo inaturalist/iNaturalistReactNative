@@ -251,7 +251,7 @@ const ProjectDetails = ( {
             } )}
           </View>
         )}
-        {project.project_type === "" && (
+        {isTraditional && (
           <View className="mt-8">
             <Heading4 className="mb-3">{t( "PROJECT-RULES" )}</Heading4>
             {projectRuleSentences.map( sentence => (
