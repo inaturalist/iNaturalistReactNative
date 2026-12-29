@@ -31,7 +31,6 @@ const InputField = ( {
   }
 
   return (
-    // $FlowFixMe
     // eslint-disable-next-line react-native-a11y/has-valid-accessibility-descriptors
     <TextInput
       // don't use accessibility label here because screen reader

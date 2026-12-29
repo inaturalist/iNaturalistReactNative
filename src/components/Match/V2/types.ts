@@ -31,6 +31,7 @@ export interface MatchV2Observation {
     latitude: number;
     longitude: number;
     placeGuess: string | null;
+    positional_accuracy: number | null;
   } | null;
   observedOn: string | null;
   captive: boolean;
@@ -47,13 +48,16 @@ export interface MatchV2State {
   taxon?: ApiTaxon | RealmTaxon;
   // The iconic taxon picked in the group picker (MOB-2022), if any
   selectedIconicTaxon?: RealmTaxon;
-  // Sorted by score, without `match`
+  // Sorted by score, without `match` or the person's own pick
   otherMatches: ApiSuggestion[];
   // TODO: unclear how we're handling isHuman
   isHuman: boolean;
   isLoading: boolean;
-  // informed by NetInfo at state level for functional consistency
+  // No connection when the result first appeared, or at the last retry. Held in
+  // between, so a flapping connection doesn't change the screen
   isOffline: boolean;
+  // The on-device model was asked instead of the server (loading, answered or
+  // failed): offline, or online after serverFailed
   usingOfflineSuggestions: boolean;
   // The online request errored or timed out while the phone was connected
   serverFailed: boolean;

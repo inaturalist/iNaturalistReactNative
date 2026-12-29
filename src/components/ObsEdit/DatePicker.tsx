@@ -4,8 +4,7 @@ import React, { useState } from "react";
 import type { RealmObservationPojo } from "realmModels/types";
 import {
   formatISONoSeconds,
-  formatLongDate,
-  formatLongDatetime,
+  formatObservationDate,
 } from "sharedHelpers/dateAndTime";
 import useTranslation from "sharedHooks/useTranslation";
 
@@ -34,17 +33,11 @@ const DatePicker = ( { currentObservation, updateObservationKeys }: Props ) => {
     closeModal();
   };
 
-  const displayDate = ( ) => {
-    const opts = {
-      literalTime: !currentObservation?.observed_time_zone,
-      timeZone: currentObservation?.observed_time_zone,
-      missing: null,
-    };
-    if ( String( observationDate ).includes( "T" ) ) {
-      return formatLongDatetime( observationDate, i18n, opts );
-    }
-    return formatLongDate( observationDate, i18n, opts );
-  };
+  const displayDate = ( ) => formatObservationDate(
+    observationDate,
+    i18n,
+    currentObservation?.observed_time_zone,
+  );
 
   const observationDateForPicker = observationDate
     ? new Date( observationDate )

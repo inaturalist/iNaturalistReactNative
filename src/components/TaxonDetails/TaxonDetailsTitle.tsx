@@ -59,6 +59,7 @@ function translatedRank( rank: string, t: TFunction ) {
     case "variety": return t( "Ranks-VARIETY" );
     case "form": return t( "Ranks-FORM" );
     case "infrahybrid": return t( "Ranks-INFRAHYBRID" );
+    // eslint-disable-next-line no-restricted-syntax -- fallback; give new ranks their own case
     default: return t( `Ranks-${rank.toUpperCase( )}` );
   }
 }

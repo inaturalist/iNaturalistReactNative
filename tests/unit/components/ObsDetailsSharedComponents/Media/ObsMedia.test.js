@@ -61,9 +61,25 @@ describe( "ObsMedia", () => {
     } );
   } );
 
-  it( "should not show a sound player for a sound without a file", ( ) => {
+  it( "should not render a sound without a file as a slide", ( ) => {
     const sound = factory( "RemoteSound", { file_url: null, hidden: false } );
     render( <ObsMedia photos={[]} sounds={[sound]} tablet={false} /> );
+    expect( screen.queryByLabelText( "Play" ) ).toBeNull( );
+    expect( screen.queryByTestId( "ObsMedia.photo" ) ).toBeNull( );
+  } );
+
+  it( "should not show carousel dots for a photo and a sound without a file", async ( ) => {
+    const sound = factory( "RemoteSound", { file_url: null, hidden: false } );
+    render( <ObsMedia photos={mockPhotos} sounds={[sound]} tablet={false} /> );
+    expect( await screen.findByTestId( "ObsMedia.photo" ) ).toBeVisible( );
+    expect( screen.queryByTestId( "ObsMedia.carouselDots" ) ).toBeNull( );
+  } );
+
+  it( "should not show a sound without a file on tablet", async ( ) => {
+    const sound = factory( "RemoteSound", { file_url: null, hidden: false } );
+    render( <ObsMedia photos={mockPhotos} sounds={[sound]} tablet /> );
+    // MasonryLayout only renders items once its layout effect has run
+    expect( await screen.findByTestId( "ObsMedia.photo" ) ).toBeVisible( );
     expect( screen.queryByLabelText( "Play" ) ).toBeNull( );
   } );
 

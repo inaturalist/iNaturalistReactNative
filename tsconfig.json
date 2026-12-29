@@ -62,7 +62,6 @@
     "nativewind-env.d.ts"
   ],
   "exclude": [
-    "flow-typed",
     "**/node_modules",
     "**/Pods"
   ]

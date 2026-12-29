@@ -34,6 +34,12 @@ type StoreState =
   & SyncObservationsSlice
   & UploadObservationsSlice;
 
+// The intersection of every slice in the array, so a slice declared in StoreState but missing
+// from the array is a type error
+type MergeSlices<T extends readonly unknown[]> = T extends readonly [infer Head, ...infer Rest]
+  ? Head & MergeSlices<Rest>
+  : unknown;
+
 // TODO do *not* export this. This allows any consumer to overwrite *any* part
 // of state, circumventing any getter/setter logic we have in the stores. If
 // you need to modify state, you should be doing so through a store.
@@ -61,7 +67,7 @@ const useStore = create<StoreState>()( persist(
       createObservationFlowSlice( ...args ),
       createSyncObservationsSlice( ...args ),
       createUploadObservationsSlice( ...args ),
-    ];
+    ] as const;
 
     // Now let's make sure they're not clobbering each other because
     // everything in Zustand state exists in a single namespace and
@@ -92,10 +98,11 @@ const useStore = create<StoreState>()( persist(
     return slices.reduce(
       ( memo, curr ) => ( { ...memo, ...curr } ),
       {},
-    ) as StoreState;
+    ) as MergeSlices<typeof slices>;
   },
   {
     name: "persisted-zustand",
+    // Everything here survives a cold launch via JSON.stringify, so a Set or Map persists as {}
     partialize: state => ( {
       // Vestigial un-namespaced values in the layout slice
       isAdvancedUser: state.isAdvancedUser,
