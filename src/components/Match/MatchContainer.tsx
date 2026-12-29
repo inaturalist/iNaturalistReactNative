@@ -458,6 +458,7 @@ const MatchContainer = ( ) => {
     openTaxonSearch: ( ) => navigation.navigate( "MatchTaxonSearchScreen" ),
     // TODO(post MOB-2016 follow-up) do we actually need this, PhotosSection opens its own viewer
     openMediaViewer: notBuiltYet,
+    // TODO(MOB-2153)
     addMedia: notBuiltYet,
     openDatePicker: ( ) => setShowDatePicker( true ),
     setCaptive: captive => updateObservationKeys( { captive_flag: captive } ),
