@@ -82,6 +82,7 @@ const ExploreProjectSearch = ( { closeModal, updateProject }: Props ) => {
         style={DROP_SHADOW}
       >
         <SearchBar
+          accessibilityLabel={t( "Search-for-a-project" )}
           handleTextChange={setProjectQuery}
           value={projectQuery}
           testID="SearchProject"
