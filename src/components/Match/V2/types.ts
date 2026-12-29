@@ -76,6 +76,13 @@ export interface Loadable<T> {
   data?: T;
 }
 
+// An identifier's note about a taxon, as plain text
+export interface IdTip {
+  text: string;
+  login?: string;
+  iconUrl?: string;
+}
+
 // Online data the modules show, all fetched by useMatchV2Data so retry
 // refetches it together. A module that needs more adds a field here and its
 // query there

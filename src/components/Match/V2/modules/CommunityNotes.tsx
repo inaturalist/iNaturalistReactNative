@@ -1,36 +1,14 @@
 import type { ApiExemplarIdentification } from "api/types";
 import { useMatchV2 } from "components/Match/V2/MatchV2Context";
 import type { MatchV2Module } from "components/Match/V2/modules";
+import { noteText } from "components/Match/V2/noteText";
 import {
   Body2, Body3, Heading3, UserIcon,
 } from "components/SharedComponents";
-import { buildUserTextHtml } from "components/SharedComponents/UserText";
 import { ScrollView, View } from "components/styledComponents";
 import React, { useMemo } from "react";
 import { useWindowDimensions } from "react-native";
-import sanitizeHtml from "sanitize-html";
 import useTranslation from "sharedHooks/useTranslation";
-
-// The only entities sanitize-html leaves in text
-const ENTITIES: Record<string, string> = {
-  "&amp;": "&",
-  "&lt;": "<",
-  "&gt;": ">",
-  "&quot;": "\"",
-};
-
-// Notes are written as Markdown with some HTML. The cards show plain text, so
-// they're rendered as UserText would be and then lose their tags. Links keep
-// only their text, and a link that is just a web address goes entirely
-export const noteText = ( body?: string | null ) => {
-  const html = buildUserTextHtml( body ?? "" )
-    .replace( /<a [^>]*>\s*(https?:\/\/|www\.)[^<]*<\/a>/gi, " " )
-    .replace( /<br\s*\/?>/gi, " " );
-  return sanitizeHtml( html, { allowedTags: [] } )
-    .replace( /&(amp|lt|gt|quot);/g, entity => ENTITIES[entity] )
-    .replace( /\s+/g, " " )
-    .trim( );
-};
 
 // Designed for about 100 characters; anything longer is cut off here
 const NOTE_LINES = 5;
