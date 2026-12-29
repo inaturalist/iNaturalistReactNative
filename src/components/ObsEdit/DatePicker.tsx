@@ -1,15 +1,21 @@
 import { Body2, DateTimePicker, INatIcon } from "components/SharedComponents";
 import { Pressable, View } from "components/styledComponents";
 import React, { useState } from "react";
-import type { RealmObservationPojo } from "realmModels/types";
 import {
   formatISONoSeconds,
   formatObservationDate,
 } from "sharedHelpers/dateAndTime";
 import useTranslation from "sharedHooks/useTranslation";
 
+interface DatePickerObservation {
+  observed_on?: string;
+  observed_on_string?: string | null;
+  observed_time_zone?: string;
+  time_observed_at?: string;
+}
+
 interface Props {
-  currentObservation: RealmObservationPojo;
+  currentObservation: DatePickerObservation | null;
   updateObservationKeys: ( { observed_on_string }: { observed_on_string: string } ) => void;
 }
 
