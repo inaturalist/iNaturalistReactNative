@@ -28,10 +28,7 @@ const formatProjectDate = (
   i18n: i18next,
 ): FormattedProjectDate => {
   // Traditional projects do not have date ranges
-  if (
-    typeof project.project_type === "string"
-    && isTraditionalProject( project.project_type )
-  ) {
+  if ( isTraditionalProject( project.project_type ) ) {
     return {
       projectDate: null,
       shouldDisplayDateRange: false,

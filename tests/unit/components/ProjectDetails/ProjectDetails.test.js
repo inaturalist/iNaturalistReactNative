@@ -149,6 +149,23 @@ describe( "ProjectDetails", ( ) => {
     expect( dateRange ).toBeTruthy( );
   } );
 
+  test.each( [null, "assessment"] )(
+    "should show project rules if project type is %p",
+    async projectType => {
+      renderComponent( <ProjectDetails
+        project={{
+          ...mockProject,
+          project_type: projectType,
+          project_observation_rules: [
+            { id: 1, operand_id: null, operator: "georeferenced?" },
+          ],
+        }}
+      /> );
+      expect( await screen.findByText( "PROJECT RULES" ) ).toBeVisible( );
+      expect( screen.getByText( "• must be georeferenced" ) ).toBeVisible( );
+    },
+  );
+
   describe( "project admins section", ( ) => {
     test( "shows project admins for all project types", async ( ) => {
       renderComponent(
