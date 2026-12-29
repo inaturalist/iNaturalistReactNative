@@ -75,7 +75,7 @@ const OnboardingStepLayout = ( { children, footer, fitsToScreen = false }: Props
         </OnboardingCompactContext.Provider>
       </ScrollView>
       {footer && (
-        <View className="px-[15px] pt-[10px]">
+        <View className="px-[15px] py-[10px]">
           {footer}
         </View>
       )}

@@ -35,6 +35,7 @@ const STORY_OBSERVATION = {
 };
 
 const STORY_PHOTO_ASPECT_RATIO = 221 / 154;
+const COMPACT_STORY_PHOTO_ASPECT_RATIO = 1.65;
 
 // The figma design's width for the label column, which fits the English labels at
 // the default text size
@@ -151,7 +152,11 @@ const StoryCard = ( ) => {
         >
           <View
             className="w-full overflow-hidden rounded-[4px]"
-            style={{ aspectRatio: STORY_PHOTO_ASPECT_RATIO }}
+            style={{
+              aspectRatio: compact
+                ? COMPACT_STORY_PHOTO_ASPECT_RATIO
+                : STORY_PHOTO_ASPECT_RATIO,
+            }}
           >
             <Image
               source={require( "images/onboarding/story_glass_frog.jpg" )}
