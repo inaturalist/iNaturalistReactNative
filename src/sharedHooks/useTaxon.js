@@ -21,7 +21,6 @@ const ONE_WEEK_MS = (
   * 7 // day / wk
 );
 
-// $FlowIgnore
 const useTaxon = ( taxon: Object, fetchRemote = true, retryQuery = true ): Object => {
   const realm = useRealm( );
   // taxon id is returned as a string, not a number, from CV model
@@ -30,22 +29,25 @@ const useTaxon = ( taxon: Object, fetchRemote = true, retryQuery = true ): Objec
   const localTaxon = taxonId && realm.objectForPrimaryKey( "Taxon", taxonId );
 
   const canFetchTaxon = !!taxonId;
+  // _synced_at can't tell us this: saves without taxon photos reset it too
   const outOfDate = localTaxon
-    ? ( localTaxon._synced_at && ( Date.now( ) - localTaxon._synced_at > ONE_WEEK_MS ) )
+    ? (
+      !localTaxon._taxon_photos_synced_at
+      || ( Date.now( ) - localTaxon._taxon_photos_synced_at > ONE_WEEK_MS )
+    )
     : false;
   const missingRequiredAttributes = localTaxon
     ? (
       !localTaxon.preferred_common_name
       || !localTaxon.default_photo?.url
-      || !localTaxon.taxon_photos
     )
     : false;
   const localTaxonNeedsSync = (
     // Definitely sync if there's no local copy
     !localTaxon
-    // Sync if the local copy hasn't been synced in a week
+    // Sync if the taxon photos were never fetched or not in the last week
     || outOfDate
-    // Sync if missing a common name or default photo from being saved in Realm while offline
+    // Sync if missing a common name or photo, e.g. from being saved in Realm while offline
     || missingRequiredAttributes
   );
   const enabled = !!( canFetchTaxon && fetchRemote && localTaxonNeedsSync );

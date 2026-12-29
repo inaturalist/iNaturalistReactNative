@@ -19,6 +19,7 @@ const ITEMS = sortBy( [
   { title: "Buttons", component: "Buttons" },
   { title: "Floating Action Bar", component: "FloatingActionBarDemo" },
   { title: "Icons", component: "Icons" },
+  { title: "Match V2 Fixtures", component: "MatchV2FixturesDemo" },
   { title: "Typography", component: "Typography" },
   { title: "ObsListItem", component: "ObsListItemDemo" },
   { title: "TaxonResult", component: "TaxonResultDemo" },

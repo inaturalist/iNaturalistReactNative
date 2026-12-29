@@ -22,6 +22,7 @@ import {
 } from "stores/createUploadObservationsSlice";
 import useStore from "stores/useStore";
 import uploadObservation from "uploaders/observationUploader";
+import { logUploadsFinished, recordObservationUploaded } from "uploaders/uploadAnalytics";
 import handleUploadError, { RECOVERY_BY } from "uploaders/utils/errorHandling";
 import { persistObservationUploadError } from "uploaders/utils/persistUploadError";
 import {
@@ -89,6 +90,12 @@ export default ( canUpload: boolean ) => {
   ] );
 
   useEffect( ( ) => {
+    if ( uploadStatus === UPLOAD_COMPLETE || uploadStatus === UPLOAD_CANCELLED ) {
+      logUploadsFinished( );
+    }
+  }, [uploadStatus] );
+
+  useEffect( ( ) => {
     const progressListener = EventRegister.addEventListener(
       INCREMENT_SINGLE_UPLOAD_PROGRESS,
       increments => {
@@ -122,6 +129,7 @@ export default ( canUpload: boolean ) => {
       abortController?.signal.addEventListener( "abort", abortCurrentUpload );
       timeoutID = setTimeout( abortCurrentUpload, MS_BEFORE_UPLOAD_TIMES_OUT );
       await uploadObservation( observation, realm, { signal: obsAbortController.signal } );
+      recordObservationUploaded( realm, isFirstUpload );
     } catch ( uploadErr ) {
       const uploadError = uploadErr as Error;
       // stop here if user-initiated. finally still runs.

@@ -5,11 +5,18 @@ import type {
   PermissionStatus,
 } from "react-native-permissions";
 import {
+  checkLocationAccuracy,
   checkMultiple,
   PERMISSIONS,
   requestMultiple,
   RESULTS,
 } from "react-native-permissions";
+import type { AnalyticsEvents, LocationPermissionContext } from "sharedHelpers/analyticsEvents";
+import { NO, YES } from "sharedHelpers/analyticsEvents";
+import { log } from "sharedHelpers/logger";
+import { logFirebaseEvent } from "sharedHelpers/tracking";
+
+const logger = log.extend( "permissions.ts" );
 
 const usesAndroid10Permissions = Platform.OS === "android" && Platform.Version <= 29;
 const usesAndroid13Permissions = Platform.OS === "android" && Platform.Version >= 33;
@@ -114,6 +121,50 @@ export async function hasOnlyCoarseLocation(): Promise<boolean> {
     results[PERMISSIONS.ANDROID.ACCESS_COARSE_LOCATION] === RESULTS.GRANTED
     && results[PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION] !== RESULTS.GRANTED
   );
+}
+
+const isPreciseLocation = async ( results: MultiResult ) => {
+  if ( Platform.OS === "android" ) {
+    return results[PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION] === RESULTS.GRANTED;
+  }
+  try {
+    return ( await checkLocationAccuracy( ) ) === "full";
+  } catch ( accuracyError ) {
+    logger.error( "Checking location accuracy failed", accuracyError );
+    return null;
+  }
+};
+
+// Logs location_permission_result with the permission a request ended up
+// with, whether or not the OS prompt appeared
+export async function logLocationPermissionResult(
+  results: MultiResult,
+  context: LocationPermissionContext,
+) {
+  const granted = permissionResultFromMultiple( results ) === RESULTS.GRANTED;
+  const params: AnalyticsEvents["location_permission_result"] = {
+    status: granted
+      ? "granted"
+      : "denied",
+    context,
+  };
+  const precise = granted
+    ? await isPreciseLocation( results )
+    : null;
+  if ( precise !== null ) {
+    params.precise = precise
+      ? YES
+      : NO;
+  }
+  logFirebaseEvent( "location_permission_result", params );
+}
+
+export async function requestLocationPermissions(
+  context: LocationPermissionContext,
+): Promise<MultiResult> {
+  const results = await requestMultiple( LOCATION_PERMISSIONS );
+  await logLocationPermissionResult( results, context );
+  return results;
 }
 
 export async function hasWriteMediaPermission( ) {

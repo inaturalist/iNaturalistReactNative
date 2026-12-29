@@ -146,6 +146,7 @@ export interface RealmTaxon extends RealmObject {
   iconic_taxon_name?: string;
   ancestor_ids?: number[];
   _synced_at?: Date;
+  _taxon_photos_synced_at?: Date;
   taxonPhotos?: RealmTaxonPhoto[];
 }
 
@@ -175,6 +176,7 @@ interface RealmIdentification extends RealmObject {
 
 export interface RealmObservationPojo {
   _created_at?: Date;
+  _deleted_at?: Date | null;
   _synced_at?: Date;
   captive?: boolean | null;
   captive_flag: boolean | null;

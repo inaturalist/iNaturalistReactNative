@@ -168,6 +168,11 @@ export const ICONIC_TAXA_COUNTS_FIELDS = {
   },
 };
 
+export const SIMILAR_SPECIES_FIELDS = {
+  count: true,
+  taxon: TAXON_PERSISTABLE_FIELDS,
+};
+
 export const SPECIES_COUNTS_SUMMARY_FIELDS = {
   taxon: {
     id: true,

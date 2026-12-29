@@ -4,6 +4,7 @@ import {
 import { useNavigation, useRoute } from "@react-navigation/native";
 import MediaViewerModal from "components/MediaViewer/MediaViewerModal";
 import PhotoCropperModal from "components/MediaViewer/PhotoCropperModal";
+import type { NoBottomTabStackScreenProps, TabStackScreenProps } from "navigation/types";
 import React, {
   useCallback,
   useEffect,
@@ -27,8 +28,15 @@ import Suggestions from "./Suggestions";
 import TaxonSearchButton from "./TaxonSearchButton";
 
 const SuggestionsContainer = ( ) => {
-  const navigation = useNavigation( );
-  const { params } = useRoute( );
+  const navigation = useNavigation<
+    NoBottomTabStackScreenProps<"Suggestions">["navigation"] &
+    TabStackScreenProps<"Suggestions">["navigation"]
+  >( );
+  const { params } = useRoute<
+    NoBottomTabStackScreenProps<"Suggestions">["route"] &
+    TabStackScreenProps<"Suggestions">["route"]
+  >( );
+
   const { isConnected } = useNetInfo( );
   const currentObservation = useStore( state => state.currentObservation );
   const innerPhotos = ObservationPhoto.mapInnerPhotos( currentObservation );

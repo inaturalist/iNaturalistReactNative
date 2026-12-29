@@ -394,7 +394,10 @@ const UniversalSearch = ( ) => {
           </View>
           <View className="mt-3 items-end">
             <Body3
-              onPress={( ) => navigation.replace( "AdvancedSearch" )}
+              onPress={( ) => {
+                Keyboard.dismiss( );
+                navigation.replace( "AdvancedSearch" );
+              }}
               style={UNDERLINE_STYLE}
             >
               {t( "Advanced-Search" )}

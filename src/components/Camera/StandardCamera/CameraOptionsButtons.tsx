@@ -54,12 +54,14 @@ const CameraOptionsButtons = ( {
         rotatableAnimatedStyle={rotatableAnimatedStyle}
         flashClassName="absolute bottom-[18px] left-[18px]"
       />
-      <Zoom
-        handleZoomButtonPress={handleZoomButtonPress}
-        zoomTextValue={zoomTextValue}
-        rotatableAnimatedStyle={rotatableAnimatedStyle}
-        zoomClassName="absolute bottom-[18px] self-center"
-      />
+      {showZoomButton && (
+        <Zoom
+          handleZoomButtonPress={handleZoomButtonPress}
+          zoomTextValue={zoomTextValue}
+          rotatableAnimatedStyle={rotatableAnimatedStyle}
+          zoomClassName="absolute bottom-[18px] self-center"
+        />
+      )}
       <CameraFlip
         flipCamera={flipCamera}
         rotatableAnimatedStyle={rotatableAnimatedStyle}

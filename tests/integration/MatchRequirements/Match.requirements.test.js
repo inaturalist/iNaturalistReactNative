@@ -15,8 +15,18 @@ import { photoLibraryPhotosPath, rotatedOriginalPhotosPath } from "appConstants/
 import initI18next from "i18n/initI18next";
 import Geocoder from "react-native-geocoder-reborn";
 import { requestMultiple, RESULTS } from "react-native-permissions";
+import Observation from "realmModels/Observation";
+import * as useCurrentUser from "sharedHooks/useCurrentUser";
 import { FIREBASE_TRACES } from "stores/createFirebaseTraceSlice";
+import { SCREEN_AFTER_PHOTO_EVIDENCE } from "stores/createLayoutSlice";
+import {
+  UPLOAD_COMPLETE,
+  UPLOAD_IN_PROGRESS,
+  UPLOAD_PENDING,
+} from "stores/createUploadObservationsSlice";
 import useStore from "stores/useStore";
+import factory from "tests/factory";
+import setStoreStateLayout from "tests/helpers/setStoreStateLayout";
 import setupUniqueRealm from "tests/helpers/uniqueRealm";
 
 import { renderMatch } from "./matchHarness";
@@ -374,6 +384,142 @@ describe( "Choosing and saving", ( ) => {
       useStore.getState( ).resetObservationFlowSlice( );
       useStore.getState( ).cameraRollUris.splice( 0 );
     }
+  } );
+} );
+
+// MOB-1899: signed in and online, Save starts the upload. My Observations,
+// stubbed here, runs the queue once Match leaves
+describe( "Uploading on save", ( ) => {
+  const signedInUser = factory( "LocalUser" );
+  const completeObservation = ( ) => makeNewObservation( {
+    latitude: 41.5,
+    longitude: -93.6,
+    positional_accuracy: 5,
+    observed_on_string: "2026-12-01T10:00:00",
+  } );
+  // Has coordinates, so no GPS, but no date
+  const observationMissingDate = observationWithLocation;
+
+  const saveFromMatch = async observation => {
+    const { impl, currentRoute } = await showMatchWith( observation, CONFIDENT_RESULTS );
+    await impl.pressSave( actor );
+    await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "TabNavigator" ) );
+    expect( savedObservation( observation.uuid ) ).toBeTruthy( );
+  };
+
+  beforeEach( ( ) => {
+    jest.spyOn( useCurrentUser, "default" ).mockImplementation( ( ) => signedInUser );
+    // addToUploadQueue changes the queue in place, so give each scenario its own
+    useStore.setState( {
+      uploadQueue: [],
+      uploadStatus: UPLOAD_PENDING,
+      abortController: null,
+      totalToolbarIncrements: 0,
+    } );
+  } );
+
+  afterEach( ( ) => {
+    jest.mocked( useCurrentUser.default ).mockRestore( );
+    setStoreStateLayout( {} );
+    useStore.setState( {
+      uploadQueue: [],
+      uploadStatus: UPLOAD_PENDING,
+      abortController: null,
+      totalToolbarIncrements: 0,
+    } );
+  } );
+
+  it( "R-SAVE-11 signed in and online: Save starts uploading the observation", async ( ) => {
+    const observation = completeObservation( );
+    await saveFromMatch( observation );
+    expect( useStore.getState( ) ).toMatchObject( {
+      uploadQueue: [observation.uuid],
+      uploadStatus: UPLOAD_IN_PROGRESS,
+    } );
+    expect( useStore.getState( ).totalToolbarIncrements ).toBeGreaterThan( 0 );
+  } );
+
+  it( "R-SAVE-12 signed in but the connection dropped: Save only saves", async ( ) => {
+    const observation = completeObservation( );
+    const { impl, currentRoute } = await showMatchWith( observation, CONFIDENT_RESULTS );
+    act( ( ) => global.mockNetwork.set( { isConnected: false, isInternetReachable: false } ) );
+    await impl.pressSave( actor );
+    await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "TabNavigator" ) );
+    expect( savedObservation( observation.uuid ) ).toBeTruthy( );
+    expect( useStore.getState( ) ).toMatchObject( {
+      uploadQueue: [],
+      uploadStatus: UPLOAD_PENDING,
+    } );
+  } );
+
+  it( "R-SAVE-13 signed out: Save only saves", async ( ) => {
+    jest.mocked( useCurrentUser.default ).mockImplementation( ( ) => null );
+    await saveFromMatch( completeObservation( ) );
+    expect( useStore.getState( ) ).toMatchObject( {
+      uploadQueue: [],
+      uploadStatus: UPLOAD_PENDING,
+    } );
+  } );
+
+  it( "R-SAVE-14 default mode, date or location missing: Save only saves, like sync", async ( ) => {
+    await saveFromMatch( observationMissingDate( ) );
+    expect( useStore.getState( ) ).toMatchObject( {
+      uploadQueue: [],
+      uploadStatus: UPLOAD_PENDING,
+    } );
+  } );
+
+  it( "R-SAVE-15 advanced mode with Match chosen, date or location missing: Save uploads, "
+    + "like sync", async ( ) => {
+    setStoreStateLayout( {
+      isDefaultMode: false,
+      screenAfterPhotoEvidence: SCREEN_AFTER_PHOTO_EVIDENCE.MATCH,
+    } );
+    const observation = observationMissingDate( );
+    await saveFromMatch( observation );
+    expect( useStore.getState( ) ).toMatchObject( {
+      uploadQueue: [observation.uuid],
+      uploadStatus: UPLOAD_IN_PROGRESS,
+    } );
+  } );
+
+  it( "R-SAVE-16 with an upload already running: Save queues behind it without "
+    + "restarting it", async ( ) => {
+    const runningUpload = new AbortController( );
+    useStore.setState( {
+      uploadQueue: ["already-uploading"],
+      uploadStatus: UPLOAD_IN_PROGRESS,
+      abortController: runningUpload,
+    } );
+    const observation = completeObservation( );
+    await saveFromMatch( observation );
+    expect( useStore.getState( ) ).toMatchObject( {
+      uploadQueue: [observation.uuid, "already-uploading"],
+      uploadStatus: UPLOAD_IN_PROGRESS,
+    } );
+    expect( useStore.getState( ).abortController ).toBe( runningUpload );
+  } );
+
+  it( "R-SAVE-17 with an upload that finishes during the save: Save starts "
+    + "uploading the observation", async ( ) => {
+    useStore.setState( {
+      uploadQueue: ["already-uploading"],
+      uploadStatus: UPLOAD_IN_PROGRESS,
+      abortController: new AbortController( ),
+    } );
+    const saveLocally = Observation.saveLocalObservationForUpload;
+    const saveSpy = jest.spyOn( Observation, "saveLocalObservationForUpload" )
+      .mockImplementation( ( ...args ) => {
+        useStore.setState( { uploadQueue: [], uploadStatus: UPLOAD_COMPLETE } );
+        return saveLocally( ...args );
+      } );
+    const observation = completeObservation( );
+    await saveFromMatch( observation );
+    saveSpy.mockRestore( );
+    expect( useStore.getState( ) ).toMatchObject( {
+      uploadQueue: [observation.uuid],
+      uploadStatus: UPLOAD_IN_PROGRESS,
+    } );
   } );
 } );
 

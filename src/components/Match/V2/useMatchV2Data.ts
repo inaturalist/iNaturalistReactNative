@@ -1,15 +1,30 @@
 import type { UseQueryResult } from "@tanstack/react-query";
+import fetchExemplarIdentifications from "api/exemplarIdentifications";
+import { fetchSimilarSpecies } from "api/identifications";
+import { fetchMonthOfYearHistogram } from "api/observations";
 import { fetchMatchTaxon } from "api/taxa";
+import { fetchHasUserObservedTaxon } from "api/users";
 import i18n from "i18next";
+import { RealmContext } from "providers/contexts";
 import { useEffect, useRef, useState } from "react";
 import useAuthenticatedQuery from "sharedHooks/useAuthenticatedQuery";
 import useCurrentUser from "sharedHooks/useCurrentUser";
+import useFeatureFlag from "sharedHooks/useFeatureFlag";
+import { FeatureFlag } from "stores/createFeatureFlagSlice";
 
+import { showsSeasonality } from "./modules/visibility";
+import saveMatchTaxa from "./saveMatchTaxa";
 import type { Loadable, MatchV2Data, MatchV2State } from "./types";
+
+const { useRealm } = RealmContext;
 
 // What the modules see with no data, in tests and before anything's fetched
 export const NO_MATCH_V2_DATA: MatchV2Data = {
   taxon: { status: "idle" },
+  similarSpecies: { status: "idle" },
+  monthCounts: { status: "idle" },
+  hasUserObservedTaxon: { status: "idle" },
+  exemplarIdentifications: { status: "idle" },
   failed: false,
 };
 
@@ -32,6 +47,7 @@ const toLoadable = <T>( enabled: boolean, query: UseQueryResult<T> ): Loadable<T
 // Every query the modules need, so retry can refetch all of them. Nothing is
 // fetched while the screen is offline, or without a state (V1)
 const useMatchV2Data = ( state: MatchV2State | undefined ) => {
+  const realm = useRealm( );
   const currentUser = useCurrentUser( );
   const online = !!state && !state.isOffline;
   // Signed out, ask for the app's language. Signed in, leave locale out so the
@@ -49,16 +65,104 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
       // one. The check is for TypeScript
       if ( !taxonId ) return null;
       const response = await fetchMatchTaxon( taxonId, localeParams, optsWithAuth );
-      return response && "results" in response
+      const taxon = response && "results" in response
         ? response.results[0] ?? null
         : null;
+      if ( taxon ) saveMatchTaxa( realm, [taxon] );
+      return taxon;
     },
     { ...MATCH_QUERY_OPTIONS, enabled: taxonEnabled },
   );
 
+  // Look-alikes for Often mistaken for, which only shows for species
+  const similarSpeciesEnabled = online
+    && state?.kind === "species"
+    && !!taxonId;
+  const similarSpeciesQuery = useAuthenticatedQuery(
+    ["fetchSimilarSpecies", taxonId],
+    async optsWithAuth => {
+      // Never runs without a taxon: `enabled` needs one. The check is for
+      // TypeScript
+      if ( !taxonId ) return null;
+      const response = await fetchSimilarSpecies(
+        taxonId,
+        localeParams,
+        optsWithAuth,
+      );
+      if ( !response || !( "results" in response ) ) return null;
+      saveMatchTaxa( realm, response.results.map( ( { taxon } ) => taxon ) );
+      return response.results;
+    },
+    { ...MATCH_QUERY_OPTIONS, enabled: similarSpeciesEnabled },
+  );
+
+  // Monthly counts for When it's seen, from the same verifiable observations as
+  // the map in Where it's seen
+  const monthCountsEnabled = online && showsSeasonality( state ) && !!taxonId;
+  const monthCountsParams = { taxon_id: taxonId, verifiable: true };
+  const monthCountsQuery = useAuthenticatedQuery(
+    ["fetchMonthOfYearHistogram", monthCountsParams],
+    async optsWithAuth => {
+      const response = await fetchMonthOfYearHistogram( monthCountsParams, optsWithAuth );
+      if ( !response || !( "results" in response ) ) return null;
+      const { month_of_year: countsByMonth } = response.results;
+      return Array.from( { length: 12 }, ( _, index ) => countsByMonth[index + 1] ?? 0 );
+    },
+    { ...MATCH_QUERY_OPTIONS, enabled: monthCountsEnabled },
+  );
+
+  // Whether the person has observed the species, for showing the 'New' chip.
+  // Only a signed-in person has observations to look up, and the chip doesn't show
+  // for a human
+  const userId = currentUser?.id;
+  const hasUserObservedTaxonEnabled = online
+    && !!userId
+    && state?.kind === "species"
+    && !state.isHuman
+    && !!taxonId;
+  const hasUserObservedTaxonQuery = useAuthenticatedQuery(
+    ["fetchHasUserObservedTaxon", userId, taxonId],
+    async optsWithAuth => {
+      if ( !userId || !taxonId ) return false;
+      return fetchHasUserObservedTaxon( userId, taxonId, optsWithAuth );
+    },
+    { ...MATCH_QUERY_OPTIONS, enabled: hasUserObservedTaxonEnabled, gcTime: 0 },
+  );
+
+  // Community notes are behind a flag, and a second one outside English: the
+  // notes aren't translated (MOB-2024)
+  const communityNotesEnabled = useFeatureFlag( FeatureFlag.MatchCommunityNotesEnabled );
+  const communityNotesNonEnglishEnabled = useFeatureFlag(
+    FeatureFlag.MatchCommunityNotesNonEnglishEnabled,
+  );
+  const appLanguageIsEnglish = ( i18n?.language ?? "en" ).split( "-" )[0] === "en";
+  // Only Community notes shows these, and only for a species
+  const exemplarIdentificationsEnabled = taxonEnabled
+    && state?.kind === "species"
+    && communityNotesEnabled
+    && ( appLanguageIsEnglish || communityNotesNonEnglishEnabled );
+  const exemplarIdentificationsQuery = useAuthenticatedQuery(
+    ["fetchExemplarIdentifications", taxonId],
+    optsWithAuth => ( taxonId
+      ? fetchExemplarIdentifications( taxonId, optsWithAuth )
+      : Promise.resolve( [] ) ),
+    { ...MATCH_QUERY_OPTIONS, enabled: exemplarIdentificationsEnabled },
+  );
+
   const data: MatchV2Data = {
     taxon: toLoadable( taxonEnabled, taxonQuery ),
-    failed: taxonEnabled && taxonQuery.isError,
+    similarSpecies: toLoadable( similarSpeciesEnabled, similarSpeciesQuery ),
+    monthCounts: toLoadable( monthCountsEnabled, monthCountsQuery ),
+    hasUserObservedTaxon: toLoadable( hasUserObservedTaxonEnabled, hasUserObservedTaxonQuery ),
+    exemplarIdentifications: toLoadable(
+      exemplarIdentificationsEnabled,
+      exemplarIdentificationsQuery,
+    ),
+    failed: ( taxonEnabled && taxonQuery.isError )
+      || ( similarSpeciesEnabled && similarSpeciesQuery.isError )
+      || ( monthCountsEnabled && monthCountsQuery.isError )
+      || ( hasUserObservedTaxonEnabled && hasUserObservedTaxonQuery.isError )
+      || ( exemplarIdentificationsEnabled && exemplarIdentificationsQuery.isError ),
   };
 
   // Retry reruns the AI too, so the refetch waits for its answer: fetching at
@@ -67,12 +171,35 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
   const [refetchRequests, setRefetchRequests] = useState( 0 );
   const refetchesDone = useRef( 0 );
   const { refetch: refetchTaxon } = taxonQuery;
+  const { refetch: refetchSimilarSpecies } = similarSpeciesQuery;
+  const { refetch: refetchMonthCounts } = monthCountsQuery;
+  const { refetch: refetchHasUserObservedTaxon } = hasUserObservedTaxonQuery;
+  const { refetch: refetchExemplarIdentifications } = exemplarIdentificationsQuery;
   const aiAnswering = !!state?.isLoading;
   useEffect( ( ) => {
     if ( refetchesDone.current === refetchRequests || aiAnswering ) return;
     refetchesDone.current = refetchRequests;
     if ( taxonEnabled ) refetchTaxon( { cancelRefetch: false } );
-  }, [refetchRequests, aiAnswering, taxonEnabled, refetchTaxon] );
+    if ( similarSpeciesEnabled ) refetchSimilarSpecies( { cancelRefetch: false } );
+    if ( monthCountsEnabled ) refetchMonthCounts( { cancelRefetch: false } );
+    if ( hasUserObservedTaxonEnabled ) refetchHasUserObservedTaxon( { cancelRefetch: false } );
+    if ( exemplarIdentificationsEnabled ) {
+      refetchExemplarIdentifications( { cancelRefetch: false } );
+    }
+  }, [
+    refetchRequests,
+    aiAnswering,
+    taxonEnabled,
+    refetchTaxon,
+    similarSpeciesEnabled,
+    refetchSimilarSpecies,
+    monthCountsEnabled,
+    refetchMonthCounts,
+    hasUserObservedTaxonEnabled,
+    refetchHasUserObservedTaxon,
+    exemplarIdentificationsEnabled,
+    refetchExemplarIdentifications,
+  ] );
 
   // Refetches everything, loaded or not: retry refreshes the whole screen
   const refetch = ( ) => {

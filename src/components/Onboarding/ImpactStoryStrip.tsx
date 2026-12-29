@@ -1,6 +1,7 @@
 import { useFocusEffect } from "@react-navigation/native";
 import type { ImpactStory } from "components/Onboarding/ImpactStoryCard";
 import ImpactStoryCard from "components/Onboarding/ImpactStoryCard";
+import { useCloseOnboardingReplay } from "components/Onboarding/onboardingReplay";
 import { ScrollView, View } from "components/styledComponents";
 import React, { useCallback, useRef } from "react";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
@@ -24,9 +25,12 @@ const ImpactStoryStrip = ( { stories }: Props ) => {
   const snapInterval = cardWidth + CARD_GAP;
   const currentIndex = useRef( 0 );
 
+  const isReplay = !!useCloseOnboardingReplay( );
+
   const logStoryView = useCallback( ( index: number ) => {
+    if ( isReplay ) return;
     logFirebaseEvent( "impact_story_view", { story_id: stories[index].id } );
-  }, [stories] );
+  }, [isReplay, stories] );
 
   // Logs the visible story each time the step becomes visible, including when
   // the user comes back to it

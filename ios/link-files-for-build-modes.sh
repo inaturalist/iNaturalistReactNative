@@ -19,8 +19,8 @@ fi
 
 echo "Linking $IOS_MODEL_FILE_NAME to cvmodel.mlmodel..."
 ln -f $SRCROOT/$IOS_MODEL_FILE_NAME $SRCROOT/cvmodel.mlmodel
-echo "Linking $IOS_TAXONOMY_FILE_NAME to taxonomy.json..."
-ln -f $SRCROOT/$IOS_TAXONOMY_FILE_NAME $SRCROOT/taxonomy.json
+echo "Linking $IOS_TAXONOMY_FILE_NAME to taxonomy.csv..."
+ln -f $SRCROOT/$IOS_TAXONOMY_FILE_NAME $SRCROOT/taxonomy.csv
 
 if [ -f $SRCROOT/$IOS_GEOMODEL_FILE_NAME ]; then
   echo "Geomodel file does exist at $SRCROOT/$IOS_GEOMODEL_FILE_NAME"

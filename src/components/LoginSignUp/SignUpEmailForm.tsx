@@ -19,7 +19,7 @@ interface Props {
   // Called with the parsed email once it's been checked as available for
   // a new account, if the screen is still focused
   onAvailable: ( email: string ) => void;
-  onSignedIn: ( ) => void;
+  onSignedIn: ( isNewAccount: boolean ) => void;
   // Prefixes the email field's and Continue button's testIDs
   testID: string;
 }

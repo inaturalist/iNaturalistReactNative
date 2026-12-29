@@ -283,6 +283,84 @@ describe( "deselecting a synced project observation", ( ) => {
   } );
 } );
 
+describe( "editing a field of a synced project observation", ( ) => {
+  const mockProject = factory( "RemoteProject" );
+  const obsField = mockProject.project_observation_fields[0].observation_field;
+  const syncedOfvUuid = faker.string.uuid( );
+  const remoteObservation = factory( "RemoteObservation", {
+    _synced_at: faker.date.past( ),
+    needsSync: jest.fn( ( ) => false ),
+    wasSynced: jest.fn( ( ) => true ),
+    user: mockUser,
+    project_observations: [{
+      uuid: faker.string.uuid( ),
+      id: faker.number.int( ),
+      project: { id: mockProject.id },
+    }],
+    ofvs: [{
+      uuid: syncedOfvUuid,
+      id: faker.number.int( ),
+      field_id: obsField.id,
+      value: "original value",
+    }],
+  } );
+
+  const localObservation = ( ) => realm( ).objectForPrimaryKey(
+    "Observation",
+    remoteObservation.uuid,
+  );
+
+  beforeEach( ( ) => {
+    inatjs.users.projects.mockResolvedValue( makeResponse( [mockProject] ) );
+    inatjs.observations.fetch.mockResolvedValue( makeResponse( [remoteObservation] ) );
+    inatjs.observations.search.mockResolvedValue( makeResponse( [remoteObservation] ) );
+  } );
+
+  afterEach( ( ) => {
+    inatjs.users.projects.mockReset( );
+    inatjs.observations.fetch.mockReset( );
+    inatjs.observations.search.mockResolvedValue( makeResponse( ) );
+  } );
+
+  it( "enables SAVE after the edit and saves the new value to Realm", async ( ) => {
+    await renderAppWithObservations( [remoteObservation], __filename );
+    await actor.press( await screen.findByTestId(
+      `MyObservations.obsGridItem.${remoteObservation.uuid}`,
+    ) );
+    await waitFor( ( ) => {
+      expect( inatjs.observations.fetch ).toHaveBeenCalled( );
+    } );
+    await actor.press( await screen.findByLabelText( "Edit" ) );
+    await actor.press( await screen.findByLabelText( /Added to 1 Project/ ) );
+
+    const projectRow = await screen.findByTestId( `AddToProjects.project.${mockProject.id}` );
+    expect( projectRow ).toBeChecked( );
+    expect( screen.getByTestId( "AddToProjects.saveButton" ) ).toBeDisabled( );
+
+    // changeText instead of actor.type: typing needs real timers, and switching back to fake
+    // timers rewinds the clock so the save would look older than the last sync
+    fireEvent.changeText( await screen.findByDisplayValue( "original value" ), "edited value" );
+    await waitFor( ( ) => {
+      expect( screen.getByTestId( "AddToProjects.saveButton" ) ).not.toBeDisabled( );
+    } );
+
+    await setNetworkState( OFFLINE );
+    await actor.press( screen.getByTestId( "AddToProjects.saveButton" ) );
+    // Offline, ObsEdit only offers a plain save, so nothing is uploaded
+    await actor.press( await screen.findByTestId( "ObsEdit.saveButton" ) );
+    await screen.findByTestId( `MyObservations.obsGridItem.${remoteObservation.uuid}` );
+
+    expect( inatjs.observation_field_values.update ).not.toHaveBeenCalled( );
+    expect( localObservation( ).projectObservations ).toHaveLength( 1 );
+    expect( localObservation( ).projectObservations[0].projectId ).toBe( mockProject.id );
+    expect( localObservation( ).observationFieldValues ).toHaveLength( 1 );
+    const savedOfv = localObservation( ).observationFieldValues[0];
+    expect( savedOfv.uuid ).toBe( syncedOfvUuid );
+    expect( savedOfv.value ).toBe( "edited value" );
+    expect( savedOfv.needsSync( ) ).toBe( true );
+  } );
+} );
+
 describe( "422 surfacing", ( ) => {
   const projectId = faker.number.int( );
   const obsFieldId = faker.number.int( );

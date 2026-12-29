@@ -26,7 +26,7 @@ interface SyncObservationsState {
 }
 
 interface SyncObservationsActions {
-  addToDeleteQueue: ( uuids: string[] ) => void;
+  addToDeleteQueue: ( uuid: string ) => void;
   removeFromDeleteQueue: ( ) => void;
   startNextDeletion: ( ) => void;
   completeLocalDeletions: ( ) => void;
@@ -54,20 +54,13 @@ const DEFAULT_STATE: SyncObservationsState = {
 
 const createSyncObservationsSlice: StateCreator<SyncObservationsSlice> = ( set, get ) => ( {
   ...DEFAULT_STATE,
-  addToDeleteQueue: ( uuids: string[] ) => set( state => {
-    let copyOfDeleteQueue = state.deleteQueue;
-    if ( typeof uuids === "string" ) {
-      copyOfDeleteQueue.push( uuids );
-    } else {
-      copyOfDeleteQueue = copyOfDeleteQueue.concat( uuids );
-    }
+  addToDeleteQueue: uuid => set( state => {
+    const copyOfDeleteQueue = state.deleteQueue;
+    copyOfDeleteQueue.push( uuid );
     return ( {
       deleteQueue: copyOfDeleteQueue,
-      initialNumDeletionsInQueue: state.initialNumDeletionsInQueue
-        + ( typeof uuids === "string"
-          ? 1
-          : uuids.length ),
-      locallyDeletedObservationUuids: state.locallyDeletedObservationUuids.concat( uuids ),
+      initialNumDeletionsInQueue: state.initialNumDeletionsInQueue + 1,
+      locallyDeletedObservationUuids: state.locallyDeletedObservationUuids.concat( uuid ),
     } );
   } ),
   removeFromDeleteQueue: ( ) => set( state => {

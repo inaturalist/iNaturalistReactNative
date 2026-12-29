@@ -1,9 +1,9 @@
 import Checkbox from "components/SharedComponents/Checkbox";
 import Body2 from "components/SharedComponents/Typography/Body2";
+import Trans from "components/SharedComponents/Typography/Trans";
 import UnderlinedLink from "components/SharedComponents/Typography/UnderlinedLink";
 import { Pressable, View } from "components/styledComponents";
 import React from "react";
-import { Trans } from "react-i18next";
 import useTranslation from "sharedHooks/useTranslation";
 
 // The numbered tags <Trans> swaps for components

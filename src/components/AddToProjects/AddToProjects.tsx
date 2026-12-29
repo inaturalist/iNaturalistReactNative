@@ -25,6 +25,7 @@ import { useTranslation } from "react-i18next";
 import type { ListRenderItem } from "react-native";
 import Project from "realmModels/Project";
 import type { RealmProject } from "realmModels/types";
+import areObservationFieldValuesEqual from "sharedHelpers/areObservationFieldValuesEqual";
 import buildProjectObservationSelection, {
   areProjectIdSetsEqual,
 } from "sharedHelpers/buildProjectObservationSelection";
@@ -84,6 +85,11 @@ const AddToProjects = ( ) => {
   const [selectedProjectIds, setSelectedProjectIds] = useState(
     () => initialSelectedProjectIds,
   );
+  // Field inputs write to Zustand as the user edits, so keep what the fields held when the
+  // screen opened to tell whether anything changed
+  const [initialObservationFieldValues] = useState(
+    () => currentObservation?.observationFieldValues,
+  );
   const [showMissingInfoSheet, setShowMissingInfoSheet] = useState( false );
 
   const joinedProjects = useMemo(
@@ -112,6 +118,10 @@ const AddToProjects = ( ) => {
   const selectionUnchanged = areProjectIdSetsEqual(
     selectedProjectIds,
     initialSelectedProjectIds,
+  );
+  const fieldValuesUnchanged = areObservationFieldValuesEqual(
+    initialObservationFieldValues,
+    currentObservation?.observationFieldValues,
   );
 
   const commitProjectSelection = useCallback( ( ) => {
@@ -353,7 +363,7 @@ const AddToProjects = ( ) => {
             text={t( "SAVE" )}
             onPress={onSave}
             level="neutral"
-            disabled={selectionUnchanged}
+            disabled={selectionUnchanged && fieldValuesUnchanged}
           />
         </ButtonBar>
       </View>

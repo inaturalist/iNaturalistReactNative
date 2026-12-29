@@ -66,11 +66,17 @@ beforeAll( async ( ) => {
 } );
 
 describe( "MatchV2Screen", ( ) => {
-  it( "asks for the group in no ID, without listing the unconfident matches", ( ) => {
+  it( "asks for the group when the AI found nothing", ( ) => {
+    global.realm.write( ( ) => {
+      global.realm.create( "Taxon", { id: 47126, name: "Plantae", isIconic: true }, "modified" );
+    } );
+    showScreen( stateWith( { otherMatches: [] } ) );
+    expect( shownModules( ) ).toContain( "iconicPicker" );
+  } );
+
+  it( "doesn't list the unconfident matches in no ID", ( ) => {
     showScreen( stateWith( { } ) );
-    const shown = shownModules( );
-    expect( shown ).toContain( "iconicPicker" );
-    expect( shown ).not.toContain( "otherMatches" );
+    expect( shownModules( ) ).not.toContain( "otherMatches" );
   } );
 
   it( "hides other matches when there aren't any", ( ) => {

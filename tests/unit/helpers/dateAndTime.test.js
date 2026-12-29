@@ -11,6 +11,7 @@ import {
   formatApiDatetime,
   formatDifferenceForHumans,
   formatISONoSeconds,
+  formatMonthName,
   formatObsFieldDate,
   formatObsFieldDatetime,
   formatObsFieldTime,
@@ -280,5 +281,22 @@ describe( "formatObsFieldDate/Time/Datetime", ( ) => {
     it( "stores datetime as UTC date and time", ( ) => {
       expect( formatObsFieldDatetime( picked ) ).toEqual( "2026-01-01 03:30" );
     } );
+  } );
+} );
+
+describe( "formatMonthName", ( ) => {
+  beforeAll( async ( ) => {
+    await initI18next( );
+  } );
+
+  it.each( [
+    ["en", "January", "Jan"],
+    ["es", "enero", "ene"],
+    // Standalone form, not the genitive used inside a date ("stycznia")
+    ["pl", "styczeń", "sty"],
+  ] )( "names a month on its own in %s", ( language, long, short ) => {
+    const i18n = { language };
+    expect( formatMonthName( 0, i18n ) ).toEqual( long );
+    expect( formatMonthName( 0, i18n, "short" ) ).toEqual( short );
   } );
 } );

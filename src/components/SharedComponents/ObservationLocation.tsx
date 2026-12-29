@@ -11,23 +11,25 @@ import {
 } from "realmModels/geoprivacy";
 import { useTranslation } from "sharedHooks";
 
+export interface ObservationLocationObservation {
+  geoprivacy?: Geoprivacy;
+  taxon_geoprivacy?: Geoprivacy;
+  // checkCamelAndSnakeCase looks up both casings
+  placeGuess?: string | null;
+  place_guess?: string | null;
+  privatePlaceGuess?: string | null;
+  private_place_guess?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  privateLatitude?: number | null;
+  privateLongitude?: number | null;
+  positional_accuracy?: number | null;
+}
+
 interface Props {
   classNameMargin?: string;
   details?: boolean; // Same as withCoordinates && withGeoprivacy
-  observation: {
-    geoprivacy?: Geoprivacy;
-    taxon_geoprivacy?: Geoprivacy;
-    // checkCamelAndSnakeCase looks up both casings
-    placeGuess?: string | null;
-    place_guess?: string | null;
-    privatePlaceGuess?: string | null;
-    private_place_guess?: string | null;
-    latitude?: number | null;
-    longitude?: number | null;
-    privateLatitude?: number | null;
-    privateLongitude?: number | null;
-    positional_accuracy?: number | null;
-  };
+  observation: ObservationLocationObservation;
   withCoordinates?: boolean;
   withGeoprivacy?: boolean;
 }

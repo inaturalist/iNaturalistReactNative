@@ -18,10 +18,10 @@ import Body2 from "components/SharedComponents/Typography/Body2";
 import Body3 from "components/SharedComponents/Typography/Body3";
 import Body4 from "components/SharedComponents/Typography/Body4";
 import List2 from "components/SharedComponents/Typography/List2";
+import Trans from "components/SharedComponents/Typography/Trans";
 import { Image, View } from "components/styledComponents";
 import type { PropsWithChildren } from "react";
 import React, { useState } from "react";
-import { Trans } from "react-i18next";
 import { formatDateString } from "sharedHelpers/dateAndTime";
 import useCurrentUser from "sharedHooks/useCurrentUser";
 import useTranslation from "sharedHooks/useTranslation";
@@ -235,6 +235,9 @@ const ObsStoryContent = ( ) => {
       </View>
       <OnboardingFlexGap min={12} max={47} />
       <StoryCard />
+      <OnboardingFooterNote>
+        {t( "Even-a-photo-of-something-commonly-seen-in-your-area-can-help-science" )}
+      </OnboardingFooterNote>
     </>
   );
 };
@@ -248,17 +251,12 @@ const ObsStoryStep = ( ) => {
     <OnboardingStepLayout
       fitsToScreen
       footer={(
-        <>
-          <OnboardingFooterNote>
-            {t( "Even-a-photo-of-something-commonly-seen-in-your-area-can-help-science" )}
-          </OnboardingFooterNote>
-          <Button
-            level="focus"
-            text={t( "CONTINUE" )}
-            onPress={proceedToNext}
-            testID={`Onboarding.${stepId}.next`}
-          />
-        </>
+        <Button
+          level="focus"
+          text={t( "CONTINUE" )}
+          onPress={proceedToNext}
+          testID={`Onboarding.${stepId}.next`}
+        />
       )}
     >
       <ObsStoryContent />

@@ -6,13 +6,14 @@ import { RealmContext } from "providers/contexts";
 import React from "react";
 import Observation from "realmModels/Observation";
 import Photo from "realmModels/Photo";
+import type { RealmObservation } from "realmModels/types";
 import { useCurrentUser } from "sharedHooks";
 
 const { useObject } = RealmContext;
 
 // one-off simplified version of ObsGridItem for the Onboarding PivotCard
 const PivotCardObsGridItem = ( { uuid }: { uuid: string } ) => {
-  const obs = useObject<{ uuid: string }>( "Observation", uuid );
+  const obs = useObject<RealmObservation>( "Observation", uuid );
   const currentUser = useCurrentUser( );
   if ( !obs ) return null;
   const photo = photoFromObservation( obs );

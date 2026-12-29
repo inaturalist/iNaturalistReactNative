@@ -2,6 +2,7 @@ import classNames from "classnames";
 import { Body4, INatIcon } from "components/SharedComponents";
 import { View } from "components/styledComponents";
 import React, { useMemo } from "react";
+import type { Geoprivacy } from "realmModels/geoprivacy";
 import {
   formatApiDatetime,
   formatDifferenceForHumans,
@@ -15,14 +16,14 @@ interface Props {
   belongsToCurrentUser?: boolean;
   classNameMargin?: string;
   dateString: string;
-  geoprivacy?: string;
+  geoprivacy?: Geoprivacy;
   hideIcon?: boolean;
   label?: string;
   // Display the time as literally expressed in the dateString, i.e. don't
   // assume it's in any time zone
   literalTime?: boolean;
   maxFontSizeMultiplier?: number;
-  taxonGeoprivacy?: string;
+  taxonGeoprivacy?: Geoprivacy;
   textComponent?: ( props ) => React.JSX.Element;
   // Convert the time to the this time zone; otherwise display in the
   // current / local time zone

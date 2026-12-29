@@ -14,7 +14,7 @@ interface Props {
   reloadSuggestions: ( ) => void;
   selectedPhotoUri: string;
   showOfflineText: boolean;
-  improveWithLocationButtonOnPress: () => void;
+  improveWithLocationButtonOnPress: ( ) => void;
   showImproveWithLocationButton: boolean;
 }
 
