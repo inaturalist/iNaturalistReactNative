@@ -9,6 +9,7 @@ import {
   Map,
   Modal,
 } from "components/SharedComponents";
+import type { MapObservation } from "components/SharedComponents/Map/Map";
 import { BottomInsetViewWrapper } from "components/SharedComponents/ViewWrapper";
 import { View } from "components/styledComponents";
 import { t } from "i18next";
@@ -17,8 +18,6 @@ import type { GestureResponderEvent } from "react-native";
 import type { Region } from "react-native-maps";
 import openMap from "react-native-open-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type Observation from "realmModels/Observation";
-import type { RealmObservation } from "realmModels/types";
 import { getShadow } from "styles/global";
 import colors from "styles/tailwindColors";
 
@@ -26,8 +25,7 @@ interface Props {
   closeModal: () => void;
   coordinateString?: string;
   headerTitle?: React.ReactNode;
-  // TODO MOB-1038: reconcile the type issues here requiring the intersection
-  observation?: Observation & RealmObservation;
+  observation?: MapObservation;
   initialRegion?: Region;
   tileMapParams: Record<string, string> | null;
 }

@@ -20,7 +20,7 @@ describe( "PhotosSection", () => {
     } ),
   };
 
-  it( "displays photo count when multiple observation photos exist", async () => {
+  it( "displays the count when there is more than one observation photo", async () => {
     const multipleObsPhotos = [
       factory( "LocalObservationPhoto" ),
       factory( "LocalObservationPhoto" ),
@@ -38,6 +38,19 @@ describe( "PhotosSection", () => {
       expect( screen.getByTestId( "MatchScreen.ObsPhoto" ) ).toBeVisible();
     } );
     expect( screen.getByText( "3" ) ).toBeVisible();
+  } );
+
+  it( "hides the count when there is only one observation photo", async () => {
+    renderComponent(
+      <PhotosSection
+        {...defaultProps}
+      />,
+    );
+
+    await waitFor( () => {
+      expect( screen.getByTestId( "MatchScreen.ObsPhoto" ) ).toBeVisible();
+    } );
+    expect( screen.queryByTestId( "photo-count" ) ).toBeFalsy();
   } );
 
   it( "hides taxon photos when hideTaxonPhotos is true", async () => {

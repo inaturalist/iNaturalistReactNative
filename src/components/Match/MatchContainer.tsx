@@ -1,7 +1,7 @@
 import NetInfo, { useNetInfo } from "@react-native-community/netinfo";
 import { useNavigation } from "@react-navigation/native";
 import type { ApiPhoto, ApiSuggestion } from "api/types";
-import { Body3, Heading4 } from "components/SharedComponents";
+import { Body3, DateTimePicker, Heading4 } from "components/SharedComponents";
 import { BottomInsetViewWrapper } from "components/SharedComponents/ViewWrapper";
 import { View } from "components/styledComponents";
 import orderBy from "lodash/orderBy";
@@ -18,6 +18,7 @@ import React, {
 import type { ScrollView } from "react-native";
 import Photo from "realmModels/Photo";
 import type { RealmPhoto, RealmTaxon } from "realmModels/types";
+import { formatISONoSeconds } from "sharedHelpers/dateAndTime";
 import fetchPlaceName from "sharedHelpers/fetchPlaceName";
 import saveObservation from "sharedHelpers/saveObservation";
 import shouldFetchObservationLocation from "sharedHelpers/shouldFetchObservationLocation";
@@ -140,6 +141,18 @@ const MatchContainer = ( ) => {
   const [hasRefetchedSuggestions, setHasRefetchedSuggestions] = useState( false );
   const [selectedSuggestionId, setSelectedSuggestionId] = useState<number | undefined>( undefined );
 
+  // Picked in taxon search (MOB-2020). Held from SAVE on, because saving a
+  // group writes the same keys
+  const [pickAtSave, setPickAtSave] = useState<{ taxon?: RealmTaxon }>( );
+  const pickInStore = matchV2Enabled
+    && currentObservation?.owners_identification_from_vision === false
+    ? currentObservation.taxon
+    : undefined;
+  const userSelectedTaxon = pickAtSave
+    ? pickAtSave.taxon
+    : pickInStore;
+  const userSelectedTaxonId = userSelectedTaxon?.id;
+
   const orderedSuggestions = useMemo( () => {
     if ( !suggestions || suggestions.length === 0 ) return [];
 
@@ -183,6 +196,7 @@ const MatchContainer = ( ) => {
   } = useObservationLocation( { shouldFetchLocation } );
 
   const navToLocationPicker = useCallback( ( ) => {
+    setNeedLocation( false );
     navigation.navigate( "LocationPicker" );
   }, [navigation] );
 
@@ -236,8 +250,18 @@ const MatchContainer = ( ) => {
 
   const chooseAlternative = useCallback( ( taxonIdChosen: number ) => {
     setSelectedSuggestionId( taxonIdChosen );
+    if ( userSelectedTaxonId !== undefined ) {
+      updateObservationKeys( {
+        owners_identification_from_vision: null,
+        taxon: undefined,
+      } );
+    }
     scrollToTop( );
-  }, [scrollToTop] );
+  }, [scrollToTop, updateObservationKeys, userSelectedTaxonId] );
+
+  useEffect( ( ) => {
+    if ( userSelectedTaxonId !== undefined ) scrollToTop( );
+  }, [scrollToTop, userSelectedTaxonId] );
 
   const onSuggestionChosen = useCallback( ( selection: ApiSuggestion ) => {
     setSelectedSuggestionId( selection.taxon.id );
@@ -314,9 +338,10 @@ const MatchContainer = ( ) => {
 
   const handleSaveOrDiscardPress = async ( action: MatchButtonAction ) => {
     if ( action === "save" ) {
+      setPickAtSave( { taxon: userSelectedTaxon } );
       updateObservationKeys( {
-        taxon: taxon || iconicTaxon,
-        owners_identification_from_vision: !!taxon,
+        taxon: userSelectedTaxon || taxon || iconicTaxon,
+        owners_identification_from_vision: !userSelectedTaxon && !!taxon,
       } );
       const savedObservation = await saveObservation(
         getCurrentObservation( ),
@@ -356,11 +381,27 @@ const MatchContainer = ( ) => {
   );
 
   // Whether data was missing when the result first appeared, kept for the
-  // rest of the visit
+  // rest of the visit. A location still loading doesn't count as missing, so
+  // wait until it arrives or loading stops. Loading stops one
+  // render before the effect above saves the location, so a received but
+  // unsaved location still counts as loading
   const [startedWithMissingData, setStartedWithMissingData] = useState<boolean>( );
   if ( startedWithMissingData === undefined && !suggestionsLoading && matchV2Observation ) {
-    setStartedWithMissingData( hasMissingData( getMissingData( matchV2Observation ) ) );
+    const locationPending = !matchV2Observation.location
+      && ( isFetchingLocation || !!userLocation?.latitude );
+    const missingNow = hasMissingData( getMissingData( matchV2Observation, locationPending ) );
+    if ( missingNow || !locationPending ) {
+      setStartedWithMissingData( missingNow );
+    }
   }
+
+  const [showDatePicker, setShowDatePicker] = useState( false );
+  const closeDatePicker = ( ) => setShowDatePicker( false );
+  // same as ObsEdit's DatePicker saves it
+  const handleDatePicked = ( value: Date ) => {
+    updateObservationKeys( { observed_on_string: formatISONoSeconds( value ) } );
+    closeDatePicker( );
+  };
 
   // The connection when the result first appeared, then at each retry. Held
   // in between so a flapping connection doesn't reshuffle the modules; the
@@ -374,6 +415,7 @@ const MatchContainer = ( ) => {
     observation: matchV2Observation,
     match: topSuggestionWithLocalTaxon,
     otherMatches: suggestionsWithLocalTaxonPhotos,
+    userSelectedTaxon,
     selectedIconicTaxon: iconicTaxon,
     isLoading: suggestionsLoading,
     isOffline: offlineAtLastLoad ?? isConnected === false,
@@ -399,7 +441,13 @@ const MatchContainer = ( ) => {
     goBack: ( ) => navigation.goBack( ),
     editObservation: ( ) => {
       if ( currentObservation ) {
-        navigateToObsEdit( currentObservation, "Match", taxonForObsEdit );
+        navigateToObsEdit(
+          currentObservation,
+          "Match",
+          userSelectedTaxon
+            ? undefined
+            : taxonForObsEdit,
+        );
       }
     },
     chooseAlternative,
@@ -407,14 +455,12 @@ const MatchContainer = ( ) => {
     openTaxonDetails,
     addLocation: handleAddLocationPressed,
     openLocationPicker: navToLocationPicker,
-    // TODO(MOB-2020): user-selected ID
-    openTaxonSearch: notBuiltYet,
-    // TODO(MOB-2016)
+    openTaxonSearch: ( ) => navigation.navigate( "MatchTaxonSearchScreen" ),
+    // TODO(post MOB-2016 follow-up) do we actually need this, PhotosSection opens its own viewer
     openMediaViewer: notBuiltYet,
     addMedia: notBuiltYet,
-    // TODO(MOB-2029)
-    openDatePicker: notBuiltYet,
-    setCaptive: notBuiltYet,
+    openDatePicker: ( ) => setShowDatePicker( true ),
+    setCaptive: captive => updateObservationKeys( { captive_flag: captive } ),
     // Asks NetInfo when it runs, so a retry held from an earlier render
     // doesn't act on that render's connection. Offline it only records that
     // (MOB-2043: refresh only once a connection is back)
@@ -444,7 +490,16 @@ const MatchContainer = ( ) => {
               observation={matchV2Observation}
               actions={matchV2Actions}
             >
-              <MatchV2Screen />
+              <MatchV2Screen scrollRef={scrollRef} />
+              <DateTimePicker
+                date={matchV2Observation.observedOn
+                  ? new Date( matchV2Observation.observedOn )
+                  : new Date( )}
+                mode="datetime"
+                isDateTimePickerVisible={showDatePicker}
+                onDatePicked={handleDatePicked}
+                toggleDateTimePicker={closeDatePicker}
+              />
             </MatchV2Provider>
           )
           : (

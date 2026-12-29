@@ -18,7 +18,7 @@ const HOMO = { combined_score: 90, taxon: { id: 43583, name: "Homo", rank_level:
 
 const completeObservation = {
   uuid: "obs-1",
-  photos: [{ uri: "https://example.com/photo.jpg" }],
+  photos: [{ uri: "file:///photoUploads/photo.jpg" }],
   soundCount: 0,
   mediaCount: 1,
   location: { latitude: 41.5, longitude: -93.6, placeGuess: "Des Moines" },
@@ -65,6 +65,22 @@ describe( "deriveMatchState", ( ) => {
         userSelectedTaxon: { id: 99, name: "Picked" },
       } );
       expect( state.otherMatches ).toEqual( [SUBSPECIES, GENUS, OTHER_SPECIES] );
+    } );
+
+    it.each( [
+      ["the AI's match", GENUS, [SUBSPECIES, OTHER_SPECIES]],
+      ["another match", OTHER_SPECIES, [SUBSPECIES, GENUS]],
+    ] )( "leaves the person's own pick out of the other matches when it was %s", (
+      _description,
+      picked,
+      expected,
+    ) => {
+      const state = derive( {
+        match: GENUS,
+        otherMatches: [SUBSPECIES, OTHER_SPECIES],
+        userSelectedTaxon: picked.taxon,
+      } );
+      expect( state.otherMatches ).toEqual( expected );
     } );
 
     it.each( [
@@ -165,21 +181,21 @@ describe( "toMatchV2Observation", ( ) => {
     ...overrides,
   } );
 
-  it( "lists remote and local photos in order", ( ) => {
+  it( "lists local photos in order", ( ) => {
     expect( observation( {
       observationPhotos: [
-        { photo: { url: "https://example.com/1.jpg" } },
+        { photo: { localFilePath: "/some/where/photoUploads/1.jpg" } },
         { photo: { localFilePath: "/some/where/photoUploads/2.jpg" } },
       ],
     } ).photos ).toEqual( [
-      { uri: "https://example.com/1.jpg" },
+      { uri: `file://${photoUploadPath}/1.jpg` },
       { uri: `file://${photoUploadPath}/2.jpg` },
     ] );
   } );
 
   it( "counts photos and sounds as media", ( ) => {
     expect( observation( {
-      observationPhotos: [{ photo: { url: "https://example.com/1.jpg" } }],
+      observationPhotos: [{ photo: { localFilePath: "/some/where/photoUploads/1.jpg" } }],
       observationSounds: [{ sound: {} }, { sound: {} }],
     } ) ).toMatchObject( { soundCount: 2, mediaCount: 3 } );
   } );

@@ -76,9 +76,7 @@ const OnboardingStepLayout = ( { children, footer, fitsToScreen = false }: Props
       </ScrollView>
       {footer && (
         <View className="px-[15px] pt-[10px]">
-          <OnboardingCompactContext.Provider value={compact}>
-            {footer}
-          </OnboardingCompactContext.Provider>
+          {footer}
         </View>
       )}
       {exitSheetElement}

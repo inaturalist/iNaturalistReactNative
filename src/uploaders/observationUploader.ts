@@ -95,6 +95,9 @@ function createErrorContext( stage: string, startTime: number ) {
   return { errorContext, totalDuration };
 }
 
+// The stages are not atomic: a failure leaves on the server whatever earlier stages created
+// (photos, sounds, the observation itself). A retry skips media already marked synced, but
+// the observation is marked synced only in step 5.
 async function uploadObservation(
   observation: RealmObservation,
   realm: Realm,
