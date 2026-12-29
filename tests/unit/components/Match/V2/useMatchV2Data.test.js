@@ -300,17 +300,17 @@ describe( "useMatchV2Data", ( ) => {
       inatjs.taxa.fetch.mockResolvedValue( makeResponse( [TAXON] ) );
     } );
 
-    it( "fetches the first five matches' tips, once asked", async ( ) => {
+    it( "fetches every match's tip, once asked", async ( ) => {
       const { result } = renderData( { otherMatches } );
       await waitFor( ( ) => expect( result.current.data.taxon.status ).toBe( "success" ) );
       expect( askedAbout( ) ).toEqual( [] );
       act( ( ) => { result.current.requestIdTips( ); } );
       await waitFor( ( ) => (
-        expect( Object.keys( result.current.data.idTips ) ).toHaveLength( 5 )
+        expect( Object.keys( result.current.data.idTips ) ).toHaveLength( 6 )
       ) );
       expect( result.current.data.idTips[21] )
         .toEqual( expect.objectContaining( { text: "Check the hindwing.", login: "a" } ) );
-      expect( askedAbout( ) ).toEqual( [21, 22, 23, 24, 25] );
+      expect( askedAbout( ) ).toEqual( [21, 22, 23, 24, 25, 26] );
     } );
 
     it( "fetches without being asked for a higher rank, whose matches start open", async ( ) => {
@@ -320,11 +320,11 @@ describe( "useMatchV2Data", ( ) => {
 
     it( "leaves out a genus, whose notes can be about one species in it", async ( ) => {
       const { result } = renderData( {
-        otherMatches: [{ taxon: { id: 20, rank_level: 20 } }, ...otherMatches],
+        otherMatches: [{ taxon: { id: 20, rank_level: 20 } }, ...otherMatches.slice( 0, 2 )],
       } );
       act( ( ) => { result.current.requestIdTips( ); } );
       await waitFor( ( ) => expect( result.current.data.idTips[21] ).toBeDefined( ) );
-      expect( askedAbout( ) ).toEqual( [21, 22, 23, 24] );
+      expect( askedAbout( ) ).toEqual( [21, 22] );
     } );
 
     it( "isn't fetched while the screen is offline", async ( ) => {

@@ -101,8 +101,8 @@ export interface MatchV2Data {
   hasUserObservedTaxon: Loadable<boolean>;
   // Exemplar identifications of the species matched, for Community notes (MOB-2024)
   exemplarIdentifications: Loadable<ApiExemplarIdentification[]>;
-  // The top ID tip for each species among the first few other matches that has
-  // one, by taxon ID (MOB-2075). Optional, so one that fails is left out here and
+  // The top ID tip for each species among the other matches that has one, by
+  // taxon ID (MOB-2075). Optional, so one that fails is left out here and
   // doesn't count as failed
   idTips: Partial<Record<number, IdTip>>;
   // Some of it didn't load, so the retry banner shows (MOB-2043)

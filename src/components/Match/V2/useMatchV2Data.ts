@@ -45,9 +45,6 @@ const MATCH_QUERY_OPTIONS = {
   refetchOnWindowFocus: false,
 } as const;
 
-// Each tip is its own request, so only the best matches get one
-const MAX_ID_TIPS = 5;
-
 const toLoadable = <T>( enabled: boolean, query: UseQueryResult<T> ): Loadable<T> => {
   if ( !enabled ) return { status: "idle" };
   if ( query.isError ) return { status: "error", data: query.data };
@@ -166,7 +163,9 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
     },
   );
 
-  // ID tips for the other matches, once the person has opened that section
+  // ID tips for the other matches, once the person has opened that section. One
+  // request each: asking about several taxa at once ranks their notes together,
+  // which can leave a taxon out
   const [idTipsRequested, setIdTipsRequested] = useState( false );
   const requestIdTips = ( ) => setIdTipsRequested( true );
   const idTipsEnabled = online
@@ -176,7 +175,6 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
   // Only species: a group's notes can be about just one species in it
   const idTipTaxonIds = idTipsEnabled
     ? state.otherMatches
-      .slice( 0, MAX_ID_TIPS )
       .filter( ( { taxon } ) => isSpeciesOrBelow( taxon ) )
       .map( ( { taxon } ) => taxon.id )
       .filter( id => id !== undefined )
