@@ -16,7 +16,7 @@ const OTHER = suggestion( 3, 10, 40 );
 
 const observation = {
   uuid: "obs-1",
-  photos: [{ uri: "https://example.com/photo.jpg" }],
+  photos: [{ uri: "file:///photoUploads/photo.jpg" }],
   soundCount: 0,
   mediaCount: 1,
   location: { latitude: 41.5, longitude: -93.6, placeGuess: "Des Moines" },

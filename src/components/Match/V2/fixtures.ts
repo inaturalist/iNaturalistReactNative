@@ -1,6 +1,7 @@
 // Ready-made Match V2 states for tests and the UI library's fixture gallery.
 // App code, since the gallery ships in debug builds, so no jest or faker here
 import type { ApiSuggestion, ApiTaxon } from "api/types";
+import bundledImageUrl from "sharedHelpers/bundledImageUrl";
 
 import deriveMatchState from "./deriveMatchState";
 import type { MatchKind, MatchV2Observation, MatchV2State } from "./types";
@@ -58,11 +59,16 @@ const suggestion = ( suggestionTaxon: ApiTaxon, score: number ): ApiSuggestion =
 const COMPLETE_OBSERVATION: MatchV2Observation = {
   uuid: "match-v2-fixture",
   photos: [{
-    uri: "https://inaturalist-open-data.s3.amazonaws.com/photos/227923335/large.jpeg",
+    uri: bundledImageUrl( require( "images/onboarding/impact_moth.jpg" ) ),
   }],
   soundCount: 0,
   mediaCount: 1,
-  location: { latitude: 36.6177, longitude: -121.9166, placeGuess: "Pacific Grove, CA, USA" },
+  location: {
+    latitude: 36.6177,
+    longitude: -121.9166,
+    placeGuess: "Pacific Grove, CA, USA",
+    positional_accuracy: 10,
+  },
   observedOn: "2026-11-25",
   captive: false,
 };
