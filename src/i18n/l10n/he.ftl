@@ -960,6 +960,7 @@ Search-for-a-location = Search for a location
 Search-for-a-project = חיפוש פרוייקט
 SEARCH-FOR-A-TAXON = חיפוש טקסון
 Search-for-a-taxon = חיפוש טקסון
+Search-for-a-user = Search for a user
 Search-for-species-user-or-project = Search for species, user, or project
 SEARCH-LOCATION = חיפוש מיקום
 SEARCH-PROJECTS = חיפוש פרויקטים

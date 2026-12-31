@@ -960,6 +960,7 @@ Search-for-a-location = Αναζήτηση τοποθεσίας
 Search-for-a-project = Αναζήτηση έργου
 SEARCH-FOR-A-TAXON = ΑΝΑΖΉΤΗΣΗ ΤΑΞΙΝΟΜΙΚΉΣ ΚΑΤΗΓΟΡΊΑΣ
 Search-for-a-taxon = Αναζήτηση ταξινομικής κατηγορίας
+Search-for-a-user = Search for a user
 Search-for-species-user-or-project = Αναζήτηση ειδών, χρηστών ή πρότζεκτ
 SEARCH-LOCATION = ΑΝΑΖΗΤΗΣΗ ΤΟΠΟΘΕΣΙΑΣ
 SEARCH-PROJECTS = ΑΝΑΖΉΤΗΣΗ ΈΡΓΩΝ

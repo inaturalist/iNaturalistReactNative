@@ -963,6 +963,7 @@ Search-for-a-location = Nach einem Standort suchen
 Search-for-a-project = Projektsuche
 SEARCH-FOR-A-TAXON = NACH EINEM TAXON SUCHEN
 Search-for-a-taxon = Nach einem Taxon suchen
+Search-for-a-user = Search for a user
 Search-for-species-user-or-project = Nach Arten, Benutzern oder Projekten suchen
 SEARCH-LOCATION = STANDORT SUCHEN
 SEARCH-PROJECTS = PROJEKTE SUCHEN
