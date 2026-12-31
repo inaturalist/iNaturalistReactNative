@@ -338,7 +338,9 @@ By-uploading-your-observation-to-iNaturalist-you-can = By uploading your observa
 Camera = Camera
 # Label for a button on the camera that opens tips for taking good photos
 Camera-tips = Camera tips
-# Button that cancels and closes a confirmation sheet or dialog, all caps style
+# Button that cancels and closes a confirmation sheet or dialog, all caps style.
+# Also the button on the match screen that leaves without saving the new
+# observation
 CANCEL = CANCEL
 # Button that cancels an alert, e.g. when sharing a log file without an email
 # app
@@ -2433,6 +2435,9 @@ SETTINGS = SETTINGS
 # Verb. Label for actions that open the system share sheet, e.g. sharing an
 # observation link from observation details
 Share = Share
+# Verb. Button on the match screen that saves a new observation and posts it to
+# iNaturalist. It does not open the system share sheet
+SHARE = SHARE
 # Button on the developer/debug screen that shares the app's debug log file
 SHARE-DEBUG-LOGS = SHARE DEBUG LOGS
 # Menu item in the location section of observation details that opens the
