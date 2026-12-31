@@ -1,0 +1,3 @@
+FIXED
+* Bug fixes and performance improvements
+* Playing a sound was playing a previously selected sound in some cases
