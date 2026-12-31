@@ -3,7 +3,7 @@ import {
 } from "components/SharedComponents";
 import { View } from "components/styledComponents";
 import React from "react";
-import { useTranslation } from "sharedHooks";
+import { useCurrentUser, useTranslation } from "sharedHooks";
 import { getShadow } from "styles/global";
 
 import type { MatchButtonAction } from "./MatchContainer";
@@ -21,9 +21,12 @@ const SaveDiscardButtons = ( {
   handlePress,
 }: Props ) => {
   const { t } = useTranslation( );
+  const currentUser = useCurrentUser( );
 
   const saveButton = {
-    title: t( "SAVE" ),
+    title: currentUser
+      ? t( "SHARE" )
+      : t( "SAVE" ),
     onPress: ( ) => handlePress( "save" ),
     isPrimary: true,
     testID: "MatchScreen.saveButton",
@@ -32,7 +35,7 @@ const SaveDiscardButtons = ( {
   };
 
   const discardButton = {
-    title: t( "DISCARD" ),
+    title: t( "CANCEL" ),
     onPress: ( ) => handlePress( "discard" ),
     isPrimary: false,
     testID: "MatchScreen.discardButton",

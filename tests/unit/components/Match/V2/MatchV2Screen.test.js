@@ -118,7 +118,7 @@ describe( "MatchV2Screen", ( ) => {
     const actions = showScreen( stateWith( { match: SPECIES } ) );
     await user.press( screen.getByText( "SAVE" ) );
     expect( actions.save ).toHaveBeenCalled( );
-    await user.press( screen.getByText( "DISCARD" ) );
+    await user.press( screen.getByText( "CANCEL" ) );
     expect( actions.discard ).toHaveBeenCalled( );
   } );
 

@@ -68,7 +68,7 @@ describe( "MatchV2FixturesDemo", ( ) => {
     const user = userEvent.setup( );
     render( <MatchV2FixturesDemo /> );
     await user.press( screen.getByText( "SAVE" ) );
-    await user.press( screen.getByText( "DISCARD" ) );
+    await user.press( screen.getByText( "CANCEL" ) );
     expect( screen.getByTestId( "MatchV2.screen" ) ).toBeVisible( );
   } );
 } );

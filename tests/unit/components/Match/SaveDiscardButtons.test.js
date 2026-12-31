@@ -1,30 +1,46 @@
-import { fireEvent, screen } from "@testing-library/react-native";
+import { screen, userEvent } from "@testing-library/react-native";
 import SaveDiscardButtons from "components/Match/SaveDiscardButtons";
 import React from "react";
+import * as useCurrentUser from "sharedHooks/useCurrentUser";
+import factory from "tests/factory";
 import { renderComponent } from "tests/helpers/render";
 
-describe( "SaveDiscardButtons", () => {
-  it( "calls handlePress with 'save'", () => {
-    const mockHandlePress = jest.fn();
+jest.mock( "sharedHooks/useCurrentUser", ( ) => ( {
+  __esModule: true,
+  default: jest.fn( ( ) => null ),
+} ) );
 
-    renderComponent( <SaveDiscardButtons handlePress={mockHandlePress} /> );
+const actor = userEvent.setup( );
 
-    const saveButton = screen.getByText( "SAVE" );
-    expect( saveButton ).toBeVisible();
-    fireEvent.press( saveButton );
+describe( "SaveDiscardButtons", ( ) => {
+  describe.each( [
+    { userState: "logged in", user: factory( "LocalUser" ), saveLabel: "SHARE" },
+    { userState: "logged out", user: null, saveLabel: "SAVE" },
+  ] )( "when $userState", ( { user, saveLabel } ) => {
+    beforeEach( ( ) => {
+      jest.spyOn( useCurrentUser, "default" ).mockReturnValue( user );
+    } );
 
-    expect( mockHandlePress ).toHaveBeenCalledWith( "save" );
-  } );
+    it( `saves with ${saveLabel}`, async ( ) => {
+      const handlePress = jest.fn( );
+      renderComponent( <SaveDiscardButtons handlePress={handlePress} /> );
 
-  it( "calls handlePress with 'discard'", () => {
-    const mockHandlePress = jest.fn();
+      const saveButton = screen.getByText( saveLabel );
+      expect( saveButton ).toBeVisible( );
+      await actor.press( saveButton );
 
-    renderComponent( <SaveDiscardButtons handlePress={mockHandlePress} /> );
+      expect( handlePress ).toHaveBeenCalledWith( "save" );
+    } );
 
-    const discardButton = screen.getByText( "DISCARD" );
-    expect( discardButton ).toBeVisible();
-    fireEvent.press( discardButton );
+    it( "discards with CANCEL", async ( ) => {
+      const handlePress = jest.fn( );
+      renderComponent( <SaveDiscardButtons handlePress={handlePress} /> );
 
-    expect( mockHandlePress ).toHaveBeenCalledWith( "discard" );
+      const discardButton = screen.getByText( "CANCEL" );
+      expect( discardButton ).toBeVisible( );
+      await actor.press( discardButton );
+
+      expect( handlePress ).toHaveBeenCalledWith( "discard" );
+    } );
   } );
 } );
