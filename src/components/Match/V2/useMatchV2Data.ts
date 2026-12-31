@@ -14,11 +14,7 @@ import useFeatureFlag from "sharedHooks/useFeatureFlag";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 
 import { isSpeciesOrBelow } from "./deriveMatchState";
-import {
-  otherMatchesStartOpen,
-  showsOtherMatches,
-  showsSeasonality,
-} from "./modules/visibility";
+import { showsOtherMatches, showsSeasonality } from "./modules/visibility";
 import { topIdTip } from "./noteText";
 import saveMatchTaxa from "./saveMatchTaxa";
 import type { Loadable, MatchV2Data, MatchV2State } from "./types";
@@ -163,15 +159,17 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
     },
   );
 
-  // ID tips for the other matches, once the person has opened that section. One
-  // request each: asking about several taxa at once ranks their notes together,
-  // which can leave a taxon out
-  const [idTipsRequested, setIdTipsRequested] = useState( false );
-  const requestIdTips = ( ) => setIdTipsRequested( true );
-  const idTipsEnabled = online
-    && notesAllowed
-    && ( idTipsRequested || otherMatchesStartOpen( state ) )
-    && showsOtherMatches( state );
+  // ID tips for the other matches, each fetched once its card is about to be
+  // seen. One request each: asking about several taxa at once ranks their notes
+  // together, which can leave a taxon out
+  const [idTipsRequested, setIdTipsRequested] = useState<number[]>( [] );
+  const requestIdTips = ( taxonIds: number[] ) => setIdTipsRequested( requested => {
+    const added = taxonIds.filter( id => !requested.includes( id ) );
+    return added.length > 0
+      ? [...requested, ...added]
+      : requested;
+  } );
+  const idTipsEnabled = online && notesAllowed && showsOtherMatches( state );
   // Only species: a group's notes can be about just one species in it
   const idTipTaxonIds = idTipsEnabled
     ? state.otherMatches
@@ -188,14 +186,18 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
         fetchExemplarIdentifications( id, optsWithAuth )
       ),
       ...MATCH_QUERY_OPTIONS,
+      enabled: idTipsRequested.includes( id ),
+      // Optional, so not worth the usual two or three
+      retry: 1,
       select: topIdTip,
       staleTime: Infinity,
     } ) ),
   } );
   const idTips: MatchV2Data["idTips"] = {};
   idTipTaxonIds.forEach( ( id, index ) => {
-    const tip = idTipQueries[index]?.data;
-    if ( tip ) idTips[id] = tip;
+    const query = idTipQueries[index];
+    // Notes already in the cache show without being asked for
+    idTips[id] = toLoadable( query.isEnabled || query.isSuccess, query );
   } );
 
   const data: MatchV2Data = {
@@ -236,7 +238,9 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
     if ( exemplarIdentificationsEnabled ) {
       refetchExemplarIdentifications( { cancelRefetch: false } );
     }
-    idTipQueries.forEach( query => query.refetch( { cancelRefetch: false } ) );
+    idTipQueries
+      .filter( query => query.isEnabled )
+      .forEach( query => query.refetch( { cancelRefetch: false } ) );
   }, [
     refetchRequests,
     aiAnswering,

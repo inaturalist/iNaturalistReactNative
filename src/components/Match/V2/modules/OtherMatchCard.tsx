@@ -1,7 +1,7 @@
 import type { ApiSuggestion, ApiTaxon } from "api/types";
 import classnames from "classnames";
 import calculateConfidence from "components/Match/calculateConfidence";
-import type { IdTip } from "components/Match/V2/types";
+import type { IdTip, Loadable } from "components/Match/V2/types";
 import {
   Body1,
   Body3,
@@ -15,6 +15,8 @@ import React from "react";
 import Photo from "realmModels/Photo";
 import { accessibleTaxonName } from "sharedHelpers/taxon";
 import { useCurrentUser, useTranslation } from "sharedHooks";
+
+import IdTipSkeleton from "./IdTipSkeleton";
 
 // The photo the AI scored against, else the taxon's own. A taxon stored on the
 // device has its photo as `defaultPhoto`
@@ -31,8 +33,8 @@ interface Props {
   suggestion: ApiSuggestion;
   // False offline, where the card shows names and confidence only
   showPhoto: boolean;
-  // Unset when there's no tip, or it hasn't loaded
-  idTip?: IdTip;
+  // Unset when this match can't have a tip
+  idTip?: Loadable<IdTip | null>;
   onPress: ( ) => void;
 }
 
@@ -45,12 +47,14 @@ const OtherMatchCard = ( {
   const photoUri = Photo.displayMediumPhoto( getOtherMatchPhotoUrl( taxon ) );
   const confidence = t( "X-percent-match", { count: calculateConfidence( suggestion ) } );
 
-  const author = idTip?.login && `@${idTip.login}`;
+  const tip = idTip?.data;
+  const isTipPending = idTip?.status === "idle" || idTip?.status === "loading";
+  const author = tip?.login && `@${tip.login}`;
   // The label replaces everything inside the card for a screen reader
   const accessibilityLabel = [
     accessibleTaxonName( taxon, currentUser, t ),
     confidence,
-    idTip?.text,
+    tip?.text,
     author,
   ].filter( Boolean ).join( ", " );
 
@@ -105,10 +109,13 @@ const OtherMatchCard = ( {
           />
           <Body4>{confidence}</Body4>
         </View>
-        {idTip && <Body3 numberOfLines={TIP_LINES}>{idTip.text}</Body3>}
+        {isTipPending && (
+          <IdTipSkeleton lines={TIP_LINES} isLoading={idTip.status === "loading"} />
+        )}
+        {tip && <Body3 numberOfLines={TIP_LINES}>{tip.text}</Body3>}
         {author && (
           <View className="flex-row items-center gap-[5px]">
-            <UserIcon size={14} uri={idTip.iconUrl} />
+            <UserIcon size={14} uri={tip.iconUrl} />
             <Body4 numberOfLines={1} className="shrink">{author}</Body4>
           </View>
         )}

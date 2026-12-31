@@ -1,4 +1,6 @@
-import { render, screen, userEvent } from "@testing-library/react-native";
+import {
+  act, render, screen, userEvent,
+} from "@testing-library/react-native";
 import deriveMatchState from "components/Match/V2/deriveMatchState";
 import { MatchV2Provider } from "components/Match/V2/MatchV2Context";
 import otherMatchesModule from "components/Match/V2/modules/OtherMatches";
@@ -102,15 +104,27 @@ describe( "Other possible matches", ( ) => {
     expect( card( OTHER_SPECIES.taxon.id ) ).toBeNull( );
   } );
 
-  it( "asks for ID tips once it's opened, and shows them", async ( ) => {
-    const user = userEvent.setup( );
-    const idTips = { [OTHER_SPECIES.taxon.id]: { text: "Check the hindwing." } };
-    render( moduleWith( stateWith( { match: SPECIES } ), { ...NO_MATCH_V2_DATA, idTips } ) );
+  it( "asks for ID tips for the cards on screen and the next one", ( ) => {
+    const otherMatches = [11, 12, 13, 14, 15].map( id => suggestion( id, 10, 10 ) );
+    render( moduleWith( stateWith( { match: GENUS, otherMatches } ) ) );
     expect( actions.requestIdTips ).not.toHaveBeenCalled( );
-    await user.press( screen.getByTestId( "MatchV2.otherMatchesRow" ) );
+    const seeCards = indexes => act( ( ) => screen.getByTestId( "MatchV2.otherMatchesList" )
+      .props.onViewableItemsChanged( {
+        viewableItems: indexes.map( index => ( { index, item: otherMatches[index] } ) ),
+        changed: [],
+      } ) );
+    seeCards( [0, 1] );
+    expect( actions.requestIdTips ).toHaveBeenLastCalledWith( [11, 12, 13] );
+    seeCards( [3, 4] );
+    expect( actions.requestIdTips ).toHaveBeenLastCalledWith( [14, 15] );
+  } );
+
+  it( "shows the tips that have loaded", ( ) => {
+    const idTips = {
+      [OTHER_SPECIES.taxon.id]: { status: "success", data: { text: "Check the hindwing." } },
+    };
+    render( moduleWith( stateWith( { match: GENUS } ), { ...NO_MATCH_V2_DATA, idTips } ) );
     expect( screen.getByText( "Check the hindwing." ) ).toBeVisible( );
-    await user.press( screen.getByTestId( "MatchV2.otherMatchesRow" ) );
-    expect( actions.requestIdTips ).toHaveBeenCalledTimes( 1 );
   } );
 
   it( "offers CHOOSE YOUR OWN ID only while it's open", async ( ) => {
