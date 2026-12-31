@@ -963,6 +963,7 @@ Search-for-a-location = Search for a location
 Search-for-a-project = Поиск проекта
 SEARCH-FOR-A-TAXON = ПОИСК ТАКСОНА
 Search-for-a-taxon = Поиск таксона
+Search-for-a-user = Search for a user
 Search-for-species-user-or-project = Search for species, user, or project
 SEARCH-LOCATION = ПОИСК МЕСТОПОЛОЖЕНИЯ
 SEARCH-PROJECTS = ПОИСК ПРОЕКТОВ

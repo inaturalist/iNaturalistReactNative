@@ -960,6 +960,7 @@ Search-for-a-location = Bir konum ara
 Search-for-a-project = Bir proje ara
 SEARCH-FOR-A-TAXON = BİR TAKSON ARA
 Search-for-a-taxon = Bir takson ara
+Search-for-a-user = Search for a user
 Search-for-species-user-or-project = Tür, kullanıcı veya proje ara
 SEARCH-LOCATION = KONUM ARA
 SEARCH-PROJECTS = PROJE ARA

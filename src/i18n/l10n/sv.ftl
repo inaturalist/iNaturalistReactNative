@@ -966,6 +966,7 @@ Search-for-a-location = Sök efter en plats
 Search-for-a-project = Sök efter ett projekt
 SEARCH-FOR-A-TAXON = SÖK EFTER ETT TAXON
 Search-for-a-taxon = Sök efter ett taxon
+Search-for-a-user = Search for a user
 Search-for-species-user-or-project = Search for species, user, or project
 SEARCH-LOCATION = SÖK PLATS
 SEARCH-PROJECTS = SÖK PROJEKT

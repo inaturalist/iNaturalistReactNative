@@ -966,6 +966,7 @@ Search-for-a-location = Een gebied zoeken
 Search-for-a-project = Zoek naar een project
 SEARCH-FOR-A-TAXON = ZOEK NAAR EEN TAXON
 Search-for-a-taxon = Zoek naar een taxon
+Search-for-a-user = Search for a user
 Search-for-species-user-or-project = Zoek naar soorten, gebruiker of project
 SEARCH-LOCATION = ZOEK LOCATIE
 SEARCH-PROJECTS = ZOEK PROJECTEN

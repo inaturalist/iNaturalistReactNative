@@ -960,6 +960,7 @@ Search-for-a-location = Search for a location
 Search-for-a-project = 搜索项目
 SEARCH-FOR-A-TAXON = 搜索分类单元
 Search-for-a-taxon = 搜索分类单元
+Search-for-a-user = Search for a user
 Search-for-species-user-or-project = Search for species, user, or project
 SEARCH-LOCATION = 搜索位置
 SEARCH-PROJECTS = 搜索项目

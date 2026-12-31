@@ -960,6 +960,7 @@ Search-for-a-location = Vyhledávání polohy
 Search-for-a-project = Hledat projekt
 SEARCH-FOR-A-TAXON = HLEDAT TAXON
 Search-for-a-taxon = Hledat taxon
+Search-for-a-user = Search for a user
 Search-for-species-user-or-project = Vyhledávání podle druhu, uživatele nebo projektu
 SEARCH-LOCATION = HLEDAT LOKALITU
 SEARCH-PROJECTS = HLEDAT PROJEKTY

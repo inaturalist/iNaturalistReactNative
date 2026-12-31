@@ -960,6 +960,7 @@ Search-for-a-location = Search for a location
 Search-for-a-project = 搜尋專案
 SEARCH-FOR-A-TAXON = 搜尋分類群
 Search-for-a-taxon = 搜尋分類群
+Search-for-a-user = Search for a user
 Search-for-species-user-or-project = Search for species, user, or project
 SEARCH-LOCATION = 搜尋地點
 SEARCH-PROJECTS = 搜尋專案

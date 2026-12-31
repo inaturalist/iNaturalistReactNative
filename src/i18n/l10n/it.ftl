@@ -960,6 +960,7 @@ Search-for-a-location = Cerca una località
 Search-for-a-project = Cerca un progetto
 SEARCH-FOR-A-TAXON = RICERCA DI UN TAXON
 Search-for-a-taxon = Cerca un taxon
+Search-for-a-user = Cerca un utente
 Search-for-species-user-or-project = Cerca per specie, utente o progetto
 SEARCH-LOCATION = CERCA LA POSIZIONE
 SEARCH-PROJECTS = CERCA PROGETTI

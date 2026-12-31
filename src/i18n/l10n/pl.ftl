@@ -965,6 +965,7 @@ Search-for-a-location = Search for a location
 Search-for-a-project = Wyszukiwanie projektu
 SEARCH-FOR-A-TAXON = WYSZUKIWANIE TAKSONU
 Search-for-a-taxon = Wyszukiwanie taksonu
+Search-for-a-user = Search for a user
 Search-for-species-user-or-project = Search for species, user, or project
 SEARCH-LOCATION = SZUKAJ LOKALIZACJI
 SEARCH-PROJECTS = SZUKAJ PROJEKTÓW

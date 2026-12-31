@@ -960,6 +960,7 @@ Search-for-a-location = Search for a location
 Search-for-a-project = Otsi projekti
 SEARCH-FOR-A-TAXON = OTSI TAKSONIT
 Search-for-a-taxon = Otsi taksonit
+Search-for-a-user = Search for a user
 Search-for-species-user-or-project = Search for species, user, or project
 SEARCH-LOCATION = OTSI ASUKOHTA
 SEARCH-PROJECTS = OTSI PROJEKTI
