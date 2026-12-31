@@ -325,15 +325,15 @@ describe( "useTaxonCommonNames", ( ) => {
       await launch( );
     };
 
-    it( "stops at 5000 taxa", async ( ) => {
+    it( "stops at 2000 taxa", async ( ) => {
       inatjs.observations.speciesCounts.mockImplementation(
         async ( { page } ) => pageOfTaxa( page ),
       );
       await launch( );
-      await waitFor( ( ) => expect( savedTaxon( 10499 ) ).not.toBeNull( ), { timeout: 10000 } );
+      await waitFor( ( ) => expect( savedTaxon( 4499 ) ).not.toBeNull( ), { timeout: 10000 } );
       await settle( );
-      expect( requestedPages( ) ).toEqual( [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] );
-      expect( commonNameRequests( )[9][0].radius ).toEqual( 100 );
+      expect( requestedPages( ) ).toEqual( [1, 2, 3, 4] );
+      expect( commonNameRequests( )[3][0].radius ).toEqual( 100 );
     }, 20000 );
 
     it( "keeps the pages it got when a later one fails, but is not finished", async ( ) => {

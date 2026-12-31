@@ -32,7 +32,7 @@ const ONE_WEEK_MS = (
 
 // The most the API returns per page
 const TAXA_PER_PAGE = 500;
-const MAX_PAGES = 10;
+const MAX_PAGES = 4;
 const RADIUS_KM = 100;
 // About half the radius
 const MAX_DEGREES_MOVED = 0.5;
