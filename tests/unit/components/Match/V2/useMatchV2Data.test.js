@@ -86,10 +86,14 @@ const renderData = ( state = {} ) => {
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
   return renderHook(
-    ( ) => useMatchV2Data( {
-      kind: "species", taxon: { id: TAXON.id }, isOffline: false, ...state,
+    overrides => useMatchV2Data( {
+      kind: "species",
+      taxon: { id: TAXON.id },
+      otherMatches: [],
+      isOffline: false,
+      ...overrides,
     } ),
-    { wrapper },
+    { wrapper, initialProps: state },
   );
 };
 
@@ -282,6 +286,140 @@ describe( "useMatchV2Data", ( ) => {
       await waitFor( ( ) => (
         expect( inatjs.exemplar_identifications.search ).toHaveBeenCalledTimes( 2 )
       ) );
+    } );
+  } );
+
+  describe( "idTips", ( ) => {
+    const otherMatches = [21, 22, 23, 24, 25, 26]
+      .map( id => ( { taxon: { id, rank_level: 10 } } ) );
+    const askedAbout = ( ) => inatjs.exemplar_identifications.search.mock.calls
+      .map( ( [params] ) => params.taxon_id )
+      .filter( id => id !== TAXON.id );
+
+    beforeEach( ( ) => {
+      inatjs.taxa.fetch.mockResolvedValue( makeResponse( [TAXON] ) );
+    } );
+
+    it( "fetches only the tips asked for, and keeps them as more are", async ( ) => {
+      const { result } = renderData( { otherMatches } );
+      await waitFor( ( ) => expect( result.current.data.taxon.status ).toBe( "success" ) );
+      expect( askedAbout( ) ).toEqual( [] );
+      expect( result.current.data.idTips[21] ).toEqual( { status: "idle" } );
+
+      act( ( ) => { result.current.requestIdTips( [21, 22] ); } );
+      await waitFor( ( ) => expect( result.current.data.idTips[22].status ).toBe( "success" ) );
+      expect( result.current.data.idTips[21].data )
+        .toEqual( expect.objectContaining( { text: "Check the hindwing.", login: "a" } ) );
+      expect( result.current.data.idTips[23] ).toEqual( { status: "idle" } );
+
+      act( ( ) => { result.current.requestIdTips( [22, 23] ); } );
+      await waitFor( ( ) => expect( result.current.data.idTips[23].status ).toBe( "success" ) );
+      expect( result.current.data.idTips[21].status ).toBe( "success" );
+      expect( askedAbout( ) ).toEqual( [21, 22, 23] );
+    } );
+
+    it( "says when a species has no tip", async ( ) => {
+      inatjs.exemplar_identifications.search.mockResolvedValue( makeResponse( [] ) );
+      const { result } = renderData( { otherMatches } );
+      act( ( ) => { result.current.requestIdTips( [21] ); } );
+      await waitFor( ( ) => (
+        expect( result.current.data.idTips[21] ).toEqual( { status: "success", data: null } )
+      ) );
+    } );
+
+    it( "leaves out a genus, whose notes can be about one species in it", async ( ) => {
+      const { result } = renderData( {
+        otherMatches: [{ taxon: { id: 20, rank_level: 20 } }, ...otherMatches.slice( 0, 2 )],
+      } );
+      act( ( ) => { result.current.requestIdTips( [20, 21, 22] ); } );
+      await waitFor( ( ) => expect( result.current.data.idTips[22].status ).toBe( "success" ) );
+      expect( result.current.data.idTips[20] ).toBeUndefined( );
+      expect( askedAbout( ) ).toEqual( [21, 22] );
+    } );
+
+    it( "isn't fetched while the screen is offline", async ( ) => {
+      const { result } = renderData( { otherMatches, isOffline: true } );
+      act( ( ) => { result.current.requestIdTips( [21, 22] ); } );
+      await settle( );
+      expect( askedAbout( ) ).toEqual( [] );
+    } );
+
+    it( "isn't fetched with the Community notes flag off", async ( ) => {
+      setStoreStateFeatureFlags( { [FeatureFlag.MatchCommunityNotesEnabled]: false } );
+      const { result } = renderData( { otherMatches } );
+      act( ( ) => { result.current.requestIdTips( [21, 22] ); } );
+      await waitFor( ( ) => expect( result.current.data.taxon.status ).toBe( "success" ) );
+      expect( askedAbout( ) ).toEqual( [] );
+    } );
+
+    it( "isn't fetched when the app's language isn't English", async ( ) => {
+      jest.replaceProperty( i18n, "language", "fr" );
+      const { result } = renderData( { otherMatches } );
+      act( ( ) => { result.current.requestIdTips( [21, 22] ); } );
+      await waitFor( ( ) => expect( result.current.data.taxon.status ).toBe( "success" ) );
+      expect( askedAbout( ) ).toEqual( [] );
+    } );
+
+    it( "shares its notes with Community notes when that match is chosen", async ( ) => {
+      const { result, rerender } = renderData( { otherMatches: otherMatches.slice( 0, 2 ) } );
+      act( ( ) => { result.current.requestIdTips( [21, 22] ); } );
+      await waitFor( ( ) => expect( result.current.data.idTips[21].status ).toBe( "success" ) );
+      await waitFor( ( ) => expect( result.current.data.idTips[22].status ).toBe( "success" ) );
+
+      rerender( { taxon: { id: 21 }, otherMatches: [{ taxon: { id: TAXON.id } }] } );
+      await waitFor( ( ) => expect( inatjs.taxa.fetch ).toHaveBeenCalledTimes( 2 ) );
+      expect( result.current.data.exemplarIdentifications )
+        .toEqual( { status: "success", data: [EXEMPLAR_IDENTIFICATION] } );
+      expect( askedAbout( ) ).toEqual( [21, 22] );
+    } );
+
+    it( "shows the last match's tip without asking again once another is chosen", async ( ) => {
+      const { result, rerender } = renderData( { otherMatches: [{ taxon: { id: 21 } }] } );
+      await waitFor( ( ) => (
+        expect( result.current.data.exemplarIdentifications.status ).toBe( "success" )
+      ) );
+
+      rerender( {
+        taxon: { id: 21 },
+        otherMatches: [{ taxon: { id: TAXON.id, rank_level: 10 } }],
+      } );
+      expect( result.current.data.idTips[TAXON.id] ).toEqual( {
+        status: "success",
+        data: expect.objectContaining( { text: "Check the hindwing." } ),
+      } );
+    } );
+
+    it( "retries a failing tip only once", async ( ) => {
+      inatjs.exemplar_identifications.search.mockImplementation( async params => {
+        if ( params.taxon_id === 22 ) throw new TypeError( "Network request failed" );
+        return makeResponse( [EXEMPLAR_IDENTIFICATION] );
+      } );
+      const { result } = renderData( { otherMatches } );
+      act( ( ) => { result.current.requestIdTips( [22] ); } );
+      await waitFor(
+        ( ) => expect( result.current.data.idTips[22].status ).toBe( "error" ),
+        { timeout: 3000 },
+      );
+      expect( askedAbout( ) ).toEqual( [22, 22] );
+    } );
+
+    it( "counts a failed tip as an error only for its card, until retry", async ( ) => {
+      let isDown = true;
+      inatjs.exemplar_identifications.search.mockImplementation( async params => {
+        if ( params.taxon_id === 22 && isDown ) throw serverDown( );
+        return makeResponse( [EXEMPLAR_IDENTIFICATION] );
+      } );
+      const { result } = renderData( { otherMatches } );
+      act( ( ) => { result.current.requestIdTips( [21, 22] ); } );
+      await waitFor( ( ) => expect( result.current.data.idTips[21].status ).toBe( "success" ) );
+      await waitFor( ( ) => expect( askedAbout( ) ).toEqual( [21, 22] ) );
+      await waitFor( ( ) => expect( result.current.data.idTips[22].status ).toBe( "error" ) );
+      expect( result.current.data.failed ).toBe( false );
+
+      isDown = false;
+      act( ( ) => { result.current.refetch( ); } );
+      await waitFor( ( ) => expect( result.current.data.idTips[22].status ).toBe( "success" ) );
+      expect( askedAbout( ) ).toEqual( [21, 22, 21, 22] );
     } );
   } );
 

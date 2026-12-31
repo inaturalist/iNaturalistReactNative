@@ -16,6 +16,7 @@ const NOOP_ACTIONS: MatchV2Actions = {
   goBack: doNothing,
   editObservation: doNothing,
   chooseAlternative: doNothing,
+  requestIdTips: doNothing,
   selectIconicTaxon: doNothing,
   openTaxonSearch: doNothing,
   openTaxonDetails: doNothing,

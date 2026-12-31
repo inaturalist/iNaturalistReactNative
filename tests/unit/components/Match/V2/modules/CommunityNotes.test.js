@@ -1,9 +1,7 @@
 import { render, screen } from "@testing-library/react-native";
 import deriveMatchState from "components/Match/V2/deriveMatchState";
 import { MatchV2Provider } from "components/Match/V2/MatchV2Context";
-import communityNotesModule, {
-  noteCardWidth, noteText,
-} from "components/Match/V2/modules/CommunityNotes";
+import communityNotesModule, { noteCardWidth } from "components/Match/V2/modules/CommunityNotes";
 import { NO_MATCH_V2_DATA } from "components/Match/V2/useMatchV2Data";
 import initI18next from "i18n/initI18next";
 import React from "react";
@@ -132,52 +130,6 @@ describe( "Community notes", ( ) => {
       const width = noteCardWidth( 320 );
       // Left padding, the card and the gap leave room for part of the next
       expect( 15 + width + 10 ).toBeLessThan( 320 );
-    } );
-  } );
-
-  describe( "noteText", ( ) => {
-    it( "drops HTML tags", ( ) => {
-      expect( noteText( "<b>Female</b> with<br>no scent gland" ) )
-        .toBe( "Female with no scent gland" );
-    } );
-
-    it( "keeps a Markdown link's text without its address", ( ) => {
-      expect( noteText( "See [this guide](https://example.com/guide) first" ) )
-        .toBe( "See this guide first" );
-    } );
-
-    it( "drops bare web addresses", ( ) => {
-      expect( noteText( "As per the forum:\n\nhttps://forum.example.org/t/monarchs/11\n\nCheck the veins." ) )
-        .toBe( "As per the forum: Check the veins." );
-    } );
-
-    it( "drops Markdown's own characters", ( ) => {
-      expect( noteText( "**Female**, with *no* scent gland\n\n- two rows of spots" ) )
-        .toBe( "Female, with no scent gland two rows of spots" );
-    } );
-
-    it( "drops an image", ( ) => {
-      expect( noteText( "Compare ![hindwing](https://example.com/a.jpg) closely" ) )
-        .toBe( "Compare closely" );
-    } );
-
-    it( "shows characters HTML would escape as written", ( ) => {
-      expect( noteText( "Spots & veins: forewing < 5 cm, \"usually\"" ) )
-        .toBe( "Spots & veins: forewing < 5 cm, \"usually\"" );
-    } );
-
-    it( "keeps a mention as text", ( ) => {
-      expect( noteText( "As @comradejon says, check the veins" ) )
-        .toBe( "As @comradejon says, check the veins" );
-    } );
-
-    it( "is empty without a body", ( ) => {
-      expect( noteText( null ) ).toBe( "" );
-    } );
-
-    it( "joins lines into one paragraph", ( ) => {
-      expect( noteText( "Broad leaves.\n\nHairy margins." ) )
-        .toBe( "Broad leaves. Hairy margins." );
     } );
   } );
 } );

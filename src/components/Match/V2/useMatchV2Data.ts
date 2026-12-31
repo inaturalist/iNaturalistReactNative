@@ -7,12 +7,15 @@ import { fetchHasUserObservedTaxon } from "api/users";
 import i18n from "i18next";
 import { RealmContext } from "providers/contexts";
 import { useEffect, useRef, useState } from "react";
+import useAuthenticatedQueries from "sharedHooks/useAuthenticatedQueries";
 import useAuthenticatedQuery from "sharedHooks/useAuthenticatedQuery";
 import useCurrentUser from "sharedHooks/useCurrentUser";
 import useFeatureFlag from "sharedHooks/useFeatureFlag";
 import { FeatureFlag } from "stores/createFeatureFlagSlice";
 
-import { showsSeasonality } from "./modules/visibility";
+import { isSpeciesOrBelow } from "./deriveMatchState";
+import { showsOtherMatches, showsSeasonality } from "./modules/visibility";
+import { topIdTip } from "./noteText";
 import saveMatchTaxa from "./saveMatchTaxa";
 import type { Loadable, MatchV2Data, MatchV2State } from "./types";
 
@@ -25,6 +28,7 @@ export const NO_MATCH_V2_DATA: MatchV2Data = {
   monthCounts: { status: "idle" },
   hasUserObservedTaxon: { status: "idle" },
   exemplarIdentifications: { status: "idle" },
+  idTips: {},
   failed: false,
 };
 
@@ -136,18 +140,65 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
     FeatureFlag.MatchCommunityNotesNonEnglishEnabled,
   );
   const appLanguageIsEnglish = ( i18n?.language ?? "en" ).split( "-" )[0] === "en";
+  const notesAllowed = communityNotesEnabled
+    && ( appLanguageIsEnglish || communityNotesNonEnglishEnabled );
   // Only Community notes shows these, and only for a species
   const exemplarIdentificationsEnabled = taxonEnabled
     && state?.kind === "species"
-    && communityNotesEnabled
-    && ( appLanguageIsEnglish || communityNotesNonEnglishEnabled );
+    && notesAllowed;
   const exemplarIdentificationsQuery = useAuthenticatedQuery(
     ["fetchExemplarIdentifications", taxonId],
     optsWithAuth => ( taxonId
       ? fetchExemplarIdentifications( taxonId, optsWithAuth )
       : Promise.resolve( [] ) ),
-    { ...MATCH_QUERY_OPTIONS, enabled: exemplarIdentificationsEnabled },
+    {
+      ...MATCH_QUERY_OPTIONS,
+      enabled: exemplarIdentificationsEnabled,
+      // Choosing another match reuses the notes its ID tip came from
+      staleTime: Infinity,
+    },
   );
+
+  // ID tips for the other matches, each fetched once its card is about to be
+  // seen. One request each: asking about several taxa at once ranks their notes
+  // together, which can leave a taxon out
+  const [idTipsRequested, setIdTipsRequested] = useState<number[]>( [] );
+  const requestIdTips = ( taxonIds: number[] ) => setIdTipsRequested( requested => {
+    const added = taxonIds.filter( id => !requested.includes( id ) );
+    return added.length > 0
+      ? [...requested, ...added]
+      : requested;
+  } );
+  const idTipsEnabled = online && notesAllowed && showsOtherMatches( state );
+  // Only species: a group's notes can be about just one species in it
+  const idTipTaxonIds = idTipsEnabled
+    ? state.otherMatches
+      .filter( ( { taxon } ) => isSpeciesOrBelow( taxon ) )
+      .map( ( { taxon } ) => taxon.id )
+      .filter( id => id !== undefined )
+    : [];
+  const idTipQueries = useAuthenticatedQueries( {
+    queries: idTipTaxonIds.map( id => ( {
+      // Shared with Community notes, which shows the same notes if the person
+      // chooses this match
+      queryKey: ["fetchExemplarIdentifications", id],
+      queryFn: ( optsWithAuth: { api_token: string | null } ) => (
+        fetchExemplarIdentifications( id, optsWithAuth )
+      ),
+      ...MATCH_QUERY_OPTIONS,
+      enabled: idTipsRequested.includes( id ),
+      // Optional, so not worth the usual two or three
+      retry: 1,
+      select: topIdTip,
+      staleTime: Infinity,
+    } ) ),
+  } );
+  const idTips: MatchV2Data["idTips"] = {};
+  idTipTaxonIds.forEach( ( id, index ) => {
+    const query = idTipQueries[index];
+    // Notes already in the cache show without being asked for
+    idTips[id] = toLoadable( query.isEnabled || query.isSuccess, query );
+  } );
 
   const data: MatchV2Data = {
     taxon: toLoadable( taxonEnabled, taxonQuery ),
@@ -158,6 +209,7 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
       exemplarIdentificationsEnabled,
       exemplarIdentificationsQuery,
     ),
+    idTips,
     failed: ( taxonEnabled && taxonQuery.isError )
       || ( similarSpeciesEnabled && similarSpeciesQuery.isError )
       || ( monthCountsEnabled && monthCountsQuery.isError )
@@ -186,6 +238,9 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
     if ( exemplarIdentificationsEnabled ) {
       refetchExemplarIdentifications( { cancelRefetch: false } );
     }
+    idTipQueries
+      .filter( query => query.isEnabled )
+      .forEach( query => query.refetch( { cancelRefetch: false } ) );
   }, [
     refetchRequests,
     aiAnswering,
@@ -199,6 +254,7 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
     refetchHasUserObservedTaxon,
     exemplarIdentificationsEnabled,
     refetchExemplarIdentifications,
+    idTipQueries,
   ] );
 
   // Refetches everything, loaded or not: retry refreshes the whole screen
@@ -206,7 +262,7 @@ const useMatchV2Data = ( state: MatchV2State | undefined ) => {
     if ( online ) setRefetchRequests( count => count + 1 );
   };
 
-  return { data, refetch };
+  return { data, refetch, requestIdTips };
 };
 
 export default useMatchV2Data;

@@ -76,6 +76,13 @@ export interface Loadable<T> {
   data?: T;
 }
 
+// An identifier's note about a taxon, as plain text
+export interface IdTip {
+  text: string;
+  login?: string;
+  iconUrl?: string;
+}
+
 // Online data the modules show, all fetched by useMatchV2Data so retry
 // refetches it together. A module that needs more adds a field here and its
 // query there
@@ -94,6 +101,11 @@ export interface MatchV2Data {
   hasUserObservedTaxon: Loadable<boolean>;
   // Exemplar identifications of the species matched, for Community notes (MOB-2024)
   exemplarIdentifications: Loadable<ApiExemplarIdentification[]>;
+  // The top ID tip for each species among the other matches, by taxon ID
+  // (MOB-2075). Idle until its card is about to be seen, and null when there's
+  // no tip. Optional, so one that fails doesn't count as failed. Empty when tips
+  // aren't shown at all
+  idTips: Partial<Record<number, Loadable<IdTip | null>>>;
   // Some of it didn't load, so the retry banner shows (MOB-2043)
   failed: boolean;
 }
@@ -112,6 +124,8 @@ export interface MatchV2Actions {
   goBack: ( ) => void;
   editObservation: ( ) => void;
   chooseAlternative: ( taxonId: number ) => void;
+  // Fetches ID tips for these other matches, if they aren't already
+  requestIdTips: ( taxonIds: number[] ) => void;
   selectIconicTaxon: ( taxon: RealmTaxon ) => void;
   openTaxonSearch: ( ) => void;
   openTaxonDetails: ( options?: OpenTaxonDetailsOptions ) => void;

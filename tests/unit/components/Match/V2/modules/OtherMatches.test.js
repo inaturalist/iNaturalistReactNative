@@ -1,4 +1,6 @@
-import { render, screen, userEvent } from "@testing-library/react-native";
+import {
+  act, render, screen, userEvent,
+} from "@testing-library/react-native";
 import deriveMatchState from "components/Match/V2/deriveMatchState";
 import { MatchV2Provider } from "components/Match/V2/MatchV2Context";
 import otherMatchesModule from "components/Match/V2/modules/OtherMatches";
@@ -44,12 +46,16 @@ const stateWith = overrides => deriveMatchState( {
   ...overrides,
 } );
 
-const actions = { chooseAlternative: jest.fn( ), openTaxonSearch: jest.fn( ) };
+const actions = {
+  chooseAlternative: jest.fn( ),
+  openTaxonSearch: jest.fn( ),
+  requestIdTips: jest.fn( ),
+};
 
-const moduleWith = state => (
+const moduleWith = ( state, data = NO_MATCH_V2_DATA ) => (
   <MatchV2Provider
     state={state}
-    data={NO_MATCH_V2_DATA}
+    data={data}
     observation={observation}
     actions={actions}
   >
@@ -67,6 +73,7 @@ beforeAll( async ( ) => {
 beforeEach( ( ) => {
   actions.chooseAlternative.mockClear( );
   actions.openTaxonSearch.mockClear( );
+  actions.requestIdTips.mockClear( );
 } );
 
 describe( "Other possible matches", ( ) => {
@@ -95,6 +102,29 @@ describe( "Other possible matches", ( ) => {
     expect( card( OTHER_SPECIES.taxon.id ) ).toBeVisible( );
     await user.press( screen.getByTestId( "MatchV2.otherMatchesRow" ) );
     expect( card( OTHER_SPECIES.taxon.id ) ).toBeNull( );
+  } );
+
+  it( "asks for ID tips for the cards on screen and the next one", ( ) => {
+    const otherMatches = [11, 12, 13, 14, 15].map( id => suggestion( id, 10, 10 ) );
+    render( moduleWith( stateWith( { match: GENUS, otherMatches } ) ) );
+    expect( actions.requestIdTips ).not.toHaveBeenCalled( );
+    const seeCards = indexes => act( ( ) => screen.getByTestId( "MatchV2.otherMatchesList" )
+      .props.onViewableItemsChanged( {
+        viewableItems: indexes.map( index => ( { index, item: otherMatches[index] } ) ),
+        changed: [],
+      } ) );
+    seeCards( [0, 1] );
+    expect( actions.requestIdTips ).toHaveBeenLastCalledWith( [11, 12, 13] );
+    seeCards( [3, 4] );
+    expect( actions.requestIdTips ).toHaveBeenLastCalledWith( [14, 15] );
+  } );
+
+  it( "shows the tips that have loaded", ( ) => {
+    const idTips = {
+      [OTHER_SPECIES.taxon.id]: { status: "success", data: { text: "Check the hindwing." } },
+    };
+    render( moduleWith( stateWith( { match: GENUS } ), { ...NO_MATCH_V2_DATA, idTips } ) );
+    expect( screen.getByText( "Check the hindwing." ) ).toBeVisible( );
   } );
 
   it( "offers CHOOSE YOUR OWN ID only while it's open", async ( ) => {
