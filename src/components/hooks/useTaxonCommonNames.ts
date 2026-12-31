@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 import { UpdateMode } from "realm";
 import Taxon from "realmModels/Taxon";
+import { useOnboardingShown } from "sharedHelpers/installData";
 import { log } from "sharedHelpers/logger";
 import safeRealmWrite from "sharedHelpers/safeRealmWrite";
 import { useAuthenticatedQuery } from "sharedHooks";
@@ -63,6 +64,7 @@ const hasRecentPreload = ( location: UserLocation | null ) => {
 };
 
 const useTaxonCommonNames = ( ) => {
+  const [onboardingShown] = useOnboardingShown( );
   // undefined until we've looked for a location, null if there isn't one
   const [userLocation, setUserLocation] = useState<UserLocation | null | undefined>( );
   const hasLocation = !!userLocation;
@@ -100,7 +102,7 @@ const useTaxonCommonNames = ( ) => {
 
   useEffect( ( ) => {
     const fetchLocation = async ( ) => {
-      if ( hasLocation ) return;
+      if ( !onboardingShown || hasLocation ) return;
       const location = await fetchCoarseUserLocation( );
       // Lookups can overlap, so keep the first location found
       setUserLocation( current => current || location );
@@ -112,7 +114,7 @@ const useTaxonCommonNames = ( ) => {
       }
     } );
     return ( ) => subscription.remove( );
-  }, [hasLocation] );
+  }, [hasLocation, onboardingShown] );
 
   useEffect( ( ) => {
     if ( userLocation === undefined || !data || !( "results" in data ) || !data.results ) return;

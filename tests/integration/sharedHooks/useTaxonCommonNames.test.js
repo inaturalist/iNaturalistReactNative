@@ -5,6 +5,7 @@ import initI18next from "i18n/initI18next";
 import inatjs from "inaturalistjs";
 import { AppState } from "react-native";
 import * as ReactNativePermissions from "react-native-permissions";
+import { useOnboardingShown } from "sharedHelpers/installData";
 import safeRealmWrite from "sharedHelpers/safeRealmWrite";
 import { zustandStorage } from "stores/useStore";
 import factory, { makeResponse } from "tests/factory";
@@ -111,6 +112,33 @@ describe( "useTaxonCommonNames", ( ) => {
     commonNameRequests( ).forEach( ( [params] ) => {
       expect( params ).toMatchObject( { lat: chicago.latitude, lng: chicago.longitude } );
     } );
+  } );
+
+  it( "waits for onboarding to finish, then asks for taxa around the user", async ( ) => {
+    useOnboardingShown.mockImplementation( ( ) => [false, jest.fn( )] );
+    try {
+      locationPermissionIs( "denied" );
+      const { rerender } = renderHook( ( ) => useTaxonCommonNames( ), {
+        wrapper: ( { children } ) => wrapInQueryClientContainer( children ),
+      } );
+      await settle( );
+      locationPermissionIs( "granted" );
+      await returnToApp( );
+      await settle( );
+      expect( commonNameRequests( ) ).toHaveLength( 0 );
+
+      useOnboardingShown.mockImplementation( ( ) => [true, jest.fn( )] );
+      rerender( );
+      await settle( );
+      expect( commonNameRequests( ) ).toHaveLength( 1 );
+      expect( commonNameRequests( )[0][0] ).toMatchObject( {
+        lat: chicago.latitude,
+        lng: chicago.longitude,
+        page: 1,
+      } );
+    } finally {
+      useOnboardingShown.mockImplementation( ( ) => [true, jest.fn( )] );
+    }
   } );
 
   it( "asks only once, after the location is known", async ( ) => {
