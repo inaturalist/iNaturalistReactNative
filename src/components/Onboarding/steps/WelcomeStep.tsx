@@ -72,7 +72,7 @@ const WelcomeStep = ( ) => {
 
   return (
     <ScreenShell
-      style={{ paddingBottom: Math.max( insets.bottom, 26 ) }}
+      style={{ paddingBottom: Math.max( insets.bottom + 10, 26 ) }}
       testID={`Onboarding.${stepId}`}
     >
       <View

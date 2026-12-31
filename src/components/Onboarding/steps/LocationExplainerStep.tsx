@@ -1,4 +1,5 @@
 import OnboardingChecklistItem from "components/Onboarding/OnboardingChecklistItem";
+import { useOnboardingCompact } from "components/Onboarding/onboardingCompact";
 import OnboardingFlexGap from "components/Onboarding/OnboardingFlexGap";
 import OnboardingStepLayout from "components/Onboarding/OnboardingStepLayout";
 import useOnboardingFlow from "components/Onboarding/useOnboardingFlow";
@@ -18,6 +19,7 @@ const logger = log.extend( "LocationExplainerStep" );
 
 const MAP_IMAGE_SIZE = { width: 1344, height: 644 };
 const MAP_HEIGHT = 256;
+const COMPACT_MAP_HEIGHT = 200;
 const MAP_WIDTH = ( MAP_HEIGHT * MAP_IMAGE_SIZE.width ) / MAP_IMAGE_SIZE.height;
 const PIN_SIZE = 41;
 const PIN_FADE_DURATION = 500;
@@ -45,38 +47,50 @@ const PINS = [
   { centerOffset: 14.5, top: 66, delay: 366 },
 ];
 
-const LocationMap = ( ) => (
-  <View
-    className="-mx-[22px] overflow-hidden"
-    style={{ height: MAP_HEIGHT }}
-  >
-    <Image
-      source={require( "images/onboarding/location_map.png" )}
-      className="self-center"
-      style={{ width: MAP_WIDTH, height: MAP_HEIGHT }}
-      accessibilityIgnoresInvertColors
-    />
-    {PINS.map( ( { centerOffset, top, delay } ) => (
-      <Animated.View
-        key={`${centerOffset},${top}`}
-        entering={FadeIn
-          .delay( delay )
-          .duration( PIN_FADE_DURATION )
-          .easing( Easing.out( Easing.ease ) )}
-        style={[PIN_STYLE, { marginLeft: centerOffset - PIN_SIZE / 2, top }]}
-      >
-        <LocationIndicatorIcon width={PIN_SIZE} height={PIN_SIZE} />
-      </Animated.View>
-    ) )}
+const LocationMap = ( ) => {
+  const compact = useOnboardingCompact( );
+  const scale = compact
+    ? COMPACT_MAP_HEIGHT / MAP_HEIGHT
+    : 1;
+  const mapHeight = MAP_HEIGHT * scale;
+  const pinSize = PIN_SIZE * scale;
+
+  return (
     <View
-      className={
-        "absolute left-1/2 -ml-[9px] top-[119px] h-[17px] w-[17px] rounded-full "
-        + "border-[3px] border-white bg-[#007AFF]"
-      }
-      style={USER_LOCATION_SHADOW}
-    />
-  </View>
-);
+      className="-mx-[22px] overflow-hidden"
+      style={{ height: mapHeight }}
+    >
+      <Image
+        source={require( "images/onboarding/location_map.png" )}
+        className="self-center min-w-full"
+        style={{ width: MAP_WIDTH * scale, height: mapHeight }}
+        accessibilityIgnoresInvertColors
+      />
+      {PINS.map( ( { centerOffset, top, delay } ) => (
+        <Animated.View
+          key={`${centerOffset},${top}`}
+          entering={FadeIn
+            .delay( delay )
+            .duration( PIN_FADE_DURATION )
+            .easing( Easing.out( Easing.ease ) )}
+          style={[
+            PIN_STYLE,
+            { marginLeft: centerOffset * scale - pinSize / 2, top: top * scale },
+          ]}
+        >
+          <LocationIndicatorIcon width={pinSize} height={pinSize} />
+        </Animated.View>
+      ) )}
+      <View
+        className={
+          "absolute left-1/2 -ml-[9px] top-1/2 -mt-[9px] h-[17px] w-[17px] rounded-full "
+          + "border-[3px] border-white bg-[#007AFF]"
+        }
+        style={USER_LOCATION_SHADOW}
+      />
+    </View>
+  );
+};
 
 const Bullet = ( { text }: { text: string } ) => (
   <View className="flex-row">
