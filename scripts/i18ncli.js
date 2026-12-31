@@ -22,7 +22,8 @@ import {
 // Write src/i18n/loadTranslations.ts, a file with a function that
 // statically loads translation files given a locale
 const writeLoadTranslations = async ( ) => {
-  const locales = await supportedLocales( );
+  // Sorted so the output does not depend on the order glob returns files in
+  const locales = ( await supportedLocales( ) ).sort( );
   const outPath = path.join( __dirname, "..", "src", "i18n", "loadTranslations.ts" );
   const out = fs.createWriteStream( outPath );
   const repoRoot = path.join( __dirname, ".." );
@@ -38,7 +39,7 @@ const writeLoadTranslations = async ( ) => {
   out.write( "};\n" );
   out.write( "\n" );
   out.write( "export const SUPPORTED_LOCALES = [\n" );
-  out.write( locales.sort( ).map( l => `  "${l}",` ).join( "\n" ) );
+  out.write( locales.map( l => `  "${l}",` ).join( "\n" ) );
   out.write( "\n];\n" );
 };
 
