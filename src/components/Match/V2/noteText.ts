@@ -18,14 +18,17 @@ export const noteText = ( body?: string | null ) => {
 // would read all of it
 const MAX_TIP_LENGTH = 300;
 
-// The top note, for a card with room for just one
+// The top note with something to read, for a card with room for just one
 export const topIdTip = ( notes: ApiExemplarIdentification[] ): IdTip | null => {
-  const identification = notes[0]?.identification;
-  const text = noteText( identification?.body );
-  if ( !text ) return null;
-  return {
-    text: truncate( text, { length: MAX_TIP_LENGTH, separator: " " } ),
-    login: identification?.user?.login,
-    iconUrl: identification?.user?.icon_url ?? undefined,
-  };
+  for ( const { identification } of notes ) {
+    const text = noteText( identification?.body );
+    if ( text ) {
+      return {
+        text: truncate( text, { length: MAX_TIP_LENGTH, separator: " " } ),
+        login: identification?.user?.login,
+        iconUrl: identification?.user?.icon_url ?? undefined,
+      };
+    }
+  }
+  return null;
 };

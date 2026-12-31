@@ -54,6 +54,14 @@ describe( "topIdTip", ( ) => {
     ] ) ).toEqual( expect.objectContaining( { text: "Check the hindwing.", login: "b" } ) );
   } );
 
+  it( "skips notes with nothing to read", ( ) => {
+    expect( topIdTip( [
+      { id: 1, identification: { body: null, user: { login: "a" } } },
+      { id: 2, identification: { body: "https://forum.example.org/t/1", user: { login: "b" } } },
+      { id: 3, identification: { body: "Check the hindwing.", user: { login: "c" } } },
+    ] ) ).toEqual( expect.objectContaining( { text: "Check the hindwing.", login: "c" } ) );
+  } );
+
   it( "cuts a very long note short", ( ) => {
     const body = "Check the hindwing. ".repeat( 500 );
     expect( topIdTip( [{ id: 1, identification: { body } }] ).text.length )
