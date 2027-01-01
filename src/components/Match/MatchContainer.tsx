@@ -44,6 +44,7 @@ import useStore from "stores/useStore";
 import tryToReplaceWithLocalTaxon from "./helpers/tryToReplaceWithLocalTaxon";
 import Match from "./Match";
 import PreMatchLoadingScreen from "./PreMatchLoadingScreen";
+import useLocationAfterAddedPhotos from "./useLocationAfterAddedPhotos";
 import deriveMatchState, {
   getMissingData,
   hasMissingData,
@@ -113,8 +114,8 @@ const MatchContainer = ( ) => {
 
   const stopFirebaseTrace = useStore( state => state.stopFirebaseTrace );
 
-  // Read once, then replaced by the first GPS fix, so later fixes don't each
-  // ask the AI again
+  // Read once, then replaced by the first GPS fix or by a location an added
+  // photo brings, so later changes don't each ask the AI again
   const [suggestionLocation, setSuggestionLocation] = useState( ( ) => (
     evidenceHasLocation
       ? { latitude: currentObservation?.latitude, longitude: currentObservation?.longitude }
@@ -191,16 +192,15 @@ const MatchContainer = ( ) => {
   const [needLocation, setNeedLocation] = useState(
     () => shouldFetchObservationLocation( currentObservation ),
   );
-  // ObsEdit works this out again each time it opens. Match stays mounted while
-  // photos are added, so without this the phone's location could replace the one
-  // an imported photo brought
-  const [photosAtLocationCheck, setPhotosAtLocationCheck] = useState( obsPhotos );
-  if ( obsPhotos !== photosAtLocationCheck ) {
-    setPhotosAtLocationCheck( obsPhotos );
-    if ( needLocation && !shouldFetchObservationLocation( currentObservation ) ) {
-      setNeedLocation( false );
-    }
-  }
+  useLocationAfterAddedPhotos( {
+    observation: currentObservation,
+    photos: obsPhotos,
+    fetchingLocation: !!needLocation,
+    suggestionLatitude: suggestionLocation?.latitude,
+    setNeedLocation,
+    setSuggestionLocation,
+    setHasRefetchedSuggestions,
+  } );
   const shouldFetchLocation = !!( hasPermissions && needLocation );
 
   const {

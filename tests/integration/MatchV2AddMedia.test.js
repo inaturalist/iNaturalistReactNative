@@ -260,5 +260,7 @@ describe( "adding media on Match V2", ( ) => {
     } );
     expect( world.gps.watching ).toBe( 1 );
     expect( currentObservation( ) ).toMatchObject( { latitude: 12, longitude: 34 } );
+    await waitFor( ( ) => expect( world.onlineCalls( ) ).toHaveLength( 1 ) );
+    expect( world.onlineCalls( )[0] ).toMatchObject( { lat: 12, lng: 34 } );
   } );
 } );
