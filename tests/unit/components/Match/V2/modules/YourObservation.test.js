@@ -36,7 +36,8 @@ const showYourObservation = ( {
         isLoading: false,
         isOffline: false,
         usingOfflineSuggestions: false,
-        serverFailed: false,
+        serverUnreachable: false,
+        isRetrying: false,
         isFetchingLocation,
         startedWithMissingData: false,
       } )}

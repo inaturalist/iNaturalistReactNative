@@ -9,8 +9,8 @@ import type { MatchKind, MatchV2Observation, MatchV2State } from "./types";
 // Where the AI's answer comes from
 export type MatchV2FixtureConnection =
   | "online"
-  // The server failed while the phone was connected, so the on-device model
-  // answered
+  // The server couldn't be reached while the phone was connected, so the
+  // on-device model answered
   | "offlineResultWhileOnline"
   | "offline";
 
@@ -96,15 +96,15 @@ const AI_ANSWERS: Record<MatchKind, { match?: ApiSuggestion; otherMatches: ApiSu
 
 const CONNECTION_FLAGS: Record<
   MatchV2FixtureConnection,
-  Pick<MatchV2State, "isOffline" | "usingOfflineSuggestions" | "serverFailed">
+  Pick<MatchV2State, "isOffline" | "usingOfflineSuggestions" | "serverUnreachable">
 > = {
-  online: { isOffline: false, usingOfflineSuggestions: false, serverFailed: false },
+  online: { isOffline: false, usingOfflineSuggestions: false, serverUnreachable: false },
   offlineResultWhileOnline: {
     isOffline: false,
     usingOfflineSuggestions: true,
-    serverFailed: true,
+    serverUnreachable: true,
   },
-  offline: { isOffline: true, usingOfflineSuggestions: true, serverFailed: false },
+  offline: { isOffline: true, usingOfflineSuggestions: true, serverUnreachable: true },
 };
 
 // While the AI is answering there's no match yet, so the screen can only be
@@ -138,6 +138,7 @@ export const matchV2Fixture = ( options: MatchV2FixtureOptions ): MatchV2Fixture
       : undefined,
     isLoading: loading,
     ...CONNECTION_FLAGS[connection],
+    isRetrying: false,
     isFetchingLocation: false,
     // The data is the same when the result appears as when the screen opens
     startedWithMissingData: missingData,
@@ -170,7 +171,7 @@ export const NAMED_MATCH_V2_FIXTURES: NamedMatchV2Fixture[] = [
   { name: "Species", options: { kind: "species" } },
   { name: "Species, offline", options: { kind: "species", connection: "offline" } },
   {
-    name: "Species, server failed",
+    name: "Species, server unreachable",
     options: { kind: "species", connection: "offlineResultWhileOnline" },
   },
   { name: "Species, missing data", options: { kind: "species", missingData: true } },

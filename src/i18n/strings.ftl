@@ -3349,6 +3349,9 @@ Your-observations-make-a-difference = <0>Your observations make a </0><1>differe
 Your-observations-will-stay-in-the-project = Your observations will stay in the project and curators will still be able to view their hidden coordinates.
 # Subtitle on Add to Projects membership rule row (coordinates_shareable_by_project_curators?)
 Your-project-membership-settings-must-allow = Your project membership settings must allow project curators to access the true locations of your project observations. You change location permissions on the project's page.
+# Banner on the Match screen when content that needs the Internet couldn't
+# load; tapping it tries again
+Youre-offline-Photos-and-species-details-will-load-when-youre-back-online = You’re offline. Photos and species details will load when you’re back online. Tap to try again.
 # Title for modal shown after account creation
 Youre-ready-to-share-your-observations = You’re ready to share your observations!
 # Text prompting the user to open Settings to grant permission after

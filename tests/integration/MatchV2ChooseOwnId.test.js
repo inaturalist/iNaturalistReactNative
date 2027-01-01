@@ -250,6 +250,67 @@ describe( "choosing your own ID on Match V2", ( ) => {
     }
   } );
 
+  describe( "after picking a group in no ID", ( ) => {
+    const group = ICONIC_TAXA[0];
+
+    const pickGroupThenMonarch = async ( ) => {
+      realm( ).write( ( ) => {
+        ICONIC_TAXA.forEach( iconic => {
+          realm( ).create( "Taxon", { ...iconic, isIconic: true }, "modified" );
+        } );
+      } );
+      const view = await showMatch( { results: [], observation: makeNewObservation( ) } );
+      await actor.press( await screen.findByTestId( `MatchV2.iconicPicker.${group.id}` ) );
+      await chooseMonarch( );
+      return view;
+    };
+
+    it( "saves the taxon picked in search instead of the group", async ( ) => {
+      const { currentRoute, uuid } = await pickGroupThenMonarch( );
+      await actor.press( screen.getByText( "SAVE" ) );
+      await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "TabNavigator" ) );
+      expect( savedObservation( uuid ) ).toMatchObject( {
+        taxon: { id: MONARCH.id },
+        owners_identification_from_vision: false,
+      } );
+    } );
+
+    it( "switches to an AI match that arrived later instead of back to the group", async ( ) => {
+      const { currentRoute, uuid } = await pickGroupThenMonarch( );
+      await world.deliverGpsFix( { latitude: 10, longitude: 20 } );
+      await waitFor( ( ) => expect( world.onlineCalls( ) ).toHaveLength( 2 ) );
+      await world.respondOnline( [suggestion( TAXA.rosinweed, 90 )] );
+      await actor.press( await screen.findByTestId( "MatchV2.otherMatchesRow" ) );
+      await actor.press(
+        await screen.findByTestId( `MatchV2.alternative.${TAXA.rosinweed.id}` ),
+      );
+      await shownTaxon( TAXA.rosinweed.id );
+      await actor.press( screen.getByText( "SAVE" ) );
+      await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "TabNavigator" ) );
+      expect( savedObservation( uuid ) ).toMatchObject( {
+        taxon: { id: TAXA.rosinweed.id },
+        owners_identification_from_vision: true,
+      } );
+    } );
+  } );
+
+  it( "goes back to a chosen match that newer AI results left out", async ( ) => {
+    await showMatch( { observation: makeNewObservation( ) } );
+    await actor.press( screen.getByTestId( "MatchV2.otherMatchesRow" ) );
+    await actor.press( screen.getByTestId( `MatchV2.alternative.${TAXA.compassPlant.id}` ) );
+    await shownTaxon( TAXA.compassPlant.id );
+    await world.deliverGpsFix( { latitude: 10, longitude: 20 } );
+    await waitFor( ( ) => expect( world.onlineCalls( ) ).toHaveLength( 2 ) );
+    await world.respondOnline( [suggestion( TAXA.rosinweed, 90 )] );
+    await screen.findByTestId( "MatchV2.otherMatchesRow" );
+    await chooseMonarch( );
+    await actor.press( screen.getByTestId( "MatchV2.otherMatchesRow" ) );
+    await actor.press(
+      await screen.findByTestId( `MatchV2.alternative.${TAXA.compassPlant.id}` ),
+    );
+    expect( await shownTaxon( TAXA.compassPlant.id ) ).toBeVisible( );
+  } );
+
   it( "picks a taxon stored on the device while offline", async ( ) => {
     realm( ).write( ( ) => {
       realm( ).create( "Taxon", Taxon.forUpdate( MONARCH ), "modified" );

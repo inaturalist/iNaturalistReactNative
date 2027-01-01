@@ -1,5 +1,6 @@
 import handleError from "api/error";
 import { getJWT } from "components/LoginSignUp/AuthenticationService";
+import isNetworkError from "sharedHelpers/isNetworkError";
 
 import { log } from "../../react-native-logs.config";
 
@@ -48,7 +49,7 @@ function handleTooManyRequestsErrors( failureCount, error, options = {} ) {
 // returning a promise is like returning true, which means it retries
 // forever
 function reactQueryRetry( failureCount, error, options = {} ) {
-  const isOffline = error instanceof TypeError && error.message.match( "Network request failed" );
+  const isOffline = isNetworkError( error );
   const logger = options.logger || defaultLogger;
 
   // trying to get more context in Grafana for TooManyRequests errors

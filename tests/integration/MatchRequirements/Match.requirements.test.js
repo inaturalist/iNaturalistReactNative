@@ -1075,11 +1075,8 @@ describeEachImplementation( ( scenario, implementation ) => {
       } );
     } );
 
-    // SUSPECTED BUG: the screen keeps looking for the earlier pick, finds
-    // nothing, and shows no match even though the new results have a confident
-    // one. V2 doesn't list the new results either, until MOB-2072
-    scenario( "R-CHOOSE-03 [bug] a chosen suggestion missing from the new GPS results: no match "
-      + "shown ", async ( ) => {
+    scenario( "R-CHOOSE-03 a chosen suggestion missing from the new GPS results stays the "
+      + "match", async ( ) => {
       const observation = makeNewObservation( );
       const { impl, currentRoute } = await showMatchWith( observation, CONFIDENT_RESULTS );
       await impl.chooseAlternative( actor, TAXA.compassPlant );
@@ -1092,13 +1089,12 @@ describeEachImplementation( ( scenario, implementation ) => {
       ] );
       await waitFor( ( ) => expect( impl.read( ALL_TAXA ).analyzing ).toBe( false ) );
       expect( impl.read( ALL_TAXA ) ).toMatchObject( {
-        verdict: byVersion( "The AI is not confident. It may be one of the IDs below.", null ),
-        top: null,
-        alternatives: byVersion( [TAXA.rosinweed.id, TAXA.cupPlant.id], [] ),
+        top: { id: TAXA.compassPlant.id, confidence: 30 },
+        alternatives: [TAXA.rosinweed.id, TAXA.cupPlant.id],
       } );
       await impl.pressSave( actor );
       await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "TabNavigator" ) );
-      expect( savedObservation( observation.uuid ).taxon ).toBeFalsy( );
+      expect( savedObservation( observation.uuid ).taxon.id ).toBe( TAXA.compassPlant.id );
     } );
 
     // SUSPECTED BUG: a group the person picked goes to ObsEdit marked as the
@@ -1141,6 +1137,24 @@ describeEachImplementation( ( scenario, implementation ) => {
       expect( savedObservation( observation.uuid ) ).toMatchObject( {
         taxon: { id: TAXA.cupPlant.id },
         owners_identification_from_vision: true,
+      } );
+    } );
+
+    scenario( "R-CHOOSE-06 a group picked before GPS brings results stays the person's "
+      + "choice", async ( ) => {
+      const observation = makeNewObservation( );
+      const { impl, currentRoute } = await showMatchWith( observation, [] );
+      await impl.chooseGroup( actor, ICONIC_TAXA[1] );
+      await world.deliverGpsFix( { latitude: 10, longitude: 20 } );
+      await waitFor( ( ) => expect( world.onlineCalls( ) ).toHaveLength( 2 ) );
+      await world.respondOnline( CONFIDENT_RESULTS );
+      await waitFor( ( ) => expect( impl.read( ALL_TAXA ).analyzing ).toBe( false ) );
+      expect( impl.read( ALL_TAXA ).top ).toBeNull( );
+      await impl.pressSave( actor );
+      await waitFor( ( ) => expect( currentRoute( ).name ).toBe( "TabNavigator" ) );
+      expect( savedObservation( observation.uuid ) ).toMatchObject( {
+        taxon: { id: ICONIC_TAXA[1].id },
+        owners_identification_from_vision: false,
       } );
     } );
 

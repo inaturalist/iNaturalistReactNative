@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 
-import type { MatchKind, MatchV2State } from "./types";
+import type { MatchKind, MatchV2Data, MatchV2State } from "./types";
 
 // The modules in Match V2's scrolling list. The top bar (MOB-2015) and the
 // footer (MOB-2030) sit outside the scroll, so they aren't modules
@@ -25,7 +25,7 @@ export type ModuleKey =
 export interface MatchV2Module {
   key: ModuleKey;
   // The module list skips a module whose isVisible is false
-  isVisible: ( state: MatchV2State ) => boolean;
+  isVisible: ( state: MatchV2State, data: MatchV2Data ) => boolean;
   // Reads everything it needs from useMatchV2, so it takes no props
   Component: ComponentType;
 }

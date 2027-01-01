@@ -5,13 +5,13 @@ import {
 } from "components/Match/V2/fixtures";
 
 const CONNECTION_FLAGS = {
-  online: { isOffline: false, usingOfflineSuggestions: false, serverFailed: false },
+  online: { isOffline: false, usingOfflineSuggestions: false, serverUnreachable: false },
   offlineResultWhileOnline: {
     isOffline: false,
     usingOfflineSuggestions: true,
-    serverFailed: true,
+    serverUnreachable: true,
   },
-  offline: { isOffline: true, usingOfflineSuggestions: true, serverFailed: false },
+  offline: { isOffline: true, usingOfflineSuggestions: true, serverUnreachable: true },
 };
 
 const describeOptions = ( {

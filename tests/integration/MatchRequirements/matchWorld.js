@@ -242,11 +242,14 @@ export const makeWorld = ( ) => {
     if ( !d ) throw new Error( "No online CV request is waiting" );
     await act( async ( ) => { d.reject( error ); } );
   };
-  // Every request, including retries, fails as soon as it's made
-  world.onlineAlwaysFails = ( status = 500 ) => {
-    inatjs.computervision.score_image.mockImplementation(
-      ( ) => Promise.reject( httpError( status ) ),
-    );
+  // Every request, including retries, fails as soon as it's made, or after
+  // delayMs
+  world.onlineAlwaysFails = ( status = 500, { delayMs = 0 } = {} ) => {
+    inatjs.computervision.score_image.mockImplementation( ( ) => ( delayMs
+      ? new Promise( ( _resolve, reject ) => {
+        setTimeout( ( ) => reject( httpError( status ) ), delayMs );
+      } )
+      : Promise.reject( httpError( status ) ) ) );
   };
 
   // V2 asks for the match's details, taxon photos included, in a separate request

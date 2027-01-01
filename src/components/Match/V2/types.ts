@@ -57,10 +57,15 @@ export interface MatchV2State {
   // between, so a flapping connection doesn't change the screen
   isOffline: boolean;
   // The on-device model was asked instead of the server (loading, answered or
-  // failed): offline, or online after serverFailed
+  // failed): offline, or online after the server failed
   usingOfflineSuggestions: boolean;
-  // The online request errored or timed out while the phone was connected
-  serverFailed: boolean;
+  // The AI's online request got no answer: the phone was offline, the
+  // connection dropped, or the request timed out or failed on the network. Not
+  // set when the server answered with an error, since the banner this shows
+  // says the phone is offline
+  serverUnreachable: boolean;
+  // The person tapped retry and it's still running (MOB-2043)
+  isRetrying: boolean;
   isFetchingLocation: boolean;
   missing: MissingData;
   hasMissingData: boolean;
@@ -94,8 +99,9 @@ export interface MatchV2Data {
   hasUserObservedTaxon: Loadable<boolean>;
   // Exemplar identifications of the species matched, for Community notes (MOB-2024)
   exemplarIdentifications: Loadable<ApiExemplarIdentification[]>;
-  // Some of it didn't load, so the retry banner shows (MOB-2043)
-  failed: boolean;
+  // Some of it couldn't reach the server, so the offline banner shows
+  // (MOB-2043)
+  unreachable: boolean;
 }
 
 export interface OpenTaxonDetailsOptions {

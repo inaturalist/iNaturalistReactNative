@@ -12,6 +12,7 @@ import {
 import type Realm from "realm";
 import { UpdateMode } from "realm";
 import Taxon from "realmModels/Taxon";
+import isNetworkError from "sharedHelpers/isNetworkError";
 import { log } from "sharedHelpers/logger";
 import safeRealmWrite from "sharedHelpers/safeRealmWrite";
 import useAuthenticatedQuery from "sharedHooks/useAuthenticatedQuery";
@@ -36,7 +37,9 @@ const logger = log.extend( "useSuggestions" );
 const { useRealm } = RealmContext;
 
 // "offline" means the device had no connection, either before the request
-// started or while it was in flight
+// started or while it was in flight. "timed-out" means time ran out, unless
+// the last try had failed with something other than a network error: that's
+// "error"
 export type OnlineStatus = "idle" | "loading" | "fetched" | "error" | "timed-out" | "offline";
 // "idle" while waiting on the online request; "skipped" when online succeeded
 // or the photo is remote and we're offline
@@ -174,13 +177,21 @@ interface Attempt {
   inputs: string | null;
   // the server attempt was abandoned, and stays abandoned until retry()
   gaveUp?: "timed-out" | "offline";
+  // why the last try failed, if a timeout gave up while waiting on a retry and
+  // it wasn't a network error. The attempt then failed rather than timed out
+  serverError?: Error;
   // the user asked for this attempt, so the server gets longer
   isRetry: boolean;
 }
 
 type AttemptAction =
   | { type: "INPUTS_CHANGED"; inputs: string | null }
-  | { type: "GAVE_UP"; inputs: string | null; reason: "timed-out" | "offline" }
+  | {
+    type: "GAVE_UP";
+    inputs: string | null;
+    reason: "timed-out" | "offline";
+    serverError?: Error;
+  }
   | { type: "RETRIED"; inputs: string | null };
 
 const newAttempt = ( inputs: string | null ): Attempt => ( { inputs, isRetry: false } );
@@ -193,7 +204,7 @@ const attemptReducer = ( state: Attempt, action: AttemptAction ): Attempt => {
     case "GAVE_UP":
       return state.gaveUp
         ? state
-        : { ...state, gaveUp: action.reason };
+        : { ...state, gaveUp: action.reason, serverError: action.serverError };
     case "RETRIED":
       return { inputs: state.inputs, isRetry: true };
     default:
@@ -284,7 +295,20 @@ const useSuggestions = ( {
   useEffect( ( ) => {
     const timer = waitingOnServer
       ? setTimeout( ( ) => {
-        dispatch( { type: "GAVE_UP", inputs, reason: "timed-out" } );
+        // Cancelling reverts the query to before this fetch, which drops the
+        // reason its last try failed, so read it first. onlineKey is only the
+        // start of useAuthenticatedQuery's key
+        const lastFailure = queryClient.getQueryCache( ).find( {
+          queryKey: onlineKey,
+          exact: false,
+          fetchStatus: "fetching",
+        } )?.state.fetchFailureReason;
+        const serverError = lastFailure && !isNetworkError( lastFailure )
+          ? lastFailure
+          : undefined;
+        dispatch( {
+          type: "GAVE_UP", inputs, reason: "timed-out", serverError,
+        } );
         queryClient.cancelQueries( { queryKey: onlineKey } );
       }, timeoutMs )
       : undefined;
@@ -305,7 +329,7 @@ const useSuggestions = ( {
     onlineStatus = "idle";
   } else if ( online.isSuccess ) {
     onlineStatus = "fetched";
-  } else if ( online.isError ) {
+  } else if ( online.isError || attempt.serverError ) {
     onlineStatus = "error";
   } else if ( attempt.gaveUp ) {
     onlineStatus = attempt.gaveUp;
@@ -379,7 +403,7 @@ const useSuggestions = ( {
     onlineStatus,
     offlineStatus,
     onlineError: onlineStatus === "error"
-      ? online.error ?? undefined
+      ? online.error ?? attempt.serverError
       : undefined,
     offlineError: offlineStatus === "error"
       ? offline.error ?? undefined

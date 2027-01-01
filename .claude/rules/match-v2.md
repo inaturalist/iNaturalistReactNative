@@ -20,7 +20,7 @@ paths:
 ## Data
 
 - Modules never fetch. Add a field to `MatchV2Data` in `types.ts`, a wrapper in `src/api/`,
-  and the query to `useMatchV2Data`, then add it to `failed` and to the retry effect. Enable
+  and the query to `useMatchV2Data`, then add it to `unreachable` and to the retry effect. Enable
   the query only when a module that shows it can be visible.
 - Spread `MATCH_QUERY_OPTIONS` into every query. Nothing fetches while `state.isOffline`, and
   nothing refetches on reconnect or focus; only retry does.

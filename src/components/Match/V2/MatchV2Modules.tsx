@@ -7,12 +7,12 @@ import getModuleOrder from "./modules";
 
 // The list owns the gaps between modules, so modules set no outer margins
 const MatchV2Modules = ( ) => {
-  const { state } = useMatchV2( );
+  const { state, data } = useMatchV2( );
   return (
     <View className="gap-6 pb-6">
       {getModuleOrder( state )
         .map( key => MODULES[key] )
-        .filter( module => module.isVisible( state ) )
+        .filter( module => module.isVisible( state, data ) )
         .map( ( { key, Component } ) => <Component key={key} /> )}
     </View>
   );

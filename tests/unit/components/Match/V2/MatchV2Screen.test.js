@@ -30,7 +30,8 @@ const stateWith = overrides => deriveMatchState( {
   isLoading: false,
   isOffline: false,
   usingOfflineSuggestions: false,
-  serverFailed: false,
+  serverUnreachable: false,
+  isRetrying: false,
   isFetchingLocation: false,
   startedWithMissingData: false,
   ...overrides,
@@ -94,8 +95,8 @@ describe( "MatchV2Screen", ( ) => {
     } );
   } );
 
-  it( "shows the banner when the server failed while online", ( ) => {
-    showScreen( stateWith( { match: SPECIES, serverFailed: true } ) );
+  it( "shows the banner when the AI couldn't reach the server while online", ( ) => {
+    showScreen( stateWith( { match: SPECIES, serverUnreachable: true } ) );
     expect( shownModules( ) ).toContain( "offlineBanner" );
   } );
 

@@ -1,6 +1,6 @@
 import NetInfo, { useNetInfo } from "@react-native-community/netinfo";
 import { useNavigation } from "@react-navigation/native";
-import type { ApiPhoto, ApiSuggestion } from "api/types";
+import type { ApiPhoto, ApiSuggestion, ApiTaxon } from "api/types";
 import { Body3, DateTimePicker, Heading4 } from "components/SharedComponents";
 import { BottomInsetViewWrapper } from "components/SharedComponents/ViewWrapper";
 import { View } from "components/styledComponents";
@@ -20,6 +20,7 @@ import Photo from "realmModels/Photo";
 import type { RealmPhoto, RealmTaxon } from "realmModels/types";
 import { formatISONoSeconds } from "sharedHelpers/dateAndTime";
 import fetchPlaceName from "sharedHelpers/fetchPlaceName";
+import isNetworkError from "sharedHelpers/isNetworkError";
 import saveObservation from "sharedHelpers/saveObservation";
 import shouldFetchObservationLocation from "sharedHelpers/shouldFetchObservationLocation";
 import {
@@ -139,7 +140,6 @@ const MatchContainer = ( ) => {
   } );
 
   const [hasRefetchedSuggestions, setHasRefetchedSuggestions] = useState( false );
-  const [selectedSuggestionId, setSelectedSuggestionId] = useState<number | undefined>( undefined );
 
   // Picked in taxon search (MOB-2020). Held from SAVE on, because saving a
   // group writes the same keys
@@ -168,16 +168,22 @@ const MatchContainer = ( ) => {
     );
   }, [suggestions] );
 
+  const [selectedSuggestion, setSelectedSuggestion]
+    = useState<typeof orderedSuggestions[number]>( );
+
   const topSuggestion = useMemo( () => {
-    if ( selectedSuggestionId ) {
-      return orderedSuggestions.find( s => s.taxon.id === selectedSuggestionId );
+    // New results from GPS or a retry keep the person's choice: with its new
+    // score if it's still among them, otherwise as it was
+    if ( selectedSuggestion ) {
+      return orderedSuggestions.find( s => s.taxon.id === selectedSuggestion.taxon.id )
+        ?? selectedSuggestion;
     }
     // topSuggestion is already a confident score or a common ancestor. With
     // neither, V2 shows the top result as the match until Product's designs for
     // a not-confident result land. Remove this to restore V2's no-ID handling
     if ( matchV2Enabled ) return suggestions?.topSuggestion ?? orderedSuggestions[0];
     return suggestions?.topSuggestion;
-  }, [suggestions, orderedSuggestions, selectedSuggestionId, matchV2Enabled] );
+  }, [suggestions, orderedSuggestions, selectedSuggestion, matchV2Enabled] );
 
   const scrollToTop = useCallback( () => {
     if ( scrollRef.current ) {
@@ -248,8 +254,14 @@ const MatchContainer = ( ) => {
     scrollToTop,
   ] );
 
-  const chooseAlternative = useCallback( ( taxonIdChosen: number ) => {
-    setSelectedSuggestionId( taxonIdChosen );
+  const chooseAlternative = useCallback( ( taxonIdChosen?: number ) => {
+    // The current match may be one that the latest results left out
+    const chosen = [topSuggestion, ...orderedSuggestions]
+      .find( s => s?.taxon.id === taxonIdChosen );
+    if ( !chosen ) return;
+    setSelectedSuggestion( chosen );
+    // A group picked before this would otherwise hide the match just chosen
+    if ( matchV2Enabled ) setIconicTaxon( undefined );
     if ( userSelectedTaxonId !== undefined ) {
       updateObservationKeys( {
         owners_identification_from_vision: null,
@@ -257,16 +269,22 @@ const MatchContainer = ( ) => {
       } );
     }
     scrollToTop( );
-  }, [scrollToTop, updateObservationKeys, userSelectedTaxonId] );
+  }, [
+    matchV2Enabled,
+    orderedSuggestions,
+    scrollToTop,
+    topSuggestion,
+    updateObservationKeys,
+    userSelectedTaxonId,
+  ] );
 
   useEffect( ( ) => {
     if ( userSelectedTaxonId !== undefined ) scrollToTop( );
   }, [scrollToTop, userSelectedTaxonId] );
 
   const onSuggestionChosen = useCallback( ( selection: ApiSuggestion ) => {
-    setSelectedSuggestionId( selection.taxon.id );
-    scrollToTop( );
-  }, [scrollToTop] );
+    chooseAlternative( selection.taxon.id );
+  }, [chooseAlternative] );
 
   // Edited copies replace the originals in the observation. Only the first
   // photo is identified, so only its edits need new suggestions
@@ -282,11 +300,15 @@ const MatchContainer = ( ) => {
     if ( !photoBeforeEdits ) return;
     setPhotoBeforeEdits( undefined );
     // The chosen suggestion was for the photo before it was edited
-    setSelectedSuggestionId( undefined );
+    setSelectedSuggestion( undefined );
   }, [photoBeforeEdits] );
 
   const taxon = topSuggestion?.taxon;
   const taxonId = taxon?.id;
+  // V2 only offers the group picker in no ID. A group picked there stays the
+  // person's choice when GPS or a retry brings results (MOB-2043), until they
+  // pick their own ID in taxon search
+  const groupPicked = matchV2Enabled && !!iconicTaxon && !userSelectedTaxon;
 
   // not the prettiest code; trying to be consistent about showing common name
   // and taxon photo for offline suggestions in AICamera and otherSuggestions
@@ -340,8 +362,10 @@ const MatchContainer = ( ) => {
     if ( action === "save" ) {
       setPickAtSave( { taxon: userSelectedTaxon } );
       updateObservationKeys( {
-        taxon: userSelectedTaxon || taxon || iconicTaxon,
-        owners_identification_from_vision: !userSelectedTaxon && !!taxon,
+        taxon: userSelectedTaxon || ( groupPicked
+          ? iconicTaxon
+          : taxon || iconicTaxon ),
+        owners_identification_from_vision: !userSelectedTaxon && !groupPicked && !!taxon,
       } );
       const savedObservation = await saveObservation(
         getCurrentObservation( ),
@@ -411,16 +435,27 @@ const MatchContainer = ( ) => {
     setOfflineAtLastLoad( isConnected === false );
   }
 
+  // The ref stops a second tap that lands before the banner re-renders disabled
+  const [isRetrying, setIsRetrying] = useState( false );
+  const retryingRef = useRef( false );
+
   const matchV2State = matchV2Observation && deriveMatchState( {
     observation: matchV2Observation,
-    match: topSuggestionWithLocalTaxon,
-    otherMatches: suggestionsWithLocalTaxonPhotos,
+    match: groupPicked
+      ? undefined
+      : topSuggestionWithLocalTaxon,
+    otherMatches: groupPicked
+      ? []
+      : suggestionsWithLocalTaxonPhotos,
     userSelectedTaxon,
     selectedIconicTaxon: iconicTaxon,
     isLoading: suggestionsLoading,
     isOffline: offlineAtLastLoad ?? isConnected === false,
     usingOfflineSuggestions,
-    serverFailed: onlineStatus === "error" || onlineStatus === "timed-out",
+    serverUnreachable: onlineStatus === "timed-out"
+      || onlineStatus === "offline"
+      || ( onlineStatus === "error" && isNetworkError( onlineError ) ),
+    isRetrying,
     isFetchingLocation,
     startedWithMissingData: !!startedWithMissingData,
   } );
@@ -428,11 +463,15 @@ const MatchContainer = ( ) => {
     ( matchV2Enabled && matchV2State ) || undefined,
   );
 
-  // What V1 passes to ObsEdit from each layout: the match, the group when
-  // there were no results at all, and nothing for an unconfident list
-  const taxonForObsEdit = topSuggestion
-    ? taxon
-    : ( otherSuggestions.length === 0 && iconicTaxon ) || undefined;
+  // Without a picked group, matches what V1 passes from each layout
+  let taxonForObsEdit: ApiTaxon | RealmTaxon | undefined;
+  if ( groupPicked ) {
+    taxonForObsEdit = iconicTaxon;
+  } else if ( topSuggestion ) {
+    taxonForObsEdit = taxon;
+  } else if ( otherSuggestions.length === 0 ) {
+    taxonForObsEdit = iconicTaxon;
+  }
 
   const notBuiltYet = ( ) => undefined;
   const matchV2Actions: MatchV2Actions = {
@@ -466,12 +505,21 @@ const MatchContainer = ( ) => {
     // doesn't act on that render's connection. Offline it only records that
     // (MOB-2043: refresh only once a connection is back)
     retry: async ( ) => {
-      const { isConnected: connected } = await NetInfo.refresh( );
-      const offline = connected === false;
-      setOfflineAtLastLoad( offline );
-      if ( offline ) return;
-      retrySuggestions( );
-      refetchMatchV2Data( );
+      if ( retryingRef.current ) return;
+      retryingRef.current = true;
+      setIsRetrying( true );
+      try {
+        const { isConnected: connected } = await NetInfo.refresh( );
+        const offline = connected === false;
+        setOfflineAtLastLoad( offline );
+        if ( offline ) return;
+        // Ask the server again unless it already answered
+        if ( onlineStatus !== "fetched" ) retrySuggestions( );
+        await refetchMatchV2Data( );
+      } finally {
+        retryingRef.current = false;
+        setIsRetrying( false );
+      }
     },
   };
 
