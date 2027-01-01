@@ -13,6 +13,7 @@ import {
 } from "components/SharedComponents";
 import { TopAndBottomInsetViewWrapper } from "components/SharedComponents/ViewWrapper";
 import { View } from "components/styledComponents";
+import returnFromAddEvidence from "navigation/returnFromAddEvidence";
 import type { NoBottomTabStackScreenProps } from "navigation/types";
 import React, {
   useCallback,
@@ -176,7 +177,12 @@ const SoundRecorder = ( ) => {
     if ( goesToMatch ) {
       navigation.push( "Match", { lastScreen: "SoundRecorder" } );
     } else {
-      navigation.navigate( "ObsEdit" );
+      returnFromAddEvidence(
+        navigation,
+        params.lastScreen === "Match"
+          ? "Match"
+          : "ObsEdit",
+      );
     }
   };
 
@@ -241,7 +247,12 @@ const SoundRecorder = ( ) => {
 
   const onBack = () => {
     if ( params.addEvidence ) {
-      navigation.navigate( "ObsEdit" );
+      returnFromAddEvidence(
+        navigation,
+        params.lastScreen === "Match"
+          ? "Match"
+          : "ObsEdit",
+      );
     } else {
       navigation.navigate( "TabNavigator", {
         screen: "ObservationsTab",

@@ -1,4 +1,5 @@
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
+import returnFromAddEvidence from "navigation/returnFromAddEvidence";
 import type { NoBottomTabStackScreenProps } from "navigation/types";
 import {
   useCallback,
@@ -18,7 +19,12 @@ const useBackPress = ( shouldShowDiscardSheet: boolean ) => {
 
   const navigateBackOrExitFlow = useCallback( ( ) => {
     if ( params?.addEvidence ) {
-      navigation.navigate( "ObsEdit" );
+      returnFromAddEvidence(
+        navigation,
+        params?.lastScreen === "Match"
+          ? "Match"
+          : "ObsEdit",
+      );
     } else {
       exitObservationFlow( );
     }
@@ -26,6 +32,7 @@ const useBackPress = ( shouldShowDiscardSheet: boolean ) => {
     exitObservationFlow,
     navigation,
     params?.addEvidence,
+    params?.lastScreen,
   ] );
 
   const handleBackButtonPress = useCallback( ( ) => {

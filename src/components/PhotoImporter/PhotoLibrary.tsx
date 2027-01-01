@@ -6,6 +6,7 @@ import {
 import navigateToObsDetails from "components/ObsDetails/helpers/navigateToObsDetails";
 import { ActivityAnimation, ViewWrapper } from "components/SharedComponents";
 import { t } from "i18next";
+import returnFromAddEvidence from "navigation/returnFromAddEvidence";
 import type { NoBottomTabStackScreenProps } from "navigation/types";
 import React, {
   useCallback,
@@ -67,9 +68,14 @@ const PhotoLibrary = ( ) => {
     ? params.fromAICamera
     : false;
 
-  const navToObsEdit = useCallback( ( ) => navigation.navigate( "ObsEdit", {
-    lastScreen: "PhotoLibrary",
-  } ), [navigation] );
+  const lastScreen = params?.lastScreen;
+  const navBackToObservation = useCallback( ( ) => returnFromAddEvidence(
+    navigation,
+    lastScreen === "Match"
+      ? "Match"
+      : "ObsEdit",
+    { lastScreen: "PhotoLibrary" },
+  ), [navigation, lastScreen] );
 
   const navBasedOnUserSettings = useCallback( async ( ) => {
     if ( isDefaultMode ) {
@@ -185,8 +191,8 @@ const PhotoLibrary = ( ) => {
         navigation.navigate( "NoBottomTabStackNavigator", { screen: "GroupPhotos" } );
         navigation.setParams( { fromGroupPhotos: false } );
       } else if ( skipGroupPhotos ) {
-        // This only happens when being called from ObsEdit
-        navToObsEdit();
+        // This only happens when being called from ObsEdit or Match
+        navBackToObservation();
 
         // Determine if we need to go back to ObsList or ObsDetails screen
       } else if ( params && params.previousScreen && params.previousScreen.name === "ObsDetails" ) {
@@ -248,7 +254,7 @@ const PhotoLibrary = ( ) => {
         updatedObservations[currentObservationIndex] = updatedCurrentObservation;
         updateObservations( updatedObservations );
 
-        navToObsEdit();
+        navBackToObservation();
         setPhotoLibraryShown( false );
       } else if ( selectedImages.length === 1 ) {
         // create a new observation and skip group photos screen
@@ -293,7 +299,7 @@ const PhotoLibrary = ( ) => {
     groupedPhotos,
     isDefaultMode,
     navigation,
-    navToObsEdit,
+    navBackToObservation,
     navBasedOnUserSettings,
     numOfObsPhotos,
     observations,

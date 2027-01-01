@@ -1,8 +1,11 @@
 import NetInfo, { useNetInfo } from "@react-native-community/netinfo";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import type { ApiPhoto, ApiSuggestion } from "api/types";
+import { MAX_PHOTOS_ALLOWED } from "components/Camera/StandardCamera/StandardCamera";
+import AddEvidenceSheet from "components/ObsEdit/Sheets/AddEvidenceSheet";
 import { Body3, DateTimePicker, Heading4 } from "components/SharedComponents";
 import { BottomInsetViewWrapper } from "components/SharedComponents/ViewWrapper";
+import { MAX_SOUNDS_ALLOWED } from "components/SoundRecorder/SoundRecorder";
 import { View } from "components/styledComponents";
 import orderBy from "lodash/orderBy";
 import type {
@@ -41,6 +44,7 @@ import useStore from "stores/useStore";
 import tryToReplaceWithLocalTaxon from "./helpers/tryToReplaceWithLocalTaxon";
 import Match from "./Match";
 import PreMatchLoadingScreen from "./PreMatchLoadingScreen";
+import useLocationAfterAddedPhotos from "./useLocationAfterAddedPhotos";
 import deriveMatchState, {
   getMissingData,
   hasMissingData,
@@ -110,8 +114,8 @@ const MatchContainer = ( ) => {
 
   const stopFirebaseTrace = useStore( state => state.stopFirebaseTrace );
 
-  // Read once, then replaced by the first GPS fix, so later fixes don't each
-  // ask the AI again
+  // Read once, then replaced by the first GPS fix or by a location an added
+  // photo brings, so later changes don't each ask the AI again
   const [suggestionLocation, setSuggestionLocation] = useState( ( ) => (
     evidenceHasLocation
       ? { latitude: currentObservation?.latitude, longitude: currentObservation?.longitude }
@@ -188,6 +192,15 @@ const MatchContainer = ( ) => {
   const [needLocation, setNeedLocation] = useState(
     () => shouldFetchObservationLocation( currentObservation ),
   );
+  useLocationAfterAddedPhotos( {
+    observation: currentObservation,
+    photos: obsPhotos,
+    fetchingLocation: !!needLocation,
+    suggestionLatitude: suggestionLocation?.latitude,
+    setNeedLocation,
+    setSuggestionLocation,
+    setHasRefetchedSuggestions,
+  } );
   const shouldFetchLocation = !!( hasPermissions && needLocation );
 
   const {
@@ -403,6 +416,13 @@ const MatchContainer = ( ) => {
     closeDatePicker( );
   };
 
+  const [showAddEvidenceSheet, setShowAddEvidenceSheet] = useState( false );
+  // Match stays mounted under the camera, and the sheet would stay on top of it
+  useFocusEffect( useCallback(
+    ( ) => ( ) => setShowAddEvidenceSheet( false ),
+    [setShowAddEvidenceSheet],
+  ) );
+
   // The connection when the result first appeared, then at each retry. Held
   // in between so a flapping connection doesn't reshuffle the modules; the
   // person taps retry to refresh (MOB-2043)
@@ -458,8 +478,7 @@ const MatchContainer = ( ) => {
     openTaxonSearch: ( ) => navigation.navigate( "MatchTaxonSearchScreen" ),
     // TODO(post MOB-2016 follow-up) do we actually need this, PhotosSection opens its own viewer
     openMediaViewer: notBuiltYet,
-    // TODO(MOB-2153)
-    addMedia: notBuiltYet,
+    addMedia: ( ) => setShowAddEvidenceSheet( true ),
     openDatePicker: ( ) => setShowDatePicker( true ),
     setCaptive: captive => updateObservationKeys( { captive_flag: captive } ),
     // Asks NetInfo when it runs, so a retry held from an earlier render
@@ -525,6 +544,16 @@ const MatchContainer = ( ) => {
               onMediaViewerClosed={identifyEditedPhoto}
             />
           )}
+        {showAddEvidenceSheet && (
+          <AddEvidenceSheet
+            disableAddingMoreEvidence={
+              ( obsPhotos?.length || 0 ) >= MAX_PHOTOS_ALLOWED
+              || ( currentObservation?.observationSounds?.length || 0 ) >= MAX_SOUNDS_ALLOWED
+            }
+            onClose={( ) => setShowAddEvidenceSheet( false )}
+            lastScreen="Match"
+          />
+        )}
         {renderPermissionsGate( {
           // If the user grants location permission while on this screen,
           // we want to start watching the location no matter how the observation

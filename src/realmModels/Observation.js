@@ -543,26 +543,27 @@ class Observation extends Realm.Object {
     return updatedObs;
   };
 
+  // Returns a new object so a screen that stays mounted, like Match, re-renders
   static appendObsPhotos = ( obsPhotos, currentObservation ) => {
-    const updatedObs = currentObservation;
-
     // need empty case for when a user creates an observation with no photos,
     // then tries to add photos to observation later
-    const currentObservationPhotos = updatedObs?.observationPhotos || [];
+    const currentObservationPhotos = currentObservation?.observationPhotos || [];
 
-    updatedObs.observationPhotos = [...currentObservationPhotos, ...obsPhotos];
-    return updatedObs;
+    return {
+      ...currentObservation,
+      observationPhotos: [...currentObservationPhotos, ...obsPhotos],
+    };
   };
 
   static appendObsSounds = ( obsSounds, currentObservation ) => {
-    const updatedObs = currentObservation;
-
     // need empty case for when a user creates an observation with no sounds,
     // then tries to add sounds to observation later
-    const currentObservationSounds = updatedObs?.observationSounds || [];
+    const currentObservationSounds = currentObservation?.observationSounds || [];
 
-    updatedObs.observationSounds = [...currentObservationSounds, ...obsSounds];
-    return updatedObs;
+    return {
+      ...currentObservation,
+      observationSounds: [...currentObservationSounds, ...obsSounds],
+    };
   };
 
   static deleteLocalObservation = ( realm, uuidToDelete ) => {

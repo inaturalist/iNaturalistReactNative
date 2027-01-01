@@ -116,6 +116,7 @@ const EvidenceSection = ( {
             || ( obsSounds?.length ?? 0 ) >= MAX_SOUNDS_ALLOWED
           }
           onClose={( ) => setShowAddEvidenceSheet( false )}
+          lastScreen="ObsEdit"
         />
       )}
       <View className="ml-6 flex-row">

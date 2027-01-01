@@ -1,6 +1,6 @@
 import { DocumentDirectoryPath } from "@dr.pogodin/react-native-fs";
 import { photoLibraryPhotosPath, rotatedOriginalPhotosPath } from "appConstants/paths";
-import type { RealmObservation } from "realmModels/types";
+import type { RealmObservationPojo } from "realmModels/types";
 import {
   TARGET_POSITIONAL_ACCURACY,
 } from "sharedHooks/useWatchPosition";
@@ -9,11 +9,11 @@ import {
 // map API responses to behave like Realm records, so they don't always have
 // the methods
 
-function originalPhotoUri( observation: RealmObservation ) {
+function originalPhotoUri( observation: RealmObservationPojo ) {
   return observation?.observationPhotos?.[0]?.originalPhotoUri || "";
 }
 
-function isNew( observation: RealmObservation ) {
+function isNew( observation: RealmObservationPojo ) {
   return (
     observation
     && !observation._created_at
@@ -21,21 +21,21 @@ function isNew( observation: RealmObservation ) {
   );
 }
 
-function isFromGallery( observation: RealmObservation ) {
+function isFromGallery( observation: RealmObservationPojo ) {
   return originalPhotoUri( observation ).includes( photoLibraryPhotosPath );
 }
 
-function isFromSharing( observation: RealmObservation ) {
+function isFromSharing( observation: RealmObservationPojo ) {
   // Shared photo paths will look something like Shared/AppGroup/sdgsdgsdgk
   const uri = originalPhotoUri( observation );
   return uri && !uri.includes( DocumentDirectoryPath );
 }
 
-function isFromCamera( observation: RealmObservation ) {
+function isFromCamera( observation: RealmObservationPojo ) {
   return originalPhotoUri( observation ).includes( rotatedOriginalPhotosPath );
 }
 
-function shouldFetchObservationLocation( observation: RealmObservation ) {
+function shouldFetchObservationLocation( observation: RealmObservationPojo | null ) {
   const latitude = observation?.latitude;
   const longitude = observation?.longitude;
   const hasLocation = !!( latitude && longitude );
