@@ -177,7 +177,12 @@ const SoundRecorder = ( ) => {
     if ( goesToMatch ) {
       navigation.push( "Match", { lastScreen: "SoundRecorder" } );
     } else {
-      returnFromAddEvidence( navigation, params.lastScreen );
+      returnFromAddEvidence(
+        navigation,
+        params.lastScreen === "Match"
+          ? "Match"
+          : "ObsEdit",
+      );
     }
   };
 
@@ -242,7 +247,12 @@ const SoundRecorder = ( ) => {
 
   const onBack = () => {
     if ( params.addEvidence ) {
-      returnFromAddEvidence( navigation, params.lastScreen );
+      returnFromAddEvidence(
+        navigation,
+        params.lastScreen === "Match"
+          ? "Match"
+          : "ObsEdit",
+      );
     } else {
       navigation.navigate( "TabNavigator", {
         screen: "ObservationsTab",

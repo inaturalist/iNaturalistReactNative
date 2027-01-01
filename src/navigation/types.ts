@@ -404,7 +404,7 @@ export type BaseNoBottomTabStackParamList = {
   // From AddEvidenceSheet
   // {
   //   skipGroupPhotos: true;
-  //   lastScreen: "Match"; // only when opened from Match
+  //   lastScreen: "ObsEdit" | "Match";
   // }
   // From AddObsButton
   // {
@@ -413,7 +413,7 @@ export type BaseNoBottomTabStackParamList = {
   PhotoLibrary: {
     fromGroupPhotos?: boolean;
     cmonBack?: boolean;
-    lastScreen?: "Camera" | "Match";
+    lastScreen?: "Camera" | "ObsEdit" | "Match";
     fromAICamera?: boolean;
     skipGroupPhotos?: boolean;
     // eslint-disable-next-line no-use-before-define
@@ -429,11 +429,11 @@ export type BaseNoBottomTabStackParamList = {
   // {
   //   addEvidence: true,
   //   camera: "Standard",
-  //   lastScreen: "Match", // only when opened from Match
+  //   lastScreen: "ObsEdit" | "Match",
   // }
   Camera: {
     addEvidence?: boolean;
-    lastScreen?: "Match";
+    lastScreen?: "ObsEdit" | "Match";
     camera?: "AI" | "Standard";
     // eslint-disable-next-line no-use-before-define
     previousScreen?: ParamListRoute<RootStackParamList>;
@@ -443,10 +443,10 @@ export type BaseNoBottomTabStackParamList = {
   //   previousScreen: ParamListRoute<RootStackParamList>;
   // };
   // From AddEvidenceSheet
-  // { addEvidence: true, lastScreen: "Match" }, lastScreen only when opened from Match
+  // { addEvidence: true, lastScreen: "ObsEdit" | "Match" }
   SoundRecorder: {
     addEvidence?: boolean;
-    lastScreen?: "Match";
+    lastScreen?: "ObsEdit" | "Match";
     // eslint-disable-next-line no-use-before-define
     previousScreen?: ParamListRoute<RootStackParamList>;
   };

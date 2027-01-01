@@ -3,6 +3,7 @@ import {
   BottomSheet, EvidenceButton, List2,
 } from "components/SharedComponents";
 import { View } from "components/styledComponents";
+import type { AddEvidenceReturnScreen } from "navigation/returnFromAddEvidence";
 import type { NoBottomTabStackScreenProps, TabStackScreenProps } from "navigation/types";
 import React from "react";
 import useTranslation from "sharedHooks/useTranslation";
@@ -11,9 +12,8 @@ interface Props {
   disableAddingMoreEvidence: boolean;
   hidden?: boolean;
   onClose: ( ) => void;
-  // The screen showing this sheet, which adding evidence goes back to. Unset
-  // means ObsEdit
-  lastScreen?: "Match";
+  // The screen showing this sheet, which adding evidence goes back to
+  lastScreen: AddEvidenceReturnScreen;
 }
 
 const AddEvidenceSheet = ( {

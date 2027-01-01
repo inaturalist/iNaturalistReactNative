@@ -69,9 +69,13 @@ const PhotoLibrary = ( ) => {
     : false;
 
   const lastScreen = params?.lastScreen;
-  const navBackToObservation = useCallback( ( ) => returnFromAddEvidence( navigation, lastScreen, {
-    lastScreen: "PhotoLibrary",
-  } ), [navigation, lastScreen] );
+  const navBackToObservation = useCallback( ( ) => returnFromAddEvidence(
+    navigation,
+    lastScreen === "Match"
+      ? "Match"
+      : "ObsEdit",
+    { lastScreen: "PhotoLibrary" },
+  ), [navigation, lastScreen] );
 
   const navBasedOnUserSettings = useCallback( async ( ) => {
     if ( isDefaultMode ) {

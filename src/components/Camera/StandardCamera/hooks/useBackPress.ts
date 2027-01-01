@@ -19,7 +19,12 @@ const useBackPress = ( shouldShowDiscardSheet: boolean ) => {
 
   const navigateBackOrExitFlow = useCallback( ( ) => {
     if ( params?.addEvidence ) {
-      returnFromAddEvidence( navigation, params?.lastScreen );
+      returnFromAddEvidence(
+        navigation,
+        params?.lastScreen === "Match"
+          ? "Match"
+          : "ObsEdit",
+      );
     } else {
       exitObservationFlow( );
     }

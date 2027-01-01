@@ -183,7 +183,13 @@ const usePrepareStoreAndNavigate = ( ) => {
     const uris = newPhotoState?.cameraUris || cameraUris;
     if ( addEvidence ) {
       await updateObsWithCameraPhotos( userLocation, logStageIfAICamera, completeStageIfAICamera );
-      return returnFromAddEvidence( navigation, lastScreen, { lastScreen: "Camera" } );
+      return returnFromAddEvidence(
+        navigation,
+        lastScreen === "Match"
+          ? "Match"
+          : "ObsEdit",
+        { lastScreen: "Camera" },
+      );
     }
 
     await createObsWithCameraPhotos(
