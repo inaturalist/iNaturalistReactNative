@@ -5,7 +5,6 @@ import {
 } from "components/SharedComponents";
 import type { TabStackScreenProps } from "navigation/types";
 import React, { useCallback, useEffect } from "react";
-import type { RealmObservation } from "realmModels/types";
 import {
   useLocalObservation,
   useNavigateToObsEdit,
@@ -40,8 +39,9 @@ const ObsDetailsDefaultModeHeaderRight = ( {
       ? (
         <INatIconButton
           testID="ObsDetail.editButton"
-          // TODO remove cast when useLocalObservation converted to typescript
-          onPress={() => navigateToObsEdit( localObservation as RealmObservation )}
+          onPress={() => {
+            if ( localObservation ) navigateToObsEdit( localObservation );
+          }}
           icon="pencil"
           color={String( colors?.darkGray )}
           accessibilityLabel={t( "Edit" )}
