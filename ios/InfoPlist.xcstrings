@@ -247,7 +247,7 @@
         },
         "ka" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "iNaturalist"
           }
         },
@@ -728,7 +728,7 @@
         },
         "ka" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "iNaturalist"
           }
         },
@@ -2169,7 +2169,7 @@
         },
         "ka" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : ""
           }
         },
